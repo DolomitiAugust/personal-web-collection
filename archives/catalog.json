@@ -1,0 +1,18 @@
+[
+  {
+    "title": "鸟类档案馆",
+    "href": "../",
+    "description": "从实拍照片辨认鸟种，或按中文名、学名和分类查阅全球鸟类名录。",
+    "cover": "../assets/blue-footed-booby.jpg",
+    "alt": "一只蓝脚鲣鸟站在礁石上，身后是白色浪花",
+    "caption": "蓝脚鲣鸟 · Sula nebouxii · 馆主供图"
+  },
+  {
+    "title": "百年前，人们画出的未来",
+    "href": "../futures/",
+    "description": "翻看 1804 至 1929 年的未来想象，沿着出行、饮食、通信等生活主题读图。",
+    "cover": "../futures/images/fr_whale_bus.jpg",
+    "alt": "法国明信片上的一头鲸鱼牵着红色观光车厢，乘客站在甲板上",
+    "caption": "《鲸鱼巴士》 · 法国，约 1900 年"
+  }
+]

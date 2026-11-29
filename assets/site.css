@@ -175,6 +175,9 @@ dialog::backdrop { background:#0e1713c9; }
 @media(min-width:1580px) { .photo-grid { --columns:8; } }
 @media(max-width:959px) { .photo-grid { --columns:5; gap:10px 7px; } .catalog-layout { gap:16px; grid-template-columns:146px minmax(0,1fr); } }
 @media(max-width:740px) {
+  .head-inner { display:grid; grid-template-columns:1fr auto auto; gap:0 12px; min-height:74px; }
+  .primary-nav { grid-column:1/-1; grid-row:2; margin:0; min-height:34px; flex-wrap:wrap; gap:0 clamp(10px,4vw,22px); }
+  .primary-nav a { height:auto; min-height:34px; white-space:nowrap; }
   .shell { width:calc(100% - 32px); }
   .catalog-layout { grid-template-columns:minmax(0,1fr); gap:14px; padding-top:15px; }
   .archive-sidebar { border:1px solid var(--rule); border-radius:2px; padding:0 12px; background:var(--field); }
@@ -198,10 +201,8 @@ dialog::backdrop { background:#0e1713c9; }
 @media(max-width:719px) { .photo-grid { --columns:4; } }
 @media(max-width:520px) {
   .shell { width:calc(100% - 24px); }
-  .head-inner { display:grid; grid-template-columns:1fr auto auto; gap:0 12px; min-height:74px; }
   .brand { font-size:1.13rem; gap:7px; }
   .brand img { width:29px; height:29px; }
-  .primary-nav { grid-column:1/-1; grid-row:2; margin:0; height:30px; gap:22px; }
   .primary-nav a { font-size:.84rem; }
   .language-picker { font-size:.82rem; }
   .language-picker select { width:6.4rem; }
@@ -237,5 +238,12 @@ dialog::backdrop { background:#0e1713c9; }
   .directory th:last-child,.directory td:last-child { display:none; }
 }
 @media(max-width:459px) { .photo-grid { --columns:3; } }
+@media(max-width:380px) {
+  .head-inner { column-gap:6px; grid-template-columns:minmax(0,1fr) auto auto; }
+  .brand { font-size:1.02rem; letter-spacing:.02em; }
+  .language-globe { display:none; }
+  .language-picker select { width:5rem; padding-inline:8px 20px; }
+  .primary-nav { column-gap:10px; }
+}
 @media(max-width:345px) { .photo-grid { --columns:2; } }
 @media(pointer:coarse) { #theme-toggle,.line-button,.tab,.select-group select { min-height:40px; } .language-picker select { min-height:44px; } }

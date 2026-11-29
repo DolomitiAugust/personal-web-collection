@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18221e">
+  <meta name="description" content="档案馆目录。浏览鸟类摄影与全球鸟类名录，或翻阅百年前的未来想象图册。">
+  <link rel="icon" href="data:,">
+  <title>档案馆目录</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #18221e;
+      --ink: #f3eedf;
+      --soft: #c1c7b9;
+      --rule: #465147;
+      --gold: #dbc593;
+      --serif: "Baskervville","Songti SC","Source Han Serif SC","STSong","SimSun",Georgia,serif;
+      --sans: "Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+      font: 16px/1.6 var(--sans);
+      background: var(--night);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body,h1,h2,p,figure { margin: 0; }
+    body { min-height: 100vh; }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
+    main { width: min(1230px,calc(100% - clamp(40px,9vw,144px))); margin: 0 auto; padding: clamp(35px,6vw,76px) 0 60px; }
+    .heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; padding-bottom: clamp(20px,3.4vw,44px); margin-bottom: clamp(23px,3vw,36px); border-bottom: 1px solid #657160; }
+    h1,h2 { font-family: var(--serif); }
+    h1 { font-size: clamp(40px,5.6vw,80px); font-weight: 500; line-height: 1.15; letter-spacing: .02em; }
+    .count { font-size: 14px; color: var(--soft); }
+    .shelves { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(22px,3.6vw,54px); }
+    .shelves li { display: flex; min-width: 0; }
+    .entry { width: 100%; display: flex; flex-direction: column; align-items: stretch; text-decoration: none; border-bottom: 1px solid var(--rule); }
+    .mount { aspect-ratio: 1.73; display: flex; justify-content: center; align-items: center; padding: clamp(12px,1.7vw,23px); background: #e2ddcd; border: 1px solid #b9b3a1; }
+    .mount img { display: block; height: 100%; width: 100%; min-height: 0; object-fit: contain; }
+    figcaption { padding: 9px 0 12px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--soft); }
+    .text { display: flex; flex-direction: column; flex: 1; padding: 18px 0 17px; align-items: flex-start; }
+    h2 { font-size: clamp(27px,2.55vw,40px); line-height: 1.32; font-weight: 500; text-wrap: balance; }
+    .description { margin: 10px 0 18px; font-size: 15px; color: var(--soft); line-height: 1.85; overflow-wrap: anywhere; }
+    .enter { display: flex; gap: 10px; align-items: center; margin-top: auto; padding: 2px 0; font-size: 14px; color: var(--gold); }
+    .entry:hover .enter { text-decoration: underline; text-underline-offset: 4px; }
+    .entry:hover h2 { color: var(--gold); }
+    .entry:hover .mount { border-color: var(--gold); }
+    .fallback { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+    .fallback a { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 20px; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+    @media (max-width:700px) {
+      main { width: calc(100% - 36px); padding-top: 32px; }
+      .heading { align-items: center; padding-bottom: 18px; margin-bottom: 20px; }
+      h1 { font-size: clamp(35px,8.7vw,56px); }
+      .shelves { grid-template-columns: minmax(0,1fr); gap: 28px; }
+      .mount { aspect-ratio: 1.67; }
+      .text { padding: 13px 0; }
+      .description { margin: 6px 0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="heading">
+      <h1>档案馆目录</h1>
+      <p id="count" class="count"></p>
+    </header>
+    <nav id="collections" aria-label="档案馆">
+      <ul class="fallback">
+        <li><a href="../">鸟类档案馆</a></li>
+        <li><a href="../futures/">百年前，人们画出的未来</a></li>
+      </ul>
+    </nav>
+  </main>
+  <script type="module">
+    const relativeLink = (path) => {
+      if (typeof path !== 'string' || !path.startsWith('../')) throw new TypeError('Expected a relative archive path');
+      return path;
+    };
+    function node(tag, className, text) {
+      const element=document.createElement(tag);
+      if (className) element.className=className;
+      if (text !== undefined) element.textContent=text;
+      return element;
+    }
+    function card(record, index) {
+      for (const key of ['title','description','alt','caption']) {
+        if (typeof record[key] !== 'string' || !record[key].trim()) throw new TypeError('Incomplete archive record');
+      }
+      const item=node('li'), link=node('a','entry');
+      link.setAttribute('href',relativeLink(record.href));
+      const figure=node('figure'), mount=node('div','mount'), image=node('img');
+      image.decoding='async';
+      if (index>1) image.loading='lazy';
+      image.alt=record.alt;
+      image.setAttribute('src',relativeLink(record.cover));
+      mount.append(image); figure.append(mount,node('figcaption','',record.caption));
+      const text=node('div','text'), title=node('h2','',record.title);
+      title.id='archive-title-'+index;
+      link.setAttribute('aria-labelledby',title.id);
+      const enter=node('span','enter','进入档案馆');
+      enter.setAttribute('aria-hidden','true');
+      enter.append(node('span','','→'));
+      text.append(title,node('p','description',record.description),enter);
+      link.append(figure,text); item.append(link);
+      return item;
+    }
+    async function loadCatalog() {
+      const response=await fetch('./catalog.json');
+      if (!response.ok) return;
+      const records=await response.json();
+      if (!Array.isArray(records) || !records.length) return;
+      const list=node('ul','shelves');
+      list.append(...records.map(card));
+      document.getElementById('collections').replaceChildren(list);
+      document.getElementById('count').textContent='共 '+records.length+' 馆';
+    }
+    // Keep the two ordinary links usable if the catalog cannot be read.
+    loadCatalog().catch(()=>{});
+  </script>
+</body>
+</html>
