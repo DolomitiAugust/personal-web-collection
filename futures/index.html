@@ -463,18 +463,121 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 }
 .archive-return{display:inline-flex;align-items:center;gap:.45em;margin-bottom:18px;color:var(--ink);font:500 14px/1.6 var(--font-ui);text-decoration:none}
 .archive-return:hover,.archive-return:focus-visible{text-decoration:underline;text-underline-offset:.25em}
+
+/* Exhibition layout */
+.card.hide { display: none !important; }
+:root {
+  --font-ui: 'Inter', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', serif;
+}
+header.hero {
+  padding: 48px 0 58px;
+  background: var(--bg);
+}
+.hero > .wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 36%);
+  column-gap: clamp(36px, 7vw, 110px);
+  align-content: center;
+}
+.hero > .wrap > :not(.hero-art) { grid-column: 1; }
+.hero > .wrap::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  align-self: stretch;
+  min-height: 285px;
+  background: url('images/fr_whale_bus.jpg') center / cover no-repeat;
+  filter: saturate(.78);
+}
+.archivestamp { display: none; }
+.archive-return { margin: 0 0 46px; font-size: 13px; }
+.kicker { margin-bottom: 22px; font-size: 10px; letter-spacing: .16em; }
+h1 { font-size: clamp(42px, 5.5vw, 70px); line-height: 1.15; margin-bottom: 22px; }
+.sub { max-width: 640px; font-size: 16px; line-height: 1.85; margin-bottom: 20px; }
+.collection-details { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.collection-details summary, .intro summary { cursor: pointer; width: fit-content; color: var(--ink); }
+.collection-details .facts { margin-top: 18px; }
+.fact { background: transparent; border: 0; border-radius: 0; padding: 0 18px 0 0; box-shadow: none; }
+.fact b { font-size: 17px; }
+.nations { margin-top: 12px; }
+.layout { grid-template-columns: 205px minmax(0, 1fr); gap: 52px; }
+nav.toc { padding-top: 35px; }
+.tocnow { box-shadow: none; }
+.toctext i { display: none; }
+nav.toc a { padding-block: 7px; }
+main { padding-top: 35px; }
+.intro { border: 0; border-bottom: 1px solid var(--line); background: transparent; box-shadow: none; padding: 0 0 20px; margin: 0 0 20px; }
+.intro summary { font-family: var(--font-ui); font-size: 13px; }
+.intro[open] summary { margin-bottom: 16px; }
+.toolbar { position: relative; top: auto; box-shadow: none; background: transparent; padding: 0 0 10px; }
+.chips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; max-height: none; scrollbar-width: thin; }
+.fbtn { font-size: 12px; padding: 6px 11px; }
+.chipno, .chipsep { display: none; }
+.searchbar { margin: 6px 0 0; background: transparent; border: 1px solid var(--line); }
+.searchhint { display: none; }
+.statusbar { margin-bottom: 42px; }
+.chapter { margin-bottom: 94px; }
+.chapter-head { margin-bottom: 18px; }
+.chnum { font-size: 32px; }
+.chapter h2 { font-size: clamp(26px, 3vw, 36px); }
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 28px; }
+.card, .card.ai { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.card:hover { transform: none; box-shadow: none; }
+.imgbtn { background: var(--panel); }
+.imgbtn img { height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+figcaption { padding: 18px 0 0; }
+figcaption h3 { font-size: 19px; }
+figcaption p { font-size: 13px; }
+.flag { border: 0; background: transparent; padding: 0; }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .hero > .wrap { grid-template-columns: minmax(0, 1fr) minmax(200px, 36%); gap: 30px; }
+}
+@media (max-width: 640px) {
+  header.hero { padding: 25px 0 34px; }
+  .hero > .wrap { display: flex; flex-direction: column; gap: 0; }
+  .hero > .wrap::after { order: 5; min-height: 220px; width: 100%; margin-top: 26px; }
+  .archive-return { margin-bottom: 34px; }
+  .kicker { font-size: 9px; }
+  h1 { font-size: clamp(32px, 8.5vw, 46px); }
+  .sub { font-size: 14px; }
+  .layout { gap: 0; }
+  main { padding-top: 24px; }
+  .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+  .fbtn { width: auto; font-size: 12px; padding: 6px 11px; }
+  .statusbar { margin-bottom: 30px; }
+  .grid { grid-template-columns: 1fr; gap: 36px; }
+  .chapter { margin-bottom: 68px; }
+  .imgbtn img { height: auto; aspect-ratio: 4 / 3; }
+  figcaption { padding: 15px 0 0; }
+  #siteSearch { flex: 1 1 150px; }
+}
+
+
+@media (min-width: 641px) {
+ .hero > .wrap { display: block; padding-right: 42%; }
+ .hero > .wrap::after {
+  position: absolute;
+  top: 0; bottom: 0; right: 28px;
+  width: 32%; min-height: 0;
+ }
+}
+
 </style></head><body class="night"><header class="hero"><div class="wrap">
 <div class="archivestamp"><b>ARCHIVE</b><span>1804 — 1929</span><span>卷 宗 存 档</span></div>
 <a class="archive-return" href="../archives/"><span aria-hidden="true">←</span> 档案馆目录</a>
 <div class="kicker">A Visual Atlas of Lost Futures · 1804 — 1929</div>
 <h1>百年前，人们<em>画</em>出的未来</h1>
 <p class="sub">按生活领域浏览 1804–1929 年间各国对未来日常的想象：从飞行、城市、海洋，到家务、医疗、战争、通信与星空。每张图都标明它来自哪个国家、什么年代、藏于何处。</p>
-<div class="facts">
+<details class="collection-details"><summary>关于这组图像</summary><div class="facts">
 <div class="fact"><b>15</b>个国家／地区</div><div class="fact"><b>16</b>个生活领域</div>
 <div class="fact"><b>125</b>幅带图注的图像</div><div class="fact"><b>4</b>幅 AI 补绘（已标注）</div>
 <div class="fact"><b>1804–1929</b>年代跨度</div>
 </div>
 <div class="nations"><b>收录来源：</b>法国 · 德国 · 英国 · 意大利 · 俄国 · 美国 · 奥地利 · 波兰 · 澳大利亚 · 日本 · 中国 · 南亚 · 土耳其 · 墨西哥（另有少量未署国别馆藏）</div>
+</details>
 </div></header>
 <div class="wrap layout">
 <nav class="toc">
@@ -488,12 +591,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
  <div class="tocgroup"><b>卷 Ⅰ</b><i>行与居</i></div><a href="#ch01" data-nav="ch01" title="邮差、警察、消防员，人人都长出了翅膀"><span class="tocno">01</span><span class="toctext"><b>出门</b><i>邮差、警察、消防员，人人都长出了翅膀</i></span></a><a href="#ch02" data-nav="ch02" title="老城一寸不拆，只往头顶继续加盖"><span class="tocno">02</span><span class="toctext"><b>城市与建筑</b><i>老城一寸不拆，只往头顶继续加盖</i></span></a><a href="#ch03" data-nav="ch03" title="会自己走的路，和能开进水里的火车"><span class="tocno">03</span><span class="toctext"><b>地面交通</b><i>会自己走的路，和能开进水里的火车</i></span></a><a href="#ch04" data-nav="ch04" title="鲸鱼拉公交，海底打槌球"><span class="tocno">04</span><span class="toctext"><b>海洋</b><i>鲸鱼拉公交，海底打槌球</i></span></a><div class="tocgroup"><b>卷 Ⅱ</b><i>身与日</i></div><a href="#ch05" data-nav="ch05" title="一排机械臂替你梳头，动力却靠脚踩"><span class="tocno">05</span><span class="toctext"><b>家务、穿衣与照护</b><i>一排机械臂替你梳头，动力却靠脚踩</i></span></a><a href="#ch06" data-nav="ch06" title="镭做的壁炉，机器里孵出的小鸡"><span class="tocno">06</span><span class="toctext"><b>吃饭、种地与取暖</b><i>镭做的壁炉，机器里孵出的小鸡</i></span></a><a href="#ch07" data-nav="ch07" title="把书倒进漏斗，知识直接灌进脑袋"><span class="tocno">07</span><span class="toctext"><b>课堂与办公</b><i>把书倒进漏斗，知识直接灌进脑袋</i></span></a><a href="#ch08" data-nav="ch08" title="1878 年就有人画出了视频通话"><span class="tocno">08</span><span class="toctext"><b>通信与媒体</b><i>1878 年就有人画出了视频通话</i></span></a><a href="#ch09" data-nav="ch09" title="电话里看病，手术放给一屋子人看"><span class="tocno">09</span><span class="toctext"><b>看病与身体</b><i>电话里看病，手术放给一屋子人看</i></span></a><div class="tocgroup"><b>卷 Ⅲ</b><i>群与世</i></div><a href="#ch10" data-nav="ch10" title="机器人乐团、空中网球、飞艇上看棒球"><span class="tocno">10</span><span class="toctext"><b>娱乐、体育与休闲</b><i>机器人乐团、空中网球、飞艇上看棒球</i></span></a><a href="#ch11" data-nav="ch11" title="装甲车、空战，还有一场未来的空难"><span class="tocno">11</span><span class="toctext"><b>战争、秩序与风险</b><i>装甲车、空战，还有一场未来的空难</i></span></a><a href="#ch12" data-nav="ch12" title="萨尔茨堡、纽伦堡，小镇土路上空塞满飞艇"><span class="tocno">12</span><span class="toctext"><b>地方想象</b><i>萨尔茨堡、纽伦堡，小镇土路上空塞满飞艇</i></span></a><a href="#ch13" data-nav="ch13" title="别人画飞行邮差，他们在写国家会变成什么样"><span class="tocno">13</span><span class="toctext"><b>亚洲、奥斯曼与拉美</b><i>别人画飞行邮差，他们在写国家会变成什么样</i></span></a><div class="tocgroup"><b>卷 Ⅳ</b><i>时与外</i></div><a href="#ch14" data-nav="ch14" title="1804 年的气球飞船，1828 年的机械讽刺画"><span class="tocno">14</span><span class="toctext"><b>更早的十九世纪</b><i>1804 年的气球飞船，1828 年的机械讽刺画</i></span></a><a href="#ch15" data-nav="ch15" title="87 张预言里，几乎没有一张画了太空"><span class="tocno">15</span><span class="toctext"><b>星空</b><i>87 张预言里，几乎没有一张画了太空</i></span></a><a href="#ch16" data-nav="ch16" title="机器全变了，衣服、礼仪和阶层一点没变"><span class="tocno">16</span><span class="toctext"><b>他们没想到的</b><i>机器全变了，衣服、礼仪和阶层一点没变</i></span></a>
 </nav>
 <main>
-<div class="intro">
-<h2>怎么读这本图册</h2>
+<details class="intro">
+<summary>关于图册与资料来源</summary>
 <p>整页只按<b>生活领域</b>组织，用上方按钮或左侧目录跳转；<b>不再按国家筛选</b>。国家信息放在每张图的标签里，以及每个领域开头的「涉及哪些国家」一行——这样既能一眼看出某个主题里各国怎么想得不一样，也不会出现选了某个国家后一堆空章节。<span class="legend-note">页眉按钮上的 01–16 是卷宗号，与下方 16 个章节一一对应；把鼠标停在按钮上（手机长按）可看到该卷宗的完整名称与图数。图数与国家清单改放在每章开头和状态条里，按钮上不再重复标数字。</span></p>
 <p>最核心的一套是法国 <b>En L'An 2000（公元 2000 年）</b>：1899、1900、1901 与 1910 年由 Jean-Marc Côté 等画师分批绘制，原本是为 1900 年巴黎世博会做的香烟盒纸卡，后改成明信片，1986 年由阿西莫夫在《Futuredays》中重新公开。同一波风潮还有德国「21 世纪的德国」卡片、俄国 1914 年 Einem 糖果厂「23 世纪的莫斯科」明信片，以及各国「本城的未来」实寄明信片。</p>
 <p class="aiwarn"><b>关于 AI 补绘：</b>少数国家／主题只有文字记载、找不到可公开发布的历史图像（南亚《苏丹娜的梦》、土耳其《Resimli Ay》、墨西哥 Mujica 百层城、中国《绘图新中国》）。这些位置用<b>当时的画风</b>补绘示意图，逐张加了「AI 风格补绘 · 非历史原图」标签，并写明为何补绘、风格依据和文字史料出处——它们不是史料，也不与历史原图混同。</p>
-</div>
+</details>
 <div class="toolbar" id="toolbar">
  <div class="filterrow"><span class="lbl">主题</span><div class="chips" id="domainChips"></div><button type="button" class="nightbtn mini" id="nightBtn" title="切换到泛黄档案纸" aria-label="切换到泛黄档案纸">☀</button></div>
 </div>
