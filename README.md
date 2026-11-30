@@ -1,11 +1,11 @@
 # 个人档案馆
 
-从总目录可以按兴趣进入不同的馆。两个馆的网页、素材和资料来源都在本仓库维护。[打开档案馆目录](https://dolomitiaugust.github.io/bird-archive/archives/)
+从总目录可以按兴趣进入不同的馆。两个馆的网页、素材和资料来源都在本仓库维护。[打开档案馆目录](https://dolomitiaugust.github.io/personal-web-collection/archives/)
 
 | 馆藏 | 内容 | 入口 |
 | --- | --- | --- |
-| 鸟类档案馆 | 按照片、鸟名、学名和分类查阅鸟种 | [浏览鸟馆](https://dolomitiaugust.github.io/bird-archive/) |
-| 百年前，人们画出的未来 | 以 16 个生活领域整理 1804–1929 年间的未来想象图像 | [浏览图册](https://dolomitiaugust.github.io/bird-archive/futures/) · [资料说明](futures/README.md) |
+| 鸟类档案馆 | 按照片、鸟名、学名和分类查阅鸟种 | [浏览鸟馆](https://dolomitiaugust.github.io/personal-web-collection/) |
+| 百年前，人们画出的未来 | 以 16 个生活领域整理 1804–1929 年间的未来想象图像 | [浏览图册](https://dolomitiaugust.github.io/personal-web-collection/futures/) · [资料说明](futures/README.md) |
 
 ### 以后添加新馆
 
@@ -15,11 +15,11 @@
 
 ## 鸟类档案馆
 
-按真实摄影浏览鸟种，也可以按鸟名、学名或分类查阅全球名录。[打开档案馆](https://dolomitiaugust.github.io/bird-archive/)
+按真实摄影浏览鸟种，也可以按鸟名、学名或分类查阅全球名录。[打开档案馆](https://dolomitiaugust.github.io/personal-web-collection/)
 
-首次访问默认中文和暗色。页首的语言菜单按「中文、English」排列。切换会保留当前档案、筛选条件和页码，语言与明暗偏好分别保存。也可直接打开[英文版](https://dolomitiaugust.github.io/bird-archive/?lang=en)。
+首次访问默认中文和暗色。页首的语言菜单按「中文、English」排列。切换会保留当前档案、筛选条件和页码，语言与明暗偏好分别保存。也可直接打开[英文版](https://dolomitiaugust.github.io/personal-web-collection/?lang=en)。
 
-封面照片可直接打开对应档案。图库左侧是分类目录，右侧的照片签列鸟名与学名，窄屏上简化为鸟名。打开档案可查分类、英文分布原文、已有简介、照片出处和使用许可。在全球名录中，可用中文名、地区别名、英文名或学名检索，也可按目、科或照片收录情况筛选。没有可靠照片的物种同样保留独立档案。[查看照片待补的物种](https://dolomitiaugust.github.io/bird-archive/#checklist?media=missing)
+封面照片可直接打开对应档案。图库左侧是分类目录，右侧的照片签列鸟名与学名，窄屏上简化为鸟名。打开档案可查分类、英文分布原文、已有简介、照片出处和使用许可。在全球名录中，可用中文名、地区别名、英文名或学名检索，也可按目、科或照片收录情况筛选。没有可靠照片的物种同样保留独立档案。[查看照片待补的物种](https://dolomitiaugust.github.io/personal-web-collection/#checklist?media=missing)
 
 ## 本地运行
 
@@ -52,3 +52,5 @@ python scripts/check_archive.py --gaps data/gaps.csv --english-gaps data/gaps-en
 ```
 
 补充选集时，先在 `data/photos.json` 登记物种、原始照片页、摄影者和逐图许可，再运行 `python scripts/sync_photos.py`。更新全球图库时按摄影索引的说明合并来源快照，再缓存缩略图。已有图片经检查后复用。最后运行覆盖检查，提交索引和图片。GitHub Pages 从 `main` 分支根目录发布。[全球图库维护步骤](data/OBSERVATIONS.md) · [Commons 实拍复核记录](data/COMMONS-PHOTOS.md)
+
+原有 `/bird-archive/` 网页地址仍可访问，由个人主页定时同步本仓库内容。

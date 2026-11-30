@@ -2,7 +2,7 @@
 
 > 1804–1929 年间，15 个国家／地区的人怎样想象「以后的人怎么过日子」——一份带图注的档案式视觉图册。
 
-[进入未来构想图册](https://dolomitiaugust.github.io/bird-archive/futures/) · [档案馆目录](https://dolomitiaugust.github.io/bird-archive/archives/) · [合并时的图册源码](https://github.com/DolomitiAugust/bird-archive/tree/b923c41d3dc1769b0567daaa9133d890d5832a43/futures)
+[进入未来构想图册](https://dolomitiaugust.github.io/personal-web-collection/futures/) · [档案馆目录](https://dolomitiaugust.github.io/personal-web-collection/archives/) · [合并时的图册源码](https://github.com/DolomitiAugust/personal-web-collection/tree/b923c41d3dc1769b0567daaa9133d890d5832a43/futures)
 
 ![《鲸鱼巴士》，法国 En L'An 2000 系列，约 1900 年](images/fr_whale_bus.jpg)
 
