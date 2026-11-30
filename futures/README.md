@@ -2,8 +2,7 @@
 
 > 1804–1929 年间，15 个国家／地区的人怎样想象「以后的人怎么过日子」——一份带图注的档案式视觉图册。
 
-[进入未来构想图册](https://dolomitiaugust.github.io/bird-archive/futures/) · [档案馆目录](https://dolomitiaugust.github.io/bird-archive/archives/) · [迁移前版本](https://github.com/DolomitiAugust/lost-futures-atlas/tree/6ca65682bd2d7833504e65343ea182af4b952471)
-（备用入口：https://lost-futures-atlas.app.workbuddy.host/?sharecode=YVLMLREKNC）
+[进入未来构想图册](https://dolomitiaugust.github.io/bird-archive/futures/) · [档案馆目录](https://dolomitiaugust.github.io/bird-archive/archives/) · [合并时的图册源码](https://github.com/DolomitiAugust/bird-archive/tree/b923c41d3dc1769b0567daaa9133d890d5832a43/futures)
 
 ![《鲸鱼巴士》，法国 En L'An 2000 系列，约 1900 年](images/fr_whale_bus.jpg)
 
@@ -57,7 +56,7 @@
 
 ## 去重与参考仓库
 
-内容曾与另一个仓库 [`past-futures-archive`](https://github.com/DolomitiAugust/past-futures-archive) 交叉核对：用感知哈希比对 106 张参考图，其中 **64 张是同一批法国／德国卡片的重复**（文件名不同），未重复搬运；只补入真正独有的中国《点石斋画报》、俄国 1914 年明信片与美英早期杂志图。
+内容曾与另一个仓库 `past-futures-archive` 交叉核对：用感知哈希比对 106 张参考图，其中 **64 张是同一批法国／德国卡片的重复**（文件名不同），未重复搬运；只补入真正独有的中国《点石斋画报》、俄国 1914 年明信片与美英早期杂志图。
 
 两库"说的是同一个东西"的对照（镭取暖、空中网球、机器人乐团、鲸鱼巴士、自动人行道、制造天气、飞行机器、圣埃利亚车站等 15 组）已核对。本页还合并了同一事物的不同版本条目：**Minerva 气球飞船**（1804 彩色版 / 1864 线描版）、**Ariel 空中蒸汽马车**（两幅版画）各并作一条；并清除同一张图跨章节重复出现与空占位条目。
 
@@ -71,16 +70,16 @@
 
 ```
 index.html          图册主页面（单文件，含样式与脚本）
-images/             125 幅图像（页面实际引用到的部分）
+images/             127 个图像文件，图册展示其中 125 幅
 .nojekyll           让 GitHub Pages 跳过 Jekyll、直接静态托管
 README.md           本文件
 ```
 
-本地 `images/` 中另有若干未被页面引用的素材与 AI 原始 PNG，未纳入仓库。
+图册保留了 Minerva 气球飞船和 1843 年蒸汽马车的两个备用图像文件。
 
 ## 本地打开与更新
 
-在本仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/futures/`。图片使用相对路径 `images/...`，两种方式都能显示，无需构建、无依赖。
+在本仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/futures/`。图片使用相对路径 `images/...`，可直接预览，无需构建。
 
 ```bash
 git add -A

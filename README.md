@@ -1,6 +1,6 @@
 # 个人档案馆
 
-从总目录可以按兴趣进入不同的馆。各馆独立维护自己的页面、素材和资料来源。[打开档案馆目录](https://dolomitiaugust.github.io/bird-archive/archives/)
+从总目录可以按兴趣进入不同的馆。两个馆的网页、素材和资料来源都在本仓库维护。[打开档案馆目录](https://dolomitiaugust.github.io/bird-archive/archives/)
 
 | 馆藏 | 内容 | 入口 |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 在仓库根目录为新馆建一个独立目录，放入它的 `index.html` 和所需素材，再在 [目录清单](archives/catalog.json) 末尾添加一条记录。可以复制已有条目：`title` 是馆名，`href` 是入口，`description` 是一句简介，`cover`、`alt` 和 `caption` 分别是封面路径、图片描述和图注。路径相对于 `archives/`，例如名为 `maps` 的子目录，其入口写作 `../maps/`。登记后目录会自动显示新馆；各馆页首可用相对链接返回总目录。
 
-现有鸟馆继续使用仓库根路径，未来图册位于 `futures/`。从新的文件夹维护未来图册，原来的 [独立图册网址](https://dolomitiaugust.github.io/lost-futures-atlas/) 继续作为入口。用下方命令启动本地服务后，可从 `http://localhost:8000/archives/` 浏览两馆。
+鸟馆使用仓库根路径，未来图册使用 `futures/`。后续更新直接提交到本仓库对应的目录。用下方命令启动本地服务后，可从 `http://localhost:8000/archives/` 浏览两馆。
 
 ## 鸟类档案馆
 
