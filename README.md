@@ -6,12 +6,17 @@
 | --- | --- | --- |
 | 鸟类档案馆 | 按照片、鸟名、学名和分类查阅鸟种 | [浏览鸟馆](https://dolomitiaugust.github.io/personal-web-collection/) |
 | 百年前，人们画出的未来 | 以 16 个生活领域整理 1804–1929 年间的未来想象图像 | [浏览图册](https://dolomitiaugust.github.io/personal-web-collection/futures/) · [资料说明](futures/README.md) |
+| 游戏作品区 | 原创网页游戏源码归档：像素小鸡跑酷、实时多人联机博饼 | [查看游戏区](games/README.md) |
 
 ### 以后添加新馆
 
 在仓库根目录为新馆建一个独立目录，放入它的 `index.html` 和所需素材，再在 [目录清单](archives/catalog.json) 末尾添加一条记录。可以复制已有条目：`title` 是馆名，`href` 是入口，`description` 是一句简介，`cover`、`alt` 和 `caption` 分别是封面路径、图片描述和图注。路径相对于 `archives/`，例如名为 `maps` 的子目录，其入口写作 `../maps/`。登记后目录会自动显示新馆；各馆页首可用相对链接返回总目录。
 
-鸟馆使用仓库根路径，未来图册使用 `futures/`。后续更新直接提交到本仓库对应的目录。用下方命令启动本地服务后，可从 `http://localhost:8000/archives/` 浏览两馆。
+鸟馆使用仓库根路径，未来图册使用 `futures/`，游戏源码归入 `games/`。后续更新直接提交到本仓库对应的目录。用下方命令启动本地服务后，可从 `http://localhost:8000/archives/` 浏览总目录。
+
+### 游戏源码区
+
+`games/` 收录个人开发的网页游戏，每个游戏一个独立子目录，保留完整源码与运行说明。这里是**源码归档**，不是可直接运行的页面——需在对应目录 `npm install` 后本地运行，或自行构建部署。新增游戏与归类方式见 [games/README.md](games/README.md)。
 
 ## 鸟类档案馆
 

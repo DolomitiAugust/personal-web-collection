@@ -14,5 +14,21 @@
     "cover": "../futures/images/fr_whale_bus.jpg",
     "alt": "法国明信片上的一头鲸鱼牵着红色观光车厢，乘客站在甲板上",
     "caption": "《鲸鱼巴士》 · 法国，约 1900 年"
+  },
+  {
+    "title": "游戏作品区",
+    "href": "../games/",
+    "description": "收录原创网页游戏源码：像素小鸡跑酷与实时多人联机博饼，按作品独立归档。",
+    "cover": "../games/zhiyin-run/cover.png",
+    "alt": "深蓝底色上的像素小鸡图案，左侧写着 Zhiyin Run 像素小鸡无限跑酷",
+    "caption": "Zhiyin Run · 像素小鸡无限跑酷"
+  },
+  {
+    "title": "月满中秋 · 在线博饼",
+    "href": "../games/mid-autumn-bobing/",
+    "description": "六颗骰子决定奖级的实时多人联机博饼游戏，可局域网或公网同桌游玩。",
+    "cover": "../games/mid-autumn-bobing/cover.png",
+    "alt": "红底色上排列着六颗骰子，左上角写着月满中秋在线博饼",
+    "caption": "六骰听月落 · 一桌争状元"
   }
 ]
