@@ -1,0 +1,142 @@
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { copyFile, mkdir, readFile, readdir, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+import { renderCatalog } from './src/catalog-page.mjs';
+import { renderModelPage } from './src/model-page.mjs';
+
+const root = fileURLToPath(new URL('./', import.meta.url));
+const dormId = 'dorm-606';
+const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const legacyRoomAssets = new Set(['../../preview.webp', '../../dorm-room.glb']);
+const directoryIndex = '.generated-files.json';
+const oldViews = ['overview', 'aisle', 'plan', 'left', 'right', 'bed-end', 'glass', 'balcony',
+  'balcony-return', 'vanity', 'bath', 'entrance', 'drawing', 'details'];
+
+function localAsset(name) {
+  if (typeof name !== 'string' || /[\\:#?%\x00-\x1f]/.test(name) ||
+      name.split('/').some(part => !part || part === '.' || part === '..')) {
+    throw Error('素材路径应为场景内的相对路径：' + name);
+  }
+  return name;
+}
+
+function legacyRoutes() {
+  return '<script>(()=>{const views=' + JSON.stringify(oldViews) +
+    ';function openRoom(){if(!views.includes(location.hash.slice(1))&&!new URLSearchParams(location.search).has("export"))return;' +
+    'const room=new URL("./scenes/dorm-606/",location.href);room.search=location.search;room.hash=location.hash;location.replace(room.href)}' +
+    'openRoom();addEventListener("hashchange",openRoom)})();</script>';
+}
+
+async function optionalFile(file, defaultValue) {
+  try { return await readFile(file, 'utf8'); }
+  catch (error) { if (error.code === 'ENOENT') return defaultValue; throw error; }
+}
+
+async function readScenes(scenesDir) {
+  const scenes = [];
+  for (const dirent of await readdir(scenesDir, { withFileTypes: true })) {
+    if (!dirent.isDirectory()) continue;
+    const id = dirent.name;
+    const dir = path.join(scenesDir, id);
+    const text = await optionalFile(path.join(dir, 'scene.json'), null);
+    if (text === null) continue;
+    const scene = { ...JSON.parse(text), id };
+    scene.type ??= 'glb';
+    if (!slug.test(id) || !['glb', 'notebook'].includes(scene.type)) throw Error('场景标识或类型无效：' + id);
+    for (const key of ['title', 'summary', 'category', 'date', 'model', 'cover']) {
+      if (typeof scene[key] !== 'string' || !scene[key].trim()) throw Error(id + ' 缺少 ' + key);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(scene.date) || !Number.isFinite(Date.parse(scene.date)) ||
+        new Date(scene.date).toISOString().slice(0,10) !== scene.date) throw Error(id + ' 的日期无效');
+    if (!/\.glb$/i.test(scene.model) || !/\.(?:png|webp|jpe?g|avif)$/i.test(scene.cover)) {
+      throw Error(id + ' 需要 GLB 模型和封面图');
+    }
+    if (scene.assets !== undefined && !Array.isArray(scene.assets)) throw Error(id + ' 的 assets 应为列表');
+    const inputs = [];
+    const dirPath = await realpath(dir);
+    for (const name of new Set([scene.model, scene.cover, ...(scene.assets || [])])) {
+      if (id === dormId && scene.type === 'notebook' && legacyRoomAssets.has(name)) continue;
+      localAsset(name);
+      if (['index.html', 'style.css', 'viewer.js'].includes(name)) throw Error(id + ' 素材与页面重名：' + name);
+      const source = await realpath(path.join(dir, name));
+      const relative = path.relative(dirPath, source);
+      if (relative.startsWith('..' + path.sep) || path.isAbsolute(relative) || !(await stat(source)).isFile()) {
+        throw Error(id + ' 素材不在本场景中：' + name);
+      }
+      inputs.push([name, source]);
+    }
+    scenes.push({ scene, dir, inputs });
+  }
+  return scenes.sort((a,b)=>b.scene.date.localeCompare(a.scene.date) || a.scene.id.localeCompare(b.scene.id));
+}
+
+async function bundle(entry, outfile) {
+  await build({ entryPoints:[entry], outfile, bundle:true, minify:true, legalComments:'eof',
+    target:'es2020', format:'esm' });
+}
+
+// Remove only previously generated files that are no longer in the catalog.
+async function removeRetiredFiles(outDir, previous, generated) {
+  for (const item of previous) {
+    if (generated.has(item)) continue;
+    const parts = localAsset(item).split('/');
+    if (parts[0] !== 'scenes' || parts.length < 3 || !slug.test(parts[1])) continue;
+    const file = path.join(outDir, item);
+    await rm(file, { force: true });
+    for (let dir = path.dirname(file); dir !== path.join(outDir, 'scenes'); dir = path.dirname(dir)) {
+      try { await rmdir(dir); }
+      catch (error) {
+        if (error.code === 'ENOENT') continue;
+        if (['ENOTEMPTY','EEXIST'].includes(error.code)) break;
+        throw error;
+      }
+    }
+  }
+}
+
+export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outDir = path.join(root, 'docs') } = {}) {
+  outDir = path.resolve(outDir);
+  const entries = await readScenes(scenesDir);
+  const list = entries.map(entry=>entry.scene);
+  const generated = new Set();
+  await mkdir(outDir, {recursive:true});
+  const manifest = path.join(outDir, 'scenes', directoryIndex);
+  const previous = JSON.parse(await optionalFile(manifest, '[]'));
+  for (const {scene, dir, inputs} of entries) {
+    const relative = 'scenes/' + scene.id + '/';
+    const dest = path.join(outDir, relative);
+    await mkdir(dest, {recursive:true});
+    for (const [name, source] of inputs) {
+      const target = path.join(dest, name);
+      await mkdir(path.dirname(target), {recursive:true});
+      await copyFile(source, target);
+      generated.add(relative + name);
+    }
+    if (scene.type === 'notebook') {
+      await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
+      await copyFile(path.join(dir,'src/index.html'), path.join(dest,'index.html'));
+      await copyFile(path.join(dir,'src/style.css'), path.join(dest,'style.css'));
+      generated.add(relative + 'viewer.js');
+      generated.add(relative + 'style.css');
+    } else {
+      await writeFile(path.join(dest,'index.html'), renderModelPage(scene));
+    }
+    generated.add(relative + 'index.html');
+  }
+  // Ordinary catalog and notebook pages do not load the shared GLB viewer.
+  await bundle(path.join(root,'src/model-viewer.js'), path.join(outDir,'model-viewer.js'));
+  await copyFile(path.join(root,'src/model.css'), path.join(outDir,'model.css'));
+  const home = renderCatalog(list).replace('<!-- legacy-routes -->',
+    list.some(scene=>scene.id === dormId) ? legacyRoutes() : '');
+  await writeFile(path.join(outDir, 'index.html'), home);
+  await copyFile(path.join(root,'node_modules/three/LICENSE'), path.join(outDir,'three-LICENSE.txt'));
+  await writeFile(path.join(outDir,'.nojekyll'), '');
+  await removeRetiredFiles(outDir, previous, generated);
+  await mkdir(path.dirname(manifest), {recursive:true});
+  await writeFile(manifest, JSON.stringify([...generated].sort(), null, 2) + '\n');
+}
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  await buildArchive();
+}

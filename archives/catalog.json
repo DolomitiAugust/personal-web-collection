@@ -30,5 +30,13 @@
     "cover": "../games/mid-autumn-bobing/cover.png",
     "alt": "红底色上排列着六颗骰子，左上角写着月满中秋在线博饼",
     "caption": "六骰听月落 · 一桌争状元"
+  },
+  {
+    "title": "空间档案馆",
+    "href": "../spaces/",
+    "description": "按现场照片重建的三维空间笔记。从 606 寝室出发，旋转观察、自由走动、查看局部近景并下载模型。",
+    "cover": "../spaces/preview.webp",
+    "alt": "606 寝室的三维剖视图，床间过道连接两侧书桌和阳台",
+    "caption": "606 寝室 · 依据 23 张现场照片重建"
   }
 ]

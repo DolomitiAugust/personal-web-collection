@@ -1,0 +1,151 @@
+{
+  "source_repo": "https://github.com/DolomitiAugust/dorm-room-3d",
+  "migrated_at": "2026-12-09",
+  "files": {
+  ".github/workflows/pages.yml": [
+    "spaces/source/.github/workflows/pages.yml"
+  ],
+  ".gitignore": [
+    "spaces/source/.gitignore"
+  ],
+  "README.md": [
+    "spaces/source/README.md"
+  ],
+  "build.mjs": [
+    "spaces/source/build.mjs"
+  ],
+  "docs/.nojekyll": [
+    "spaces/.nojekyll"
+  ],
+  "docs/dorm-room.glb": [
+    "spaces/dorm-room.glb"
+  ],
+  "docs/index.html": [
+    "spaces/index.html"
+  ],
+  "docs/model-viewer.js": [
+    "spaces/model-viewer.js"
+  ],
+  "docs/model.css": [
+    "spaces/model.css"
+  ],
+  "docs/preview.webp": [
+    "spaces/preview.webp"
+  ],
+  "docs/scenes/.generated-files.json": [
+    "spaces/scenes/.generated-files.json"
+  ],
+  "docs/scenes/dorm-606/index.html": [
+    "spaces/scenes/dorm-606/index.html"
+  ],
+  "docs/scenes/dorm-606/style.css": [
+    "spaces/scenes/dorm-606/style.css"
+  ],
+  "docs/scenes/dorm-606/viewer.js": [
+    "spaces/scenes/dorm-606/viewer.js"
+  ],
+  "docs/study-balcony-return.webp": [
+    "spaces/study-balcony-return.webp"
+  ],
+  "docs/study-balcony.webp": [
+    "spaces/study-balcony.webp"
+  ],
+  "docs/study-bed-end.webp": [
+    "spaces/study-bed-end.webp"
+  ],
+  "docs/study-entrance.webp": [
+    "spaces/study-entrance.webp"
+  ],
+  "docs/study-left.webp": [
+    "spaces/study-left.webp"
+  ],
+  "docs/study-right.webp": [
+    "spaces/study-right.webp"
+  ],
+  "docs/three-LICENSE.txt": [
+    "spaces/three-LICENSE.txt"
+  ],
+  "package-lock.json": [
+    "spaces/source/package-lock.json"
+  ],
+  "package.json": [
+    "spaces/source/package.json"
+  ],
+  "scenes/dorm-606/README.md": [
+    "spaces/scenes/dorm-606/README.md",
+    "spaces/source/scenes/dorm-606/README.md"
+  ],
+  "scenes/dorm-606/scene.json": [
+    "spaces/source/scenes/dorm-606/scene.json"
+  ],
+  "scenes/dorm-606/src/balcony-laundry.js": [
+    "spaces/source/scenes/dorm-606/src/balcony-laundry.js"
+  ],
+  "scenes/dorm-606/src/balcony.js": [
+    "spaces/source/scenes/dorm-606/src/balcony.js"
+  ],
+  "scenes/dorm-606/src/bath-door.js": [
+    "spaces/source/scenes/dorm-606/src/bath-door.js"
+  ],
+  "scenes/dorm-606/src/bathroom.js": [
+    "spaces/source/scenes/dorm-606/src/bathroom.js"
+  ],
+  "scenes/dorm-606/src/bed-end-detail.js": [
+    "spaces/source/scenes/dorm-606/src/bed-end-detail.js"
+  ],
+  "scenes/dorm-606/src/beds.js": [
+    "spaces/source/scenes/dorm-606/src/beds.js"
+  ],
+  "scenes/dorm-606/src/entrance.js": [
+    "spaces/source/scenes/dorm-606/src/entrance.js"
+  ],
+  "scenes/dorm-606/src/furniture-finishes.js": [
+    "spaces/source/scenes/dorm-606/src/furniture-finishes.js"
+  ],
+  "scenes/dorm-606/src/furniture.js": [
+    "spaces/source/scenes/dorm-606/src/furniture.js"
+  ],
+  "scenes/dorm-606/src/index.html": [
+    "spaces/source/scenes/dorm-606/src/index.html"
+  ],
+  "scenes/dorm-606/src/left-desk-detail.js": [
+    "spaces/source/scenes/dorm-606/src/left-desk-detail.js"
+  ],
+  "scenes/dorm-606/src/notebook-plan.js": [
+    "spaces/source/scenes/dorm-606/src/notebook-plan.js"
+  ],
+  "scenes/dorm-606/src/right-desk-detail.js": [
+    "spaces/source/scenes/dorm-606/src/right-desk-detail.js"
+  ],
+  "scenes/dorm-606/src/room.js": [
+    "spaces/source/scenes/dorm-606/src/room.js"
+  ],
+  "scenes/dorm-606/src/style.css": [
+    "spaces/source/scenes/dorm-606/src/style.css"
+  ],
+  "scenes/dorm-606/src/viewer.js": [
+    "spaces/source/scenes/dorm-606/src/viewer.js"
+  ],
+  "scenes/dorm-606/src/walk.js": [
+    "spaces/source/scenes/dorm-606/src/walk.js"
+  ],
+  "scripts/check-catalog.mjs": [
+    "spaces/source/scripts/check-catalog.mjs"
+  ],
+  "scripts/render-release.mjs": [
+    "spaces/source/scripts/render-release.mjs"
+  ],
+  "src/catalog-page.mjs": [
+    "spaces/source/src/catalog-page.mjs"
+  ],
+  "src/model-page.mjs": [
+    "spaces/source/src/model-page.mjs"
+  ],
+  "src/model-viewer.js": [
+    "spaces/source/src/model-viewer.js"
+  ],
+  "src/model.css": [
+    "spaces/source/src/model.css"
+  ]
+}
+}

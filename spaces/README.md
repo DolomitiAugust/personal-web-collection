@@ -1,0 +1,59 @@
+# 空间档案馆
+
+按现场照片重建的个人三维空间笔记。第一个空间是 **606 寝室**：从走廊入口、两侧书桌、床尾到阳台洗手台，依据 23 张现场照片整理，尺寸按照片比例估算。[打开空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/)
+
+## 收录空间
+
+| 空间 | 类别 | 记录日期 | 入口 |
+| --- | --- | --- | --- |
+| 606 寝室 | 居住空间 | 2026-11-28 | [交互模型](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/) · [建模笔记](scenes/dorm-606/README.md) |
+
+寝室的旧视角链接会进入同一视角，原 `dorm-room.glb` 下载地址继续可用（新址见下）。
+
+## 目录结构
+
+本馆分两层，网页成品与构建源码分开存放：
+
+```text
+spaces/
+  index.html                  空间目录页
+  preview.webp                馆封面
+  dorm-room.glb               606 寝室模型（可下载）
+  study-*.webp                局部近景配图
+  model-viewer.js / model.css 通用模型查看器
+  scenes/dorm-606/            606 寝室公开页面与建模笔记
+  source/                     完整构建源码（可独立运行）
+    README.md                 原项目说明
+    build.mjs                 构建脚本
+    src/                      目录页与模型页生成器
+    scenes/dorm-606/          场景清单、笔记与页面源码
+    scripts/                  构建校验与发布渲染脚本
+    .github/workflows/        原项目的构建发布工作流
+```
+
+`spaces/` 根目录是 GitHub Pages 直接发布的内容，浏览目录只加载封面，打开详情才加载模型。`source/` 是源码归档，不影响线上浏览；需要改空间内容时在源码里改，再重新构建。
+
+## 更新空间
+
+在 `source/` 目录内操作：
+
+```sh
+cd spaces/source
+npm ci
+npm run build
+```
+
+构建脚本从 `scenes/` 读取每个空间的 `scene.json`，生成页面到 `source/docs/`，再同步到 `spaces/` 根目录。新增空间时，在 `source/scenes/` 下按小写英文标识建子目录，放入 `scene.json`、模型与封面。`scene.json` 的字段和约束见 [源项目说明](source/README.md)。
+
+本地预览整个档案馆，在仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/spaces/`。
+
+## 来源与迁移
+
+本馆由原独立仓库 `DolomitiAugust/dorm-room-3d` 整体迁入，迁入日期 2026-12-09。48 个原始文件按上述结构重新归档，逐文件映射记录见 `_migration_manifest.json`。原仓库在迁移验证通过后删除，页面与源码中的旧链接已统一改写到本馆：
+
+- 空间目录：`https://dolomitiaugust.github.io/personal-web-collection/spaces/`
+- 606 寝室：`https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/`
+- 模型下载：`https://dolomitiaugust.github.io/personal-web-collection/spaces/dorm-room.glb`
+- 源码归档：`https://github.com/DolomitiAugust/personal-web-collection/tree/main/spaces/source`
+
+`source/.github/workflows/pages.yml` 是原仓库独立发布时的工作流，仅作归档保留，在本仓库不会单独触发 Pages 部署；本仓库的 Pages 仍从 `main` 根目录统一发布。
