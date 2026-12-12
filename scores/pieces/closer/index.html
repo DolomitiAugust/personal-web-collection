@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Closer · 钢琴跟谱 · 乐谱档案馆</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#191d22;--muted:#626974;--rule:#e3e6e9;--wash:#f4f6f8;--left:#1d67bd;--right:#bd5020;--center:#485664;--key-left:#3576be;--key-right:#cc6132;--accent:#252d38;color-scheme:light;font:16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:white;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,p{margin:0}
+body{padding:0 max(20px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{width:min(1140px,100%);margin:0 auto;padding-top:clamp(16px,4.2vh,50px)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--ink)}
+button,select{cursor:pointer;touch-action:manipulation}
+button{border:0;background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:38px;height:40px;border-radius:6px}
+button:disabled{opacity:.33;cursor:default}
+button:not(:disabled):active{background:#e6ebf0}
+@media(hover:hover){button:not(:disabled):hover{background:var(--wash)}}
+:focus-visible{outline:2px solid var(--left);outline-offset:3px}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.barNav,.brand,.legend,.hand,.transport,.buttons,.options,.progress,.dialogRow,.loopFields,.loopFields label{display:flex;align-items:center}
+header{border-bottom:1px solid var(--rule);justify-content:space-between;padding-bottom:16px;gap:12px}
+.brand{gap:16px;align-items:baseline}
+h1{font:500 clamp(30px,3.1vw,40px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.artist,.timing,.subtle{font-size:13px;color:var(--muted)}
+.barNav{font-size:14px;gap:3px;white-space:nowrap}
+.barNav button{min-width:34px}
+.barNav svg{width:16px;height:16px}
+#lineBar{font-weight:600;padding:0 7px;min-width:98px}
+#lineBar span{color:var(--muted);font-weight:400}
+#help{margin-left:8px;color:var(--muted)}
+#help svg{width:19px;height:19px}
+#scoreBox{margin:clamp(14px,2.7vh,30px) 0 12px;position:relative;user-select:none;-webkit-user-select:none}
+#sheet{width:100%;height:auto;display:block;overflow:visible;touch-action:manipulation;cursor:pointer}
+#staff{fill:currentColor;color:#15191d;cursor:pointer}
+#staff path,#staff ellipse,#staff polygon,#staff polyline,#staff rect{stroke:currentColor}
+#staff .R{color:var(--right);fill:currentColor}
+#staff .L{color:var(--left);fill:currentColor}
+#staff .R .notehead,#staff .L .notehead{filter:none}
+#staff .notehead{cursor:pointer}
+@media(hover:hover){#staff [id^="e"]:not(.R):not(.L):hover .notehead{opacity:.64}}
+#highlight{fill:#f2f5f8}
+#head{stroke:#526a85;opacity:.68;stroke-width:2;vector-effect:non-scaling-stroke}
+#bars{font:500 250px system-ui,sans-serif;fill:#656c75;cursor:pointer}
+#bars .active{font-weight:700;fill:var(--ink)}
+#bars .looped{fill:var(--left)}
+#extra{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+.legend{justify-content:space-between;min-height:33px;gap:15px;font-size:14px;margin:0 0 9px}
+.hand{gap:10px;min-width:0}
+.hand b{font-weight:550;flex-shrink:0;display:inline-flex;align-items:center;gap:7px}
+.hand span{font-size:15px;line-height:1.5;word-spacing:.22em;font-weight:550}
+.lh{color:var(--left)}.rh{color:var(--right)}
+#keys{position:relative;width:100%;height:clamp(90px,10.6vw,126px);background:#fff;border:1px solid #adb3ba;overflow:hidden;user-select:none;touch-action:pan-y;-webkit-user-select:none}
+.key{display:flex;position:absolute;top:0;align-items:flex-end;justify-content:center;padding-bottom:7px;cursor:pointer;font:11px Arial,sans-serif;color:#646b73}
+.white{height:100%;border-right:1px solid #c1c6cc}
+.white:last-child{border-right:0}
+.black{height:60%;background:#222528;z-index:1;border-radius:0 0 1px 1px}
+.key>span{pointer-events:none;white-space:nowrap}
+.key.L,.key.R,.key.LR,.key.pressed{color:white}
+.key.L{background:var(--key-left)}.key.R{background:var(--key-right)}
+.key.LR{background:var(--key-left)}
+.key.LR:after{content:"";position:absolute;inset:0 0 0 50%;background:var(--key-right);z-index:-1}
+.key.LR{isolation:isolate}
+.key.pressed{background:#768391}
+.key.pressed:after{display:none}
+@media(max-width:490px){#keys.compact .key>span{font:9px/1 Arial,sans-serif;transform:scaleX(.76)}#keys.compact .white:last-child>span{transform:translateX(-2px) scaleX(.76)}#keys.compact .white:first-child>span{transform:translateX(1px) scaleX(.76)}}
+@media(max-width:363px){#keys.compact .key>span{font-size:8px}}
+.progress{gap:15px;margin:clamp(18px,3.1vh,34px) 0 9px}
+.timing{font-size:13px;min-width:33px}
+#seek{width:100%;min-width:50px;margin:0;background:transparent;height:26px;cursor:pointer;appearance:none;-webkit-appearance:none}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#2b3541 var(--pct,0%),#e4e7eb var(--pct,0%))}
+#seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#263140;margin-top:-5px}
+#seek::-moz-range-track{height:4px;background:#e4e7eb}#seek::-moz-range-progress{height:4px;background:#263140}
+#seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#263140;border:0}
+.transport{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:14px}
+.buttons{gap:11px;justify-content:center}
+#play{width:52px;height:52px;border-radius:50%;background:var(--ink);color:white}
+#play:hover{background:#36404c}
+#play svg{width:24px;height:24px;stroke:none;fill:currentColor}
+#play .pause,#play.playing .start{display:none}
+#play.playing .pause{display:block}
+.options{gap:10px;justify-content:flex-end}
+select{height:38px;font-size:14px;padding:0 6px;background:white;border:0;border-radius:5px}
+#loop{font-size:14px;padding:0 10px;white-space:nowrap}
+#loop[aria-pressed=true]{background:#e8f2ff;color:#185a9f}
+#tempo{display:flex;gap:7px;align-items:center;white-space:nowrap;font-size:14px;color:var(--muted)}
+#tempo svg{width:14px;height:18px;fill:currentColor}
+#notice{text-align:center;font-size:13px;color:#9b3f20;margin-top:15px}
+[hidden]{display:none!important}
+dialog{background:white;color:inherit;width:min(382px,calc(100% - 32px));border:1px solid var(--rule);border-radius:12px;padding:18px 22px 22px;box-shadow:0 16px 60px #16203220;font-size:14px}
+dialog::backdrop{background:#0b121e4d}
+.dialogRow{justify-content:space-between;gap:8px}
+dialog h2{font-size:18px;margin:0;font-weight:600}
+dialog p{margin:12px 0;line-height:1.8}
+dialog a{color:inherit}
+dialog button{padding:0 14px}
+.close{padding:0;width:34px;min-width:34px;font-size:22px;color:var(--muted)}
+.loopFields{gap:14px;margin:20px 0}
+.loopFields label{gap:5px;flex:1;flex-direction:column;align-items:stretch}
+dialog input{display:block;width:100%;font-size:16px;border:1px solid #bfc7cd;border-radius:6px;padding:8px}
+button.primary,button.primary:hover{background:var(--ink);color:white}
+#jumpTo{margin:15px 0}
+#goto .primary{width:100%}
+#about .subtle{border-top:1px solid var(--rule);padding-top:12px;font-size:12px;margin:18px 0 0}
+#about strong{font-weight:600;color:var(--ink)}
+@media(max-width:900px){main{padding-top:20px;max-width:790px}.brand{gap:9px}#keys{height:105px}.buttons{gap:7px}.hand span{font-size:14px}}
+@media(max-width:620px){
+  body{padding-inline:14px}main{padding-top:16px;max-width:500px}
+  header{gap:4px;padding-bottom:12px}.brand{display:block}.artist{font-size:11px;margin-top:4px}
+  .barNav{gap:0;font-size:13px}.barNav button{min-width:29px;height:40px}#lineBar{gap:4px;padding:0 2px;min-width:80px}#help{margin-left:1px}
+  #scoreBox{margin:20px 0 12px}.legend{font-size:13px;gap:7px;align-items:flex-start;min-height:46px;margin:0 0 5px}
+  .hand{display:block;line-height:1.45}.hand b{font-size:12px;gap:5px}.hand span{display:block;font-size:14px;word-spacing:0} .rh{text-align:right}
+  #keys{height:clamp(78px,24vw,108px)}.key{font-size:9px;padding-bottom:6px}
+  .progress{gap:8px;margin:20px 0 10px}.timing{font-size:12px;min-width:28px}
+  .transport{display:flex;justify-content:space-between;gap:0;flex-wrap:wrap}#tempo{display:none}
+  .buttons{gap:1px}.buttons button{min-width:32px}#play{width:46px;height:46px}.options{gap:2px}
+  #loop{padding:0 5px;font-size:13px;gap:4px}#loop svg{width:17px}select{font-size:14px;padding:0 1px}
+  #extra{font-size:11px}
+}
+@media(max-width:365px){.artist{display:none}h1{font-size:26px}#loop svg{display:none}.buttons button{min-width:30px}#play{width:40px;height:40px}.hand span{font-size:12px}}
+@media(min-width:621px) and (min-height:561px) and (max-height:800px){
+  main{padding-top:2.4vh;width:min(1140px,100%,164vh)}
+  header{padding-bottom:1.4vh}
+  #scoreBox{margin:1.6vh 0 1vh}
+  #sheet{max-height:43vh}
+  .legend{margin-bottom:4px;min-height:30px}
+  #keys{height:min(18vh,11vw,126px)}
+  .progress{margin:1.8vh 0 .6vh}
+  body{padding-bottom:10px}
+}
+@media(max-width:620px) and (min-height:561px) and (max-height:750px){
+  main{width:min(100%,58vh);padding-top:12px}
+  #scoreBox{margin:12px 0 8px}
+  #keys{height:min(24vw,15vh)}
+  .progress{margin:14px 0 6px}
+  body{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(min-width:621px) and (min-height:561px) and (max-height:600px){
+  main{padding-top:8px}header{padding-bottom:4px}
+  .progress{margin:4px 0}
+}
+@media(orientation:landscape) and (max-height:560px){
+  main{padding-top:5px;width:min(100%,170vh)}
+  header{padding-bottom:3px}.brand{display:flex}h1{font-size:22px}.artist{font-size:12px}
+  .barNav button{height:32px}#scoreBox{margin:4px auto;width:100%}
+  #sheet{height:min(41vh,calc(78vh - 150px));width:100%}
+  .legend{margin:0;min-height:25px;font-size:12px;align-items:center}.hand{display:flex;gap:5px}.hand span{font-size:12px}
+  #keys{height:clamp(62px,21vh,100px)}.progress{margin:4px 0 0}
+  .buttons button,#loop,select{height:34px}#play{height:38px;width:38px}
+  body{padding-bottom:3px}
+  .hand{min-width:max-content}.legend{margin:0;min-height:24px}
+  #extra{display:none}
+}
+@media(orientation:landscape) and (max-height:355px){main{padding-top:2px}header{padding-bottom:1px}.progress{margin:0}.legend{min-height:20px}#scoreBox{margin:2px auto}}
+h1 a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit}
+h1 a svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none}
+@media(max-width:380px){h1 a{gap:1px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><h1><a href="../../" title="返回乐谱档案馆" aria-label="Closer，返回乐谱档案馆"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>Closer</a></h1><p class="artist">The Chainsmokers · Halsey</p></div>
+    <div class="barNav">
+      <button id="prev" aria-label="上一小节" title="上一小节"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="lineBar" aria-label="跳至指定小节" title="跳至指定小节"><b id="measure">1</b><span>/ 87 小节</span></button>
+      <button id="next" aria-label="下一小节" title="下一小节"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="help" aria-label="练习说明" title="练习说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.3 1.1-1.9 1.5-1.9 3M12 17h.01"/></svg></button>
+    </div>
+  </header>
+  <section aria-label="双手五线谱" id="scoreBox">
+    <svg id="sheet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="钢琴谱">
+      <defs><g id="E062"><path transform="scale(1,-1)" d="M252 262c173 0 279 -116 279 -290c0 -304 -260 -482 -506 -602c-6 -3 -12 -5 -17 -5c-9 0 -13 6 -13 12c0 8 6 13 15 18c233 133 371 289 371 568c0 157 -46 261 -152 261c-102 0 -162 -73 -162 -113c0 -10 3 -18 16 -18s23 7 50 7c49 0 96 -40 96 -104 c0 -62 -43 -106 -106 -106c-81 0 -123 69 -123 149c0 96 78 223 252 223zM629 180c31 0 55 -24 55 -55s-24 -55 -55 -55s-55 24 -55 55s24 55 55 55zM630 -71c31 0 54 -23 54 -54s-23 -54 -54 -54s-54 23 -54 54s23 54 54 54z"/></g><g id="E260"><path transform="scale(1,-1)" d="M12 -170c-8 10 -12 581 -12 581c1 18 17 28 31 28c10 0 19 -6 19 -17c0 -20 -6 -260 -7 -282c0 -7 4 -14 11 -17c2 -1 3 -1 5 -1c5 0 16 9 22 14c14 9 38 17 55 17c46 -3 90 -39 90 -96c0 -46 -31 -107 -120 -169c-25 -17 -49 -44 -79 -61c0 0 -3 -2 -6 -2s-6 1 -9 5z M47 -81c0 -5 2 -15 11 -15c3 0 6 1 10 3c43 27 89 81 89 135c0 25 -12 58 -41 58c-23 0 -63 -29 -70 -49c-1 -4 -2 -16 -2 -32c0 -40 3 -100 3 -100z"/></g><g id="E084"><path transform="scale(1,-1)" d="M362 -74h73c11 0 15 -7 15 -19s-5 -19 -15 -19h-73v-59c0 -32 21 -38 31 -38s22 -6 22 -20s-10 -21 -20 -21h-213c-15 0 -19 11 -19 21s7 19 23 19c18 0 40 8 40 35v63h-186c-12 0 -20 7 -20 17c0 3 1 7 3 12l1 1v1l6 8c30 42 128 181 128 305c0 16 14 19 23 19 c8 0 53 -2 71 -2s59 2 68 2c8 0 15 -6 15 -15l-1 -3c-3 -12 -163 -239 -243 -307h135v84c0 12 5 18 9 23l95 115c6 7 11 9 20 9c11 0 12 -9 12 -17v-214z"/></g><g id="E4E3"><path transform="scale(1,-1)" d="M282 -109c0 -14 -12 -26 -26 -26h-230c-15 0 -26 12 -26 26v92c0 15 11 26 26 26h230c14 0 26 -11 26 -26v-92z"/></g><g id="E0A3"><path transform="scale(1,-1)" d="M97 -125c-55 0 -97 30 -97 83c0 52 47 167 196 167c58 0 99 -32 99 -83c0 -33 -33 -167 -198 -167zM75 -87c48 0 189 88 189 131c0 7 -3 13 -6 19c-7 12 -18 21 -37 21c-47 0 -192 -79 -192 -128c0 -7 3 -14 6 -20c7 -12 19 -23 40 -23z"/></g><g id="E4E6"><path transform="scale(1,-1)" d="M134 107v-10c33 0 83 60 90 66c6 4 9 4 11 4c2 -1 12 -6 12 -16c-1 -5 -6 -21 -10 -39c0 0 -98 -351 -101 -353c-10 -8 -24 -10 -35 -10c-6 0 -29 1 -29 13c18 66 90 265 93 280c1 4 1 8 1 11c0 5 -1 9 -5 9c-1 0 -3 0 -5 -1c-13 -7 -22 -11 -36 -15 c-11 -4 -25 -7 -39 -7c-19 0 -38 6 -54 17c-15 12 -27 30 -27 51c0 37 30 67 67 67s67 -30 67 -67z"/></g><g id="E0A4"><path transform="scale(1,-1)" d="M97 -125c-54 0 -97 31 -97 83c0 86 88 167 198 167c57 0 97 -32 97 -83c0 -85 -109 -167 -198 -167z"/></g><g id="E241"><path transform="scale(1,-1)" d="M240 760c-10 29 7 48 22 48c7 0 13 -4 16 -15c8 -32 28 -103 28 -181c0 -125 -61 -244 -124 -343c-51 -79 -125 -166 -142 -261c-2 -16 -15 -22 -24 -22c-8 0 -16 5 -16 15v235c134 45 184 126 221 210c15 34 40 118 40 177c0 45 -7 95 -21 137z"/></g><g id="E4E5"><path transform="scale(1,-1)" d="M78 -38l-49 60s-10 10 -10 24c0 8 4 19 14 29c45 47 60 90 60 127c0 72 -57 123 -61 134c-3 6 -4 11 -4 16c0 14 10 21 20 21c6 0 13 -3 18 -8c17 -17 165 -193 165 -193s4 -9 4 -19c0 -5 -1 -10 -4 -15c-26 -41 -62 -89 -66 -147v-3l-1 -7v-3c0 -56 31 -93 69 -139 c11 -12 37 -45 37 -57c0 -3 -2 -4 -5 -4c-2 0 -4 0 -8 1l-1 1c-17 6 -50 17 -79 17c-42 0 -63 -32 -63 -73c0 -9 1 -18 4 -26c2 -9 13 -36 26 -36c8 -7 16 -15 16 -24c0 -2 -1 -4 -2 -7c-1 -4 -8 -6 -15 -6c-8 0 -18 3 -26 9c-73 56 -116 105 -116 155c0 49 34 96 86 96 l8 -3h4c4 -1 12 -3 16 -3c5 0 9 1 11 5c1 1 1 3 1 4c0 2 -4 10 -6 14c-13 21 -27 40 -43 60z"/></g><g id="E240"><path transform="scale(1,-1)" d="M238 -790c-5 -17 -22 -23 -28 -19s-16 13 -16 29c0 4 1 9 3 15c17 45 24 92 24 137c0 59 -9 116 -24 150c-36 85 -131 221 -197 233v239c0 12 8 15 19 15c10 0 18 -6 21 -22c16 -96 58 -182 109 -261c63 -100 115 -218 115 -343c0 -78 -26 -173 -26 -173z"/></g><g id="E4E4"><path transform="scale(1,-1)" d="M282 24c0 -14 -12 -26 -26 -26h-230c-15 0 -26 12 -26 26v92c0 15 11 26 26 26h230c14 0 26 -11 26 -26v-92z"/></g><g id="E07A"><path transform="scale(1,-1)" d="M440 1v-10c0 -73 -43 -133 -116 -160c7 -46 21 -93 21 -143c0 -103 -74 -139 -120 -142c-5 0 -11 -1 -15 -1c-108 0 -125 75 -125 112c0 13 2 23 3 23c5 41 41 72 80 72c10 0 19 -2 29 -7c27 -11 39 -37 39 -65v-5c0 -39 -36 -60 -63 -68c-6 -3 -11 -3 -17 -4 c-3 -2 -6 -3 -6 -6c0 -15 51 -20 61 -20h13c8 0 88 1 88 108c0 13 -4 50 -7 66l-13 71c-14 0 -28 -3 -48 -3c-107 0 -231 50 -243 209c-1 7 -1 14 -1 20c0 126 108 223 205 305l-8 42c-4 23 -5 45 -5 66c0 119 44 218 106 246c0 0 24 -4 49 -63c19 -42 29 -84 29 -125 c0 -116 -32 -199 -120 -280c7 -36 10 -46 17 -89c2 1 6 1 8 1h7c84 0 146 -66 152 -150zM303 578c-52 -2 -77 -76 -77 -144c0 -8 0 -16 1 -23c0 -4 3 -17 5 -33c70 54 98 79 106 133c1 5 1 10 1 14c0 36 -14 53 -36 53zM61 -5v-6c4 -114 112 -138 183 -138c19 0 33 2 43 6 l-34 188c-35 -7 -71 -23 -71 -69v-6c1 -27 24 -53 37 -58c5 -3 10 -8 10 -12c0 -3 -3 -6 -8 -6c-42 0 -76 55 -84 90c-3 9 -4 19 -4 29c0 59 46 115 105 132l-12 79c-86 -64 -165 -123 -165 -229zM386 -46v7c-3 55 -40 87 -95 87c14 -74 18 -125 28 -184c47 20 67 44 67 90z "/></g><g id="E050"><path transform="scale(1,-1)" d="M376 415l25 -145c3 -18 3 -18 29 -18c147 0 241 -113 241 -241c0 -113 -67 -198 -168 -238c-14 -6 -15 -5 -13 -17c11 -62 29 -157 29 -214c0 -170 -130 -200 -197 -200c-151 0 -190 98 -190 163c0 62 40 115 107 115c61 0 96 -47 96 -102c0 -58 -36 -85 -67 -94 c-23 -7 -32 -10 -32 -17c0 -13 26 -29 80 -29c59 0 159 18 159 166c0 47 -15 134 -27 201c-2 12 -4 11 -15 9c-20 -4 -46 -6 -69 -6c-245 0 -364 165 -364 339c0 202 153 345 297 464c12 10 11 12 9 24c-7 41 -14 106 -14 164c0 104 24 229 98 311c20 22 51 48 65 48 c11 0 37 -28 52 -50c41 -60 65 -146 65 -233c0 -153 -82 -280 -190 -381c-6 -6 -8 -7 -6 -19zM470 943c-61 0 -133 -96 -133 -252c0 -32 2 -66 6 -92c2 -13 6 -14 13 -8c79 69 174 159 174 270c0 55 -27 82 -60 82zM361 262l-21 128c-2 11 -4 12 -14 4 c-47 -38 -93 -75 -153 -142c-83 -94 -93 -173 -93 -232c0 -139 113 -236 288 -236c20 0 40 2 56 5c15 3 16 3 14 14l-50 298c-2 11 -4 12 -20 8c-61 -17 -100 -60 -100 -117c0 -46 30 -89 72 -107c7 -3 15 -6 15 -13c0 -6 -4 -11 -12 -11c-7 0 -19 3 -27 6 c-68 23 -115 87 -115 177c0 85 57 164 145 194c18 6 18 5 15 24zM430 103l49 -285c2 -12 4 -12 16 -6c56 28 94 79 94 142c0 88 -67 156 -148 163c-12 1 -13 -2 -11 -14z"/></g><g id="E07C"><path transform="scale(1,-1)" d="M162 170h4s68 -4 122 -48c33 -27 60 -71 62 -140v-4c0 -97 -69 -207 -135 -273c-50 -50 -140 -119 -217 -119c-4 0 -13 6 -13 11c0 3 3 12 13 18c34 19 69 34 100 58c99 76 136 177 136 299c0 12 0 25 -2 37c0 5 -1 7 -1 8c-7 59 -22 119 -94 119c-18 0 -59 -6 -82 -59 c0 0 -1 -2 -1 -4c0 -6 2 -14 16 -14h19c28 0 80 -10 80 -69c0 -40 -41 -84 -81 -84h-4c-38 0 -76 31 -83 91c-1 3 -1 6 -1 9c0 61 50 164 162 164zM418 127c24 0 44 -19 44 -43c0 -25 -20 -45 -44 -45c-25 0 -44 20 -44 45c0 24 19 43 44 43zM418 -41c25 0 45 -20 45 -44 s-20 -44 -45 -44c-23 0 -43 20 -43 44s20 44 43 44z"/></g><g id="E261"><path transform="scale(1,-1)" d="M141 181l15 5c1 1 3 1 4 1c4 0 8 -3 8 -8v-502c0 -7 -6 -12 -12 -12h-13c-7 0 -12 5 -12 12v149c0 8 -7 11 -17 11c-29 0 -85 -24 -99 -30c-1 -1 -3 -1 -4 -1l-2 -1c-6 0 -9 3 -9 9v515c0 7 5 12 12 12h13c6 0 12 -5 12 -12v-167c0 -4 4 -5 10 -5c26 0 90 23 90 23 c1 0 2 1 4 1zM37 39v-103c0 -4 5 -6 12 -6c25 0 82 23 82 41v103c0 4 -3 5 -9 5c-24 0 -85 -26 -85 -40z"/></g><g id="E0A2"><path transform="scale(1,-1)" d="M216 125c93 0 206 -52 206 -123c0 -70 -52 -127 -216 -127c-149 0 -206 60 -206 127c0 68 83 123 216 123zM111 63c-2 -8 -3 -16 -3 -24c0 -32 15 -66 35 -89c21 -28 58 -52 94 -52c10 0 21 1 31 4c33 8 46 36 46 67c0 60 -55 134 -124 134c-31 0 -68 -5 -79 -40z"/></g></defs>
+      <rect id="highlight" rx="55"></rect><g id="bars"></g><line id="head" pointer-events="none"/><g id="staff"></g>
+    </svg>
+    <div id="extra"></div>
+  </section>
+  <div class="legend">
+    <div class="hand lh"><b>左手</b><span id="leftNotes">—</span></div>
+    <div class="hand rh"><b>右手</b><span id="rightNotes">—</span></div>
+  </div>
+  <div id="keys" role="group" aria-label="钢琴键盘，按琴键试听"></div>
+  <div class="progress"><time id="time" class="timing">0:00</time><input aria-label="播放进度" type="range" id="seek" min="0" max="222" step="0.001" value="0"><time class="timing" id="total">3:42</time></div>
+  <div class="transport">
+    <div id="tempo"><svg viewBox="0 0 16 22" aria-hidden="true"><path d="M12 1h2v15h-2z"/><ellipse cx="8.6" cy="16.6" rx="5.6" ry="3.9" transform="rotate(-22 8.6 16.6)"/></svg><span id="bpm">95 BPM</span></div>
+    <div class="buttons">
+      <button id="back" title="上一组音（←）" aria-label="上一组音"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+      <button id="play" aria-label="播放" title="播放或暂停（空格）"><svg viewBox="0 0 24 24"><path class="start" d="M7 4.7Q7 3.3 8.3 4L20 11.1Q21.5 12 20 12.9L8.3 20Q7 20.7 7 19.3Z"/><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+      <button id="forward" title="下一组音（→）" aria-label="下一组音"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+    </div>
+    <div class="options">
+      <select id="rate" aria-label="播放速度" title="播放速度">
+        <option value="0.4">0.4×</option><option value="0.5">0.5×</option><option value="0.65">0.65×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
+      </select>
+      <button id="loop" aria-pressed="false" title="设置小节循环"><svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg><span id="rangeText">循环</span></button>
+    </div>
+  </div>
+  <p id="notice" role="status" hidden></p>
+</main>
+<dialog id="jump"><form id="goto"><div class="dialogRow"><h2>跳至小节</h2><button type="button" class="close" aria-label="关闭">×</button></div><input id="jumpTo" aria-label="小节号" type="number" inputmode="numeric" min="1" max="87" required><button class="primary" type="submit">跳转</button></form></dialog>
+<dialog id="repeat"><form id="setLoop">
+  <div class="dialogRow"><h2>小节循环</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <div class="loopFields"><label>起始小节<input type="number" inputmode="numeric" id="from" min="1" max="87" required></label><label>结束小节<input type="number" inputmode="numeric" id="to" min="1" max="87" required></label></div>
+  <div class="dialogRow"><button type="button" id="clear">关闭循环</button><button type="submit" class="primary">开始循环</button></div>
+</form></dialog>
+<dialog id="about">
+  <div class="dialogRow"><h2>跟谱练习</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <p>蓝色为左手，橙色为右手。音名后的数字表示八度，C4 是中央 C。黑键用降号 ♭ 标注。</p>
+  <p><strong>慢练</strong>　先用 0.5× 速度听一遍。点音符可以定位，点琴键可以试听。播放键两侧的按钮会暂停并逐组示范。</p>
+  <p><strong>重复练习</strong>　点上方的小节号可跳转。选择「循环」并填入起止小节，两个数字相同就只练一小节。</p>
+  <p>用空格播放或暂停，← 和 → 逐组听音。第 1 小节是整小节休止，打开时定位到第 2 小节的第一组音。第 77 小节的低音敲击以短音簇示范。</p>
+  <p class="subtle"><a href="./score.pdf">查看五页乐谱</a> · 4/4 · 示范速度 95 BPM<br>钢琴采样 <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener">Salamander Grand Piano</a> / Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>，经裁剪及混音。乐谱由 Verovio 排版。</p>
+</dialog>
+<audio id="audio" preload="metadata" playsinline src="./Closer.mp3"></audio>
+<script defer src="./score.js"></script>
+<script defer src="./player.js"></script>
+</body>
+</html>
