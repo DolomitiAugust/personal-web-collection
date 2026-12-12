@@ -10,7 +10,7 @@ const target=process.argv[2]||'Walnut-House.html';
 const sources={};
 for(const file of [meta.cover,...meta.assets,meta.model]){
  if(file.endsWith('.html'))continue;
- const mime=file.endsWith('.glb')?'model/gltf-binary':file.endsWith('.jpg')?'image/jpeg':'image/webp';
+ const mime=file.endsWith('.bin')?'application/octet-stream':file.endsWith('.glb')?'model/gltf-binary':file.endsWith('.jpg')?'image/jpeg':'image/webp';
  sources[file]=[mime,fs.readFileSync(path.join(here,file)).toString('base64')];
 }
 // Decode an embedded asset only when it is first requested.

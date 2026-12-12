@@ -27,5 +27,6 @@ assert(data.nodes.filter(o=>Number.isFinite(o.extras?.openAngle)).length===18);
 for(const k of ['WallsUpper','HighLights','WindowsUpper','DoorsUpper','Bedroom05','Kitchen'])assert(data.nodes.some(n=>n.name===k),k);
 console.log('Encoded',raw.length,packed.length,data.meshes.length,data.nodes.length,data.extensionsRequired);
 writeFileSync(new URL('../walk.glb',import.meta.url),packed);
+await import('./motion.mjs');
 
 }

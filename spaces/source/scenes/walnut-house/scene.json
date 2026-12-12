@@ -8,7 +8,7 @@
   "summary": "从左厅的落地灯走到右厅书墙，看看晚灯下的厨房和主卧。可以自由行走，切换日光，或把窗扇向外推开。",
   "cover": "cover.webp",
   "model": "model.glb",
-  "assets": ["walk.glb", "easel.webp", "vanity.webp", "nightbay.webp", "bedrooms.html", "lighting.html", "plan.webp", "living.webp", "evening.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "prep.webp", "sink.webp", "supper.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp", "pantry.webp", "laundry.webp", "records.webp", "chair.webp", "reading.webp", "cinema.webp", "stereo.webp", "studio.webp", "listening.webp", "credenza.webp", "lamp.webp"],
+  "assets": ["walk.glb", "motion.bin", "easel.webp", "vanity.webp", "nightbay.webp", "bedrooms.html", "lighting.html", "plan.webp", "living.webp", "evening.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "prep.webp", "sink.webp", "supper.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp", "pantry.webp", "laundry.webp", "records.webp", "chair.webp", "reading.webp", "cinema.webp", "stereo.webp", "studio.webp", "listening.webp", "credenza.webp", "lamp.webp"],
   "alt": "四楼住宅的剖切鸟瞰图，斜边外墙连接起居室和厨房。",
   "en": {
     "title": "Fourth-floor residence",

@@ -34,43 +34,39 @@ function makeMap(){
  return {button,canvas,show};
 }
 
-export function setupWalk({canvas,eye,active,draw,resize}){
+export function setupWalk({canvas,eye,active,draw}){
  const move=createNavigation(),stick=document.getElementById('stick'),thumb=stick.querySelector('i');
  const held=new Set(),map=makeMap();
  const keys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyE','ShiftLeft','ShiftRight']);
- let pointer=null,sx=0,sy=0,frame=0,last=0,walking=false;
+ let pointer=null,sx=0,sy=0,moving=false,last=0;
  const has=(...names)=>Number(names.some(n=>held.has(n)));
- function tick(now){
-  frame=0;
-  if(!active()){stop();return}
-  const seconds=Math.min(.16,Math.max(.001,(now-last)/1000));last=now;
+ function advance(now){
+  if(!moving)return;
+  if(!active()){moving=false;return}
+  const seconds=Math.min(.07,Math.max(.001,(now-last)/1000));last=now;
   const x=sx+has('KeyD','ArrowRight')-has('KeyA','ArrowLeft');
   const forward=sy+has('KeyW','ArrowUp')-has('KeyS','ArrowDown');
   const rotation=has('KeyQ')-has('KeyE');
-  if(!x&&!forward&&!rotation){draw();return}
+  if(!x&&!forward&&!rotation){moving=false;return}
   eye.rotation.y+=rotation*1.48*seconds;
   if(x||forward){
-   if(!walking){
-    walking=true;eye.zoom=1;
-    eye.rotation.x=Math.min(.32,Math.max(-.29,eye.rotation.x));resize();
-   }
    const pace=(has('ShiftLeft','ShiftRight')?2.28:1.32)*seconds/Math.max(1,Math.hypot(x,forward));
    const c=Math.cos(eye.rotation.y),s=Math.sin(eye.rotation.y);
    move(eye.position,(x*c-forward*s)*pace,(-forward*c-x*s)*pace);
    eye.position.y+=(1.54-eye.position.y)*(1-Math.exp(-6*seconds));
   }
-  draw();frame=requestAnimationFrame(tick);
+  // The viewer draws this pose in the same animation frame.
  }
  function begin(){
-  if(frame)return;
-  last=performance.now()-16;
-  tick(performance.now());
+  if(moving)return;
+  moving=true;last=performance.now()-8;
+  draw();
  }
  function clearPad(){
   pointer=null;sx=sy=0;thumb.style.transform='';
  }
  function stop(){
-  held.clear();clearPad();cancelAnimationFrame(frame);frame=0;if(active())draw();
+  held.clear();clearPad();moving=false;if(active())draw();
  }
  window.addEventListener('keydown',e=>{
   if(!active()||e.ctrlKey||e.metaKey||e.altKey||!keys.has(e.code)||e.target.closest('select,textarea,input,[contenteditable]'))return;
@@ -105,5 +101,5 @@ export function setupWalk({canvas,eye,active,draw,resize}){
   map.button.setAttribute('aria-pressed',String(!map.canvas.hidden));
   map.show(eye);canvas.focus({preventScroll:true});
  };
- return {reset(){stop();walking=false},paint(){map.show(eye)},get walking(){return walking},get inMotion(){return !!frame}};
+ return {advance,reset:stop,paint(){map.show(eye)},get inMotion(){return moving}};
 }

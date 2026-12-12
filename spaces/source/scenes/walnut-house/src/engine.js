@@ -1,6 +1,8 @@
 export {default as plan} from '../model/plan.json';
 export * as THREE from 'three';
 export {setupWalk} from './walk.js';
+export {movementIndices} from './motion.js';
+export {indoorVisibility} from './visibility.js';
 export {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 export {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 export {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
