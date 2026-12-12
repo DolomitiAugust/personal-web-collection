@@ -109,7 +109,7 @@ function entry(scene, index) {
   // The link gets its accessible name from the project title. The preview
   // remains a separately described image when navigating by graphics.
   return `<li${index === 0 ? ' class="lead"' : ''}>
-      <a class="entry" data-lang-link href="${escapeHtml(href)}" aria-labelledby="scene-${index}">
+      <a class="entry" data-lang-link href="${escapeHtml(href + (scene.startView || ''))}" aria-labelledby="scene-${index}">
         <div class="preview"><img src="${escapeHtml(image)}" alt="${escapeHtml(alt)}" data-en-alt="${escapeHtml(en.alt ?? alt)}" width="1152" height="632" decoding="async"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></div>
         <div class="entry-body">
           <div class="meta"><span class="kind" data-en="${escapeHtml(en.category ?? scene.category)}">${escapeHtml(scene.category)}</span><time datetime="${escapeHtml(scene.date)}">${escapeHtml(scene.date.replaceAll('-', '.'))}</time></div>

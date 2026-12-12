@@ -111,12 +111,21 @@ def configure(view, camera, camera_data, pixel, aim, area):
         camera_data.lens = 25
         area("TeaWindowKey", pixel(755, 688, 1.95), pixel(787, 626, 0.65), 230, 3.4, (1.0, 0.94, 0.85))
         area("TeaCeilingFill", pixel(772, 611, 2.7), pixel(782, 634, 0.65), 28, 2.5, (1.0, 0.97, 0.93))
-    elif view == "kitchen":
-        camera.location = pixel(573, 511, 1.32)
-        target = pixel(529, 600, 0.77)
-        camera_data.lens = 20
-        area("KitchenWindowKey", pixel(548, 652, 1.95), pixel(540, 577, 0.9), 210, 2.0, (1.0, 0.94, 0.86))
-        area("KitchenCeilingFill", pixel(551, 567, 2.7), pixel(535, 604, 0.75), 38, 2.1, (1.0, 0.97, 0.93))
+    elif view in ("kitchen", "prep", "sink", "supper"):
+        shots = {
+            "kitchen": ((582, 512, 1.46), (520, 588, 1.01), 20.5),
+            "prep": ((546, 551, 1.735), (502, 551, .99), 27),
+            "sink": ((576, 564, 1.425), (550, 626, .89), 21.5),
+            "supper": ((578, 516, 1.32), (511, 578, 1.05), 24)
+        }
+        eye, focus, camera_data.lens = shots[view]
+        camera.location, target = pixel(*eye), pixel(*focus)
+        night = view == "supper"
+        area("KitchenWindowKey", pixel(548, 652, 1.95), pixel(540, 577, 0.9), 17 if night else 210, 2.0, (.56,.70,1) if night else (1,.94,.86))
+        area("KitchenCeilingFill", pixel(551, 567, 2.7), pixel(535, 604, 0.75), 64 if night else 38, 2.1, (1,.82,.60) if night else (1,.97,.93))
+        area("Hood downlight", pixel(509,561,1.796),pixel(504,561,.91),10 if night else 4,.48,(1,.81,.56))
+        area("Board light", pixel(508,535,1.478),pixel(505,535,.94),5 if night else 2,.32,(1,.84,.62))
+        area("Breakfast shelf",pixel(591,578,1.37),pixel(594,578,.98),3 if night else 1,.40,(1,.83,.6))
     else:
         raise ValueError(f"Unknown interior view: {view}")
 

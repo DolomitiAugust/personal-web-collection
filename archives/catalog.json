@@ -58,13 +58,13 @@
   {
     "title": "空间档案馆",
     "href": "../spaces/",
-    "description": "按现场照片重建的三维空间笔记。从 606 寝室出发，旋转观察、自由走动、查看局部近景并下载模型。",
+    "description": "从四楼住宅的厨房和双厅，到 606 寝室的书桌与阳台。切换视角，查看细节或下载三维模型。",
     "cover": "../spaces/preview.webp",
     "alt": "606 寝室的三维剖视图，床间过道连接两侧书桌和阳台",
     "caption": "606 寝室 · 依据 23 张现场照片重建",
     "en": {
       "title": "Spaces Archive",
-      "description": "Explore photo-based 3D reconstructions, starting with Dorm 606. Walk through the room, inspect details or download the model.",
+      "description": "Explore the kitchen and two living rooms of a fourth-floor residence or walk through Dorm 606. Switch views and download the models.",
       "alt": "A 3D cutaway of Dorm 606 showing the aisle between the beds, the desks and the balcony",
       "caption": "Dorm 606 · Reconstructed from 23 photographs"
     }

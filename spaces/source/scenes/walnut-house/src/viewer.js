@@ -1,3 +1,4 @@
+import {setupWalk} from './walk.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -28,7 +29,10 @@ const images=[
  ['detail.webp','胡桃木茶几','Coffee table',13],
  ['dining.webp','餐厅与藤编椅','Dining & cane chairs',3],
  ['kitchen.webp','厨房','Kitchen',6],
- ['pantry.webp','冰箱与储物','Pantry',14],
+ ['prep.webp','灶台备菜','At the hob',24],
+ ['sink.webp','窗边水槽','By the sink',25],
+ ['pantry.webp','咖啡角与冰箱','Coffee & pantry',14],
+ ['supper.webp','厨房 · 晚灯','Kitchen · Evening',6],
  ['laundry.webp','洗衣区','Laundry',15],
  ['sw.webp','1 号卧室','Bedroom 1',10],
  ['nw.webp','2 号卧室','Bedroom 2',11],
@@ -56,7 +60,7 @@ const views=[
  ['2 号卧室','Bedroom 2',[2.35,.55,1.98],[-.17,2.1,-1],5.9,5],
  ['4 号卧室','Bedroom 4',[19.84,.61,2.24],[-.21,1.75,1],5.66,5.24],
  ['茶几细部','Coffee table',[6.84,.38,6.65],[1,.8,-.46],1.68,1.28],
- ['冰箱与储物','Pantry',[11.82,.82,10.65],[-1,1.5,.6],3.7,3.65],
+ ['咖啡角与冰箱','Coffee & pantry',[11.82,.82,10.65],[-1,1.5,.6],3.7,3.65],
  ['洗衣区','Laundry',[8.76,.7,11.03],[-.64,1.65,-1],3.85,3.45],
  ['唱片柜','Record player',[12.72,1.17,9.89],[1,.35,.31],3.4,2.9],
  ['皮椅与脚凳','Lounge chair & ottoman',[15.05,.46,10.48],[-1,1.42,.4],3.28,2.95],
@@ -65,7 +69,9 @@ const views=[
  ['书墙与茶桌','Library & tea',[14.33,.7,10.78],[1,1.42,-.6],7.1,6.3],
  ['双人阅读区','Reading for two',[15.32,.46,9.87],[-.8,1.39,-1],5.3,4.9],
  ['长虹玻璃餐边柜','Reeded glass sideboard',[10.74,.54,6.1],[.38,1.52,1],3.08,2.34],
- ['蘑菇台灯','Mushroom lamp',[5.47,.64,5.37],[1,1.19,-.44],1.49,1.32]
+ ['蘑菇台灯','Mushroom lamp',[5.47,.64,5.37],[1,1.19,-.44],1.49,1.32],
+ ['灶台备菜','At the hob',[9.83,.94,10.88],[1,1.38,-.1],2.2,2.06],
+ ['窗边水槽','By the sink',[10.79,.89,12.36],[.49,1.28,-1],2.78,2.3]
 ];
 // Interior cameras use the same pixel coordinates and focal lengths as the rendered plates.
 const rooms = [
@@ -73,7 +79,7 @@ const rooms = [
  [3,[684,365,1.37],[537,413,.922],23.8],
  [4,[865,478,1.42],[683,517,1.02],21.8],
  [5,[928,597,1.45],[1031,515,.96],25],
- [6,[573,511,1.32],[529,600,.77],20],
+ [6,[582,512,1.46],[520,588,1.01],20.5],
  [7,[700,586,1.28],[790,636,.74],25],
  [8,[413,158,1.39],[318,113,.99],23.5],
  [9,[996,407,1.29],[1017,340,1.15],15.5],
@@ -90,24 +96,30 @@ const rooms = [
  [20,[866,365,1.55],[710,527,1.03],23.1],
  [21,[652,385,1.34],[771,524,.92],24],
  [22,[594,416,1.29],[550,322,.59],24],
- [23,[356,256,1.07],[290,286,.702],43]
+ [23,[356,256,1.07],[290,286,.702],43],
+ [24,[546,551,1.735],[502,551,.99],27],
+ [25,[576,564,1.425],[550,626,.89],21.5]
 ];
 // Place the two principal rooms next to each other in both navigation modes.
-const roomOrder=[2,4,21,17,13,23,3,22,19,20,16,7,6,14,15,10,11,8,12,5,18,9];
+const roomOrder=[2,4,21,17,13,23,3,22,19,20,16,7,6,24,25,14,15,10,11,8,12,5,18,9];
 rooms.sort(([a],[b])=>roomOrder.indexOf(a)-roomOrder.indexOf(b));
 const nightCameras=new Map([
+ [6,[6,[578,516,1.32],[511,578,1.05],24]],
  [2,[2,[458,309,1.29],[302,378,1.22],19.7]],
  [4,[4,[834,584,1.345],[691,518,1.035],21.1]]
 ]);
-const isEvening=img=>['evening.webp','listening.webp'].includes(img[0]);
+const isEvening=img=>['evening.webp','listening.webp','supper.webp'].includes(img[0]);
 function plateFor(id){
  const ix=images.findIndex(img=>img[3]===id && isEvening(img)===(evening&&nightCameras.has(id)));
  if(ix!==-1)imageIndex=ix;
 }
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
 let inside=false,seat=0;
-const focusImage=new Map([['#family',2],['#music',3],['#chair',9],['#dining',13],['#credenza',24],['#lamp',25]]);
-let imageIndex=focusImage.get(location.hash)??2,viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
+const focusImage=new Map(images.map(([file],i)=>['#'+file.replace(/\.webp$/,''),i]));
+for(const [key,name] of Object.entries({overview:'cover',family:'living',music:'east','kitchen-3d':'kitchen'})){
+ focusImage.set('#'+key,focusImage.get('#'+name));
+}
+let imageIndex=focusImage.get(location.hash)??focusImage.get('#kitchen'),viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
 $('download').href=asset('model.glb');
 if(window.HOUSE_FILES || location.protocol==='file:') $('archive').hidden=true;
 function windowText(){
@@ -120,10 +132,11 @@ function labelMode(){
  $('mode').disabled=loading;
  $('cube').toggleAttribute('hidden',interactive);
  $('interior').setAttribute('aria-pressed',String(inside));
- $('eyeLabel').textContent=inside?t('返回鸟瞰','Back to orbit'):t('室内看','Eye level');
+ $('eyeLabel').textContent=inside?t('返回鸟瞰','Back to orbit'):t('自由行走','Walk inside');
  $('wallHeight').hidden=inside;
- $('hint').textContent=inside?t('定点环顾 · 拖动或按方向键转头','Look around · Drag or use arrow keys'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
- canvas.setAttribute('aria-label',inside?t('室内视角，拖动或按方向键环顾，双指缩放。','Indoor view. Drag or use arrow keys to look around. Pinch to zoom.'):t('住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。','Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan.'));
+ $('roam').hidden=!interactive||!inside;
+ $('hint').textContent=inside?t('方向键移动 · Q / E 转头 · 复位回到起点','Arrows to move · Q / E to turn · Reset to return'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
+ canvas.setAttribute('aria-label',inside?t('WASD、方向键或摇杆行走。拖动或按 Q、E 转头。','Walk with WASD, arrows or joystick. Drag or use Q and E to turn.'):t('住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。','Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan.'));
 }
 function status(message=''){
  $('status').textContent=message;
@@ -274,7 +287,13 @@ function setup(renderer,root,background){
  const bounce=new THREE.HemisphereLight(0xfff9ef,0xebe5dc,.54);
  scene.add(lid,bounce);
  renderer.setClearColor(0xedeae3);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+ const stillRatio=Math.min(window.devicePixelRatio||1,1.8);
+ renderer.setPixelRatio(stillRatio);
+ function movingQuality(moving){
+  const limit=Math.sqrt(430000/Math.max(1,stage.clientWidth*stage.clientHeight));
+  const ratio=moving?Math.min(stillRatio,Math.max(.58,Math.min(1,limit))):stillRatio;
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+ }
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=.97;
@@ -291,7 +310,7 @@ function setup(renderer,root,background){
  light.shadow.radius=2.7;light.shadow.intensity=.75;
  const diffuse=new THREE.HemisphereLight(0xfffefa,0xe6e2dc,1.05);
  const pendant=new THREE.PointLight(0xffdba8,0,6,2);
- const shelfLights=[[644,513,.996],[644,560,1.85],[644,466,1.725],[291,286,.714],[591,321,1.14]].map(coords=>{
+ const shelfLights=[[644,513,.996],[644,560,1.85],[644,466,1.725],[291,286,.714],[591,321,1.14],[509,561,1.74],[508,535,1.435],[591,578,1.34]].map(coords=>{
   const lamp=new THREE.PointLight(0xffcb8a,.18,.86,1.5);
   lamp.position.copy(px(coords));scene.add(lamp);return lamp;
  });
@@ -326,7 +345,7 @@ function setup(renderer,root,background){
  // Use a fast direct draw while dragging and resolve small contact shadows after release.
  const highQuality=renderer.extensions.has('EXT_color_buffer_float')&&!!renderer.capabilities.isWebGL2;
  function refine(){
-  if(!interactive||!highQuality||renderer.getContext().isContextLost())return;
+  if(!interactive||!highQuality||renderer.getContext().isContextLost()||canvas.width*canvas.height>3900000)return;
   const cam=inside?eye:camera;
   if(!composer){
    composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(canvas.width,canvas.height,{type:THREE.HalfFloatType,samples:Math.min(2,renderer.capabilities.maxSamples)}));
@@ -352,8 +371,17 @@ function setup(renderer,root,background){
   if(raf||!interactive)return;
   clearTimeout(settle);
   raf=requestAnimationFrame(()=>{raf=0;if(interactive){
+   movingQuality(inside&&walk.inMotion);
+   if(inside)walk.paint();
    renderer.render(scene,inside?eye:camera);
-   settle=setTimeout(refine,200);
+   settle=setTimeout(()=>{
+    if(!interactive||walk.inMotion)return;
+    if(renderer.getPixelRatio()!==stillRatio){
+     movingQuality(false);
+     renderer.render(scene,inside?eye:camera);
+    }
+    refine();
+   },320);
   }});
  }
  orbit.addEventListener('change',draw);
@@ -364,7 +392,7 @@ function setup(renderer,root,background){
   renderer.setSize(w,h,false);
   const aspect=w/h, v=views[viewIndex], direction=new THREE.Vector3(...v[3]).normalize();
   eye.aspect=aspect;
-  const lens=activeRoom()[3];
+  const lens=walk.walking?18:activeRoom()[3];
   eye.fov=THREE.MathUtils.radToDeg(2*Math.atan(18/(lens*THREE.MathUtils.clamp(aspect,.85,1.55))));
   eye.updateProjectionMatrix();
   let span=Math.max(v[5],v[4]/aspect);
@@ -405,6 +433,7 @@ function setup(renderer,root,background){
   return evening&&nightCameras.has(room[0])?nightCameras.get(room[0]):room;
  }
  function lookAtSeat(){
+  walk.reset();
   fingers.clear();
   const [,from,to]=activeRoom();
   eye.position.copy(px(from));eye.zoom=1;
@@ -414,11 +443,12 @@ function setup(renderer,root,background){
   resize();draw();
  }
  function setInterior(){
-  orbit.enabled=!inside;
+  walk.reset();orbit.enabled=!inside;
   fingers.clear();style();resize();
  }
  canvas.addEventListener('pointerdown',e=>{
   if(!inside)return;
+  canvas.focus({preventScroll:true});
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
  });
@@ -440,10 +470,11 @@ function setup(renderer,root,background){
   if(!inside)return;
   e.preventDefault();zoom(Math.exp(-THREE.MathUtils.clamp(e.deltaY,-160,160)*.0015));
  },{passive:false});
- canvas.addEventListener('keydown',e=>{
-  if(!inside)return;
-  const arrows={ArrowLeft:[.09,0],ArrowRight:[-.09,0],ArrowUp:[0,.07],ArrowDown:[0,-.07]};
-  if(arrows[e.key]){e.preventDefault();turn(...arrows[e.key])}
+ const walk=setupWalk({
+  canvas,eye,active:()=>interactive&&inside,draw,resize,
+  translateLight(){
+   pendant.position.set(eye.position.x,2.32,eye.position.z);
+  }
  });
  function style(){
   for(const o of upper)o.visible=inside||!low;
@@ -533,3 +564,4 @@ canvas.addEventListener('webglcontextlost',e=>{
 plate.onerror=()=>status(t('图像未能打开，请切换视角或下载模型。','Image unavailable. Try another view or download the model.'));
 plate.onload=()=>{if(!loading&&!loadError)status()};
 show(false);
+if(location.hash==='#kitchen-3d')$('mode').click();

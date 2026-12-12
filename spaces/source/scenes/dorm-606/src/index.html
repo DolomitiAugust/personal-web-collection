@@ -8,7 +8,7 @@
   <meta name="description" content="一份根据二十三张现场照片整理的房间建模笔记，包含交互模型、平面索引和家具近景与入口外立面。" data-en-content="Explore Dorm Room 606 through a 3D model, a floor plan and close-ups of the furniture and entrance, based on 23 photographs.">
   <link rel="icon" href="data:,">
   <title data-en="Dorm Room 606 · Spaces Archive">606 寝室 · 空间建模笔记</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=balcony-walk-2">
 </head>
 <body>
   <a class="skip" href="#drawing" data-en="Skip to the 3D model">跳到模型图页</a>
@@ -51,14 +51,20 @@
             <button id="reset" aria-label="复位当前视角" data-en-aria="Reset this view" title="复位当前视角" data-en-title="Reset this view" data-icon="reset"></button>
             <button id="fullscreen" aria-label="切换全屏" data-en-aria="Toggle fullscreen" title="切换全屏" data-en-title="Toggle fullscreen" data-icon="expand"></button>
           </div>
-          <button id="walk-toggle" aria-pressed="false" title="切换第一人称走动" data-en-title="Toggle first-person walking"><span data-icon="walk"></span><span>自由走动</span></button>
+          <button id="walk-toggle" aria-pressed="false" aria-describedby="walk-help" title="切换第一人称走动" data-en-title="Toggle first-person walking"><span data-icon="walk"></span><span>自由走动</span></button>
+          <button type="button" id="door-toggle" class="door-action" hidden>打开玻璃门</button>
+          <span id="door-clearance" role="status" data-en="Clear the doorway" hidden>请先离开门扇范围</span>
           <div id="walk-pad" aria-label="走动方向" data-en-aria="Walking controls" hidden>
             <button data-step="forward" aria-label="向前走" data-en-aria="Move forward">↑</button><button data-step="left" aria-label="向左走" data-en-aria="Move left">←</button>
             <button data-step="back" aria-label="向后走" data-en-aria="Move back">↓</button><button data-step="right" aria-label="向右走" data-en-aria="Move right">→</button>
           </div>
           <div class="fallback" id="fallback" hidden><p data-en="This browser can only display a preview.">当前浏览器显示模型预览图。</p><a href="../../dorm-room.glb" download data-en="Download the 3D model">下载三维模型</a></div>
         </div>
-        <figcaption class="figure-foot"><span class="drawing-key"><i></i><span data-en="Select a letter to explore">字母标记可打开局部</span></span><button type="button" id="door-toggle" class="door-action" hidden>打开玻璃门</button><span id="gesture"><span data-icon="drag" aria-hidden="true"></span><span>拖动旋转 · 滚轮缩放</span></span></figcaption>
+        <figcaption class="figure-foot">
+          <span id="walk-help"><span data-en="Walk with WASD or arrow keys · Drag to look around">自由走动时用 WASD 或方向键移动，拖动环视</span><span data-en="Tap Walk, hold an arrow to move and drag to look around">点「自由走动」，按住箭头移动，拖动环视</span></span>
+          <span class="drawing-key"><i></i><span data-en="Select a letter to explore">字母标记可打开局部</span></span>
+          <span id="gesture"><span data-icon="drag" aria-hidden="true"></span><span>拖动旋转 · 滚轮缩放</span></span>
+        </figcaption>
       </figure>
       <aside class="index" aria-label="图页索引" data-en-aria="Floor plan and viewpoints">
         <details class="plan-block" id="plan-pane" open><summary><h2 data-en="Floor plan">平面索引</h2><span data-icon="chevron" aria-hidden="true"></span></summary>
@@ -83,7 +89,7 @@
     </section>
   </main>
   <noscript>Enable JavaScript to explore the model or <a href="../../dorm-room.glb">download the GLB file</a>. 请启用 JavaScript 操作模型，也可以<a href="../../dorm-room.glb" data-en="Download the 3D model">下载三维模型</a>。</noscript>
-  <script type="module" src="./viewer.js"></script>
+  <script type="module" src="./viewer.js?v=balcony-walk-2"></script>
   <script type="module" src="../../viewer-language.js"></script>
 </body>
 </html>

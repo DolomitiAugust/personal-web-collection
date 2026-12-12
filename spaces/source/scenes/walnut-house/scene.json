@@ -3,15 +3,16 @@
   "title": "四楼住宅",
   "category": "住宅设计",
   "date": "2026-12-12",
-  "summary": "浅暖灰石灰石纹砖贯穿双厅。左厅用燕麦色亚麻沙发和黑胡桃木茶几，右厅的深棕皮椅、橄榄绿扶手椅面向唱机和书墙。",
+  "startView": "#kitchen-3d",
+  "summary": "从厨房开始，看看灶台上的晚饭和窗边的沥水架。再去左厅看电影，或到右厅听唱片、读书。全屋以北美黑胡桃木和暖灰石纹砖为主。",
   "cover": "cover.webp",
   "model": "model.glb",
-  "assets": ["plan.webp", "living.webp", "evening.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp", "pantry.webp", "laundry.webp", "records.webp", "chair.webp", "reading.webp", "cinema.webp", "stereo.webp", "studio.webp", "listening.webp", "credenza.webp", "lamp.webp"],
+  "assets": ["plan.webp", "living.webp", "evening.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "prep.webp", "sink.webp", "supper.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp", "pantry.webp", "laundry.webp", "records.webp", "chair.webp", "reading.webp", "cinema.webp", "stereo.webp", "studio.webp", "listening.webp", "credenza.webp", "lamp.webp"],
   "alt": "四楼住宅的剖切鸟瞰图，斜边外墙连接起居室和厨房。",
   "en": {
     "title": "Fourth-floor residence",
     "category": "Residential design",
-    "summary": "Pale warm grey limestone tiles run through both rooms. An oatmeal linen sofa and walnut coffee table anchor the family room. Leather and olive armchairs face the stereo and bookshelves.",
+    "summary": "Start in the kitchen as dinner cooks, then visit the family room or the listening room and library. Black walnut and warm grey limestone tiles run throughout the home.",
     "alt": "Cutaway of the fourth-floor home with an angled facade along the living room and kitchen."
   }
 }

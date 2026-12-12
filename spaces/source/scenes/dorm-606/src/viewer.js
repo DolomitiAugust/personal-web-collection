@@ -1,4 +1,3 @@
-import { bathroomDoor } from './bath-door.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -63,7 +62,8 @@ const details = [
   { id:'right', letter:'C', point:[1.22,1.75,-1.41], offset:[41,-29] },
   { id:'balcony', letter:'D', point:[1.265,.865,3.115], offset:[-41,30] },
   { id:'entrance', letter:'E', point:[.81,2.02,-3.18], offset:[48,-37] },
-  { id:'balcony-return', letter:'F', point:[.40,1.56,1.645], offset:[-43,-35] }
+  // Use the upper window frame, still visible above the bathroom partition.
+  { id:'balcony-return', letter:'F', point:[.845,2.14,1.688], offset:[-35,-26] }
 ];
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -93,6 +93,7 @@ function fallback() {
   byId('mode-name').textContent = '模型预览';
   document.querySelector('.drawing-key').hidden = true;
   byId('gesture').hidden = true;
+  byId('walk-help').hidden = true;
   byId('door-toggle').hidden = true;
   planPane.hidden = true;
 }
@@ -119,27 +120,17 @@ function start(renderer) {
     doorClosed=closed;setDoorPose(closed);
     doorToggle.textContent=closed ? '打开玻璃门' : '合上玻璃门';
   }
-  doorToggle.addEventListener('click',()=>{showDoor(!doorClosed);invalidate();});
+  doorToggle.addEventListener('click',()=>{
+    if (walk.active && !walk.canSwingDoor()) return;
+    showDoor(!doorClosed);
+    invalidate();
+  });
   const balcony = makeBalcony();
   const bath = makeBathroom();
   const model = new THREE.Group();
   model.name = 'Dormitory';
   model.add(room.group, makeBeds(), makeFurniture(), balcony.group, bath.group);
   scene.add(model);
-  // Low sections preserve the outline of the door when looking into the cutaway.
-  const bathCut = new THREE.Group();
-  const cutMaterial = new THREE.MeshStandardMaterial({color:0xc3c5be,roughness:.86});
-  const cutDoor = new THREE.MeshStandardMaterial({color:0x475054,roughness:.6});
-  function cutSegment(x1,z1,x2,z2,thickness,mat,height) {
-    const piece = new THREE.Mesh(new THREE.BoxGeometry(thickness,height,Math.hypot(x2-x1,z2-z1)),mat);
-    piece.position.set((x1+x2)/2,height/2,(z1+z2)/2);
-    piece.rotation.y = Math.atan2(x2-x1,z2-z1); piece.receiveShadow = true;
-    bathCut.add(piece);
-  }
-  cutSegment(-.46,1.62,-.46,bathroomDoor.start,.053,cutMaterial,.28);
-  cutSegment(-.46,bathroomDoor.end,-.46,3.72,.053,cutMaterial,.28);
-  cutSegment(bathroomDoor.hingeX,bathroomDoor.hingeZ,bathroomDoor.tipX,bathroomDoor.tipZ,.032,cutDoor,.26);
-  scene.add(bathCut);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -214,24 +205,25 @@ function start(renderer) {
     }
     return {eye, look, fov};
   }
-  const normalHint = byId('gesture').lastElementChild.textContent;
-  const walk = makeWalk({canvas, camera, onMove:invalidate, onExit:() => applyView(active,false)});
+  const walk = makeWalk({canvas, camera, onMove:invalidate, isDoorClosed:()=>doorClosed, onExit:() => applyView(active,false)});
   function walkUI(enabled) {
     controls.enabled = !enabled;
     byId('walk-toggle').setAttribute('aria-pressed', String(enabled));
     byId('walk-toggle').lastElementChild.textContent = enabled ? '退出走动' : '自由走动';
     byId('walk-pad').hidden = !enabled;
-    byId('gesture').lastElementChild.textContent = enabled ? '拖动环视 · 方向键或下方按钮走动' : normalHint;
+    byId('gesture').hidden = enabled;
     byId('zoom-in').disabled = byId('zoom-out').disabled = enabled;
   }
   byId('walk-toggle').onclick = () => {
     if (walk.active) { applyView(active, false); return; }
     flight = null;
-    showDoor(false);doorToggle.hidden=true;
+    doorToggle.hidden=false;
     let v = views[active];
-    if (!v.inside) v = views[1];
+    if (!v.inside) v = views.find(view=>view.id==='glass');
     // Start in the open aisle or at the doorway selected by the visitor.
     const e = new THREE.Vector3(...v.eye), l = new THREE.Vector3(...v.look);
+    // The photo looks slightly toward the stool. Aim walkers through the jamb.
+    if (v.id==='balcony-return') l.x=0;
     walkUI(true); camera.fov = 78; camera.updateProjectionMatrix(); walk.start(e,l);
     byId('view-name').textContent = '自由走动';
     byId('mode-name').textContent = '第一人称';
@@ -344,18 +336,23 @@ function start(renderer) {
     }
     if (walk.active) { if (walk.step(delta)) invalidate(); }
     else controls.update();
+    const inSwing = walk.active && !walk.canSwingDoor();
+    if (doorToggle.disabled !== inSwing) {
+      doorToggle.disabled = inSwing;
+      byId('door-clearance').hidden = !inSwing;
+    }
     const {x,y,z} = camera.position;
     const overhead = y > 3.05;
     room.leftWall.visible = x > -1.66;
     room.rightWall.visible = x < 1.66;
     room.backWall.visible = z > -2.92 || (views[active].exterior && !walk.active);
-    room.frontWall.visible = !overhead;
+    // room.frontWall is the interior partition with the balcony door and window.
+    // Leave it intact when cutting away the exterior walls and ceilings.
     room.ceiling.visible = y < 2.75 && Math.abs(x)<1.65 && z<1.65 && z>-2.88;
     balcony.ceiling.visible = y < 2.65 && x>-.48 && x<1.6 && z>1.6 && z<3.76;
     balcony.sinkWall.visible = x < 1.63;
     bath.ceiling.visible = y < 2.60 && z>1.6 && z<3.76 && x<.05 && x>-1.6;
-    bath.partition.visible = !overhead && x > -1.57;
-    bathCut.visible = overhead;
+    // Keep the full-height bathroom wall, louvres and door in the cutaway.
     bath.outerWall.visible = x > -1.62;
     bath.frontWall.visible = z < 3.77;
     // Keep the architectural outline readable without hiding any furnishings in plan.

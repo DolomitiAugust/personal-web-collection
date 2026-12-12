@@ -9,7 +9,7 @@
 | 鸟类档案馆 | 按照片、鸟名、学名和分类查阅鸟种 | [浏览鸟馆](https://dolomitiaugust.github.io/personal-web-collection/) |
 | 百年前，人们画出的未来 | 以 16 个生活领域整理 1804–1929 年间的未来想象图像 | [浏览图册](https://dolomitiaugust.github.io/personal-web-collection/futures/) · [资料说明](futures/README.md) |
 | 游戏作品区 | 原创网页游戏源码归档：像素小鸡跑酷、实时多人联机博饼 | [查看游戏区](games/README.md) |
-| 空间档案馆 | 按现场照片重建的三维空间笔记，首个空间为 606 寝室 | [浏览空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/) · [归类说明](spaces/README.md) |
+| 空间档案馆 | 四楼住宅的室内设计与 606 寝室的实景重建 | [四楼住宅 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [606 寝室](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/?lang=zh) · [浏览空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/?lang=zh) |
 | 乐谱档案馆 | 按曲目整理乐谱、实时跟谱教学网页和配套素材 | [浏览乐谱档案馆](https://dolomitiaugust.github.io/personal-web-collection/scores/) · [收录说明](scores/README.md) |
 
 ### 界面语言
@@ -24,7 +24,9 @@
 
 ### 空间档案馆
 
-`spaces/` 收录按现场照片重建的三维空间，可直接在线浏览，首个空间是依据 23 张照片重建的 606 寝室。馆内分成两层：`spaces/` 根目录是构建好的公开页面与模型，`spaces/source/` 是完整构建源码与建模笔记的归档，可独立安装依赖并重新构建。目录结构、更新流程和来源说明见 [spaces/README.md](spaces/README.md)。
+[四楼住宅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) 依据平面图建模，可从厨房进入 3D，或直接查看[灶台备菜](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#prep)、[窗边水槽](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#sink)和[厨房晚灯](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#supper)。[606 寝室](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/?lang=zh) 依据 23 张现场照片重建，可从床间过道走到阳台。
+
+馆内分成两层：`spaces/` 根目录是构建好的公开页面与模型，`spaces/source/` 是完整构建源码与建模笔记的归档，可独立安装依赖并重新构建。目录结构、更新流程和来源说明见 [spaces/README.md](spaces/README.md)。
 
 ### 游戏源码区
 
