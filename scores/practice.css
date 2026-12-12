@@ -76,6 +76,7 @@
 }
 @media (max-width: 350px) {
   /* Leave room for the pickup label between the bar navigation buttons. */
+  .barSteps #lineBar { min-width: 28px }
   .barSteps #lineBar span { display: none }
 }
 /* A full system on a portrait tablet is much shorter than a zoomed bar.
