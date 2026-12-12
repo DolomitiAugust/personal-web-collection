@@ -1,4 +1,5 @@
 'use strict';
+const {t}=window.ArchiveLang;
 const $=id=>document.getElementById(id);
 const audio=$('audio'), sheet=$('sheet'), head=$('head'), seek=$('seek');
 const TICK=60/95/8, BAR=32*TICK, END=DATA.score.length*32, HIT=76*32+16;
@@ -57,7 +58,7 @@ function drawRow(row){
   const [,svg,meta]=row;
   const top=Math.round(meta.y-(5300-meta.h)/2-150);
   sheet.setAttribute('viewBox',[meta.x-90,top,meta.w+180,5300].join(' '));
-  sheet.setAttribute('aria-label','第 '+row[0]+' 至 '+meta.bars[meta.bars.length-1].num+' 小节');
+  sheet.setAttribute('aria-label',t('第 '+row[0]+' 至 '+meta.bars[meta.bars.length-1].num+' 小节','Bars '+row[0]+'–'+meta.bars[meta.bars.length-1].num));
   $('staff').innerHTML=svg;
   attrs($('highlight'),{y:top+400,height:4870});
   attrs(head,{y1:top+415,y2:top+5255});
@@ -69,7 +70,7 @@ function drawBar(bar){
   $('measure').textContent=number;
   $('prev').disabled=number===1;
   $('next').disabled=number===DATA.score.length;
-  $('extra').textContent=number===1?'整小节休止':'';
+  $('extra').textContent=number===1?t('整小节休止','Full bar rest'):'';
   attrs($('highlight'),{x:bar.left,width:bar.right-bar.left});
   for(const b of currentRow[2].bars){
     const label=$('label'+b.num);
@@ -86,7 +87,7 @@ function showNotes(n,phase,done){
   const [right,left]=hands.map((seq,h)=>indices[h]===-1?[]:seq[indices[h]][2]);
   const low=hit?cluster:left;
   $('rightNotes').textContent=right.map(noteName).join('  ')||'—';
-  $('leftNotes').textContent=hit?'低音音簇':low.map(noteName).join('  ')||'—';
+  $('leftNotes').textContent=hit?t('低音音簇','Bass cluster'):low.map(noteName).join('  ')||'—';
   for(const e of $('staff').querySelectorAll('.L,.R'))e.classList.remove('R','L');
   for(const [h,pitches] of [right,left].entries()){
     if(!pitches.length)continue;
@@ -158,7 +159,7 @@ async function preview(pitches,atScore=false){
       if(generation===token)excerptTimer=setTimeout(()=>excerpt.pause(),span*1000);
       return;
     }
-    if(!SoundContext){notify('此浏览器不支持单键试听。可用 Chrome 或 Edge 打开。');return}
+    if(!SoundContext){notify(t('此浏览器不支持单键试听。可用 Chrome 或 Edge 打开。','This browser cannot preview individual keys. Try Chrome or Edge.'));return}
     if(!context)context=new SoundContext();
     if(context.state!=='running')await context.resume();
     const BANK=await getSamples();
@@ -182,7 +183,7 @@ async function preview(pitches,atScore=false){
       source.start(t);source.stop(t+1.5);
       previewVoices.push({gain,source});
     }
-  }catch(err){notify('当前浏览器无法试听单音。可用播放键听整曲。')}
+  }catch(err){notify(t('当前浏览器无法试听单音。可用播放键听整曲。','Key preview is unavailable. Use Play to hear the recording.'))}
 }
 $('keys').addEventListener('pointerdown',e=>{
   const key=e.target.closest('.key');
@@ -195,7 +196,7 @@ $('keys').addEventListener('pointerdown',e=>{
 function setLoop(pair){
   loop=pair;
   $('loop').setAttribute('aria-pressed',String(!!pair));
-  $('rangeText').textContent=!pair?'循环':pair[0]===pair[1]?'第 '+pair[0]+' 小节':pair.join('–');
+  $('rangeText').textContent=!pair?t('循环','Loop'):pair[0]===pair[1]?t('第 '+pair[0]+' 小节','Bar '+pair[0]):pair.join('–');
   if(currentBar)drawBar(currentBar);
 }
 function move(time,sound=false){
@@ -221,13 +222,13 @@ function animate(){
 function play(){
   quiet();
   if(audio.ended||position>=duration-.015)move(loop?(loop[0]-1)*BAR:BAR);
-  audio.play().catch(e=>{if(e.name!=='AbortError')notify('录音暂时无法播放，请检查网络后重试。')});
+  audio.play().catch(e=>{if(e.name!=='AbortError')notify(t('录音暂时无法播放，请检查网络后重试。','Playback failed. Check your connection and try again.'))});
 }
 function toggle(){if(audio.paused)play();else audio.pause()}
 function playState(){
   const running=!audio.paused;
   $('play').classList.toggle('playing',running);
-  $('play').setAttribute('aria-label',running?'暂停':'播放');
+  $('play').setAttribute('aria-label',running?t('暂停','Pause'):t('播放','Play'));
   if(frame)cancelAnimationFrame(frame);
   if(running)frame=requestAnimationFrame(animate);
   else sync();
@@ -248,7 +249,7 @@ async function makeSeekable(){
     audio.load();
     if(resume)play();
   }catch(error){
-    notify('录音未加载完成，请刷新页面重试。');
+    notify(t('录音未加载完成，请刷新页面重试。','The recording could not load. Refresh the page to try again.'));
   }finally{bufferingTrack=false}
 }
 function init(){
@@ -280,7 +281,7 @@ audio.addEventListener('ended',()=>{
   if(loop){move((loop[0]-1)*BAR);play()}
   else playState();
 });
-audio.addEventListener('error',()=>notify('暂时无法加载钢琴录音，请检查网络后重新打开。'));
+audio.addEventListener('error',()=>notify(t('暂时无法加载钢琴录音，请检查网络后重新打开。','Could not load the recording. Check your connection and try again.')));
 audio.preservesPitch=true;
 $('play').onclick=toggle;
 $('back').onclick=()=>step(-1);
@@ -336,7 +337,7 @@ $('setLoop').onsubmit=e=>{
   e.preventDefault();
   const a=+$('from').value,b=+$('to').value;
   if(a>b){
-    $('to').setCustomValidity('结束小节不能早于起始小节。');
+    $('to').setCustomValidity(t('结束小节不能早于起始小节。','The last bar must be at or after the first bar.'));
     $('to').reportValidity();return;
   }
   $('repeat').close();setLoop([a,b]);move((a-1)*BAR);play();
@@ -354,6 +355,47 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();step(e.key==='ArrowLeft'?-1:1);
   }
 });
-window.addEventListener('resize',()=>render(position));
-render(position);
+$('language').onclick=()=>ArchiveLang.set(t('en','zh'));
+function translatePlayer(){
+  $('language').lang=t('en','zh-CN');
+  $('play').setAttribute('aria-label',audio.paused?t('播放','Play'):t('暂停','Pause'));
+  $('to').setCustomValidity('');
+  currentRow=currentBar=null;
+  setLoop(loop);
+  render(position);
+}
+window.addEventListener('archive-language',translatePlayer);
+
+// Keep space for Safari's expanded controls even when the visual viewport
+// momentarily reports the full screen during a rotation.
+function fitViewport(){
+  const viewport=window.visualViewport;
+  if(document.querySelector('dialog[open]') || (viewport && viewport.scale>1.05))return;
+  const root=document.documentElement;
+  const height=Math.floor(Math.min(innerHeight,viewport?.height || innerHeight));
+  root.style.setProperty('--visible',height+'px');
+  const short=Math.min(screen.width,screen.height);
+  const long=Math.max(screen.width,screen.height);
+  const landscape=innerWidth>innerHeight;
+  if(/iPhone|iPod/.test(navigator.userAgent) && short<=500 && long>=560){
+    const usable=landscape?short-86:long-144;
+    root.style.setProperty('--safe-screen',Math.max(210,usable)+'px');
+  }else root.style.removeProperty('--safe-screen');
+  render(position);
+}
+let viewportFrame;
+function scheduleFit(){
+  cancelAnimationFrame(viewportFrame);
+  viewportFrame=requestAnimationFrame(fitViewport);
+}
+window.addEventListener('resize',scheduleFit);
+window.visualViewport?.addEventListener('resize',scheduleFit);
+window.addEventListener('pageshow',scheduleFit);
+window.addEventListener('orientationchange',()=>{
+  scheduleFit();
+  setTimeout(scheduleFit,350);
+});
+document.addEventListener('close',scheduleFit,true);
+translatePlayer();
+fitViewport();
 if(audio.readyState>=1)init();
