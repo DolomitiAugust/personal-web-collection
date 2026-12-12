@@ -29,7 +29,7 @@ export function library(api){
   // The clear audio bay runs from z 462.05 to 548.92 and h 31 to 58.2.
   // Above it, short spans alternate with an open gallery for a framed print.
   for(const [a,b] of [[441,482],[482,514.3],[514.3,549.5],[549.5,605]]){
-    board('Quarter-sawn back panel',628.09,629.13,a+.014,b-.014,31,123.53,'wood');
+    board('Quarter-sawn back panel',628.09,629.13,a+.014,b-.014,31,123.53,'woodPanel');
   }
   board('Library crown',628.09,644.08,441,605,123.53,125,'wood',.142);
   for(const z of [441.62,604.38])board('Library gable',629.13,644,z-.62,z+.62,31,123.53);

@@ -1,10 +1,20 @@
-# 四楼住宅 · 黑胡桃木与暖米灰
+# 四楼住宅 · 黑胡桃木与暖灰石纹
 
-[浏览模型与效果图](../../../scenes/walnut-house/) · [通用 GLB 文件](model.glb)
+[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-house.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
+
+![左厅日光](living.webp)
+
+## 材质与配色
+
+北美黑胡桃木保留深咖啡棕的底色。柜门与护墙板用竖纹，桌面沿长边走纹。台面反光略强，护墙板和黄铜五金的光泽更弱。墙面用暖白，搭配燕麦色亚麻、浅灰褐色短绒地毯和少量橄榄绿。地砖采用 18 种低对比石灰石纹样，厨房和卫浴以灰绿色釉面搭配象牙色石英石。
+
+[右厅坐席](studio.webp) · [书墙](east.webp) · [黄昏灯光](evening.webp) · [藤编餐椅](dining.webp) · [茶桌与地砖](tea.webp) · [厨房](kitchen.webp) · [卧室](bedroom.webp) · [卫浴](bathroom.webp)
+
+## 户型与家具
 
 根据四楼变动布局建模，保留斜外墙、折窗、两处起居室、餐厨区和五间卧室。图纸中部未注明用途的空间留空。两厅保留图纸中的墙、门和窗，重新安排坐席和视听设备。五间卫浴和外置台盆区各自成组。
 
-北美黑胡桃木色的实木家具搭配燕麦色布艺和暖米灰哑光砖。左厅用约 3 米宽的低座沙发、不规则弧边胡桃木茶几和黄铜褶罩落地灯，朝向电视和低柜。右厅沿原电视墙放置约 3.36 米宽的黑胡桃木书柜。唱机和两只音箱共用中部开放格，底柜收纳黑胶。深棕皮椅配独立脚凳，旁边是橄榄绿软包木椅和共用边几。去窗边茶桌的通道留在书墙一侧。
+左厅用约 3 米宽的低座沙发、不规则弧边胡桃木茶几和黄铜褶罩落地灯，朝向电视和低柜。右厅沿原电视墙放置约 3.36 米宽的黑胡桃木书柜。唱机和两只音箱共用中部开放格，底柜收纳黑胶。深棕皮椅配独立脚凳，旁边是橄榄绿软包木椅和共用边几。去窗边茶桌的通道留在书墙一侧。
 
 餐厅六把黑胡桃木餐椅配弧框藤编靠背和燕麦色坐垫，餐边柜两扇长虹玻璃门之间设三层抽屉。餐桌上方用分层吊灯，沙发边和餐边柜分别摆放乳白色、深绿色蘑菇灯。厨房配置洗碗机、烤箱和四门冰箱。图纸未标独立阳台，厨房外沿斜窗的第二组台面改作洗衣台，保留小水槽。
 
@@ -14,8 +24,23 @@
 
 - 平面坐标按毫米整理，模型以米为单位。建筑外轮廓最宽 22.072 米，含折窗最深约 13.881 米。门洞 13 处，窗分 16 段。
 - 室内净高暂按 2.80 米，普通窗台按 0.90 米，卫浴高窗和折窗另按 1.35 米、0.53 米估计。周边吊顶下落约 154 毫米，中间保持原高度。门窗的开启量用于展示。
-- 普通空间暖米灰地砖按 1500 × 750 毫米排缝，湿区按 600 × 300 毫米。饰面、灯光、门窗立面、柜体及软装均为拟定方案。图中的太阳方向和室外景观用于效果演示。
-- 本页用于比较装修效果。图纸的平面轮廓和房间安排可在文件中还原，公开前请确认分享范围。
+- 普通空间暖灰地砖按 1500 × 750 毫米排缝，湿区按 600 × 300 毫米。饰面、灯光、门窗立面、柜体及软装均为拟定方案。图中的太阳方向和室外景观用于效果演示。
+- 本页用于比较装修效果。文件中含有完整平面布局。渲染用光与屏幕颜色仅供选材参考。
+
+## 从 GitHub 取回项目
+
+模型存放在 [design/fourth-floor-20261212 分支](https://github.com/DolomitiAugust/personal-web-collection/tree/design/fourth-floor-20261212/spaces/source/scenes/walnut-house)。查看时可直接读此分支的源码和 WebP 效果图。使用现成的离线看房页面即可浏览全屋和下载 GLB，无需下载 Blender 工程。
+
+工程存档按版本独立分卷，每卷最多 24 MiB。将 [restore.py](model/restore.py) 和 [archives.json](model/archives.json) 放在同一目录，用 Python 3.10 或以上版本执行 `python restore.py` 即可下载、校验和拼合最新工程。若已检出本目录，则执行 `python model/restore.py`。程序只下载选中的一版，断网后可以重试，已有的整包不会被覆盖。
+
+| 版本参数 | 内容 |
+| --- | --- |
+| `04-finishes` | 最新材质配色、26 张 PNG、三份离线页面、GLB 与四份 Blender 文件 |
+| `03-furniture` | 中古家具调整完成，配色调整前 |
+| `02-two-lounges` | 双厅分工调整完成，中古家具调整前 |
+| `01-walnut` | 双厅分工调整前 |
+
+旧版可在命令末尾加版本参数，例如 `python restore.py 03-furniture`。也可在发布页下载同一版本的全部分卷，保持文件名，放在一个目录，用 7-Zip 打开首卷。下载分开的网页后，将看房页命名为「四楼住宅-交互看房.html」并与对照页放在一起即可使用页面间的链接。
 
 ## 修改与重建
 
@@ -23,12 +48,13 @@
 
 ```sh
 node model/build.mjs
-node model/offline.mjs Walnut-House.html
+node model/offline.mjs 四楼住宅-交互看房.html
+node model/compare.mjs e01738ae96caca5e22b4d4bd3766217d753be78d
 ```
 
-第一条重建 GLB，第二条把已有图片和最新模型嵌入离线网页。页面使用本地 Three.js，打包后无需联网。更改模型后需要另行重新渲染效果图。
+第一条重建 GLB，第二条把已有图片和最新模型嵌入离线网页，第三条从 Git 读取指定版本的效果图，生成同机位配色对照。第三条需本地 Git 可读取相应提交。页面使用本地 Three.js，打包后无需联网。更改模型后需要另行重新渲染效果图。
 
-使用包含 bpy 4.4 的 Python 或 Blender 后台渲染。示例中的 `--output` 指定 PNG，网页使用同一效果图转换的 WebP。只需生成 Blender 文件时，可指定 `--save-blend` 并加 `--save-only`。
+使用 Blender 后台渲染，或在临时 Python 3.11 环境里安装 `bpy==4.4.0`、`numpy==1.26.4` 和 Pillow。示例中的 `--output` 指定 PNG，网页使用同一效果图转换的 WebP。只需生成 Blender 文件时，可指定 `--save-blend` 并加 `--save-only`。
 
 ```sh
 python -B model/render.py --view living --width 1840 --samples 20 --output living.png

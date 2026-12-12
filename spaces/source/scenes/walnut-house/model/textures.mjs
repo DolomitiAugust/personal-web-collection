@@ -1,3 +1,6 @@
+import {stoneFinish} from './stonefinish.mjs';
+import {softFinish} from './softfinish.mjs';
+import {mineralFinish} from './mineralfinish.mjs';
 // Embed scanned surfaces, original prints and procedural surface maps into the GLB.
 import {readFileSync} from 'node:fs';
 import {deflateSync} from 'node:zlib';
@@ -22,14 +25,6 @@ function grain(x,y,s){
  const v=226+7*Math.sin(7*t+Math.cos(2*b))+7*Math.sin(36*t+Math.sin(3*b))+3.4*Math.sin(92*t)+6.2*Math.sin(14*t+2*Math.cos(2*t))+3.6*Math.sin(145*t+Math.sin(5*b))+rand()*8;
  return [v+6,v,v-3];
 }
-function ceramic(x,y,s){
- const edge=x<1.5||y%(s/2)<1.5, a=x/s*tau,b=y/s*tau;
- const cloud=Math.cos(6*b+2.1*Math.cos(a*3)+.7*Math.sin(7*b+5*a))+Math.sin(3*a+2*b+.8*Math.sin(2*b-a));
- const seam=2.7*Math.sin(14*b+1.5*Math.cos(7*a+2*b))+1.7*Math.sin(a*23+b*41+Math.sin(a*4));
- const pit=rand()>.484?21+rand()*15:0;
- return (edge?179:238+cloud*2.5+seam+rand()*11-pit)+(y>s/2?1.5:-1.5);
-}
-function cloth(x,y){return 239+rand()*15+(x%3===1?4:0)+(y%3===1?4:0);}
 function le(n){const v=Buffer.alloc(4);v.writeUInt32LE(n);return v}
 function pad(b,p=0){return Buffer.concat([b,Buffer.alloc((4-b.length%4)%4,p)])}
 export function finish(bin){
@@ -42,6 +37,7 @@ export function finish(bin){
   g.bufferViews.push({buffer:0,byteOffset:data.length,byteLength:im.length});
   data=Buffer.concat([data,pad(im)]);g.textures.push({source:idx,sampler:0});
   for(const m of g.materials)if(names.includes(m.name)){m.pbrMetallicRoughness.baseColorTexture={index:idx};}
+  return idx;
  }
  function photo(file,kind,names,strength=1){
   const raw=readFileSync(new URL('materials/'+file+'.jpg',import.meta.url));
@@ -54,18 +50,17 @@ export function finish(bin){
    else m.pbrMetallicRoughness.baseColorTexture={index:idx};
   }
  }
- photo('black_walnut_veneer_02_diff_1k','base',['wood','woodDark']);
- photo('black_walnut_veneer_02_nor_gl_1k','normal',['wood','woodDark','woodLight'],1.25);
+ photo('black_walnut_veneer_02_diff_1k','base',['wood','woodDark','woodPanel','woodTop']);
+ photo('black_walnut_veneer_02_nor_gl_1k','normal',['wood','woodDark','woodPanel','woodTop'],1.08);
  add('Light oak',512,grain,['woodLight']);
- photo('rough_linen_nor_gl_1k','normal',['sofa','linen','rug','curtain','oat','pine','sage','taupe','fabric','olive','darkRug'],1.2);
- add('Satin porcelain 1500 x 750',768,ceramic,['tiles']);
- add('Porcelain 600 x 300',384,ceramic,['wetTiles']);
- add('Woven textile',192,cloth,['sofa','linen','curtain','oat','olive','pine']);
- add('Loop pile',384,(x,y)=>222+rand()*29+13*Math.sin(Math.PI*y/3)+5*Math.sin(Math.PI*x/2)+5*Math.sin(Math.PI*y/32)+6*Math.sin(Math.PI*(x+y)/48),['rug','darkRug']);
+ photo('rough_linen_nor_gl_1k','normal',['sofa','linen','curtain','oat','pine','sage','taupe','fabric','olive'],1.03);
+ stoneFinish(add,g);
+ softFinish(add,g);
+ mineralFinish(add,g);
  for(const [index,key] of ['arcPrint','bauPrint','midPrint'].entries()){
   add(key,512,(x,y,n)=>{
    const u=(x/n-.5)*55,v=(y/n-.5)*35;
-   const paper=[234,224,205], black=[39,44,42], moss=[80,90,65], tan=[194,147,83], blue=[41,78,87];
+   const paper=[235,230,217], black=[39,44,42], moss=[75,88,70], tan=[177,138,82], blue=[41,78,87];
    const disk=(a,b,r)=>Math.hypot(u-a,v-b)<r;
    let col=paper;
    if(index===0){

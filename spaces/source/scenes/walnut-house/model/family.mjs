@@ -58,7 +58,7 @@ export function coffeeBase(api,f,turn){
  g.setAttribute('position',new T.Float32BufferAttribute(verts,3));
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  g.setIndex(triangles);g.computeVertexNormals();
- mesh('Freeform black walnut slab',g,'wood',...f.p(0,0,0),turn);
+ mesh('Freeform black walnut slab',g,'woodTop',...f.p(0,0,0),turn);
  // Three tapered legs set into a triangular apron with short brass ferrules.
  const legs=[[-9,-21,-6.6,-15.3],[12.42,1.32,8.94,1],[-9,23.6,-5.8,17]];
  for(const [i,[x,z,u,v]] of legs.entries()){
