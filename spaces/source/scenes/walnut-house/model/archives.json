@@ -285,5 +285,42 @@
         "sha256": "99c353ec11b8838285dac68d0e4b4cca908ed260499186855ea03583e4f28af6"
       }
     ]
+  },
+  "07-lighting": {
+    "name": "07-lighting.zip",
+    "bytes": 149132112,
+    "sha256": "40c85b839da3c9e819630dadf26f612e347d16a35d28c0b7ec17ba247a7346b4",
+    "parts": [
+      {
+        "name": "07-lighting.zip.001",
+        "bytes": 25165824,
+        "sha256": "cf4c3259f008cdf6fe282fd6d79f59cc6c0165d0f20b51b29ba40f8d6ee69679"
+      },
+      {
+        "name": "07-lighting.zip.002",
+        "bytes": 25165824,
+        "sha256": "0e496ba86d7ed32df5dffcc9577a8662951561dfd8e27a22a80c623a7470cd1d"
+      },
+      {
+        "name": "07-lighting.zip.003",
+        "bytes": 25165824,
+        "sha256": "1bc29563f71e17d7b2aaedfd68e735b95f654501fcc62b8e59f32baab47b319c"
+      },
+      {
+        "name": "07-lighting.zip.004",
+        "bytes": 25165824,
+        "sha256": "86f1196a8af3851b7a79e34e28bba39a9047ada85acec62cfc5625aed8d8de32"
+      },
+      {
+        "name": "07-lighting.zip.005",
+        "bytes": 25165824,
+        "sha256": "d92a06077bbe7fa58ee7a3a037c7012be848c644e854ae2cbf7794afe8efd60b"
+      },
+      {
+        "name": "07-lighting.zip.006",
+        "bytes": 23302992,
+        "sha256": "f708c2a5a65b442f80a818b1dbad8f8152039e12f832a1c6f2cb0a7104146b28"
+      }
+    ]
   }
 }

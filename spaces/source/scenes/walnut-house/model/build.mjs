@@ -49,8 +49,8 @@ function mat(k){
     if(k==='smoke'){m.metalness=.43;m.roughness=.14;}
     if(k==='enamel'){m.metalness=.1;m.roughness=.29;}
     if(k==='readout'){m.emissive.set('#a6d7cb');m.emissiveIntensity=.82;}
-    if(k==='cove'){m.emissive.set('#ffe4ba');m.emissiveIntensity=2.2;}
-    if(k==='light'){m.emissive.set('#ffebc0');m.emissiveIntensity=.68;}
+    if(k==='cove'){m.emissive.set('#ffe4ba');m.emissiveIntensity=.62;}
+    if(k==='light'){m.emissive.set('#ffebc0');m.emissiveIntensity=.45;}
     materials.set(k,m);
   }return materials.get(k);
 }

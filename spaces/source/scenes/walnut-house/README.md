@@ -1,8 +1,16 @@
 # 四楼住宅 · 黑胡桃木与暖灰石纹
 
-[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-bedrooms.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
+[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-lighting.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
+
+## 晚灯
+
+[拖动查看灯光前后对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/lighting.html?lang=zh) · [离线对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-lighting.html)
+
+白天关闭吊顶灯带，靠窗户采光。晚间只保留一圈淡淡的反射光，灯光集中在沙发旁、书架、厨房台面和床头。切换日光和晚灯时，漫游位置不变。下面的链接可以直接进入对应的晚间视角。
+
+[左厅落地灯](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#evening-3d) · [右厅书墙](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#listening-3d) · [厨房备菜台](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#supper-3d) · [主卧吊灯](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#nightbay-3d)
 
 ## 五间卧室
 
@@ -53,6 +61,7 @@
 
 | 版本参数 | 内容 |
 | --- | --- |
+| `07-lighting` | 两厅、厨房和主卧晚灯，全屋 30 张室内图、Blender 工程、完整 GLB 和五份离线网页。 |
 | `06-bedrooms` | 五间卧室、外开窗、全屋工程、高清 GLB、离线看房和对照页，附本次更新的原尺寸效果图。 |
 | `05-walk` | 厨房细节与自由行走，含三份网页、GLB、全屋 Blender 工程和 8 张本轮更新的 PNG。其余机位的原始 PNG 可从上一版取得。 |
 | `04-finishes` | 材质配色、26 张 PNG、三份离线页面、GLB 与四份 Blender 文件 |
@@ -67,12 +76,14 @@
 在 `spaces/source` 中执行 `npm ci`，再切换到本目录。建筑毫米坐标保存在 `model/plan.json`，家具按原平面参照坐标换算。建模模块按区域分开，材质、纹理和墙体在独立模块管理。
 
 ```sh
-node model/build.mjs
-node model/offline.mjs 四楼住宅-交互看房.html
+node model/build.mjs --web
+node model/compare-light.mjs 离线目录
+node model/compare-rooms.mjs 离线目录/四楼住宅-卧室前后对照.html
+node model/offline.mjs 离线目录/四楼住宅-交互看房.html
 node model/compare.mjs e01738ae96caca5e22b4d4bd3766217d753be78d
 ```
 
-建模命令会生成完整的 model.glb 和在线用的 walk.glb。压缩贴图需要安装 Pillow 的 Python，可用环境变量 PYTHON 指定。在线页面按需加载 3D 引擎，仅在进入模型时下载并缓存小文件。请在更换 walk.glb 时同步更新 src/viewer.js 中的 revision。卧室对照页用 4f4fab3 版的同机位图，生成两种对照页均需本地 Git 能读到对应版本。离线看房页内含两个 GLB，查看时使用轻量模型，下载时导出高清模型。渲染图片需要单独生成。
+建模命令会生成完整的 model.glb 和在线用的 walk.glb。压缩贴图需要安装 Pillow 的 Python，可用环境变量 PYTHON 指定。在线页面按需加载 3D 引擎，仅在进入模型时下载并缓存小文件。请在更换 walk.glb 时同步更新 src/viewer.js 中的 revision。卧室对照页用 4f4fab3 版的同机位图，灯光对照页用 43a06c7 版的晚灯图，生成对照页时本地 Git 需能读到对应版本。离线看房页内含两个 GLB，查看时使用轻量模型，下载时导出高清模型。渲染图片需要单独生成。
 
 使用 Blender 后台渲染，或在临时 Python 3.11 环境里安装 `bpy==4.4.0`、`numpy==1.26.4` 和 Pillow。示例中的 `--output` 指定 PNG，网页使用同一效果图转换的 WebP。只需生成 Blender 文件时，可指定 `--save-blend` 并加 `--save-only`。
 

@@ -34,7 +34,7 @@ function makeMap(){
  return {button,canvas,show};
 }
 
-export function setupWalk({canvas,eye,active,draw,resize,translateLight}){
+export function setupWalk({canvas,eye,active,draw,resize}){
  const move=createNavigation(),stick=document.getElementById('stick'),thumb=stick.querySelector('i');
  const held=new Set(),map=makeMap();
  const keys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyE','ShiftLeft','ShiftRight']);
@@ -58,7 +58,6 @@ export function setupWalk({canvas,eye,active,draw,resize,translateLight}){
    const c=Math.cos(eye.rotation.y),s=Math.sin(eye.rotation.y);
    move(eye.position,(x*c-forward*s)*pace,(-forward*c-x*s)*pace);
    eye.position.y+=(1.54-eye.position.y)*(1-Math.exp(-6*seconds));
-   translateLight();
   }
   draw();frame=requestAnimationFrame(tick);
  }

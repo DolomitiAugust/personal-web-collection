@@ -82,7 +82,7 @@ export function floorLamp(api, x, z, a=0) {
   linen.side=T.DoubleSide;
   linen.color.set('#e6dac2');
   linen.emissive.set('#ffce85');
-  linen.emissiveIntensity=.32;
+  linen.emissiveIntensity=.22;
   linen.roughness=.88;
   put('Pleated linen',g,linen,0,reach,71);
   ring('Bottom hem','oat',10.81,.151,64.34);

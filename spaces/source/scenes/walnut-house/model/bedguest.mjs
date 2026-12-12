@@ -113,7 +113,7 @@ export function guestWall({THREE:T,P}, {local}) {
     if(j)for(let k=n;k<=n+1;k++)quad(folds,k-3,k-2,k,k+1);
   }
   const shade=finish(folds);
-  const paper=tint('Warm flax pleats',{color:0xf6dfb8,emissive:0xffd99c,emissiveIntensity:.36,side:T.DoubleSide,flatShading:true});
+  const paper=tint('Warm flax pleats',{color:0xf6dfb8,emissive:0xffd99c,emissiveIntensity:.22,side:T.DoubleSide,flatShading:true});
   const edge=tint('Tea stained cotton trim',{color:0xc1a17a});
   const top=new T.TorusGeometry(4.57/P,.13/P,6,56).rotateX(PI/2);
   const bottom=new T.TorusGeometry(5.98/P,.14/P,6,56).rotateX(PI/2);

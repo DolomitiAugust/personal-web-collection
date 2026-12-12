@@ -88,6 +88,7 @@ def run():
                 item.rotation_euler.z = item['openAngle'] * .74
     bpy.context.view_layer.update()
     model_view = args.view in ("overview", "plan")
+    night = args.view in ("evening", "listening", "supper", "nightbay")
     hidden = []
     for obj in imported:
         if model_view and any(token in obj.name for token in HIDDEN_IN_MODEL_VIEWS):
@@ -120,7 +121,11 @@ def run():
             socket(node, "Coat Roughness", .38)
         elif name == "milk glass":
             socket(node, "Emission Color", (1.0, .66, .35, 1))
-            socket(node, "Emission Strength", .54)
+            socket(node, "Emission Strength", .42 if night else .045)
+        elif name == "buffet concealed glow":
+            socket(node, "Emission Strength", 1.4 if night else .08)
+        elif name == "warm flax pleats" or (name == "linen" and node.inputs["Emission Strength"].default_value > 0):
+            socket(node, "Emission Strength", .22 if night else .025)
         elif "glass" in name:
             socket(node, "Transmission Weight", 0.0)
             socket(node, "Roughness", 0.09)
@@ -141,10 +146,10 @@ def run():
             socket(node, "Roughness", 0.2)
         elif name == "cove":
             socket(node, "Emission Color", (1.0, .72, .42, 1))
-            socket(node, "Emission Strength", 10.8 if args.view in ("evening","listening","supper","nightbay") else 6.4)
+            socket(node, "Emission Strength", 2.05 if night else 0.0)
         elif name == "light":
             socket(node, "Emission Color", (1.0, 0.82, 0.6, 1))
-            socket(node, "Emission Strength", 2.0)
+            socket(node, "Emission Strength", .53 if night else .035)
         elif any(k in name for k in ("wall", "linen", "rug", "cream")):
             socket(node, "Roughness", 0.72)
         elif any(k in name for k in ("wood", "tile", "ceramic")):
@@ -305,11 +310,11 @@ def run():
             camera_data.lens = 19.7
             sun.energy = .08
             background.inputs["Strength"].default_value = .19
-            area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),35,3.2,(.78,.86,1))
-            area("Opal shade",pixel(345,365,2.62),pixel(345,365,.75),40,1.35,(1,.78,.52))
-            area("Table lamp",pixel(289,286,.726),pixel(268,288,.43),4,.3,(1,.72,.43))
-            area("Warm pleated shade",pixel(287,455.5,1.303),pixel(299,428,.42),14,.33,(1,.685,.39))
-            area("Dining bounce",pixel(440,330,2.3),pixel(302,381,.95),42,2.5,(1,.84,.67))
+            area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),26,3.2,(.78,.86,1))
+            area("Opal shade",pixel(345,365,2.62),pixel(345,365,.75),9,1.55,(1,.78,.52))
+            area("Table lamp",pixel(289,286,.726),pixel(268,288,.43),3.1,.31,(1,.72,.43))
+            area("Warm pleated shade",pixel(287,455.5,1.303),pixel(299,428,.42),11,.40,(1,.685,.39))
+            area("Dining bounce",pixel(440,330,2.3),pixel(302,381,.95),23,2.5,(1,.84,.67))
             scene.view_settings.exposure=-.20
         elif args.view == "living":
             camera.location = pixel(452, 269, 1.32)
@@ -330,7 +335,7 @@ def run():
             sys.path.insert(0, str(HERE))
             from rooms import configure
             target = configure(args.view, camera, camera_data, pixel, aim, area)
-        if args.view not in ("listening","evening","supper","nightbay"):
+        if not night:
             for light in bpy.data.lights:
                 if light.type == "AREA" and light.energy >= 24:
                     light.color = tuple(v+(1.-v)*.43 for v in light.color)
@@ -342,15 +347,15 @@ def run():
             sun.energy = .04
             background.inputs["Strength"].default_value = .098
             scene.view_settings.exposure = -.36
-            for name,watts in {"Window key":24, "Ceiling bounce":42, "North fill":13, "Music nook":19, "Reading lamp":8}.items():
+            for name,watts in {"Window key":21, "Ceiling bounce":17, "North fill":9, "Music nook":14, "Reading lamp":8}.items():
                 bpy.data.lights[name].energy = watts
             bpy.data.lights["Window key"].color = (.65,.79,1.)
             bpy.data.lights["Ceiling bounce"].color = (1.,.8,.6)
             for j, (z, h, length, power) in enumerate(((505,58.52,81,6.8),(498,78.48,26,2.2),(462,100.62,32,2.3),(579,54.99,44,3.3),(564,98.58,23,1.8),(516,123.53,59,4))):
-                strip=area(f"Library shelf {j}",pixel(641.65,z,(h-.43)/48.775),pixel(634,z,(h-19)/48.775),power,.04,(1.,.69,.38),"RECTANGLE")
+                strip=area(f"Library shelf {j}",pixel(641.65,z,(h-.43)/48.775),pixel(634,z,(h-19)/48.775),power*.54,.04,(1.,.73,.46),"RECTANGLE")
                 strip.data.size=length/48.775
                 strip.data.size_y=.041
-            area("Tea pendant",pixel(778,631,1.64),pixel(778,631,.77),12,.35,(1.,.77,.47))
+            area("Tea pendant",pixel(778,631,1.64),pixel(778,631,.77),7,.35,(1.,.77,.47))
         camera_data.dof.use_dof = True
         camera_data.dof.focus_distance = (target - camera.location).length * .94
         camera_data.dof.aperture_fstop = 2.2 if args.view == "detail" else 5.6
