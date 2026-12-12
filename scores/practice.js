@@ -13,7 +13,22 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
     const remote = audio.src.startsWith('http');
 
     // Load the small score first. Then let the browser buffer the MP3 header.
-    if (!navigator.connection?.saveData) audio.preload = 'metadata';
+    const network = navigator.connection;
+    if (!network?.saveData) audio.preload = 'metadata';
+
+    // Let the original recording start buffering first. On a range-capable
+    // connection the browser can reuse the MP3 headers for quick hand changes.
+    if (remote && !network?.saveData && !/2g$/.test(network?.effectiveType)) {
+        audio.addEventListener('canplay', () => {
+            if (track.needsFile || !audio.seekable.length || !audio.seekable.end(0)) return;
+            for (const stem of tracks.slice(1)) {
+                if (stem === track || stem.needsFile) continue;
+                stem.header = new Audio();
+                stem.header.preload = 'metadata';
+                stem.header.src = stem.src;
+            }
+        }, {once: true});
+    }
 
     function start() {
         if (!audio.src) {
