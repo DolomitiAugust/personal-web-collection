@@ -1,8 +1,9 @@
+export const clothLabel = /cushion|pillow|linen(?! label)|welt|seam|throw(?!n)|knit|rug|fringe|hem|headboard|duvet|seat|upholstery|piping|lumbar|cotton|towel|dobby|selvedge|strap|lining|knotted edge|inlaid stripe|woven transverse|envelopingback|wovenbasket/i;
 // The same palette is used on upholstery, books, glazed ceramics and plants.
 // Separate the GLTF bindings only. Reused position/index buffers stay shared.
 function isolateCloth(g) {
   const shared = new Set(['linen','oat','olive','pine','sage','taupe','fabric']);
-  const fabric = /cushion|pillow|linen(?! label)|welt|seam|throw(?!n)|knit|rug|fringe|hem|headboard|duvet|seat|upholstery|piping|lumbar|cotton|towel|dobby|selvedge|strap|lining|knotted edge|inlaid stripe|woven transverse|envelopingback|wovenbasket/i;
+  const fabric = clothLabel;
   const solids = new Map(), clothMeshes = new Set(), clothMaterials = new Set();
   const hardNodes=[];
   for (const node of g.nodes) {

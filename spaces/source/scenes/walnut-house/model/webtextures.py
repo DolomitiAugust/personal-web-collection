@@ -15,7 +15,7 @@ for index, view in enumerate(scene['bufferViews']):
     if index in images:
         image = Image.open(BytesIO(segment))
         name = images[index].get('name','').lower()
-        limit = 768 if 'walnut' in name or 'limestone' in name else 512
+        limit = 1024 if 'walnut' in name else 768 if 'limestone' in name else 512
         image.thumbnail((limit,limit), Image.Resampling.LANCZOS)
         encoded = BytesIO()
         image.convert('RGB').save(encoded,format='JPEG',quality=91 if 'nor' in name else 88,subsampling=0,optimize=True)

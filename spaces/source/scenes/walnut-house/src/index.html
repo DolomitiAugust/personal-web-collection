@@ -75,10 +75,12 @@
         </div>
         <div id="settings" hidden>
           <button id="interior" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="eyeLabel">自由行走</span></button>
-          <div class="group">
-            <button id="day" aria-pressed="true"><i></i><span data-en="Daylight">日光</span></button>
-            <button id="evening" aria-pressed="false"><i></i><span data-en="Evening">晚灯</span></button>
-          </div>
+          <select id="period" aria-label="光线时段" data-en-aria="Time of day">
+            <option value="morning" data-en="Morning">清晨</option>
+            <option value="day" data-en="Daylight">日光</option>
+            <option value="afternoon" data-en="Afternoon">午后</option>
+            <option value="evening" data-en="Evening">晚灯</option>
+          </select>
           <span class="gesture" id="hint"></span>
           <details id="more">
             <summary data-en="Settings">设置</summary>

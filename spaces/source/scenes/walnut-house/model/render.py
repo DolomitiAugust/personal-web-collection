@@ -240,7 +240,22 @@ def run():
         direction.inputs['Rotation'].default_value[2] = 1.42
         world.node_tree.links.new(tex.outputs['Generated'],direction.inputs['Vector'])
         world.node_tree.links.new(direction.outputs['Vector'],sky.inputs['Vector'])
+        # Retain the original HDR for indirect illumination. Use the neighbourhood
+        # drawn by outlook.js on camera rays only (including alpha-blended glass).
+        outside=world.node_tree.nodes.new("ShaderNodeTexEnvironment")
+        outside.image=bpy.data.images.load(str(HERE / "materials" / ("outlook-evening.jpg" if night else "outlook-day.jpg")))
+        world.node_tree.links.new(tex.outputs['Generated'],outside.inputs['Vector'])
+        ray=world.node_tree.nodes.new("ShaderNodeLightPath")
+        view_bg=world.node_tree.nodes.new("ShaderNodeBackground")
+        view_bg.inputs["Strength"].default_value=1.28 if night else 5.2
+        mix=world.node_tree.nodes.new("ShaderNodeMixShader")
         world.node_tree.links.new(sky.outputs['Color'],background.inputs['Color'])
+        world.node_tree.links.new(outside.outputs['Color'],view_bg.inputs['Color'])
+        world.node_tree.links.new(ray.outputs['Is Camera Ray'],mix.inputs[0])
+        world.node_tree.links.new(background.outputs[0],mix.inputs[1])
+        world.node_tree.links.new(view_bg.outputs[0],mix.inputs[2])
+        output=next(n for n in world.node_tree.nodes if n.type=='OUTPUT_WORLD')
+        world.node_tree.links.new(mix.outputs[0],output.inputs['Surface'])
         background.inputs["Strength"].default_value = 1.9
         # Soft sunlight from the long glazed side of the plan.
         sun = bpy.data.lights.new("Afternoon sun","SUN")

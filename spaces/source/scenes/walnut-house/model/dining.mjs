@@ -133,7 +133,28 @@ export function dining(api) {
     f.b('TableApronLongLeft', -w / 2 + 4, 0, topH - 5.4, 1.7, d - 12, 5.3, 'woodDark', 0.45);
     f.b('TableApronLongRight', w / 2 - 4, 0, topH - 5.4, 1.7, d - 12, 5.3, 'woodDark', 0.45);
     f.b('TableUnderEdge', 0, 0, topH - 1.9, w - 1.0, d - 1.0, 1.0, 'woodDark', tea ? 3 : 5);
-    f.b('RoundedTimberTabletop', 0, 0, topH - 0.6, w, d, 2.6, 'wood', tea ? 4.0 : 5.5);
+    // A solid, edge-glued top with a gently eased lip. Joints are flush
+    // and use different leaves of the same walnut flitch.
+    const boards=tea?[.215,.497,.76,1]:[.18,.393,.61,.8,1];
+    let start=0;
+    for(const [j,stop] of boards.entries()){
+      const width=(stop-start)*w,centre=(start+stop-1)*w/2;
+      const plank=f.b('WalnutLeaf',centre,0,topH-.6,width-.012,d,2.6,'woodTop',.065);
+      const g=plank.geometry=plank.geometry.clone();
+      const {position:p,uv}=g.attributes;
+      const bevel=.17;
+      for(let i=0;i<p.count;i++){
+        const px=p.getX(i)*api.P,y=p.getY(i)*api.P,z=p.getZ(i)*api.P;
+        const atEnd=Math.abs(z)>d/2-.08;
+        const outside=Math.abs(px+centre)>w/2-.08;
+        const edge=Math.max(0,Math.abs(y)-1.3+bevel);
+        const cut=(1-Math.cos(Math.PI*.36*edge/bevel))*bevel;
+        p.setXYZ(i,(px-(outside?Math.sign(px)*cut:0))/api.P,y/api.P,
+          (z-(atEnd?Math.sign(z)*cut:0))/api.P);
+        uv.setXY(i,(z+.3*y)/81+j*.237+(tea?.19:0),(px+.16*y)/58+.187*j+.07);
+      }
+      g.computeVertexNormals();start=stop;
+    }
   }
 
   function breakfast(x, z, a, green) {

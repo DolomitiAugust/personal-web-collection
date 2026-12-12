@@ -8,7 +8,7 @@
   <meta name="description" content="四楼住宅的三维室内设计。北美黑胡桃木搭配燕麦色亚麻、暖灰石灰石纹哑光砖和柔和的间接照明。" data-en-content="A fourth-floor residence with American black walnut, oatmeal linen, warm stone-effect tiles and soft cove lighting.">
   <title data-en="Fourth-floor residence · Spaces Archive">四楼住宅 · 空间档案馆</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=c3d8cc131c">
+  <link rel="stylesheet" href="./style.css?v=a965e524bb">
 </head>
 <body>
   <header class="mast wrap">
@@ -75,10 +75,12 @@
         </div>
         <div id="settings" hidden>
           <button id="interior" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="eyeLabel">自由行走</span></button>
-          <div class="group">
-            <button id="day" aria-pressed="true"><i></i><span data-en="Daylight">日光</span></button>
-            <button id="evening" aria-pressed="false"><i></i><span data-en="Evening">晚灯</span></button>
-          </div>
+          <select id="period" aria-label="光线时段" data-en-aria="Time of day">
+            <option value="morning" data-en="Morning">清晨</option>
+            <option value="day" data-en="Daylight">日光</option>
+            <option value="afternoon" data-en="Afternoon">午后</option>
+            <option value="evening" data-en="Evening">晚灯</option>
+          </select>
           <span class="gesture" id="hint"></span>
           <details id="more">
             <summary data-en="Settings">设置</summary>
@@ -126,6 +128,6 @@
     </section>
   </main>
   <noscript>请启用 JavaScript 浏览模型。 Please enable JavaScript to view the model.</noscript>
-  <script type="module" src="./viewer.js?v=c3d8cc131c"></script>
+  <script type="module" src="./viewer.js?v=a965e524bb"></script>
 </body>
 </html>

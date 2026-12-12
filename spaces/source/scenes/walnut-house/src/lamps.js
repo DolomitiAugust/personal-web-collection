@@ -1,3 +1,4 @@
+import {switchLocations} from '../model/joinery.mjs';
 // The GLB batches shades by finish, often across several rooms. A second UV
 // selects the switch for each vertex. One tiny emission map serves every
 // finish without splitting meshes or invalidating their movement indices.
@@ -94,11 +95,16 @@ export function makeLamps({THREE,root,eye,scene,px,materials,wash}){
   ['Parchment enamel',[pendant]],['brass',[pendant]],['ink',[pendant]],['Bottle green enamel',[green]],
   ['Ochre lamp lacquer',[art]],['Blue slate lacquer',[study]],['pine-solid',[reading,pendant]]
  ]);
+ const switches=switchLocations.map(([x,z,h,zh])=>({
+  point:new THREE.Vector3(x/1000,h/1000,z/1000),lamp:items.find(o=>o.zh===zh)
+ }));
  const pos=new THREE.Vector3();
  root.traverse(o=>{
   if(!o.isMesh)return;
   const m=o.material,g=o.geometry;
-  if(m===wash){
+  if(m.name==='Ivory rocker'){
+   targets.set(o,h=>switches.find(s=>h.point.distanceToSquared(s.point)<.067**2)?.lamp);
+  }else if(m===wash){
    // The LED itself is behind a plaster lip. Tap its visible ceiling wash.
    targets.set(o,()=>cove);
   }else if(m.emissiveMap===emission){
