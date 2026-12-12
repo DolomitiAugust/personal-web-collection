@@ -1,5 +1,10 @@
 export {default as plan} from '../model/plan.json';
 export * as THREE from 'three';
+export {makeDoors} from './doors.js';
+export {makeLamps} from './lamps.js';
+export {makeCasements} from './casements.js';
+export {makeControls} from './controls.js';
+export {roomAt} from './floormap.js';
 export {setupWalk} from './walk.js';
 export {movementIndices} from './motion.js';
 export {indoorVisibility} from './visibility.js';
