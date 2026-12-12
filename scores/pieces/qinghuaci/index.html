@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" as="script" href="./score.js">
-<link rel="preload" as="script" href="./player.js">
+<link rel="preload" as="script" href="./player.js?v=2">
 <script src="../../../assets/language.js"></script>
 <title data-en="Blue and White Porcelain · Jay Chou · Piano practice">青花瓷 · 周杰伦 · 钢琴跟谱</title>
 <meta name="theme-color" content="#ffffff">
@@ -354,6 +354,7 @@ main,.tips,dialog{filter:grayscale(1)}
 #guide .sign .endLine,.sign .endLine{display:inline-flex;justify-content:center}
 .endLine::after{content:"";display:inline-block;width:4px;height:21px;border-left:1.5px solid;border-right:5px solid}
 .sign i.roll{display:inline-flex}
+.pressed.left.right::before{content:"";position:absolute;top:82%;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;width:min(62%,11px);aspect-ratio:1}
 .brand h1{font-family:Georgia,"Times New Roman","Noto Serif SC","Songti SC","SimSun",serif}
 :lang(zh-CN) .brand h1{letter-spacing:.075em;font-weight:600}
 #jump .subtle,#repeat .subtle{margin:8px 0}
@@ -436,6 +437,6 @@ main,.tips,dialog{filter:grayscale(1)}
 </dialog>
 <audio id="audio" preload="none" playsinline src="./piano.mp3"></audio>
 <script defer src="./score.js"></script>
-<script defer src="./player.js"></script>
+<script defer src="./player.js?v=2"></script>
 </body>
 </html>

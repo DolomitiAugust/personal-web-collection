@@ -70,20 +70,25 @@ function followKeyboard(time) {
     const active = new Map();
     for (const [start,end,midi,h,name,onset] of keyTrack[selected]) {
         if (time < (audio.paused ? onset : start) - .000001 || time >= end - .000001) continue;
-        active.set(midi,{hand:h ? 'left' : 'right', name});
+        // Both staves can use the same key, as on E4 in bar 1.
+        const key = active.get(midi) || {};
+        key[h ? 'left' : 'right'] = name;
+        active.set(midi,key);
     }
-    const state = [...active.values()].map(note => note.hand + note.name).join('/');
+    const state = [...active.values()].map(key => [key.left,key.right].join(':')).join('/');
     if (state === lastState) return;
     lastState = state;
-    for (const [midi,note] of pressed) {
-        if (active.get(midi)?.hand !== note.hand) {
-            pianoKeys.get(midi).classList.remove('pressed', note.hand);
-        }
+    for (const midi of pressed.keys()) {
+        if (!active.has(midi)) pianoKeys.get(midi).classList.remove('pressed','left','right');
     }
     const labels = {left:[], right:[]};
-    for (const [midi,note] of active) {
-        pianoKeys.get(midi).classList.add('pressed', note.hand);
-        labels[note.hand].push(note.name);
+    for (const [midi,hands] of active) {
+        const key = pianoKeys.get(midi);
+        key.classList.add('pressed');
+        for (const hand of ['left','right']) {
+            key.classList.toggle(hand,!!hands[hand]);
+            if (hands[hand]) labels[hand].push(hands[hand]);
+        }
     }
     const left = labels.left.join(' ') || '—';
     const right = labels.right.join(' ') || '—';
@@ -191,7 +196,7 @@ function drawScore() {
     }).join('');
     attrs($('highlight'), {x:bar.x,width:bar.right-bar.x,
         y:top+4, height:4360, visibility:fullRow?'visible':'hidden'});
-    attrs(head, {y1:top+4,y2:top+4364});
+    attrs(head, {y1:bar.n === 0 ? y+676 : y+4, y2:y+h-525});
     $('page').selectedIndex = bar.page-1;
     $('measure').textContent = barName(bar.n);
     $('prev').disabled = selected === 0;
