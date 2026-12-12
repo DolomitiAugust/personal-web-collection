@@ -25,6 +25,15 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
                 if (stem === track || stem.needsFile) continue;
                 stem.header = new Audio();
                 stem.header.preload = 'metadata';
+                stem.warming = true;
+                const ready = () => {
+                    stem.warming = false;
+                    stem.header.onloadedmetadata = stem.header.onsuspend = stem.header.onerror = null;
+                    if (track !== stem || audio.src) return;
+                    load(stem.src);
+                    if (pendingPlay) start();
+                };
+                stem.header.onloadedmetadata = stem.header.onsuspend = stem.header.onerror = ready;
                 stem.header.src = stem.src;
             }
         }, {once: true});
@@ -34,7 +43,7 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         if (!audio.src) {
             pendingPlay = true;
             playState();
-            warmTrack();
+            if (track.needsFile) warmTrack();
             return;
         }
         pendingPlay = false;
@@ -116,9 +125,10 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         track = next;
         // Step through attacks of the selected hand, grouping chords and rolls.
         if (!track.steps) track.steps = [...new Set(handSteps(track.hand))].sort((a,b) => a - b);
-        // Use the same URL for playback and seeking so the browser can reuse
-        // buffered ranges instead of downloading a second copy of the MP3.
-        load(track.needsFile ? track.local : track.src);
+        // Opening the same URL twice before its first response can queue
+        // a duplicate request. Wait for the in-flight header in that case.
+        if (track.warming && track.header.networkState === HTMLMediaElement.NETWORK_LOADING) load();
+        else load(track.needsFile ? track.local : track.src);
         if (resume) start();
         else if (track.needsFile) warmTrack();
         onChange();
