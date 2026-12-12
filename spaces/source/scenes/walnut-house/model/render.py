@@ -21,7 +21,7 @@ def arguments():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, help="GLB path; defaults to the shared model.glb")
-    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading"), default="overview")
+    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening"), default="overview")
     parser.add_argument("--width", type=int, default=1800)
     parser.add_argument("--height", type=int, help="Optional fixed height; model views otherwise fit their projected bounds")
     parser.add_argument("--samples", type=int, default=10)
@@ -278,20 +278,21 @@ def run():
         scene.collection.objects.link(ceiling)
         ceiling.data.materials.append(material("CeilingWhite", (0.88, 0.87, 0.83), 0.85))
         if args.view == "evening":
-            camera.location = pixel(460, 292, 1.29)
-            target = pixel(302, 381, 1.39)
+            camera.location = pixel(458, 309, 1.29)
+            target = pixel(302, 378, 1.22)
             camera_data.lens = 19.7
             sun.energy = .08
             background.inputs["Strength"].default_value = .19
             area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),35,3.2,(.78,.86,1))
             area("Opal shade",pixel(345,365,2.62),pixel(345,365,.75),40,1.35,(1,.78,.52))
-            area("Table lamp",pixel(289,295,1.07),pixel(262,301,.95),8,.32,(1,.72,.43))
+            area("Table lamp",pixel(290,286,1.07),pixel(262,288,.95),8,.32,(1,.72,.43))
+            area("Warm pleated shade",pixel(287,455.5,1.303),pixel(299,428,.42),14,.33,(1,.685,.39))
             area("Dining bounce",pixel(440,330,2.3),pixel(302,381,.95),42,2.5,(1,.84,.67))
             scene.view_settings.exposure=-.20
         elif args.view == "living":
-            camera.location = pixel(454, 269, 1.38)
-            target = pixel(311, 374, 1.11)
-            camera_data.lens = 22.0
+            camera.location = pixel(452, 269, 1.32)
+            target = pixel(313, 376, 1.02)
+            camera_data.lens = 23.5
             area("LivingCeilingSoftbox", pixel(370, 350, 2.71), pixel(330, 370, 0.3), 54, 3.5)
             area("LivingWindowDaylight", pixel(345, 514, 1.9), pixel(310, 355, 1.1), 330, 3.2, (1.0, 0.93, 0.81))
             area("LivingGentleFill", pixel(457, 304, 2.3), pixel(301, 370, 1.0), 45, 2.8)
@@ -306,6 +307,19 @@ def run():
             sys.path.insert(0, str(HERE))
             from rooms import configure
             target = configure(args.view, camera, camera_data, pixel, aim, area)
+        if args.view == "listening":
+            sun.energy = .04
+            background.inputs["Strength"].default_value = .098
+            scene.view_settings.exposure = -.36
+            for name,watts in {"Window key":24, "Ceiling bounce":42, "North fill":13, "Music nook":19, "Reading lamp":8}.items():
+                bpy.data.lights[name].energy = watts
+            bpy.data.lights["Window key"].color = (.65,.79,1.)
+            bpy.data.lights["Ceiling bounce"].color = (1.,.8,.6)
+            for j, (z, h, length, power) in enumerate(((505,58.52,81,6.8),(498,78.48,26,2.2),(462,100.62,32,2.3),(579,54.99,44,3.3),(564,98.58,23,1.8),(516,123.53,59,4))):
+                strip=area(f"Library shelf {j}",pixel(641.65,z,(h-.43)/48.775),pixel(634,z,(h-19)/48.775),power,.04,(1.,.69,.38),"RECTANGLE")
+                strip.data.size=length/48.775
+                strip.data.size_y=.041
+            area("Tea pendant",pixel(778,631,1.64),pixel(778,631,.77),12,.35,(1.,.77,.47))
         camera_data.dof.use_dof = True
         camera_data.dof.focus_distance = (target - camera.location).length * .94
         camera_data.dof.aperture_fstop = 2.2 if args.view == "detail" else 5.6

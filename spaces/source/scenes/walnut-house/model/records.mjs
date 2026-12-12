@@ -1,10 +1,10 @@
 // All dimensions are expressed in the same plan units as living.mjs.
-// Local +v points out of the east TV console, along world +x.
+// Local +v points out of the east library, along world +x.
 export function records(api){
   const {THREE:T,P,group,box,cyl,rod,mesh,mat}=api;
   group('EastLounge');
   const angle=-Math.PI/2;
-  const point=(u,v,h)=>[630+v,505-u,23.1+h];
+  const point=(u,v,h)=>[630+v,505-u,31+h];
   const slab=(name,u,v,h,w,d,t,m,r=0,yaw=0)=>box(name,...point(u,v,h),w,d,t,m,r,angle+yaw);
   const drum=(name,u,v,h,r,t,m,top=r)=>cyl(name,...point(u,v,h),r,t,m,top);
   const line=(name,p,q,r,m)=>rod(name,point(...p),point(...q),r,m);

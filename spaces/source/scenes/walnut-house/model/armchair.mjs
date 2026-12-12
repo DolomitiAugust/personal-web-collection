@@ -65,7 +65,7 @@ export function walnutLounge(api,f,a,cloth,soft){
     ],.75);
     for(const [x,z] of [[16.78,15.2],[16.7,-17.42]]){
       const p=f.p(s*x,z,0);
-      const rug=(p[1]>=290&&p[1]<=442)||(p[0]>748&&p[1]>=433&&p[1]<=571);
+      const rug=(p[0]>=668&&p[0]<=816&&p[1]>=433.5&&p[1]<=575.5);
       f.c('Inset foot pad',s*x,z,rug?.74:.37,.63,rug?.46:.64,'woodDark');
     }
     for(const [x,z,y] of [[16.08,12.75,12.1],[15.85,-12.8,12.1],[15.4,-15.7,28.5]]){
