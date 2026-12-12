@@ -4,6 +4,10 @@
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
 
+## 漫游画质
+
+进入 3D 后，可在画面下方选择「自动」「流畅」或「高清」。默认自动，移动时临时简化家具并降低绘制分辨率，停下后恢复原有家具细节。流畅模式适合高分屏和集成显卡。高清模式在设备支持时会计算接触阴影。画质选择保存在当前浏览器中，不影响下载的 GLB。
+
 ## 晚灯
 
 [拖动查看灯光前后对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/lighting.html?lang=zh) · [离线对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-lighting.html)
@@ -83,7 +87,7 @@ node model/offline.mjs 离线目录/四楼住宅-交互看房.html
 node model/compare.mjs e01738ae96caca5e22b4d4bd3766217d753be78d
 ```
 
-建模命令会生成完整的 model.glb 和在线用的 walk.glb。压缩贴图需要安装 Pillow 的 Python，可用环境变量 PYTHON 指定。在线页面按需加载 3D 引擎，仅在进入模型时下载并缓存小文件。请在更换 walk.glb 时同步更新 src/viewer.js 中的 revision。卧室对照页用 4f4fab3 版的同机位图，灯光对照页用 43a06c7 版的晚灯图，生成对照页时本地 Git 需能读到对应版本。离线看房页内含两个 GLB，查看时使用轻量模型，下载时导出高清模型。渲染图片需要单独生成。
+建模命令会生成完整的 model.glb、漫游用的 walk.glb 和移动时使用的 motion.bin。单独更新移动网格可运行 `node model/motion.mjs`。该文件只存储简化的三角形索引，需与对应的 walk.glb 一起发布。浏览器无法读取它时仍可使用完整的漫游网格。压缩贴图需要安装 Pillow 的 Python，可用环境变量 PYTHON 指定。在线页面按需加载 3D 引擎，仅在进入模型时下载并缓存小文件。请在更换 walk.glb 时同步更新 src/viewer.js 中的 revision。卧室对照页用 4f4fab3 版的同机位图，灯光对照页用 43a06c7 版的晚灯图，生成对照页时本地 Git 需能读到对应版本。离线看房页内含两个 GLB，查看时使用轻量模型，下载时导出高清模型。渲染图片需要单独生成。
 
 使用 Blender 后台渲染，或在临时 Python 3.11 环境里安装 `bpy==4.4.0`、`numpy==1.26.4` 和 Pillow。示例中的 `--output` 指定 PNG，网页使用同一效果图转换的 WebP。只需生成 Blender 文件时，可指定 `--save-blend` 并加 `--save-only`。
 

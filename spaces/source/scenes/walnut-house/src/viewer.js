@@ -1,9 +1,19 @@
 // The photo gallery stays independent of Three.js on the network.
-let plan,THREE,setupWalk,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+let plan,THREE,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
 const revision='lighting-07';
 function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
 const $ = id => document.getElementById(id);
 const t = (zh,en) => window.ArchiveLang?.t(zh,en) ?? zh;
+const quality=$('quality'),preference='walnut-house:quality';
+try{
+ const stored=localStorage.getItem(preference);
+ if(['auto','smooth','detail'].includes(stored))quality.value=stored;
+}catch{}
+quality.onchange=()=>{
+ try{localStorage.setItem(preference,quality.value)}catch{}
+ viewer?.qualityChanged();
+ canvas.focus({preventScroll:true});
+};
 const stage=$('stage'), canvas=$('model'), plate=$('plate'), sheet=$('sheet');
 const images=[
  ['cover.webp','全屋鸟瞰','Overview',0],
@@ -254,7 +264,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')setImage(imageIndex+1);
  }
 });
-function setup(renderer,root,background){
+async function setup(renderer,root,background,associations,sourceSize){
  const scene=new THREE.Scene();
  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,180);
  const eye=new THREE.PerspectiveCamera(55,1,.025,65);
@@ -278,12 +288,26 @@ function setup(renderer,root,background){
  const bounce=new THREE.HemisphereLight(0xfff9ef,0xebe5dc,.54);
  scene.add(lid,bounce);
  renderer.setClearColor(0xedeae3);
- const stillRatio=Math.min(window.devicePixelRatio||1,1.8);
- renderer.setPixelRatio(stillRatio);
- function movingQuality(moving){
-  const limit=Math.sqrt(430000/Math.max(1,stage.clientWidth*stage.clientHeight));
-  const ratio=moving?Math.min(stillRatio,Math.max(.58,Math.min(1,limit))):stillRatio;
-  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+ // Size the backing buffer once per transition, never once per input event.
+ // Both touch turns and orbit use this path, including fullscreen on high-DPI displays.
+ let width=0,height=0,lastFrame=0,slow=0,level=0;
+ function resolution(still){
+  const mode=quality.value;
+  const target=mode==='smooth'?(still?900000:240000):
+   mode==='detail'?(still?3800000:1000000):
+   still?1800000:[520000,360000,255000][level];
+  const cap=still?(mode==='detail'?1.8:1.6):1.15;
+  const ratio=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(target/(width*height)));
+  if(canvas.width===Math.floor(width*ratio)&&canvas.height===Math.floor(height*ratio))return false;
+  renderer.setDrawingBufferSize(width,height,ratio);
+  return true;
+ }
+ function sampleTime(now){
+  const dt=now-lastFrame;lastFrame=now;
+  if(quality.value!=='auto'||level>=2||dt>250)return;
+  // Require a sustained slowdown. One expensive shader compile must not lower quality.
+  slow=dt>27?slow+1:Math.max(0,slow-1);
+  if(slow>=8){level++;slow=0}
  }
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -359,7 +383,7 @@ function setup(renderer,root,background){
  orbit.minZoom=.25;orbit.maxZoom=12;orbit.screenSpacePanning=true;
  orbit.listenToKeyEvents(canvas);
  let raf=0,settle,composer,ao,beauty;
- // Use a fast direct draw while dragging and resolve small contact shadows after release.
+ // Contact shadows are optional. Avoid allocating postprocessing targets in automatic mode.
  const highQuality=renderer.extensions.has('EXT_color_buffer_float')&&!!renderer.capabilities.isWebGL2;
  function refine(){
   if(!interactive||!highQuality||renderer.getContext().isContextLost()||canvas.width*canvas.height>3900000)return;
@@ -384,32 +408,63 @@ function setup(renderer,root,background){
   if(ao.width!==canvas.width||ao.height!==canvas.height)composer.setSize(canvas.width,canvas.height);
   composer.render();
  }
+ const visibility=indoorVisibility(THREE,root,plan.walls);
+ let swapIndices,reduced=false;
+ if(typeof DecompressionStream==='function'){
+  const meshes=new Map();
+  root.traverse(o=>{
+   if(o.isMesh)meshes.set(associations.get(o)?.meshes,o.geometry);
+  });
+  fetch(asset('motion.bin'),{cache:'force-cache'})
+   .then(response=>movementIndices(response,sourceSize,meshes,THREE))
+   .then(swap=>{swapIndices=swap})
+   .catch(()=>{}); // Full geometry also works offline and on older browsers.
+ }
+ function qualityChanged(){
+  slow=level=0;
+  if(quality.value!=='detail'&&composer){
+   for(const pass of composer.passes)pass.dispose?.();
+   composer.dispose();composer=ao=beauty=null;
+  }
+  draw();
+ }
+ function rest(){
+  if(!interactive||raf||walk.inMotion||document.hidden||!width||!height)return;
+  lastFrame=slow=0;
+  const resized=resolution(true);
+  if(quality.value==='detail'&&highQuality)refine();
+  else if(resized||reduced)renderer.render(scene,inside?eye:camera);
+  reduced=false;
+ }
+ function paint(now){
+  if(!interactive||!width||!height){raf=0;return}
+  if(inside)walk.advance(now);
+  sampleTime(now);resolution(false);
+  if(inside){walk.paint();updateLamps()}
+  // Retain all geometry whenever the sun's shadow map needs rebuilding.
+  const cull=inside&&!renderer.shadowMap.needsUpdate;
+  if(cull)visibility.hide(eye);
+  reduced=!!swapIndices&&quality.value!=='detail'&&!renderer.shadowMap.needsUpdate;
+  if(reduced)swapIndices(true);
+  try{renderer.render(scene,inside?eye:camera)}
+  finally{if(reduced)swapIndices(false);if(cull)visibility.restore();raf=0}
+  if(inside&&walk.inMotion)draw();
+  else settle=setTimeout(rest,quality.value==='detail'?650:460);
+ }
  function draw(){
   if(raf||!interactive)return;
   clearTimeout(settle);
-  raf=requestAnimationFrame(()=>{raf=0;if(interactive){
-   movingQuality(inside&&walk.inMotion);
-   if(inside){walk.paint();updateLamps()}
-   renderer.render(scene,inside?eye:camera);
-   settle=setTimeout(()=>{
-    if(!interactive||walk.inMotion)return;
-    if(renderer.getPixelRatio()!==stillRatio){
-     movingQuality(false);
-     renderer.render(scene,inside?eye:camera);
-    }
-    refine();
-   },320);
-  }});
+  raf=requestAnimationFrame(paint);
  }
  orbit.addEventListener('change',draw);
  function resize(){
   if(!interactive)return;
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h)return;
-  renderer.setSize(w,h,false);
+  width=w;height=h;
   const aspect=w/h, v=views[viewIndex], direction=new THREE.Vector3(...v[3]).normalize();
   eye.aspect=aspect;
-  const lens=walk.walking?18:activeRoom()[3];
+  const lens=activeRoom()[3];
   eye.fov=THREE.MathUtils.radToDeg(2*Math.atan(18/(lens*THREE.MathUtils.clamp(aspect,.85,1.55))));
   eye.updateProjectionMatrix();
   let span=Math.max(v[5],v[4]/aspect);
@@ -485,22 +540,23 @@ function setup(renderer,root,background){
   if(!inside)return;
   e.preventDefault();zoom(Math.exp(-THREE.MathUtils.clamp(e.deltaY,-160,160)*.0015));
  },{passive:false});
- const walk=setupWalk({canvas,eye,active:()=>interactive&&inside,draw,resize});
- function style(){
-  for(const o of upper)o.visible=inside||!low;
-  for(const o of cap)o.visible=!inside&&low;
-  lid.visible=bounce.visible=inside;
-  scene.background=(inside&&background)||null;
-  renderer.setClearColor(inside?0xfffdf7:0xedeae3);
-  scene.environmentIntensity=evening?(inside?.054:.095):.66;
+ const walk=setupWalk({canvas,eye,active:()=>interactive&&inside,draw});
+ let shadowUpper;
+ function style(interior=inside){
+  for(const o of upper)o.visible=interior||!low;
+  for(const o of cap)o.visible=!interior&&low;
+  lid.visible=bounce.visible=interior;
+  scene.background=(interior&&background)||null;
+  renderer.setClearColor(interior?0xfffdf7:0xedeae3);
+  scene.environmentIntensity=evening?(interior?.054:.095):.66;
   scene.backgroundIntensity=evening?.09:1.7;
-  light.intensity=evening?(inside?.08:.145):2.2;
-  fill.intensity=evening?(inside?.051:.12):.75;
-  diffuse.intensity=evening?(inside?.14:.36):1.05;
+  light.intensity=evening?(interior?.08:.145):2.2;
+  fill.intensity=evening?(interior?.051:.12):.75;
+  diffuse.intensity=evening?(interior?.14:.36):1.05;
   bounce.intensity=evening?.39:.54;
   bounce.color.setHex(evening?0xffdbb1:0xfff9ef);
-  for(const bulb of bulbs)bulb.visible=inside&&evening;
-  wash.opacity=inside&&evening?.14:0;
+  for(const bulb of bulbs)bulb.visible=interior&&evening;
+  wash.opacity=interior&&evening?.14:0;
   for(const m of materials){
    if(m.name==='light')m.emissiveIntensity=evening?.45:.035;
    if(m.name==='Milk glass')m.emissiveIntensity=evening?.41:.045;
@@ -508,7 +564,8 @@ function setup(renderer,root,background){
    if(m.name==='Buffet concealed glow')m.emissiveIntensity=evening?1.4:.08;
    if(m.name==='cove')m.emissiveIntensity=evening?.62:0;
   }
-  renderer.shadowMap.needsUpdate=true;
+  const upperShown=interior||!low;
+  if(shadowUpper!==upperShown){shadowUpper=upperShown;renderer.shadowMap.needsUpdate=true}
   draw();
  }
  let slideFrame=0,progress=0;
@@ -527,8 +584,13 @@ function setup(renderer,root,background){
   slideFrame=requestAnimationFrame(step);
  }
  new ResizeObserver(resize).observe(stage);
- style();
- return {fit,resize,zoom,style,swing,setInterior,lookAtSeat};
+ // Compile the initial light configuration while the current still is visible.
+ const startInside=viewIndex>=2;
+ style(startInside);
+ if(renderer.extensions.has('KHR_parallel_shader_compile')){
+  await renderer.compileAsync(scene,startInside?eye:camera);
+ }
+ return {fit,resize,zoom,style,swing,setInterior,lookAtSeat,qualityChanged};
 }
 function updateStyle(){
  for(const [id,pressed] of Object.entries({cut:low,full:!low,day:!evening,evening}))$(id).setAttribute('aria-pressed',String(pressed));
@@ -591,14 +653,16 @@ $('mode').onclick=async()=>{
   const request=readModel();
   const engine=import('./engine.js');
   const [lib,bytes]=await Promise.all([engine,request]);
-  ({plan,THREE,setupWalk,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
+  ({plan,THREE,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [file,environment]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null)]);
   if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
-  viewer=setup(renderer,file.scene,environment);
+  status(t('正在准备光照…','Preparing the lighting…'));
+  viewer=await setup(renderer,file.scene,environment,file.parser.associations,bytes.byteLength);
+  viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex]);
   loading=false;status();show(true);
  }catch(error){
   console.warn('Model preview unavailable',error);
