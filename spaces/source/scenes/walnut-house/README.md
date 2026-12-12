@@ -1,6 +1,6 @@
 # 四楼住宅 · 黑胡桃木与暖灰石纹
 
-[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-controls.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
+[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-realism.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
 
@@ -77,6 +77,7 @@
 
 | 版本参数 | 内容 |
 | --- | --- |
+| `10-realism` | 全屋 Blender 工程、完整 GLB 和 32 张 PNG，含鸟瞰与俯视。最新离线看房页从页首单独下载。 |
 | `07-lighting` | 两厅、厨房和主卧晚灯，全屋 30 张室内图、Blender 工程、完整 GLB 和五份离线网页。 |
 | `06-bedrooms` | 五间卧室、外开窗、全屋工程、高清 GLB、离线看房和对照页，附本次更新的原尺寸效果图。 |
 | `05-walk` | 厨房细节与自由行走，含三份网页、GLB、全屋 Blender 工程和 8 张本轮更新的 PNG。其余机位的原始 PNG 可从上一版取得。 |

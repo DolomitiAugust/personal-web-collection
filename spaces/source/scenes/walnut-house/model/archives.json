@@ -322,5 +322,37 @@
         "sha256": "f708c2a5a65b442f80a818b1dbad8f8152039e12f832a1c6f2cb0a7104146b28"
       }
     ]
+  },
+  "10-realism": {
+    "name": "10-realism.zip",
+    "bytes": 115025698,
+    "sha256": "12f045f9802b10210f132164ad75b185608696d9c9c0ae7e5dd3e018af7c8479",
+    "parts": [
+      {
+        "name": "10-realism.zip.001",
+        "bytes": 25165824,
+        "sha256": "01b693d8e64bb1a6d696317d2318ff7b49d36da57f7ee560af7e4bfcfd05b274"
+      },
+      {
+        "name": "10-realism.zip.002",
+        "bytes": 25165824,
+        "sha256": "4269fb232bb23546d036a9cdbe9697bdd85aa94006403b4a05531c3d57115f3c"
+      },
+      {
+        "name": "10-realism.zip.003",
+        "bytes": 25165824,
+        "sha256": "d7296f0005a02098c0b6f36c66d79914b1d408301672cd21a766d917b6114472"
+      },
+      {
+        "name": "10-realism.zip.004",
+        "bytes": 25165824,
+        "sha256": "57aee8cce64c9ce0d741b71c4b5fe5428c3959f16060b95f2894fae0ef5457b7"
+      },
+      {
+        "name": "10-realism.zip.005",
+        "bytes": 14362402,
+        "sha256": "f4d15e64a739d629cc6ec6edccf9c2aec40184ceef8cd25af5acbfbe1726fcc6"
+      }
+    ]
   }
 }
