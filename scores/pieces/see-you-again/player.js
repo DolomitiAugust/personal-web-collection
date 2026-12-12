@@ -257,16 +257,6 @@ function render(time) {
 }
 
 const SoundContext=window.AudioContext||window.webkitAudioContext;
-let sampleRequest;
-function getSamples(){
-  if(!sampleRequest){
-    sampleRequest=fetch('./piano.json').then(response=>{
-      if(!response.ok)throw Error('Missing samples');
-      return response.json();
-    }).catch(error=>{sampleRequest=null;throw error});
-  }
-  return sampleRequest;
-}
 let context,previewVoices=[],token=0,excerpt=null,excerptTimer=0;
 const cache=new Map();
 function quiet(){
@@ -346,9 +336,7 @@ function move(time, sound = false) {
     if (loop && (target < startOfBar(loop[0])-.00001 || target >= endOfBar(loop[1])-.000001)) setLoop(null);
     render(target);
     const playing = practice.playing;
-    if (practice.useLocalTrack()) {
-        if (playing) play();
-    } else if (ready && (playing || practice.cached)) {
+    if (ready && (playing || !sound || practice.cached)) {
         pendingSeek = false;
         audio.currentTime = target;
     } else {
@@ -379,7 +367,6 @@ function play() {
     quiet();
     notify('');
     if (position >= total-.015) move(loop ? startOfBar(loop[0]) : 0);
-    practice.useLocalTrack();
     if (ready && pendingSeek) {
         pendingSeek = false;
         audio.currentTime = position;
@@ -421,7 +408,7 @@ function init() {
     seek.max = total;
     if (!scrubbing) {
         pendingSeek = false;
-        if (position > 0) audio.currentTime = position;
+        if (Math.abs(audio.currentTime - position) > .001) audio.currentTime = position;
         render(position);
     }
 }
@@ -611,10 +598,4 @@ window.addEventListener('orientationchange',()=>{
 document.addEventListener('close',scheduleFit,true);
 fitViewport();
 render(0);
-if (practice.prefetch) {
-    practice.warmTrack();
-    getSamples().catch(() => {}); // First key press need not wait for the sample bank.
-} else {
-    audio.preload = 'metadata';
-}
 if (audio.readyState>=1) init();

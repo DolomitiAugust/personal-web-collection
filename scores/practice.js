@@ -11,7 +11,9 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
     mode.value = '0';
     let track = tracks[0], pendingPlay = false;
     const remote = audio.src.startsWith('http');
-    const prefetch = remote && !navigator.connection?.saveData;
+
+    // Load the small score first. Then let the browser buffer the MP3 header.
+    if (!navigator.connection?.saveData) audio.preload = 'metadata';
 
     function start() {
         if (!audio.src) {
@@ -42,7 +44,7 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         audio.defaultPlaybackRate = +rate.value;
         if (src) {
             audio.src = src;
-            audio.preload = 'auto';
+            audio.preload = 'metadata';
         } else {
             audio.removeAttribute('src');
         }
@@ -51,14 +53,7 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         if (src) audio.currentTime = time();
     }
 
-    function useLocalTrack() {
-        if (!track.local || audio.src === track.local) return false;
-        load(track.local);
-        return true;
-    }
-
-    // Keep the original stream available during prefetch. On a hand change,
-    // fetch the new file only once and wait for precise seeking before playing.
+    // Only hosts without range support need a full copy for accurate jumps.
     async function warmTrack() {
         const current = track;
         if (current.local || current.loading) return;
@@ -66,32 +61,31 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         try {
             const url = new URL(current.src);
             url.searchParams.set('full', '1');
-            const response = await fetch(url, {priority: audio.src ? 'low' : 'high'});
+            const response = await fetch(url);
             if (response.status !== 200) throw Error('Incomplete recording');
             const blob = await response.blob();
             if (!blob.size) throw Error('Empty recording');
             current.local = URL.createObjectURL(blob);
             // A slow response must not change the selected hand or interrupt playback.
             if (track === current && audio.paused) {
-                useLocalTrack();
+                load(current.local);
                 if (pendingPlay) start();
             }
         } catch {
             if (track !== current) return;
-            if (!audio.src) {
-                pause();
-                notify('录音未加载完成，请重新选择声部或重试。', 'Recording unavailable. Select a hand or try again.');
-            } else if (audio.paused) {
-                audio.preload = 'metadata';
-            }
+            pause();
+            notify('录音未加载完成，请重新选择声部或重试。', 'Recording unavailable. Select a hand or try again.');
         } finally {
             current.loading = false;
         }
     }
 
     function canSeek() {
-        if (audio.src !== track.src || !remote || !audio.seekable.length || audio.seekable.end(0) > 0) return true;
-        // Some servers return a non-seekable stream. Do not let it play from zero.
+        if (!remote || audio.src !== track.src) return true;
+        if (audio.seekable.length && audio.seekable.end(0) > 0) return true;
+        // Some browsers report empty ranges before they have any media data.
+        if (!audio.seekable.length && audio.readyState < 2) return false;
+        track.needsFile = true;
         const resume = !audio.paused;
         load(track.local);
         if (resume) start();
@@ -107,9 +101,11 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         track = next;
         // Step through attacks of the selected hand, grouping chords and rolls.
         if (!track.steps) track.steps = [...new Set(handSteps(track.hand))].sort((a,b) => a - b);
-        load(remote ? track.local : track.src);
+        // Use the same URL for playback and seeking so the browser can reuse
+        // buffered ranges instead of downloading a second copy of the MP3.
+        load(track.needsFile ? track.local : track.src);
         if (resume) start();
-        else if (remote) warmTrack();
+        else if (track.needsFile) warmTrack();
         onChange();
     });
 
@@ -142,6 +138,26 @@ function createPractice({audio, mode, rate, beat, barDuration, steps, handSteps,
         },
         get cached() { return !!track.local; },
         get playing() { return pendingPlay || !audio.paused; },
-        canSeek, useLocalTrack, prefetch, warmTrack, start, pause, showBeat, scrubTime
+        canSeek, start, pause, showBeat, scrubTime
     };
+}
+
+// These arrangements use the same preview samples. Share one cached URL and
+// only warm it when the user approaches the keyboard or note controls.
+let sampleRequest;
+function getSamples() {
+    if (!sampleRequest) {
+        sampleRequest = fetch('../closer/piano.json', {cache: 'force-cache'}).then(response => {
+            if (!response.ok) throw Error('Missing samples');
+            return response.json();
+        }).catch(error => { sampleRequest = null; throw error; });
+    }
+    return sampleRequest;
+}
+
+if (!navigator.connection?.saveData) {
+    const prepare = () => getSamples().catch(() => {});
+    for (const id of ['keys', 'back', 'forward']) {
+        document.getElementById(id).addEventListener('pointerenter', prepare, {once: true});
+    }
 }

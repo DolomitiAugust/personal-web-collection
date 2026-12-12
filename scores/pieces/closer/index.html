@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preload" as="script" href="./score.js">
-<link rel="preload" as="script" href="./player.js?v=hands1">
-<script src="../../../assets/language.js"></script>
+<script defer src="../../../assets/language.js"></script>
+<script defer fetchpriority="high" src="./score.js"></script>
+<script defer src="../../practice.js?v=2"></script>
+<script defer src="./player.js?v=hands2"></script>
 <title data-en="Closer · Piano practice · Sheet Music Archive">Closer · 钢琴跟谱 · 乐谱档案馆</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:,">
@@ -277,8 +278,5 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
   </div>
 </dialog>
 <audio id="audio" preload="none" playsinline src="./Closer.mp3"></audio>
-<script defer src="./score.js"></script>
-<script defer src="../../practice.js?v=1"></script>
-<script defer src="./player.js?v=hands1"></script>
 </body>
 </html>

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preload" as="script" href="./score.js">
-<link rel="preload" as="script" href="./player.js?v=hands1">
-<script src="../../../assets/language.js"></script>
+<script defer src="../../../assets/language.js"></script>
+<script defer fetchpriority="high" src="./score.js"></script>
+<script defer src="../../practice.js?v=2"></script>
+<script defer src="./player.js?v=hands2"></script>
 <title data-en="See You Again · Piano practice">See You Again · 钢琴跟谱</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:,">
@@ -456,8 +457,5 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
     <span data-en="Piano samples">钢琴采样</span> <a href="https://github.com/sfzinstruments/SalamanderGrandPiano" target="_blank" rel="noopener">Salamander Grand Piano</a> / Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><span data-en=". Samples trimmed, tuned and mixed. Engraved with Verovio.">，经裁剪、校音及混音。乐谱由 Verovio 排版。</span></p>
 </dialog>
 <audio id="audio" preload="none" playsinline src="./piano.mp3"></audio>
-<script defer src="./score.js"></script>
-<script defer src="../../practice.js?v=1"></script>
-<script defer src="./player.js?v=hands1"></script>
 </body>
 </html>
