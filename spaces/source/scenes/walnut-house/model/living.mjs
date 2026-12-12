@@ -69,7 +69,7 @@ export function living(api){
  mediaWall(api,frame);archPrint(267.5,354,-pi/2);
  const wallWood=(x,z,a,w)=>{
    const f=frame(x,z,a);
-   f.b('Walnut dado',0,0,24.5,w,1.45,49,'wood',.23);
+   f.b('Walnut dado',0,0,24.5,w,1.45,49,'woodPanel',.23);
    f.b('Chair rail',0,1,49.7,w+1,2.3,1.5,'woodDark',.35);
    for(let j=1;j<6;j++)f.b('Dado joint',(j/6-.5)*w,.8,24.5,.25,.23,48.7,'woodDark');
  };

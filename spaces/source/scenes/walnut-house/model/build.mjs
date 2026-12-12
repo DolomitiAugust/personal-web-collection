@@ -14,7 +14,21 @@ import {bathlife} from './bathlife.mjs';
 import {records} from './records.mjs';
 import {finish} from './textures.mjs';
 const plan=JSON.parse(readFileSync(new URL('plan.json',import.meta.url)));
-const colors={glow:'fff1cc',cove:'fff5df',coffee:'372116',caramel:'bd8050',arcPrint:'ffffff',bauPrint:'ffffff',midPrint:'ffffff',olive:'73734d',marble:'ede9df',leafLight:'86975b',leafDark:'233b27',fabric:'b9ab8b',taupe:'9e856d',wall:'edeae2', wallEdge:'e9e0d1', plaster:'f7f3ec',foundation:'afa69a',wood:'a5998a',woodDark:'786457',woodLight:'b79470',pine:'374f44',oat:'d5c7b0',oxide:'343635',aluminium:'666861',soap:'becebc',enamel:'e4e2d8',readout:'b2dfca',smoke:'242a2f',recess:'111616',broth:'714e28',ochre:'d89c49',ink:'252727',chrome:'a7afb0',linen:'dfd2bc',cream:'f6eddb',white:'faf9f5',gray:'938f88',blue:'274565',teal:'285957',sage:'82937a',leaf:'355843',glass:'aacace',light:'fff1cc',ceramic:'f6f4ed',brass:'bc8950',rug:'d6c2a3',book:'d3bfa0',mirror:'9cb2b6',black:'191a1b',steel:'9e9e9a',tiles:'d7cfc0',wetTiles:'c8c1b3',screen:'172329',sofa:'ded5c6',frost:'c4d3cd',trim:'bfb4a4',curtain:'efe6d7',cushion:'756c53',green:'637957',cap:'d4c7b7',darkRug:'b2a99a',seam:'ae9b87'};
+// sRGB tints multiply the embedded scans. Walnut tints are intentionally neutral
+// to retain the brown of the source veneer under the warm interior lighting.
+const colors={
+ glow:'fff1cc',cove:'fff5df',coffee:'372116',caramel:'bd8050',arcPrint:'ffffff',bauPrint:'ffffff',midPrint:'ffffff',
+ wall:'f1f0ea',wallEdge:'e4e1d9',plaster:'f8f7f3',foundation:'aaa7a0',tiles:'cdcac2',wetTiles:'b9b9b2',
+ wood:'8e8c8e',woodDark:'646369',woodLight:'b19b7b',woodPanel:'9f9e9e',woodTop:'939095',
+ olive:'667052',pine:'354f43',sage:'899a87',green:'637957',leaf:'355843',leafLight:'86975b',leafDark:'233b27',
+ sofa:'e7dfd1',linen:'d5c9b8',fabric:'b6aa93',taupe:'9a8776',oat:'c6b9a6',cushion:'756c53',curtain:'e7e6df',
+ rug:'d0c8ba',darkRug:'b2aa9d',seam:'a49886',cream:'f4eee2',white:'faf9f5',book:'d3bfa0',
+ marble:'ece8df',soap:'becebc',celadon:'9baa9d',ceramic:'f6f4ed',enamel:'e4e2d8',brass:'b29869',
+ oxide:'343635',aluminium:'666861',chrome:'a7afb0',steel:'a6a8a6',ink:'2a2b29',black:'191a1b',
+ readout:'b2dfca',smoke:'242a2f',recess:'111616',broth:'714e28',ochre:'c78e49',gray:'938f88',
+ blue:'274565',teal:'335653',glass:'aacace',light:'fff1cc',mirror:'9cb2b6',screen:'172329',
+ frost:'c4d3cd',trim:'bfb4a4',cap:'d4c7b7'
+};
 const materials=new Map(),geos=new Map(),groups=new Map();
 const scene=new THREE.Scene();scene.name='Walnut House';
 const P=48.775, u=1/P;
@@ -26,6 +40,12 @@ function mat(k){
     const m=new THREE.MeshStandardMaterial({color:'#'+colors[k],roughness:metal?.32:k==='glass'?.1:k==='ceramic'?.33:k.startsWith('wood')?.56:.84,metalness:metal?(k==='ink'?.38:.74):0});
     m.name=k;
     if(['glass','frost'].includes(k)){m.transparent=true;m.opacity=k==='glass'?.17:.49;m.depthWrite=false;}
+    if(k.startsWith('wood'))m.roughness= k==='woodTop'?.40:k==='woodPanel'?.56:.48;
+    if(k==='brass'){m.roughness=.41;m.metalness=.84;}
+    if(k==='marble')m.roughness=.46;
+    if(k==='celadon')m.roughness=.32;
+    if(k==='tiles')m.roughness=.71;
+    if(k==='wetTiles')m.roughness=.79;
     if(k==='smoke'){m.metalness=.43;m.roughness=.14;}
     if(k==='enamel'){m.metalness=.1;m.roughness=.29;}
     if(k==='readout'){m.emissive.set('#a6d7cb');m.emissiveIntensity=.82;}
@@ -46,16 +66,19 @@ function box(n,x,z,h,w,d,t,m,r=0,a=0){
  const g=r>0?geo([w,d,t,r].join('_'),()=>mergeVertices(new RoundedBoxGeometry(w*u,t*u,d*u,r>1.45?3:r>.7?2:1,r*u),.000005)):geo('box',()=>new THREE.BoxGeometry());
  const o=mesh(n,g,m,x,z,h,a); if(!r)o.scale.set(w*u,t*u,d*u);
  // Project grain and weave at consistent world scales on boards and soft goods.
- if(['wood','woodDark','woodLight','sofa','linen','rug','curtain','taupe','fabric'].includes(m) && Math.max(w,d,t)>5){
-   const grain=m.startsWith('wood'),sz=grain?65:(m==='rug'?24:32);
-   const key=[w,d,t,r,sz,(n.length%5)].join(':');
+ if(['wood','woodDark','woodLight','woodPanel','woodTop','marble','celadon','sofa','linen','rug','curtain','taupe','fabric'].includes(m) && Math.max(w,d,t)>5){
+   const grain=m.startsWith('wood'),sz=grain?79:m==='marble'?P:m==='celadon'?P*.64:m==='rug'?24:32;
+   const panel=m==='woodPanel'||n==='Bookmatched walnut door';
+   const seed=grain?Math.abs(Math.round(x*7+z*13+h))%23:n.length%5;
+   const key=[w,d,t,r,sz,seed,panel].join(':');
    o.geometry=geo(key,()=>{
     const copy=g.clone(),{uv,position,normal}=copy.attributes;
-    const span=[w,t,d], off=(n.length%5)*.171;
+    const span=[w,t,d], off=seed*.171;
     for(let i=0;i<uv.count;i++){
      const norm=[Math.abs(normal.getX(i)),Math.abs(normal.getY(i)),Math.abs(normal.getZ(i))];
      const axes=[0,1,2].filter(j=>j!==norm.indexOf(Math.max(...norm)));
-     if(span[axes[1]]>span[axes[0]])axes.reverse();
+     if(panel&&axes.includes(1)){if(axes[1]===1)axes.reverse();}
+     else if(span[axes[1]]>span[axes[0]])axes.reverse();
      const coords=[position.getX(i),position.getY(i),position.getZ(i)];
      const q=j=>coords[j]*(r?P:span[j])/sz;
      uv.setXY(i,q(axes[0])+off,q(axes[1])+off);

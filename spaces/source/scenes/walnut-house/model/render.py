@@ -107,15 +107,15 @@ def run():
         node = principled(material)
         if not node:
             continue
-        name = material.name.lower()
+        name = material.name.lower().split(".")[0]
         if name == "reeded":
             socket(node, "Transmission Weight", .94)
             socket(node, "Roughness", .099)
             socket(node, "IOR", 1.46)
             socket(node, "Alpha", .72)
         elif name == "saddle":
-            socket(node, "Roughness", .43)
-            socket(node, "Coat Weight", .14)
+            socket(node, "Roughness", .49)
+            socket(node, "Coat Weight", .075)
             socket(node, "Coat Roughness", .38)
         elif name == "milk glass":
             socket(node, "Emission Color", (1.0, .66, .35, 1))
@@ -128,29 +128,36 @@ def run():
         elif "mirror" in name:
             socket(node, "Metallic", 1.0)
             socket(node, "Roughness", 0.025)
-        elif any(k in name for k in ("chrome", "steel", "brass")):
+        elif "brass" in name or "bronze" in name:
+            socket(node, "Metallic", .84)
+            socket(node, "Roughness", .4)
+            socket(node, "Anisotropic IOR Level", .32)
+        elif name == "celadon":
+            socket(node, "Roughness", .33)
+            socket(node, "Coat Weight", .12)
+        elif any(k in name for k in ("chrome", "steel")):
             socket(node, "Metallic", 0.9)
             socket(node, "Roughness", 0.2)
         elif name == "cove":
             socket(node, "Emission Color", (1.0, .72, .42, 1))
-            socket(node, "Emission Strength", 11.6)
+            socket(node, "Emission Strength", 10.8 if args.view in ("evening","listening") else 6.4)
         elif name == "light":
             socket(node, "Emission Color", (1.0, 0.82, 0.6, 1))
             socket(node, "Emission Strength", 2.0)
         elif any(k in name for k in ("wall", "linen", "rug", "cream")):
             socket(node, "Roughness", 0.72)
         elif any(k in name for k in ("wood", "tile", "ceramic")):
-            socket(node, "Roughness", 0.82 if "tile" in name else 0.51)
+            socket(node, "Roughness", .78 if name=="wettiles" else .70 if name=="tiles" else .32 if name=="ceramic" else .48)
 
     for m in bpy.data.materials:
         pbr = principled(m)
         if not pbr:
             continue
-        name = m.name.lower()
-        if name in {"wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight"}:
+        name = m.name.lower().split(".")[0]
+        if name in {"wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight", "woodpanel", "woodtop", "darkrug"}:
             nodes, links = m.node_tree.nodes, m.node_tree.links
             uv = nodes.new("ShaderNodeTexCoord")
-            weave = name in {"rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage"}
+            weave = name in {"darkrug","rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage"}
             fine = nodes.new("ShaderNodeTexNoise")
             fine.inputs["Scale"].default_value = 205 if name == "rug" else 395 if weave else 165 if name.startswith("wood") else 245
             fine.inputs["Detail"].default_value = 2.4
@@ -164,13 +171,15 @@ def run():
                 links.new(pbr.inputs["Normal"].links[0].from_socket,bump.inputs["Normal"])
             links.new(bump.outputs[0],pbr.inputs["Normal"])
             if weave:
-                socket(pbr,"Sheen Weight",.22)
+                socket(pbr,"Sheen Weight",.17 if name in ("olive","sage","pine") else .22)
                 socket(pbr,"Sheen Roughness",.75)
                 socket(pbr,"Roughness",.84)
             if name.startswith("wood"):
-                socket(pbr,"Coat Weight",.14)
+                socket(pbr,"Coat Weight",.095 if name=="woodpanel" else .17 if name=="woodtop" else .125)
                 socket(pbr,"Coat Roughness",.4)
-                socket(pbr,"Roughness",.48)
+                socket(pbr,"Roughness",.43 if name=="woodtop" else .54 if name=="woodpanel" else .48)
+            if name=="marble":
+                socket(pbr,"Roughness",.41)
             if name=="wall":
                 socket(pbr,"Roughness",.91)
 
@@ -231,7 +240,7 @@ def run():
         sun = bpy.data.lights.new("Afternoon sun","SUN")
         sun.energy = 2.65
         sun.angle = .115
-        sun.color = (1,.93,.81)
+        sun.color = (1,.956,.88)
         sunlight = bpy.data.objects.new("Afternoon sun",sun)
         scene.collection.objects.link(sunlight)
         sunlight.rotation_euler = Vector((.44,-1,-.55) if args.view in ("bedroom","nw","ne") else (.39,1,-.53) if args.view in ("bay","east") else (-.37,1,-.57)).to_track_quat("-Z","Y").to_euler()
@@ -320,6 +329,10 @@ def run():
             sys.path.insert(0, str(HERE))
             from rooms import configure
             target = configure(args.view, camera, camera_data, pixel, aim, area)
+        if args.view not in ("listening","evening"):
+            for light in bpy.data.lights:
+                if light.type == "AREA" and light.energy >= 24:
+                    light.color = tuple(v+(1.-v)*.43 for v in light.color)
         if args.view == "listening":
             sun.energy = .04
             background.inputs["Strength"].default_value = .098
@@ -377,6 +390,9 @@ def run():
                 collection.hide_render = True
                 collection.hide_viewport = True
         bpy.ops.file.pack_all()
+        for image in bpy.data.images:
+            if image.packed_file and image.filepath:
+                image.filepath_raw = "//materials/" + Path(image.filepath).name
         for area3d in (a for screen in bpy.data.screens for a in screen.areas if a.type == 'VIEW_3D'):
             space = area3d.spaces.active
             space.region_3d.view_perspective = 'CAMERA'

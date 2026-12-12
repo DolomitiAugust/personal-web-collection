@@ -77,7 +77,7 @@ export function service(api) {
     l.r('VanityHandle', -2.5, depth / 2 + 1, 28, -2.5, depth / 2 + 1, 34, 0.45, 'black');
     l.r('VanityHandle', 2.5, depth / 2 + 1, 28, 2.5, depth / 2 + 1, 34, 0.45, 'black');
     l.b('VanityPlinth', 0, 0, 4, width - 7, depth - 5, 5, 'ink', 0.3);
-    l.b('VanityCountertop', 0, 0, 41.1, width + 1, depth + 1.4, 2.3, 'cream', 0.8);
+    l.b('VanityCountertop', 0, 0, 41.1, width + 1, depth + 1.4, 2.3, 'marble', 0.8);
     const basinW = Math.min(width - 5, compact ? 15 : 25);
     const basinD = Math.min(depth - 5, compact ? 16 : 17);
     const unit = 48.775;
@@ -98,7 +98,7 @@ export function service(api) {
     l.c('MixerAeratorOutlet',0,back+.15*unit,42.2+.20*unit,.24,.08,'ink');
     l.c('BasinMixerControl',2.8,back,44.6,.6,3.8,'chrome');
     l.r('BasinMixerControlLever',2.8,back,46.7,2.8,back+2.8,46.7,.20,'chrome');
-    l.b('VanityBacksplash', 0, -depth / 2, 47, width + 1, 0.9, 10, accent ? 'sage' : 'ceramic', 0.3);
+    l.b('VanityBacksplash', 0, -depth / 2, 47, width + 1, 0.9, 10, accent ? 'celadon' : 'marble', 0.3);
     if (mirror) {
       l.b('MirrorBacking', 0, -depth / 2 - 0.1, 76.5, Math.max(12, width - 4), 1, 42, 'ink', 2.2);
       l.b('MirrorGlass', 0, -depth / 2 + 0.55, 76.5, Math.max(10, width - 6), 0.25, 39.8, 'mirror', 1.8);
@@ -233,7 +233,7 @@ export function service(api) {
       l.c('CabinetBackFoot', u, -depth / 2 + 4, 3, 1, 6, 'black');
     }
     l.m('QuartzCountertopWithCutout', slab(width + 1.2, depth + 1.8, 1.65, sinkHole), 'marble', 0, 0, 43.7);
-    l.b('KitchenBacksplash', 0, -depth / 2 + 0.2, 49, width + 1.2, 0.7, 10.6, 'sage', 0.1);
+    l.b('KitchenBacksplash', 0, -depth / 2 + 0.2, 49, width + 1.2, 0.7, 10.6, 'celadon', 0.1);
     l.b('BacksplashSiliconeJoint', 0, -depth / 2 + 0.65, 43.9, width, 0.2, 0.22, 'white', 0.05);
     return l;
   }
@@ -310,7 +310,7 @@ export function service(api) {
 
   const sink = local(551,626,diagonal+PI);
   sink.m('Full length quartz',slab(89.2,28.8,1.65,{u:4,v:0,w:29,d:16,r:1.4}),'marble',0,0,43.7);
-  sink.b('Sage splashback',0,-13.32,48,89.2,.72,8.5,'soap',.14);
+  sink.b('Sage splashback',0,-13.32,48,89.2,.72,8.5,'celadon',.14);
   sink.b('Toe kick',14.9,0,3,57,23,6,'ink');
   sink.b('Built in base',14.9,-.65,23.3,58.1,25.25,36.9,'woodDark',.23);
   for(let j=0;j<3;j++){

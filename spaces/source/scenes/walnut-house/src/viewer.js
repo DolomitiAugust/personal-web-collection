@@ -107,7 +107,7 @@ function plateFor(id){
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
 let inside=false,seat=0;
 const focusImage=new Map([['#family',2],['#music',3],['#chair',9],['#dining',13],['#credenza',24],['#lamp',25]]);
-let imageIndex=focusImage.get(location.hash)??8,viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
+let imageIndex=focusImage.get(location.hash)??2,viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
 $('download').href=asset('model.glb');
 if(window.HOUSE_FILES || location.protocol==='file:') $('archive').hidden=true;
 function windowText(){
@@ -271,14 +271,14 @@ function setup(renderer,root,background){
  lid.geometry.computeBoundingBox();
  lid.position.y=2.8-lid.geometry.boundingBox.min.y;
  if(!slab)lid.position.set(11.036,2.806,6.94);
- const bounce=new THREE.HemisphereLight(0xfff5e6,0xf0ded1,.54);
+ const bounce=new THREE.HemisphereLight(0xfff9ef,0xebe5dc,.54);
  scene.add(lid,bounce);
  renderer.setClearColor(0xedeae3);
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure=.97;
- const light=new THREE.DirectionalLight(0xffefd9,2.2);
+ const light=new THREE.DirectionalLight(0xfff4e5,2.2);
  light.position.set(3,18,11);light.target.position.set(11,0,7);
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -289,7 +289,7 @@ function setup(renderer,root,background){
  light.shadow.camera.updateProjectionMatrix();
  light.shadow.bias=-.00025;light.shadow.normalBias=.016;
  light.shadow.radius=2.7;light.shadow.intensity=.75;
- const diffuse=new THREE.HemisphereLight(0xfffdf9,0xe5ded5,1.05);
+ const diffuse=new THREE.HemisphereLight(0xfffefa,0xe6e2dc,1.05);
  const pendant=new THREE.PointLight(0xffdba8,0,6,2);
  const shelfLights=[[644,513,.996],[644,560,1.85],[644,466,1.725],[291,286,.714],[591,321,1.14]].map(coords=>{
   const lamp=new THREE.PointLight(0xffcb8a,.18,.86,1.5);
@@ -315,7 +315,7 @@ function setup(renderer,root,background){
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(m?.color&&!materials.has(m)){
     materials.add(m);
-    for(const tex of [m.map,m.normalMap])if(tex)tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    for(const tex of [m.map,m.normalMap,m.roughnessMap])if(tex)tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
    }
   }
  });
@@ -457,16 +457,16 @@ function setup(renderer,root,background){
   fill.intensity=evening?.25:.75;
   diffuse.intensity=evening?.73:1.05;
   bounce.intensity=evening?1.25:.54;
-  bounce.color.setHex(evening?0xffd9ac:0xfff5e6);
+  bounce.color.setHex(evening?0xffdfbe:0xfff9ef);
   pendant.visible=inside&&evening;
   pendant.intensity=2.45;
   for(const l of shelfLights)l.visible=inside&&evening;
-  wash.opacity=inside?(evening?.80:.38):0;
+  wash.opacity=inside?(evening?.77:.25):0;
   for(const m of materials){
    if(m.name==='light')m.emissiveIntensity=evening?2.4:.68;
    if(m.name==='Milk glass')m.emissiveIntensity=evening?1.16:.28;
    if(m.name==='Buffet concealed glow')m.emissiveIntensity=evening?6.9:2.3;
-   if(m.name==='cove')m.emissiveIntensity=evening?3.1:1.4;
+   if(m.name==='cove')m.emissiveIntensity=evening?2.9:1.0;
   }
   renderer.shadowMap.needsUpdate=true;
   draw();

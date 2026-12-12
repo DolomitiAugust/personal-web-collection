@@ -11,7 +11,7 @@ export function architecture(api){
  prism('Slab',footprint,-.158,-.012,'foundation');
  const t=prism('Porcelain',footprint,-.012,0,'tiles');
  const a=t.geometry.attributes, v=a.position;
- for(let i=0;i<v.count;i++)a.uv.setXY(i,v.getX(i)/1.5,v.getZ(i)/1.5);
+ for(let i=0;i<v.count;i++)a.uv.setXY(i,v.getX(i)/4.5,v.getZ(i)/4.5);
  const damp=[
  [[240,5484],[1740,5484],[1740,8037],[240,7264]],
  [[9351,249],[10642,249],[10642,3708],[9351,3708]],
@@ -19,7 +19,7 @@ export function architecture(api){
  [[19972,4534],[21832,4534],[21832,5929],[21547,5929],[21547,6114],[19972,6114]],
  [[19152,6234],[21547,6234],[21547,6419],[21832,6419],[21832,7914],[19152,7914]]];
  for(const p of damp){const m=prism('Wet room porcelain',p,0,.003,'wetTiles'),a=m.geometry.attributes;
- for(let i=0;i<a.position.count;i++)a.uv.setXY(i,a.position.getX(i)/.6,a.position.getZ(i)/.6);}
+ for(let i=0;i<a.position.count;i++)a.uv.setXY(i,a.position.getX(i)/1.8,a.position.getZ(i)/1.8);}
  function inside(x,z){
    let yes=false;
    for(let i=0,j=footprint.length-1;i<footprint.length;j=i++){

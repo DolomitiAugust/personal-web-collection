@@ -1,0 +1,220 @@
+{
+  "01-walnut": {
+    "name": "01-walnut.zip",
+    "bytes": 177749341,
+    "sha256": "0caf7e983f356379b8523fe2f36a1c280405208610dfaf2a13c780e83b3016f6",
+    "parts": [
+      {
+        "name": "01-walnut.zip.001",
+        "bytes": 25165824,
+        "sha256": "34322a185744c0b8155351fabcd29a325c4ca61da5ac2312215e86402539bb3d"
+      },
+      {
+        "name": "01-walnut.zip.002",
+        "bytes": 25165824,
+        "sha256": "42659a7d5190408c3df1dee691ca84fb597d29a10227ba8b91df8f755aaef09d"
+      },
+      {
+        "name": "01-walnut.zip.003",
+        "bytes": 25165824,
+        "sha256": "94586a9ec921677439036565a6fb8a284d97910bf723a13257160822cf3f4673"
+      },
+      {
+        "name": "01-walnut.zip.004",
+        "bytes": 25165824,
+        "sha256": "9f15d3aa275e9ed57ba172180d1ce1abe66211b794233ab47fbb1db0062202e3"
+      },
+      {
+        "name": "01-walnut.zip.005",
+        "bytes": 25165824,
+        "sha256": "7cfd8459960ac5017cf764f96036d3120eb5e0b3742dc4720a229001a1ce97d8"
+      },
+      {
+        "name": "01-walnut.zip.006",
+        "bytes": 25165824,
+        "sha256": "315bef53a9a6e52e84d77709ad03a4c6df75b9359c7516db5bd1f5f26319264a"
+      },
+      {
+        "name": "01-walnut.zip.007",
+        "bytes": 25165824,
+        "sha256": "0fc8ab999df1eb3eaa6a502a012ea956483914880ed0000bee7d5218cd104567"
+      },
+      {
+        "name": "01-walnut.zip.008",
+        "bytes": 1588573,
+        "sha256": "22d9c2d6c206af6079deff415836d8c5906ab5b7f7601a86957e5b6484920e3d"
+      }
+    ]
+  },
+  "02-two-lounges": {
+    "name": "02-two-lounges.zip",
+    "bytes": 218511949,
+    "sha256": "6f0a2d7b698cb8a68bff4ec5fb5382663c89b100bdd4295397d229e461d5bea6",
+    "parts": [
+      {
+        "name": "02-two-lounges.zip.001",
+        "bytes": 25165824,
+        "sha256": "05e5faa9a29ccbfb08227b029ad34303b512a7b02b1af54a21506e092ffc4d54"
+      },
+      {
+        "name": "02-two-lounges.zip.002",
+        "bytes": 25165824,
+        "sha256": "3d38c198750db3f7baa26a0404f00e1ce72e3bab30c3786bbe90d7ced35659e8"
+      },
+      {
+        "name": "02-two-lounges.zip.003",
+        "bytes": 25165824,
+        "sha256": "3a576ebf0dcb5f64168ec671d037fce8e9689b65bf20cce6351c12f8e1f736a8"
+      },
+      {
+        "name": "02-two-lounges.zip.004",
+        "bytes": 25165824,
+        "sha256": "c1524f971bd80df722f5d1041644c20761c4406f78515f1e9f3ef23be78d5982"
+      },
+      {
+        "name": "02-two-lounges.zip.005",
+        "bytes": 25165824,
+        "sha256": "e970ec623b7f531f81f6907766ea9d11f4c114b1e646d1b02227840ad1a2bca0"
+      },
+      {
+        "name": "02-two-lounges.zip.006",
+        "bytes": 25165824,
+        "sha256": "f2761ee66448fd8299b43273f7fe5079a085d3359f9ff5152986b5b63f693a4e"
+      },
+      {
+        "name": "02-two-lounges.zip.007",
+        "bytes": 25165824,
+        "sha256": "59b18707b47e019d785394088eb19cc8625d71c4ffe67915c7e71bcbdca3fe75"
+      },
+      {
+        "name": "02-two-lounges.zip.008",
+        "bytes": 25165824,
+        "sha256": "be5b90ba17b5c0de1d6b89095a74ffb5fc7c4e3fad89362a96a99e67b389b5e4"
+      },
+      {
+        "name": "02-two-lounges.zip.009",
+        "bytes": 17185357,
+        "sha256": "1b21871a694813c6e2fa121aac36e473eb4d08858e4dacd0e38a478fe9b2e84d"
+      }
+    ]
+  },
+  "03-furniture": {
+    "name": "03-furniture.zip",
+    "bytes": 244825018,
+    "sha256": "89b02095ed28e5899e56545d1438c641f87fe5c3449fdb6dc18bfd6452b11e40",
+    "parts": [
+      {
+        "name": "03-furniture.zip.001",
+        "bytes": 25165824,
+        "sha256": "7e5630f063ca1325cb6d4ecf22ad59e5fa4165283457d7349922b4d21a039cf2"
+      },
+      {
+        "name": "03-furniture.zip.002",
+        "bytes": 25165824,
+        "sha256": "2e5941b44532d63ec445cb9c04b44fd470a614db78cba19ffd7b226fc3c5f060"
+      },
+      {
+        "name": "03-furniture.zip.003",
+        "bytes": 25165824,
+        "sha256": "a34fb2d465a3edb229a68c8202811b9c6c3ae89a0cdfcf0903c7b1eb0decdd20"
+      },
+      {
+        "name": "03-furniture.zip.004",
+        "bytes": 25165824,
+        "sha256": "24c8243b5294bb1ba326bf86ad54b4eab888fa0a9f91fb75259c065e7fba6b5b"
+      },
+      {
+        "name": "03-furniture.zip.005",
+        "bytes": 25165824,
+        "sha256": "29b6bf7df48d2832add60c54d2d7074ffc725f989bbe19f93e8ea48e9c87be3d"
+      },
+      {
+        "name": "03-furniture.zip.006",
+        "bytes": 25165824,
+        "sha256": "a42daadd1fc833a25613042f64f7e5bbc7b5266ac2f2188187b25b3bfccf3d1c"
+      },
+      {
+        "name": "03-furniture.zip.007",
+        "bytes": 25165824,
+        "sha256": "2cd4fd4c903d489d5f755aa94cbfe473edece1198f99137e74f7912c8ffe32db"
+      },
+      {
+        "name": "03-furniture.zip.008",
+        "bytes": 25165824,
+        "sha256": "c9d3d6f0233ff512f341c94642b497b3d2641f62a4eaa786d70f1512cbe28a0c"
+      },
+      {
+        "name": "03-furniture.zip.009",
+        "bytes": 25165824,
+        "sha256": "c94476c49892e220651874b047157caff611960aaca3b8bde9eeaf872550b234"
+      },
+      {
+        "name": "03-furniture.zip.010",
+        "bytes": 18332602,
+        "sha256": "d6fc7f4ec81c3563316bb7d242d44ae445c2b4347095c136efec42dd6511b24b"
+      }
+    ]
+  },
+  "04-finishes": {
+    "name": "04-finishes.zip",
+    "bytes": 256000942,
+    "sha256": "40bfda264da29aea4fa8f10381fb15831a554b47576c8b2b5c21b90a217b05c6",
+    "parts": [
+      {
+        "name": "04-finishes.zip.001",
+        "bytes": 25165824,
+        "sha256": "04da9d69ce0f98dac681f7f281b9ac301c6edc4c64459409e86a4e784c4cf402"
+      },
+      {
+        "name": "04-finishes.zip.002",
+        "bytes": 25165824,
+        "sha256": "1bafde69a30f3b6313c7a2e7bf26026fb75cfd0adf8774bc0ac2dc93bd4b9b53"
+      },
+      {
+        "name": "04-finishes.zip.003",
+        "bytes": 25165824,
+        "sha256": "25f37c073abe72a973e2406649020d9af4e8ae7ad8d492c64f2aa78e74451987"
+      },
+      {
+        "name": "04-finishes.zip.004",
+        "bytes": 25165824,
+        "sha256": "bc4558a2997a706cbe3951d12b3c1acf62f2ae064b1255739ef322f49e9f0f07"
+      },
+      {
+        "name": "04-finishes.zip.005",
+        "bytes": 25165824,
+        "sha256": "3af908fdd651139091f2b42c223fb2def70f812ab6656f4d7bfb3c60a72aebe7"
+      },
+      {
+        "name": "04-finishes.zip.006",
+        "bytes": 25165824,
+        "sha256": "a73325a2b2ddcbea5b41fd3befbf8b250b6fe61d71f272b1b39b71bb50373fec"
+      },
+      {
+        "name": "04-finishes.zip.007",
+        "bytes": 25165824,
+        "sha256": "29a13e66cda22a7b36d6212574f79aa623ef8be0fcdd324c1d4e8870764622ef"
+      },
+      {
+        "name": "04-finishes.zip.008",
+        "bytes": 25165824,
+        "sha256": "6c4964d5076c4f3781bb6582cd4d30a07cdda64978e0c86cc60e4f9f097c0e80"
+      },
+      {
+        "name": "04-finishes.zip.009",
+        "bytes": 25165824,
+        "sha256": "6363182c8c97d699137123925a2c2bee2832f4b9646411bd9c0ca54892335523"
+      },
+      {
+        "name": "04-finishes.zip.010",
+        "bytes": 25165824,
+        "sha256": "ce9473b05f5f9bb6f31ccf14c41b661464205f5c8afb9267a4dc69193d6223ac"
+      },
+      {
+        "name": "04-finishes.zip.011",
+        "bytes": 4342702,
+        "sha256": "24f422977517b58d21726f8aae3bc9dbbace83852a95b3bdd0d15b83ab69b877"
+      }
+    ]
+  }
+}

@@ -4,9 +4,9 @@ export function leatherLounge(api,f,a,soft){
   const {THREE:T,mesh,P}=api;
   const {sin,cos,PI,exp,abs,pow,max,min}=Math;
   const V=T.Vector3;
-  const hide=new T.MeshStandardMaterial({name:'saddle',color:0x6f422c,roughness:.49});
-  const piping=new T.MeshStandardMaterial({name:'Leather binding',color:0x603a24,roughness:.48});
-  const thread=new T.MeshStandardMaterial({name:'Saddle thread',color:0xb88d63,roughness:.82});
+  const hide=new T.MeshStandardMaterial({name:'saddle',color:0x704633,roughness:.51});
+  const piping=new T.MeshStandardMaterial({name:'Leather binding',color:0x583728,roughness:.48});
+  const thread=new T.MeshStandardMaterial({name:'Saddle thread',color:0xa38364,roughness:.82});
   const put=(name,g,m)=>mesh(name,g,m,...f.p(0,0,0),a);
   const vec=(x,v,h)=>new V(x/P,h/P,v/P);
   const tube=(name,pts,r,m,n=30,closed=false)=>put(name,new T.TubeGeometry(
