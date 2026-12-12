@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#18221e">
-  <meta name="description" content="浏览个人档案馆中的鸟类摄影、未来想象图册、游戏、三维空间与乐谱。">
+  <script src="../assets/language.js"></script>
+  <meta name="description" data-en-content="Browse bird photographs, historical visions of the future, games, 3D spaces and sheet music." content="浏览个人档案馆中的鸟类摄影、未来想象图册、游戏、三维空间与乐谱。">
   <link rel="icon" href="data:,">
-  <title>档案馆目录</title>
+  <title data-en="Archive Directory">档案馆目录</title>
   <style>
     :root {
       color-scheme: dark;
@@ -25,11 +26,13 @@
     body,h1,h2,p,figure { margin: 0; }
     body { min-height: 100vh; }
     a { color: inherit; }
-    a:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
     main { width: min(1230px,calc(100% - clamp(40px,9vw,144px))); margin: 0 auto; padding: clamp(35px,6vw,76px) 0 60px; }
     .heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; padding-bottom: clamp(20px,3.4vw,44px); margin-bottom: clamp(23px,3vw,36px); border-bottom: 1px solid #657160; }
     h1,h2 { font-family: var(--serif); }
     h1 { font-size: clamp(40px,5.6vw,80px); font-weight: 500; line-height: 1.15; letter-spacing: .02em; }
+    .tools { display: flex; align-items: center; gap: 18px; }
+    [data-language] { cursor: pointer; background: var(--night); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; min-height: 38px; padding: 0 7px; font: 14px var(--sans); }
     .count { font-size: 14px; color: var(--soft); }
     .shelves { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(22px,3.6vw,54px); }
     .shelves li { display: flex; min-width: 0; }
@@ -49,7 +52,9 @@
     @media (max-width:700px) {
       main { width: calc(100% - 36px); padding-top: 32px; }
       .heading { align-items: center; padding-bottom: 18px; margin-bottom: 20px; }
-      h1 { font-size: clamp(35px,8.7vw,56px); }
+      h1 { font-size: clamp(32px,8.7vw,56px); }
+      .heading { row-gap: 12px; }
+      .tools { flex: 1 0 auto; justify-content: space-between; }
       .shelves { grid-template-columns: minmax(0,1fr); gap: 28px; }
       .mount { aspect-ratio: 1.67; }
       .text { padding: 13px 0; }
@@ -60,18 +65,22 @@
 <body>
   <main>
     <header class="heading">
-      <h1>档案馆目录</h1>
-      <p id="count" class="count"></p>
+      <h1 data-en="Archive Directory">档案馆目录</h1>
+      <div class="tools"><p id="count" class="count"></p><select data-language aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option></select></div>
     </header>
-    <nav id="collections" aria-label="档案馆">
+    <nav id="collections" data-en-aria="Collections" aria-label="档案馆">
       <ul class="fallback">
-        <li><a href="../">鸟类档案馆</a></li>
-        <li><a href="../futures/">百年前，人们画出的未来</a></li>
-        <li><a href="../scores/">乐谱档案馆</a></li>
+        <li><a href="../" data-lang-link data-en="Bird Archive">鸟类档案馆</a></li>
+        <li><a href="../futures/" data-lang-link data-en="How They Drew the Future">百年前，人们画出的未来</a></li>
+        <li><a href="../games/" data-lang-link data-en="Game Archive">游戏作品区</a></li>
+        <li><a href="../games/mid-autumn-bobing/" data-lang-link data-en="Mid-Autumn Bobing">月满中秋 · 在线博饼</a></li>
+        <li><a href="../spaces/" data-lang-link data-en="Spaces Archive">空间档案馆</a></li>
+        <li><a href="../scores/" data-lang-link data-en="Sheet Music Archive">乐谱档案馆</a></li>
       </ul>
     </nav>
   </main>
   <script type="module">
+    const { t } = ArchiveLang;
     const relativeLink = (path) => {
       if (typeof path !== 'string' || !path.startsWith('../')) throw new TypeError('Expected a relative archive path');
       return path;
@@ -86,33 +95,38 @@
       for (const key of ['title','description','alt','caption']) {
         if (typeof record[key] !== 'string' || !record[key].trim()) throw new TypeError('Incomplete archive record');
       }
+      const field = key => t(record[key], record.en?.[key] || record[key]);
       const item=node('li'), link=node('a','entry');
-      link.setAttribute('href',relativeLink(record.href));
+      link.href=ArchiveLang.url(relativeLink(record.href));
       const figure=node('figure'), mount=node('div','mount'), image=node('img');
       image.decoding='async';
       if (index>1) image.loading='lazy';
-      image.alt=record.alt;
+      image.alt=field('alt');
       image.setAttribute('src',relativeLink(record.cover));
-      mount.append(image); figure.append(mount,node('figcaption','',record.caption));
-      const text=node('div','text'), title=node('h2','',record.title);
+      mount.append(image); figure.append(mount,node('figcaption','',field('caption')));
+      const text=node('div','text'), title=node('h2','',field('title'));
       title.id='archive-title-'+index;
       link.setAttribute('aria-labelledby',title.id);
-      const enter=node('span','enter','进入档案馆');
+      const enter=node('span','enter',t('进入档案馆','Explore'));
       enter.setAttribute('aria-hidden','true');
       enter.append(node('span','','→'));
-      text.append(title,node('p','description',record.description),enter);
+      text.append(title,node('p','description',field('description')),enter);
       link.append(figure,text); item.append(link);
       return item;
     }
-    async function loadCatalog() {
-      const response=await fetch('./catalog.json');
-      if (!response.ok) return;
-      const records=await response.json();
-      if (!Array.isArray(records) || !records.length) return;
+    function render(records) {
       const list=node('ul','shelves');
       list.append(...records.map(card));
       document.getElementById('collections').replaceChildren(list);
-      document.getElementById('count').textContent='共 '+records.length+' 馆';
+      document.getElementById('count').textContent=t('共 '+records.length+' 馆', records.length + (records.length===1?' collection':' collections'));
+    }
+    async function loadCatalog() {
+      const response=await fetch('./catalog.json?v=2', {cache:'no-cache'});
+      if (!response.ok) return;
+      const records=await response.json();
+      if (!Array.isArray(records) || !records.length) return;
+      render(records);
+      window.addEventListener('archive-language', () => render(records));
     }
     // Keep the ordinary links usable if the catalog cannot be read.
     loadCatalog().catch(()=>{});

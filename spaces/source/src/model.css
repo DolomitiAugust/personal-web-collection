@@ -13,7 +13,7 @@ a:focus-visible,button:focus-visible,canvas:focus-visible { outline:3px solid #a
 .mast { background:var(--ink); color:#f9f8f3; border-bottom:3px solid #142a3b; }
 .mast-row { display:flex; justify-content:space-between; align-items:center; min-height:57px; gap:15px; }
 .return { display:inline-flex; align-items:center; gap:9px; font-size:15px; font-weight:600; }
-.return span { font:23px/1 Georgia,serif; }
+.return span[aria-hidden] { font:23px/1 Georgia,serif; }
 .download { padding:5px 12px; border:1px solid #80919a; font-size:13px; }
 .download:hover,.return:hover { text-decoration:underline; text-underline-offset:4px; }
 main { padding-bottom:44px; }
@@ -48,4 +48,14 @@ h1 { font:650 clamp(30px,4.1vw,55px)/1.2 "Songti SC","Noto Serif CJK SC",SimSun,
   .tools { top:9px; right:9px; }
   .tools button { min-width:44px; min-height:44px; }
   .caption #model-hint { margin-left:0; }
+}
+
+.mast-row select { border:1px solid #80919a; background:var(--ink); color:inherit; cursor:pointer; font-size:13px; padding:6px; }
+.mast-row select:focus-visible { outline:2px solid #f6c3a7; outline-offset:3px; }
+.mast-row .download { margin-left:auto; }
+@media(max-width:410px) {
+  .mast-row { gap:7px; }
+  .mast-row select { font-size:12px; padding:6px 2px; }
+  .mast-row .download { font-size:12px; padding:5px 3px; }
+  .return { gap:4px; font-size:13px; }
 }

@@ -1,46 +1,18 @@
-const preferenceKey = 'bird-archive-language';
-
-function known(value) {
-  return value === 'en' || value === 'zh' ? value : '';
-}
-function savedLanguage() {
-  try { return known(localStorage.getItem(preferenceKey)); } catch { return ''; }
-}
-const sharedLanguage = known(new URL(location.href).searchParams.get('lang'));
-export let language = sharedLanguage || savedLanguage() || 'zh';
-export const t = (zh, en) => language === 'en' ? en : zh;
+// Keep the gallery's live module binding in sync with the other archives.
+const preferences = window.ArchiveLang;
+export let language = preferences.current;
+export const t = preferences.t;
 export const count = value => value.toLocaleString(t('zh-CN', 'en'));
 
-const staticFields = [
-  ['data-en', null], ['data-en-aria', 'aria-label'],
-  ['data-en-placeholder', 'placeholder'], ['data-en-content', 'content']
-].flatMap(([key, attribute]) => Array.from(document.querySelectorAll(`[${key}]`), node => ({
-  node, attribute, zh: attribute ? node.getAttribute(attribute) : node.textContent,
-  en: node.getAttribute(key)
-})));
+window.addEventListener('archive-language', () => {
+  language = preferences.current;
+});
 
+// A bird record may be restored from history with a different language query.
 export function syncLanguageUrl() {
   const url = new URL(location.href);
-  if (url.searchParams.get('lang') === language || (language === 'zh' && !url.searchParams.has('lang'))) return;
-  url.searchParams.set('lang', language);
-  history.replaceState(history.state, '', url);
-}
-function paintLanguage() {
-  document.documentElement.lang = t('zh-CN', 'en');
-  for (const {node, attribute, zh, en} of staticFields) {
-    if (attribute) node.setAttribute(attribute, t(zh, en));
-    else node.textContent = t(zh, en);
+  if (!url.searchParams.has('lang') && language === 'en') return;
+  if (url.searchParams.get('lang') !== language) {
+    history.replaceState(history.state, '', preferences.url(url));
   }
-  document.getElementById('language-select').value = language;
 }
-export function chooseLanguage(value) {
-  if (!known(value)) return;
-  language = value;
-  try { localStorage.setItem(preferenceKey, value); } catch { /* Storage may be disabled. */ }
-  const url = new URL(location.href);
-  url.searchParams.set('lang', value);
-  history.replaceState(history.state, '', url);
-  paintLanguage();
-}
-paintLanguage();
-syncLanguageUrl();

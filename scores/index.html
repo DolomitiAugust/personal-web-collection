@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="乐谱档案馆，按曲目浏览乐谱和实时跟谱教学网页。">
-  <title>乐谱档案馆</title>
+  <script src="../assets/language.js"></script>
+  <meta name="description" data-en-content="Browse piano sheet music and practice with a synchronized keyboard." content="乐谱档案馆，按曲目浏览乐谱和实时跟谱教学网页。">
+  <title data-en="Sheet Music Archive">乐谱档案馆</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -31,11 +32,14 @@
     nav, .heading, li { justify-content: space-between; }
     nav { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
     nav a { gap: 10px; min-height: 44px; }
-    nav a:last-child { color: var(--soft); }
+    nav { gap: 14px; }
+    nav a:nth-child(2) { margin-left: auto; color: var(--soft); }
+    [data-language] { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); cursor: pointer; min-height: 38px; padding: 0 7px; }
     h1 { margin: clamp(28px, 5vw, 56px) 0 30px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25; }
     .heading { border-bottom: 1px solid var(--line); padding-bottom: 12px; gap: 12px; }
     h2 { font-family: inherit; font-size: 15px; font-weight: 500; }
     #count, #status, .byline { color: var(--soft); font-size: 14px; }
+    #count { white-space: nowrap; }
     #status { padding: 28px 0; }
     section { padding-bottom: 58px; }
     ol { padding: 0; list-style: none; counter-reset: piece; }
@@ -54,7 +58,9 @@
     .lesson:hover { background: #344e66; }
     @media (max-width: 750px) {
       nav { padding: 7px 0; font-size: 13px; }
-      nav a { gap: 7px; }
+      nav { gap: 8px; }
+      nav a { gap: 5px; }
+      [data-language] { padding: 0 3px; }
       li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; }
       li::before { padding-top: 4px; font-size: 18px; }
       .actions { grid-column: 2; flex-wrap: wrap; gap: 10px; }
@@ -65,32 +71,39 @@
   </style>
 </head>
 <body>
-  <nav aria-label="馆际导航">
-    <a href="../archives/">
+  <nav aria-label="馆际导航" data-en-aria="Archive navigation">
+    <a data-lang-link href="../archives/">
       <svg aria-hidden="true" width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 9H2m7-7L2 9l7 7"/></svg>
-      档案馆目录
+      <span data-en="Archives">档案馆目录</span>
     </a>
     <a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/scores">
-      收录说明
+      <span data-en="Guide">收录说明</span>
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12 12 2M3 2h9v9"/></svg>
     </a>
+    <select data-language aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option></select>
   </nav>
   <main>
-    <h1>乐谱档案馆</h1>
+    <h1 data-en="Sheet Music Archive">乐谱档案馆</h1>
     <section aria-labelledby="works">
       <div class="heading">
-        <h2 id="works">乐谱与实时跟谱教学</h2>
+        <h2 id="works" data-en="Scores and practice">乐谱与实时跟谱教学</h2>
         <span id="count"></span>
       </div>
-      <p id="status" role="status"><noscript>请启用 JavaScript，或<a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/scores/pieces">浏览曲目文件夹</a>。</noscript></p>
+      <p id="status" role="status"><noscript>Enable JavaScript or <a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/scores/pieces">browse the files</a>. 请启用 JavaScript 或浏览曲目文件夹。</noscript></p>
       <ol id="pieces" role="list"></ol>
     </section>
   </main>
   <script type="module">
+    const { t } = ArchiveLang;
     const list = document.getElementById('pieces');
     const status = document.getElementById('status');
     const base = new URL('./pieces/', location.href);
     const text = value => typeof value === 'string' ? value.trim() : '';
+
+    function field(item, key) {
+      const original = text(item?.[key]);
+      return t(original, text(item?.en?.[key]) || original);
+    }
 
     function resource(path, kind, title) {
       if (!text(path)) return null;
@@ -99,15 +112,15 @@
       catch { return null; }
       if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
       const link = document.createElement('a');
-      link.href = url.href;
+      link.href = kind === 'lesson' ? ArchiveLang.url(url.href) : url.href;
       link.className = kind;
-      link.textContent = kind === 'score' ? '查看乐谱' : '实时跟谱';
+      link.textContent = kind === 'score' ? t('查看乐谱','View score') : t('实时跟谱','Play along');
       link.setAttribute('aria-label', link.textContent + ' · ' + title);
       return link;
     }
 
     function entry(item) {
-      const title = text(item?.title);
+      const title = field(item, 'title');
       if (!title) return null;
       const row = document.createElement('li');
       const work = document.createElement('div');
@@ -115,10 +128,10 @@
       const name = document.createElement('h3');
       name.textContent = title;
       work.append(name);
-      if (text(item.credit)) {
+      if (field(item, 'credit')) {
         const credit = document.createElement('p');
         credit.className = 'byline';
-        credit.textContent = text(item.credit);
+        credit.textContent = field(item, 'credit');
         work.append(credit);
       }
       const actions = document.createElement('div');
@@ -132,30 +145,36 @@
       return row;
     }
 
-    async function load() {
-      // The small catalog can change independently of this page. Bypass stale edge and browser caches.
-      const response = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
-      if (!response.ok) throw new Error('Catalog unavailable');
-      const records = await response.json();
-      if (!Array.isArray(records)) throw new TypeError('Invalid catalog');
-      const rows = records.map(entry).filter(Boolean);
+    let catalog = [], loadFailed = false;
+    function render() {
+      const rows = catalog.map(entry).filter(Boolean);
       list.replaceChildren(...rows);
-      document.getElementById('count').textContent = '共 ' + rows.length + ' 首';
+      document.getElementById('count').textContent =
+        t('共 ' + rows.length + ' 首', rows.length + (rows.length === 1 ? ' piece' : ' pieces'));
       status.hidden = false;
-      if (rows.length !== records.length) status.textContent = '部分曲目资料不完整，未能显示。';
-      else if (!rows.length) status.textContent = '暂未收录曲目。';
+      if (loadFailed) status.textContent = rows.length
+        ? t('暂时无法更新曲目，仍显示上次的目录。','Unable to update. Showing the previous list.')
+        : t('曲目目录加载失败，请刷新页面重试。','Could not load the list. Refresh the page to try again.');
+      else if (rows.length !== catalog.length) status.textContent =
+        t('部分曲目资料不完整，未能显示。','Some entries are incomplete and cannot be shown.');
+      else if (!rows.length) status.textContent = t('暂未收录曲目。','No pieces yet.');
       else status.hidden = true;
     }
 
-    function refresh() {
-      load().catch(() => {
-        status.hidden = false;
-        status.textContent = list.childElementCount
-          ? '暂时无法更新曲目，仍显示上次的目录。'
-          : '曲目目录加载失败，请刷新页面重试。';
-      });
+    async function refresh() {
+      try {
+        // New pieces may be added without changing this page.
+        const response = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Catalog unavailable');
+        const records = await response.json();
+        if (!Array.isArray(records)) throw new TypeError('Invalid catalog');
+        catalog = records;
+        loadFailed = false;
+      } catch { loadFailed = true; }
+      render();
     }
 
+    window.addEventListener('archive-language', render);
     refresh();
     window.addEventListener('pageshow', event => {
       if (event.persisted) refresh();

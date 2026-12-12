@@ -5,7 +5,13 @@
     "description": "从实拍照片辨认鸟种，或按中文名、学名和分类查阅全球鸟类名录。",
     "cover": "../assets/blue-footed-booby.jpg",
     "alt": "一只蓝脚鲣鸟站在礁石上，身后是白色浪花",
-    "caption": "蓝脚鲣鸟 · Sula nebouxii · 馆主供图"
+    "caption": "蓝脚鲣鸟 · Sula nebouxii · 馆主供图",
+    "en": {
+      "title": "Bird Archive",
+      "description": "Identify birds from photographs or browse the world checklist by name and taxonomy.",
+      "alt": "A blue-footed booby on a rock with white surf behind it",
+      "caption": "Blue-footed booby · Sula nebouxii · Photo by the curator"
+    }
   },
   {
     "title": "百年前，人们画出的未来",
@@ -13,7 +19,13 @@
     "description": "翻看 1804 至 1929 年的未来想象，沿着出行、饮食、通信等生活主题读图。",
     "cover": "../futures/images/fr_whale_bus.jpg",
     "alt": "法国明信片上的一头鲸鱼牵着红色观光车厢，乘客站在甲板上",
-    "caption": "《鲸鱼巴士》 · 法国，约 1900 年"
+    "caption": "《鲸鱼巴士》 · 法国，约 1900 年",
+    "en": {
+      "title": "How They Drew the Future",
+      "description": "Explore visions of travel, food, communication and everyday life in illustrations from 1804 to 1929.",
+      "alt": "A French postcard of a whale pulling a red sightseeing carriage with passengers on deck",
+      "caption": "The Whale Bus · France, circa 1900"
+    }
   },
   {
     "title": "游戏作品区",
@@ -21,7 +33,13 @@
     "description": "收录原创网页游戏源码：像素小鸡跑酷与实时多人联机博饼，按作品独立归档。",
     "cover": "../games/zhiyin-run/cover.png",
     "alt": "深蓝底色上的像素小鸡图案，左侧写着 Zhiyin Run 像素小鸡无限跑酷",
-    "caption": "Zhiyin Run · 像素小鸡无限跑酷"
+    "caption": "Zhiyin Run · 像素小鸡无限跑酷",
+    "en": {
+      "title": "Game Archive",
+      "description": "Source code for two browser games, a pixel-art chicken runner and a multiplayer dice game.",
+      "alt": "A pixel-art chicken on a dark blue background beside the title Zhiyin Run",
+      "caption": "Zhiyin Run · A pixel-art endless runner"
+    }
   },
   {
     "title": "月满中秋 · 在线博饼",
@@ -29,7 +47,13 @@
     "description": "六颗骰子决定奖级的实时多人联机博饼游戏，可局域网或公网同桌游玩。",
     "cover": "../games/mid-autumn-bobing/cover.png",
     "alt": "红底色上排列着六颗骰子，左上角写着月满中秋在线博饼",
-    "caption": "六骰听月落 · 一桌争状元"
+    "caption": "六骰听月落 · 一桌争状元",
+    "en": {
+      "title": "Mid-Autumn Bobing",
+      "description": "Roll six dice to win prizes in this multiplayer Mid-Autumn Festival game. Play online or on a local network.",
+      "alt": "Six dice and the game title on a red background",
+      "caption": "Six dice, one table, one champion"
+    }
   },
   {
     "title": "空间档案馆",
@@ -37,7 +61,13 @@
     "description": "按现场照片重建的三维空间笔记。从 606 寝室出发，旋转观察、自由走动、查看局部近景并下载模型。",
     "cover": "../spaces/preview.webp",
     "alt": "606 寝室的三维剖视图，床间过道连接两侧书桌和阳台",
-    "caption": "606 寝室 · 依据 23 张现场照片重建"
+    "caption": "606 寝室 · 依据 23 张现场照片重建",
+    "en": {
+      "title": "Spaces Archive",
+      "description": "Explore photo-based 3D reconstructions, starting with Dorm 606. Walk through the room, inspect details or download the model.",
+      "alt": "A 3D cutaway of Dorm 606 showing the aisle between the beds, the desks and the balcony",
+      "caption": "Dorm 606 · Reconstructed from 23 photographs"
+    }
   },
   {
     "title": "乐谱档案馆",
@@ -45,6 +75,12 @@
     "description": "按曲目查阅乐谱，打开对应的实时跟谱教学网页。",
     "cover": "../scores/cover.svg",
     "alt": "窗前的三角钢琴，谱架上摊开着乐谱，窗外是层叠的山峦",
-    "caption": "乐谱与实时跟谱教学"
+    "caption": "乐谱与实时跟谱教学",
+    "en": {
+      "title": "Sheet Music Archive",
+      "description": "Browse piano scores and follow the music on a synchronized keyboard.",
+      "alt": "A grand piano by a window with sheet music on its stand and mountains beyond",
+      "caption": "Piano scores and interactive practice"
+    }
   }
 ]

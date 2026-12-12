@@ -26,12 +26,15 @@ pieces/
     "title": "曲名",
     "credit": "作曲者 · 编配者",
     "score": "example-piece/score.pdf",
-    "lesson": "example-piece/index.html"
+    "lesson": "example-piece/index.html",
+    "en": { "title": "Piece title", "credit": "Composer · Arranger" }
   }
 ]
 ```
 
 `title` 是曲目名，`credit` 可省略。`score` 和 `lesson` 至少填写一个，路径都从 `pieces/` 算起。缺少的入口不会显示。乐谱可以是 PDF、图片或独立的 HTML 看谱页。实时跟谱由各曲目的教学 HTML 实现。
+
+目录默认以英文展示。中英文名称不同时，原字段保留中文，在 `en` 下提供译名。英文版缺少译名时沿用原字段。
 
 本仓库公开发布，收录前请确认乐谱与音频可以公开分享。
 

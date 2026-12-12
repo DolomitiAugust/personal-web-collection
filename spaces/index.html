@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <script>(()=>{const views=["overview","aisle","plan","left","right","bed-end","glass","balcony","balcony-return","vanity","bath","entrance","drawing","details"];function openRoom(){if(!views.includes(location.hash.slice(1))&&!new URLSearchParams(location.search).has("export"))return;const room=new URL("./scenes/dorm-606/",location.href);room.search=location.search;room.hash=location.hash;location.replace(room.href)}openRoom();addEventListener("hashchange",openRoom)})();</script>
+  <script src="../assets/language.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#20374b">
-  <meta name="description" content="空间建模笔记的项目目录。按空间查看三维模型与建模记录。">
+  <meta name="description" data-en-content="Explore 3D models of real spaces and the field notes behind them." content="空间建模笔记的项目目录。按空间查看三维模型与建模记录。">
   <link rel="icon" href="data:,">
-  <title>空间建模笔记 · 工程笔记</title>
+  <title data-en="Spaces Archive · Field Notes">空间建模笔记 · 工程笔记</title>
   <style>:root {
   --paper: #f8f7f1;
   --ink: #20374a;
@@ -39,6 +40,16 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .mark::after { content: ""; width: 6px; height: 4px; position: absolute; top: 5px; right: 3px; border-block: 1px solid currentColor; }
 .source { gap: 7px; font-size: 13px; padding: 8px 0 8px 8px; }
 .source:hover { text-decoration: underline; text-underline-offset: 4px; }
+.mast .brand { letter-spacing: .025em; }
+.mast .source { margin-left:auto; }
+.mast select { color:inherit; background:var(--ink); font:inherit; font-size:13px; border:1px solid #82939e; padding:6px; cursor:pointer; }
+.mast select:focus-visible { outline:2px solid #f6c3a7; }
+@media(max-width:410px){
+  .mast .wrap { gap:8px; }
+  .mast .brand { font-size:14px; gap:5px; }
+  .mast .mark { display:none; }
+  .mast .source { font-size:12px; padding-left:0; }
+}
 .mast a:focus-visible { outline-color: #f6c3a7; }
 main { padding-bottom: clamp(35px,6vw,80px); }
 .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: clamp(36px,5vw,76px) 0 clamp(22px,3vw,42px); }
@@ -46,6 +57,7 @@ h1,h2 { color: var(--ink); font-family: var(--serif); }
 h1 { font-size: clamp(40px,5vw,74px); letter-spacing: .015em; line-height: 1.14; }
 .intro p { color: var(--muted); font-size: 14px; margin-top: 14px; }
 .count { color: var(--muted); display: flex; align-items: baseline; gap: 8px; font-size: 13px; white-space: nowrap; font-weight: 500; border-bottom: 1px solid var(--rule); padding: 0 0 4px; }
+html[lang=en] .count { flex-direction: row-reverse; }
 .count strong { color: var(--accent); font: 500 20px/1.2 var(--mono); }
 .archive { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(22px,3.1vw,48px); list-style: none; margin: 0; padding: 0; }
 .archive > li { min-width: 0; }
@@ -86,24 +98,25 @@ h1 { font-size: clamp(40px,5vw,74px); letter-spacing: .015em; line-height: 1.14;
 }</style>
 </head>
 <body>
-  <a class="skip" href="#catalog">跳到空间目录</a>
+  <a class="skip" href="#catalog" data-en="Skip to spaces">跳到空间目录</a>
   <header class="mast"><div class="wrap">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>工程笔记</a>
-    <a class="source" href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/spaces/source">项目源码 <span aria-hidden="true">↗</span></a>
+    <a class="brand" href="./" data-lang-link><span class="mark" aria-hidden="true"></span><span data-en="Field Notes">工程笔记</span></a>
+    <a class="source" href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/spaces/source"><span data-en="Source">项目源码</span> <span aria-hidden="true">↗</span></a>
+    <select data-language aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option></select>
   </div></header>
   <main class="wrap" id="catalog">
     <header class="intro">
-      <div><h1>空间建模笔记</h1><p>选择一个空间，查看三维模型与建模记录。</p></div>
-      <div class="count" aria-label="收录空间数"><span>收录空间</span><strong>1</strong></div>
+      <div><h1 data-en="Spaces Archive">空间建模笔记</h1><p data-en="Select a space to explore its 3D model and field notes.">选择一个空间，查看三维模型与建模记录。</p></div>
+      <div class="count" aria-label="收录空间数" data-en-aria="Number of spaces"><span data-en="space">收录空间</span><strong>1</strong></div>
     </header>
     <ul class="archive"><li class="lead">
-      <a class="entry" href="./scenes/dorm-606/" aria-labelledby="scene-0">
-        <div class="preview"><img src="./scenes/dorm-606/../../preview.webp" alt="606 寝室的三维剖视图，床间过道连接两侧书桌和阳台。" width="1152" height="632" decoding="async" fetchpriority="high"></div>
+      <a class="entry" data-lang-link href="./scenes/dorm-606/" aria-labelledby="scene-0">
+        <div class="preview"><img src="./scenes/dorm-606/../../preview.webp" alt="606 寝室的三维剖视图，床间过道连接两侧书桌和阳台。" data-en-alt="A cutaway of Dorm Room 606. An aisle between the beds connects the desks to the balcony." width="1152" height="632" decoding="async" fetchpriority="high"></div>
         <div class="entry-body">
-          <div class="meta"><span class="kind">居住空间</span><time datetime="2026-11-28">2026.11.28</time></div>
-          <h2 id="scene-0">606 寝室</h2>
-          <p class="summary">沿着床间过道，从走廊入口看到两侧书桌、床尾和阳台洗手台。模型依据 23 张现场照片重建，可以自由走动。</p>
-          <span class="open" aria-hidden="true">打开模型 <span>→</span></span>
+          <div class="meta"><span class="kind" data-en="Residential">居住空间</span><time datetime="2026-11-28">2026.11.28</time></div>
+          <h2 id="scene-0" data-en="Dorm Room 606">606 寝室</h2>
+          <p class="summary" data-en="Walk from the hallway past the desks and beds to the sink on the balcony. This model was reconstructed from 23 photographs taken on site.">沿着床间过道，从走廊入口看到两侧书桌、床尾和阳台洗手台。模型依据 23 张现场照片重建，可以自由走动。</p>
+          <span class="open" aria-hidden="true"><span data-en="Open 3D model">打开模型</span> <span>→</span></span>
         </div>
       </a>
     </li></ul>

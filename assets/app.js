@@ -1,4 +1,4 @@
-import {language, t, count, chooseLanguage, syncLanguageUrl} from './i18n.js?v=6';
+import {language, t, count, syncLanguageUrl} from './i18n.js?v=7';
 
 const el = id => document.getElementById(id);
 const gallery = 'gallery';
@@ -886,9 +886,8 @@ if (cabinet) {
   applySize();
   narrow.addEventListener('change',applySize);
 }
-el('language-select').addEventListener('change',event=>{
+window.addEventListener('archive-language',()=>{
   const refresh={languageChange:true, scroll:window.scrollY, focus:document.activeElement};
-  chooseLanguage(event.currentTarget.value);
   routePage(refresh);
 });
 document.addEventListener('click',event => {

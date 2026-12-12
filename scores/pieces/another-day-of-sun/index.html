@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Another Day of Sun · 钢琴跟谱 · 乐谱档案馆</title>
+<script src="../../../assets/language.js"></script>
+<title data-en="La La Land · Another Day of Sun · Piano practice">爱乐之城 · Another Day of Sun · 钢琴跟谱</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:,">
 <style>
@@ -250,11 +251,28 @@ h1 a svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none}
   .sign{min-height:26px}
   #showGuide{height:26px}
 }
-@media(max-width:449px){.artist{font-size:0}.artist::before{content:"爱乐之城";font-size:12px}}
+[data-language]{color:var(--muted);padding:0 3px;font-size:13px;flex-shrink:0}
+@media(min-width:751px) and (max-width:1090px){
+  .brand{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 6px}
+  .artist{grid-area:2/1/3/3;margin:2px 0 0 21px}
+  h1{font-size:25px}
+}
+@media(max-width:750px){
+  .brand{align-items:center}
+  [data-language]{height:32px}
+}
+@media(max-width:560px){.artist{display:none}}
+@media(max-width:374px){[data-language]{padding:0;font-size:12px}#page{width:66px}}
+@media(max-width:365px){.options #rate{max-width:64px}#loop{padding:0 3px}#one{padding:0 3px}}
+
 @media(max-width:374px){#tempo #reset{display:none}#loop svg{display:none}.hand span{font-size:12px}.tips{font-size:12px}}
 @media(orientation:landscape) and (max-height:560px){
   header{flex-wrap:nowrap;padding:0 0 3px;gap:0}
-  .barNav,.brand{width:auto}.brand{display:flex}.artist{display:none}
+  .barNav,.brand{width:auto}.brand{display:flex;align-items:center}.artist{display:none}
+  .barNav{gap:0}
+  [data-language]{height:28px;padding:0 2px}
+  #lineBar{padding-inline:2px;min-width:72px}
+
   .barNav button,.barNav #view{min-width:26px}#page{height:28px;padding:0}
   #help{margin-left:4px}h1{font-size:21px}
   #sheet,#sheet.zoomed{height:min(41vh,calc(78vh - 150px))}
@@ -265,6 +283,33 @@ h1 a svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none}
   .hand{display:flex;gap:5px}.hand span{font-size:12px}
   .tips{margin-top:10px}
 }
+@media(orientation:landscape) and (max-height:560px) and (max-width:610px){
+  header{flex-wrap:wrap;row-gap:0}
+  .brand,.barNav{width:100%}
+  .brand{justify-content:space-between}
+  .barNav button{height:28px}
+}
+/* Keep room for the transport above the fold when mobile browser bars are visible. */
+@media(orientation:landscape) and (max-height:560px){
+  main{width:100%;max-width:940px;padding-top:2px}
+  header{flex-wrap:wrap}
+  .barNav{margin-left:auto}
+  .brand{flex-shrink:0}
+  #keys{height:clamp(52px,19dvh,90px)}
+  #sheet,#sheet.zoomed{height:clamp(85px,calc(81dvh - 163px),202px)}
+  .hand{min-width:0}.hand span{font-size:11px}
+  .progress{margin-block:0}
+  .transport{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:560px) and (max-width:610px){
+  #sheet,#sheet.zoomed{height:clamp(70px,calc(81dvh - 186px),178px)}
+}
+@media(max-width:620px) and (orientation:portrait){
+  #sheet.zoomed{height:clamp(136px,min(78vw,34dvh,calc(100dvh - 374px)),345px)}
+  #keys{height:clamp(65px,min(20vw,14dvh),103px)}
+  .hand span{overflow-wrap:anywhere}
+  .progress{margin:9px 0 5px}
+}
 main,dialog{filter:grayscale(1)}
 ::selection{color:black;background:#ddd}
 </style>
@@ -272,17 +317,19 @@ main,dialog{filter:grayscale(1)}
 <body>
 <main>
   <header>
-    <div class="brand"><h1><a href="../../" title="返回乐谱档案馆" aria-label="Another Day of Sun，返回乐谱档案馆"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>Another Day of Sun</a></h1><p class="artist">爱乐之城 · Justin Hurwitz · Lotus Flower</p></div>
+    <div class="brand"><h1><a data-lang-link href="../../" title="返回乐谱档案馆" data-en-title="Back to sheet music" aria-label="Another Day of Sun，返回乐谱档案馆" data-en-aria="Another Day of Sun, back to sheet music"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>Another Day of Sun</a></h1><p class="artist" data-en="La La Land · Justin Hurwitz · Lotus Flower">爱乐之城 · Justin Hurwitz · Lotus Flower</p>
+      <select data-language aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option></select>
+    </div>
     <div class="barNav">
-      <select id="page" aria-label="选择页码"></select>
+      <select id="page" aria-label="选择页码" data-en-aria="Choose page"></select>
       <button id="view" aria-pressed="false" aria-controls="sheet" title="放大本节" aria-label="放大本节"><svg viewBox="0 0 24 24"><path id="zoomIcon" d="M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6"/></svg></button>
-      <button id="prev" aria-label="上一小节" title="上一小节"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-      <button id="lineBar" aria-label="跳至指定小节" title="跳至指定小节"><b id="measure">1</b><span>/ 118 小节</span></button>
-      <button id="next" aria-label="下一小节" title="下一小节"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-      <button id="help" aria-label="练习说明" title="练习说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.3 1.1-1.9 1.5-1.9 3M12 17h.01"/></svg></button>
+      <button id="prev" aria-label="上一小节" data-en-aria="Previous bar" title="上一小节" data-en-title="Previous bar"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="lineBar" aria-label="跳至指定小节" data-en-aria="Jump to bar" title="跳至指定小节" data-en-title="Jump to bar"><b id="measure">1</b><span data-en="/ 118 bars">/ 118 小节</span></button>
+      <button id="next" aria-label="下一小节" data-en-aria="Next bar" title="下一小节" data-en-title="Next bar"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="help" aria-label="练习说明" data-en-aria="Practice tips" title="练习说明" data-en-title="Practice tips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.3 1.1-1.9 1.5-1.9 3M12 17h.01"/></svg></button>
     </div>
   </header>
-  <section aria-label="双手五线谱" id="scoreBox">
+  <section aria-label="双手五线谱" data-en-aria="Sheet music for both hands" id="scoreBox">
     <svg id="sheet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="钢琴谱">
       <defs id="glyphs"></defs>
       <rect id="highlight" rx="1.5"/>
@@ -292,56 +339,56 @@ main,dialog{filter:grayscale(1)}
     </svg>
   </section>
   <div class="legend">
-    <div class="hand lh"><b>左手</b><span id="leftNotes">—</span></div>
-    <div class="hand rh"><b>右手</b><span id="rightNotes">—</span></div>
+    <div class="hand lh"><b data-en="Left hand">左手</b><span id="leftNotes">—</span></div>
+    <div class="hand rh"><b data-en="Right hand">右手</b><span id="rightNotes">—</span></div>
   </div>
-  <div id="keys" role="group" aria-label="钢琴键盘，按琴键试听"><div id="keyboard"></div></div>
-  <div class="progress"><time id="time" class="timing">0:00</time><input aria-label="播放进度" type="range" id="seek" min="0" max="219.846154" step="0.001" value="0"><time class="timing" id="total">3:40</time></div>
+  <div id="keys" role="group" aria-label="钢琴键盘，按琴键试听" data-en-aria="Piano keyboard, tap a key to hear it"><div id="keyboard"></div></div>
+  <div class="progress"><time id="time" class="timing">0:00</time><input aria-label="播放进度" data-en-aria="Playback position" type="range" id="seek" min="0" max="219.846154" step="0.001" value="0"><time class="timing" id="total">3:40</time></div>
   <div class="transport">
     <div id="tempo"><svg viewBox="0 0 16 22" aria-hidden="true"><path d="M12 1h2v15h-2z"/><ellipse cx="8.6" cy="16.6" rx="5.6" ry="3.9" transform="rotate(-22 8.6 16.6)"/></svg><span id="bpm">130 BPM</span>
-      <button id="reset" aria-label="从头播放" title="从头播放"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11A8.5 8.5 0 1 1 6 18"/></svg></button>
+      <button id="reset" aria-label="从头播放" data-en-aria="Restart" title="从头播放" data-en-title="Restart"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11A8.5 8.5 0 1 1 6 18"/></svg></button>
     </div>
     <div class="buttons">
-      <button id="back" title="上一组音（←）" aria-label="上一组音"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
-      <button id="play" aria-label="播放" title="播放或暂停（空格）"><svg viewBox="0 0 24 24"><path class="start" d="M7 4.7Q7 3.3 8.3 4L20 11.1Q21.5 12 20 12.9L8.3 20Q7 20.7 7 19.3Z"/><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
-      <button id="forward" title="下一组音（→）" aria-label="下一组音"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+      <button id="back" title="上一组音（←）" data-en-title="Previous notes (←)" aria-label="上一组音" data-en-aria="Previous notes"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+      <button id="play" aria-label="播放" title="播放或暂停（空格）" data-en-title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path class="start" d="M7 4.7Q7 3.3 8.3 4L20 11.1Q21.5 12 20 12.9L8.3 20Q7 20.7 7 19.3Z"/><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+      <button id="forward" title="下一组音（→）" data-en-title="Next notes (→)" aria-label="下一组音" data-en-aria="Next notes"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
     </div>
     <div class="options">
-      <select id="rate" aria-label="播放速度" title="播放速度">
+      <select id="rate" aria-label="播放速度" data-en-aria="Playback speed" title="播放速度" data-en-title="Playback speed">
         <option value="0.4">0.4×</option><option value="0.5">0.5×</option><option value="0.65">0.65×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
       </select>
-      <button id="one" aria-pressed="false" title="只播放当前小节一次">听本节</button>
-      <button id="loop" aria-pressed="false" title="设置小节循环"><svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg><span id="rangeText">循环</span></button>
+      <button id="one" aria-pressed="false" title="只播放当前小节一次" data-en-title="Play this bar once" data-en="Play bar">听本节</button>
+      <button id="loop" aria-pressed="false" title="设置小节循环" data-en-title="Set loop range"><svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4v-2"/></svg><span id="rangeText">循环</span></button>
     </div>
   </div>
   <p id="notice" role="status" hidden></p>
-  <section class="tips" aria-label="本小节的记号与提示">
+  <section class="tips" aria-label="本小节的记号与提示" data-en-aria="Notation and practice tips for this bar">
     <div><div id="signs"></div><p id="memo"></p></div>
-    <button id="showGuide" aria-haspopup="dialog">记号速查<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="showGuide" aria-haspopup="dialog"><span data-en="Symbols">记号速查</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </section>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="dialogRow"><h2 id="guideTitle">记号速查</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <div class="dialogRow"><h2 id="guideTitle" data-en="Symbols">记号速查</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
   <div class="reference-list"></div>
 </dialog>
-<dialog id="jump"><form id="goto"><div class="dialogRow"><h2>跳至小节</h2><button type="button" class="close" aria-label="关闭">×</button></div><input id="jumpTo" aria-label="小节号" type="number" inputmode="numeric" min="1" max="118" required><button class="primary" type="submit">跳转</button></form></dialog>
+<dialog id="jump"><form id="goto"><div class="dialogRow"><h2 data-en="Jump to bar">跳至小节</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div><input id="jumpTo" aria-label="小节号" data-en-aria="Bar number" type="number" inputmode="numeric" min="1" max="118" required><button class="primary" type="submit" data-en="Go">跳转</button></form></dialog>
 <dialog id="repeat"><form id="setLoop">
-  <div class="dialogRow"><h2>小节循环</h2><button type="button" class="close" aria-label="关闭">×</button></div>
-  <div class="loopFields"><label>起始小节<input type="number" inputmode="numeric" id="from" min="1" max="118" required></label><label>结束小节<input type="number" inputmode="numeric" id="to" min="1" max="118" required></label></div>
-  <div class="dialogRow"><button type="button" id="clear">关闭循环</button><button type="submit" class="primary">开始循环</button></div>
+  <div class="dialogRow"><h2 data-en="Loop bars">小节循环</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
+  <div class="loopFields"><label><span data-en="First bar">起始小节</span><input type="number" inputmode="numeric" id="from" min="1" max="118" required></label><label><span data-en="Last bar">结束小节</span><input type="number" inputmode="numeric" id="to" min="1" max="118" required></label></div>
+  <div class="dialogRow"><button type="button" id="clear" data-en="Turn off">关闭循环</button><button type="submit" class="primary" data-en="Start loop">开始循环</button></div>
 </form></dialog>
 <dialog id="about">
-  <div class="dialogRow"><h2>跟谱练习</h2><button type="button" class="close" aria-label="关闭">×</button></div>
-  <p>空心圆表示左手，实心圆表示右手。C4 是中央 C，音名后的数字表示八度。手机上只显示当前乐段需要的音域。</p>
-  <p><strong>跟谱</strong>　点小节号跳转，点放大图标切换整行和单小节。点谱面定位，暂停时可试听该处的音，点琴键可单独试听。</p>
-  <p><strong>慢练</strong>　空格键播放或暂停。播放键两侧的按钮和键盘方向键 ← → 可以逐组听音。按住 Shift 再按方向键可切换小节，Home 从头播放。</p>
-  <p><strong>循环</strong>　「听本节」只播放一遍。「循环」可设置起止小节，两个数字相同就循环当前选定的小节。</p>
-  <p class="subtle"><a href="./score.pdf">查看五页乐谱</a> · 118 小节 · 4/4 拍 · 原速 130 BPM<br>
-    作曲 Justin Hurwitz　钢琴改编 Lotus Flower<br>
-    钢琴采样 <a href="https://github.com/sfzinstruments/SalamanderGrandPiano" target="_blank" rel="noopener">Salamander Grand Piano</a> / Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>，经裁剪、校音及混音。</p>
+  <div class="dialogRow"><h2 data-en="Piano practice">跟谱练习</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
+  <p data-en="An open circle marks the left hand and a filled circle marks the right. C4 is middle C. Numbers indicate octaves. On a phone, the keyboard shows the range needed for this passage.">空心圆表示左手，实心圆表示右手。C4 是中央 C，音名后的数字表示八度。手机上只显示当前乐段需要的音域。</p>
+  <p><strong data-en="Follow along">跟谱</strong>　<span data-en="Tap the bar number to jump, or the zoom icon to switch between one bar and a full line. Tap the score to move to a note and hear it when paused. Tap individual keys to try them.">点小节号跳转，点放大图标切换整行和单小节。点谱面定位，暂停时可试听该处的音，点琴键可单独试听。</span></p>
+  <p><strong data-en="Step through">慢练</strong>　<span data-en="Press Space to play or pause. Use the two buttons beside Play or the ← and → keys to hear one group of notes at a time. Shift with an arrow key changes bars. Home restarts playback.">空格键播放或暂停。播放键两侧的按钮和键盘方向键 ← → 可以逐组听音。按住 Shift 再按方向键可切换小节，Home 从头播放。</span></p>
+  <p><strong data-en="Repeat">循环</strong>　<span data-en="Choose “Play bar” to hear the current bar once. Set the first and last bars under Loop. Enter the same number twice to repeat a single bar.">「听本节」只播放一遍。「循环」可设置起止小节，两个数字相同就循环当前选定的小节。</span></p>
+  <p class="subtle"><a href="./score.pdf" data-en="View the five-page score">查看五页乐谱</a> · <span data-en="118 bars · 4/4 · 130 BPM">118 小节 · 4/4 拍 · 原速 130 BPM</span><br>
+    <span data-en="Music by Justin Hurwitz · Piano arrangement by Lotus Flower">作曲 Justin Hurwitz　钢琴改编 Lotus Flower</span><br>
+    <span data-en="Piano samples">钢琴采样</span> <a href="https://github.com/sfzinstruments/SalamanderGrandPiano" target="_blank" rel="noopener">Salamander Grand Piano</a> / Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><span data-en=". Samples trimmed, tuned and mixed.">，经裁剪、校音及混音。</span></p>
 </dialog>
 <audio id="audio" preload="metadata" playsinline src="./piano.mp3"></audio>
 <script defer src="./score.js"></script>
-<script defer src="./player.js"></script>
+<script defer src="./player.js?v=2"></script>
 </body>
 </html>

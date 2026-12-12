@@ -101,6 +101,16 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
   const list = entries.map(entry=>entry.scene);
   const generated = new Set();
   await mkdir(outDir, {recursive:true});
+  // A standalone preview has no sibling archive directory. Use the same
+  // language helper in its web root so the generated site can be served alone.
+  const languageScript = path.resolve(root, '../../assets/language.js');
+  const standalone = path.resolve(outDir, '../assets/language.js') !== languageScript;
+  if (standalone) await copyFile(languageScript, path.join(outDir,'language.js'));
+  function localizePaths(html) {
+    if (!standalone) return html;
+    return html.replace('src="../../../assets/language.js"', 'src="../../language.js"')
+      .replace('src="../assets/language.js"', 'src="./language.js"');
+  }
   const manifest = path.join(outDir, 'scenes', directoryIndex);
   const previous = JSON.parse(await optionalFile(manifest, '[]'));
   for (const {scene, dir, inputs} of entries) {
@@ -115,21 +125,22 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
     }
     if (scene.type === 'notebook') {
       await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
-      await copyFile(path.join(dir,'src/index.html'), path.join(dest,'index.html'));
+      await writeFile(path.join(dest,'index.html'), localizePaths(await readFile(path.join(dir,'src/index.html'),'utf8')));
       await copyFile(path.join(dir,'src/style.css'), path.join(dest,'style.css'));
       generated.add(relative + 'viewer.js');
       generated.add(relative + 'style.css');
     } else {
-      await writeFile(path.join(dest,'index.html'), renderModelPage(scene));
+      await writeFile(path.join(dest,'index.html'), localizePaths(renderModelPage(scene)));
     }
     generated.add(relative + 'index.html');
   }
   // Ordinary catalog and notebook pages do not load the shared GLB viewer.
   await bundle(path.join(root,'src/model-viewer.js'), path.join(outDir,'model-viewer.js'));
   await copyFile(path.join(root,'src/model.css'), path.join(outDir,'model.css'));
+  await copyFile(path.join(root,'src/viewer-language.js'), path.join(outDir,'viewer-language.js'));
   const home = renderCatalog(list).replace('<!-- legacy-routes -->',
     list.some(scene=>scene.id === dormId) ? legacyRoutes() : '');
-  await writeFile(path.join(outDir, 'index.html'), home);
+  await writeFile(path.join(outDir, 'index.html'), localizePaths(home));
   await copyFile(path.join(root,'node_modules/three/LICENSE'), path.join(outDir,'three-LICENSE.txt'));
   await writeFile(path.join(outDir,'.nojekyll'), '');
   await removeRetiredFiles(outDir, previous, generated);

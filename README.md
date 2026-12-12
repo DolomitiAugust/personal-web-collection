@@ -1,59 +1,46 @@
-# 个人档案馆
+# Personal web collection
 
-从总目录可以按兴趣进入不同的馆。各馆的网页、素材和资料来源都在本仓库维护。[打开档案馆目录](https://dolomitiaugust.github.io/personal-web-collection/archives/)
+**English** · [中文](README.zh-CN.md)
 
-| 馆藏 | 内容 | 入口 |
-| --- | --- | --- |
-| 鸟类档案馆 | 按照片、鸟名、学名和分类查阅鸟种 | [浏览鸟馆](https://dolomitiaugust.github.io/personal-web-collection/) |
-| 百年前，人们画出的未来 | 以 16 个生活领域整理 1804–1929 年间的未来想象图像 | [浏览图册](https://dolomitiaugust.github.io/personal-web-collection/futures/) · [资料说明](futures/README.md) |
-| 游戏作品区 | 原创网页游戏源码归档：像素小鸡跑酷、实时多人联机博饼 | [查看游戏区](games/README.md) |
-| 空间档案馆 | 按现场照片重建的三维空间笔记，首个空间为 606 寝室 | [浏览空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/) · [归类说明](spaces/README.md) |
-| 乐谱档案馆 | 按曲目整理乐谱、实时跟谱教学网页和配套素材 | [浏览乐谱档案馆](https://dolomitiaugust.github.io/personal-web-collection/scores/) · [收录说明](scores/README.md) |
+[Open the archive directory](https://dolomitiaugust.github.io/personal-web-collection/archives/)
 
-### 以后添加新馆
+The site opens in English on the first visit. Choose 中文 or English on any archive page to save a preference in that browser. For a link in a specific language, use [English](https://dolomitiaugust.github.io/personal-web-collection/archives/?lang=en) or [Chinese](https://dolomitiaugust.github.io/personal-web-collection/archives/?lang=zh). Original images, PDFs and source documents keep their original language.
 
-在仓库根目录为新馆建一个独立目录，放入它的 `index.html` 和所需素材，再在 [目录清单](archives/catalog.json) 末尾添加一条记录。可以复制已有条目：`title` 是馆名，`href` 是入口，`description` 是一句简介，`cover`、`alt` 和 `caption` 分别是封面路径、图片描述和图注。路径相对于 `archives/`，例如名为 `maps` 的子目录，其入口写作 `../maps/`。登记后目录会自动显示新馆；各馆页首可用相对链接返回总目录。
+| Collection | What you can explore |
+| --- | --- |
+| [Bird Archive](https://dolomitiaugust.github.io/personal-web-collection/) | Bird photography and the world checklist, searchable by name and taxonomy |
+| [How They Drew the Future](https://dolomitiaugust.github.io/personal-web-collection/futures/) | Historical visions of everyday life, 1804–1929, organized into 16 themes. [Source notes](futures/README.md) |
+| [Game Archive](https://dolomitiaugust.github.io/personal-web-collection/games/) | Source code for Zhiyin Run and Mid-Autumn Bobing. [Local setup](games/README.md) |
+| [Spaces Archive](https://dolomitiaugust.github.io/personal-web-collection/spaces/) | Explore a 3D reconstruction of Dorm 606, switch viewpoints and download the model. [Build notes](spaces/README.md) |
+| [Sheet Music Archive](https://dolomitiaugust.github.io/personal-web-collection/scores/) | Browse scores and practice with a synchronized piano keyboard. [Adding a piece](scores/README.md) |
 
-鸟馆使用仓库根路径，未来图册使用 `futures/`，游戏源码归入 `games/`，三维空间归入 `spaces/`，乐谱与跟谱教学归入 `scores/`。后续更新直接提交到本仓库对应的目录。用下方命令启动本地服务后，可从 `http://localhost:8000/archives/` 浏览总目录。
+## Run the site locally
 
-### 空间档案馆
+From the repository root, run `python -m http.server 8000` and open [the directory](http://localhost:8000/archives/). GitHub Pages publishes the root of the `main` branch.
 
-`spaces/` 收录按现场照片重建的三维空间，可直接在线浏览，首个空间是依据 23 张照片重建的 606 寝室。馆内分成两层：`spaces/` 根目录是构建好的公开页面与模型，`spaces/source/` 是完整构建源码与建模笔记的归档，可独立安装依赖并重新构建。目录结构、更新流程和来源说明见 [spaces/README.md](spaces/README.md)。
+## Add a collection
 
-### 游戏源码区
+Give the collection its own directory and `index.html`. Append an entry to [the catalog](archives/catalog.json). The fields `title`, `description`, `alt` and `caption` hold the Chinese copy. Add the same fields in English under `en`. Set `href` and `cover` relative to `archives/`.
 
-`games/` 收录个人开发的网页游戏，每个游戏一个独立子目录，保留完整源码与运行说明。这里是**源码归档**，不是可直接运行的页面——需在对应目录 `npm install` 后本地运行，或自行构建部署。新增游戏与归类方式见 [games/README.md](games/README.md)。
+Include [the shared language script](assets/language.js) in the page head. Use `data-language` on the English/Chinese selector and `data-en` for the English version of a static text node. Use `ArchiveLang.t(zh, en)` for dynamic content and redraw it on the `archive-language` event. Use `data-lang-link` on internal navigation links or `ArchiveLang.url(href)` in scripts to preserve language across pages.
 
-## 鸟类档案馆
+The Bird Archive lives at the root. The Spaces Archive keeps its published model and viewer in `spaces/` and its build sources in `spaces/source/`. The two games are source archives with separate setup instructions. Multiplayer Bobing also needs a Node.js server.
 
-按真实摄影浏览鸟种，也可以按鸟名、学名或分类查阅全球名录。[打开档案馆](https://dolomitiaugust.github.io/personal-web-collection/)
+## Bird Archive
 
-首次访问默认中文和暗色。页首的语言菜单按「中文、English」排列。切换会保留当前档案、筛选条件和页码，语言与明暗偏好分别保存。也可直接打开[英文版](https://dolomitiaugust.github.io/personal-web-collection/?lang=en)。
+The gallery starts in dark mode. Language and appearance preferences are saved independently. Changing language preserves filters, pagination and the open species record. Search by English name, Chinese name, regional alias or scientific name, or filter by order, family and photo coverage. [Species awaiting photographs](https://dolomitiaugust.github.io/personal-web-collection/#checklist?media=missing) still have individual records.
 
-封面照片可直接打开对应档案。图库左侧是分类目录，右侧的照片签列鸟名与学名，窄屏上简化为鸟名。打开档案可查分类、英文分布原文、已有简介、照片出处和使用许可。在全球名录中，可用中文名、地区别名、英文名或学名检索，也可按目、科或照片收录情况筛选。没有可靠照片的物种同样保留独立档案。[查看照片待补的物种](https://dolomitiaugust.github.io/personal-web-collection/#checklist?media=missing)
+The cover shows a Blue-footed Booby. Open a record to see the photograph, attribution, license, range and available species account. Each photograph retains its own license. Some images permit noncommercial use only. The gallery uses local thumbnails and links to larger copies or original photographs where available.
 
-## 本地运行
+### Sources and maintenance
 
-在仓库根目录运行以下命令，然后打开浏览器访问本机的 8000 端口。
+- [AviList v2026](data/AVILIST.md) for classification, ranges and English order and family names
+- [Chinese names and regional aliases](data/CHINESE-NAMES.md)
+- [Species accounts](data/ACCOUNTS.md) with original language and attribution
+- [External identifiers](data/references.json) for eBird, BirdLife, Birds of the World, iNaturalist and GBIF
+- [Photography sources and review](data/OBSERVATIONS.md) and [Commons review](data/COMMONS-PHOTOS.md)
 
-```sh
-python -m http.server 8000
-```
-
-## 照片与署名
-
-页首和扉页使用蓝脚鲣鸟实拍。点击扉页照片可打开该物种档案。
-
-这是个人非商业档案馆。照片各自遵循其文件页的许可，包括只允许非商业使用的作品。选集和全球图库都保留摄影者、来源页、许可链接和图像处理说明。总览使用本地缩略图。点进物种档案，优先显示馆内保存的大图或摄影者上传的同一张原片。馆藏标本和历史影像单独标记。[摄影来源和筛选方式](data/OBSERVATIONS.md)
-
-## 资料与维护
-
-- 分类、分布和目科英文名采用 AviList v2026。[名录说明](data/AVILIST.md)
-- 中文名、区域别名及目科名分别记录了来源和许可。[中文名索引](data/CHINESE-NAMES.md)
-- 物种简介按档案加载，并保留语言和出处。[摘录说明](data/ACCOUNTS.md)
-- 外部物种资料以已核实的编号关联 eBird、BirdLife、Birds of the World、iNaturalist 和 GBIF。[外部资料索引](data/references.json)
-
-Python 3.10 及以上版本可运行维护脚本。照片下载和检查还需要 Pillow。以下命令适用于已经克隆的仓库。
+The maintenance scripts use Python 3.10 or newer. Photo checks also require Pillow. From a complete checkout, run the following commands.
 
 ```sh
 python -m pip install Pillow
@@ -62,6 +49,4 @@ python scripts/apply_photo_review.py --verify-only
 python scripts/check_archive.py --gaps data/gaps.csv --english-gaps data/gaps-en.csv
 ```
 
-补充选集时，先在 `data/photos.json` 登记物种、原始照片页、摄影者和逐图许可，再运行 `python scripts/sync_photos.py`。更新全球图库时按摄影索引的说明合并来源快照，再缓存缩略图。已有图片经检查后复用。最后运行覆盖检查，提交索引和图片。GitHub Pages 从 `main` 分支根目录发布。[全球图库维护步骤](data/OBSERVATIONS.md) · [Commons 实拍复核记录](data/COMMONS-PHOTOS.md)
-
-原有 `/bird-archive/` 网页地址仍可访问，由个人主页定时同步本仓库内容。
+Add selected photographs and their source pages, photographers and individual licenses to [the photo index](data/photos.json) before running `python scripts/sync_photos.py`. To update the full gallery, follow the photography notes above to merge source snapshots, cache thumbnails and verify coverage. The original `/bird-archive/` address is also maintained through a scheduled sync from the personal homepage.

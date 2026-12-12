@@ -9,6 +9,10 @@
     "title": "爱乐之城 · Another Day of Sun",
     "credit": "La La Land · Justin Hurwitz · Lotus Flower",
     "score": "another-day-of-sun/score.pdf",
-    "lesson": "another-day-of-sun/index.html"
+    "lesson": "another-day-of-sun/index.html",
+    "en": {
+      "title": "La La Land · Another Day of Sun",
+      "credit": "Justin Hurwitz · Lotus Flower"
+    }
   }
 ]

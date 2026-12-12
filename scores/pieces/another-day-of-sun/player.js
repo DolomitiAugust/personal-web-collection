@@ -1,4 +1,5 @@
 'use strict';
+const { t } = ArchiveLang;
 const $ = id => document.getElementById(id);
 const audio = $('audio'), sheet = $('sheet'), head = $('head'), seek = $('seek');
 const duration = 240 / 130; // seconds per bar
@@ -9,9 +10,11 @@ const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStar
 const attrs = (el, data) => {
     for (const [key, value] of Object.entries(data)) el.setAttribute(key, value);
 };
-function notify(msg) {
-    $('notice').textContent = msg;
-    $('notice').hidden = !msg;
+let notice = ['', ''];
+function notify(zh = '', en = '') {
+    notice = [zh, en];
+    $('notice').textContent = t(zh, en);
+    $('notice').hidden = !zh;
 }
 const chromaticNames = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const sharpNames = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -151,7 +154,7 @@ function followKeyboard(fraction) {
     const right = labels.right.join(' ') || '—';
     $('leftNotes').textContent = left;
     $('rightNotes').textContent = right;
-    keyboard.setAttribute('aria-label', '钢琴键盘，左手 ' + left + '，右手 ' + right);
+    keyboard.setAttribute('aria-label', t('钢琴键盘，左手 ' + left + '，右手 ' + right, 'Piano keyboard, left hand ' + left + ', right hand ' + right));
     pressed = active;
 }
 const signs = {
@@ -220,6 +223,74 @@ const briefSigns = {
     six:'六连音，六个音均分一拍', cross:'左手跨过右手弹 G7', hold:'可适当延长',
     tremolo:'震音，两音快速交替', divide:'分段，继续弹奏', final:'全曲结束'
 };
+// The score data uses the original Chinese notation. Only display strings are localized.
+const englishSigns = {
+    tempo: ['130 BPM', 'Count one beat per quarter note, at 130 beats per minute.'],
+    meter: ['Four beats per bar', 'Four beats in each bar. A quarter note gets one beat.'],
+    flats: ['B, E and A flat', 'Three flats in the key signature lower B, E and A by a semitone.'],
+    sharps: ['F, C, G and D sharp', 'Four sharps in the key signature raise F, C, G and D by a semitone.'],
+    sharp: ['Up a semitone', 'A sharp raises the note by a semitone.'],
+    flat: ['Down a semitone', 'A flat lowers the note by a semitone.'],
+    natural: ['Cancel a sharp or flat', 'A natural cancels a previous sharp or flat on this note.'],
+    p: ['Soft', 'Piano. Play softly.'],
+    mp: ['Moderately soft', 'Mezzo piano. Play moderately softly.'],
+    mf: ['Moderately loud', 'Mezzo forte. Play with a moderately strong tone.'],
+    f: ['Loud', 'Forte. Play with a strong, full sound.'],
+    ff: ['Very loud', 'Fortissimo. Play even louder than forte.'],
+    sf: ['Sudden emphasis', 'Sforzando. Give the marked note or chord a sudden emphasis.'],
+    subito: ['Suddenly soft', 'Drop to a soft dynamic as soon as you reach this beat.'],
+    cresc: ['Get louder', 'Crescendo. Gradually increase the volume.'],
+    louder: ['Get louder', 'Play louder as the two lines open out.'],
+    softer: ['Get softer', 'Play more softly as the two lines come together.'],
+    accent: ['Accent', 'Emphasize the note marked by the short wedge.'],
+    short: ['Short and detached', 'Staccato. The dot above or below a note tells you to release the key quickly.'],
+    tenuto: ['Hold the full value', 'Tenuto. Hold the note marked with a dash for its full value.'],
+    dot: ['Add half the note value', 'A dot after a note adds half its original length.'],
+    rest: ['Rest for ¼ beat', 'Sixteenth rest. Leave a quarter of a beat silent in this voice.'],
+    rest8: ['Rest for ½ beat', 'Eighth rest. Leave half a beat silent in this voice.'],
+    rest4: ['Rest for one beat', 'Quarter rest. Leave one beat silent in this voice.'],
+    tie: ['Hold across the tie', 'A tie connects notes of the same pitch. Strike the key only once and hold for both values.'],
+    slur: ['Play smoothly', 'Connect the different notes under a slur smoothly.'],
+    grace: ['Quick grace note', 'Play the small slashed note quickly into the main note.'],
+    roll: ['Roll from low to high', 'The wavy line marks a rolled chord. Play the notes in quick succession from low to high.'],
+    octave: ['One octave higher', 'Play one octave higher for the length of the dashed line.'],
+    six: ['Six notes in one beat', 'For this sextuplet, fit six evenly spaced notes into one beat.'],
+    cross: ['Cross the left hand over to G7', 'Cross your left hand over your right to play the top G7.'],
+    hold: ['Hold a little longer', 'A fermata lets you hold a note beyond its written length.'],
+    tremolo: ['Alternate rapidly', 'Tremolo. Three slashes tell you to alternate the two notes rapidly.'],
+    divide: ['Continue to the next section', 'A double bar line marks a new section. Keep playing.'],
+    final: ['End of the piece', 'A thin bar line followed by a thick one marks the end of the piece.']
+};
+const englishTips = {
+    1: 'Keep the right hand short and detached. Give the left-hand chord on beat 1 a little extra weight.',
+    5: 'Move to mezzo forte. Accent both low octaves in the left hand, at the start and end of the bar.',
+    8: 'Connect the right-hand notes and get softer in the second half of the bar.',
+    11: 'On the second half of beat 4, play a quick F♯4 in the right hand before B♭3 and G4.',
+    12: 'Hold the chord from the previous bar. On the second half of beat 3, lead into D♭4 with a quick C4.',
+    15: 'Hold G4 in the upper voice of the right hand. Lower D4 by a semitone in the lower voice on beat 3.',
+    23: 'The dotted half-note chord in the upper right-hand voice is tied from the previous bar.',
+    31: 'Start getting louder here and reach forte in bar 33.',
+    36: 'Hold the whole note tied from the previous bar in the upper right-hand voice. Bring in the lower voice on beat 2.',
+    44: 'Accent beat 1 and then play softly. Keep the upper chords short and detached.',
+    45: 'Roll the right-hand chord from bottom to top on beat 1.',
+    47: 'Roll the first right-hand chord. Play the next one on the second half of beat 3.',
+    49: 'After rolling the right-hand chord, hold for two and a half beats before changing chords.',
+    52: 'At the end of beat 2, lead into E4 and G4 with a quick D♯4 in the right hand.',
+    59: 'Hold B♭3 across the beat in the right hand and gradually get louder with both hands.',
+    72: 'Play fortissimo. Strike once per beat in the right hand and sustain the tied notes in the left.',
+    81: 'Give the left-hand octaves more weight. Listen for the syncopation between beats 3 and 4.',
+    83: 'On beat 1, lead into G4 and C5 with a quick F♯4 in the right hand.',
+    89: 'Drop suddenly to piano. The 8va mark means play an octave higher. The note labels show the actual keys.',
+    90: 'Fit six evenly spaced notes into beat 4. Keep playing an octave higher.',
+    91: 'Roll the chord on beat 1. The octave marking continues through beat 1 of the next bar.',
+    92: 'Lead into B♭2 with two quick grace notes, B♭1 and F2, in the left hand. The right hand returns to the written octave after beat 1.',
+    93: 'The key signature changes to four sharps. Hold the lower right-hand voice for all four beats.',
+    106: 'The score shows a fermata on beat 1. The practice recording keeps a steady 130 BPM.',
+    107: 'Hold the previous chord for two beats. The right hand moves to the low register for the last two beats.',
+    115: 'B♯4 and C5 are the same key. Hold the final chord into the next bar.',
+    116: 'Alternate rapidly between G♯1 and G♯2 with the left hand while the right holds the previous chord.',
+    118: 'On beat 2, roll the right-hand chord from low to high and play the low octave with the left hand.'
+};
 function signEntry(id, brief = false) {
     const [symbol, explanation, style] = signs[id];
     const row = document.createElement('div');
@@ -229,12 +300,12 @@ function signEntry(id, brief = false) {
     glyph.textContent = symbol;
     glyph.setAttribute('aria-hidden','true');
     const text = document.createElement('span');
-    text.textContent = brief ? briefSigns[id] : explanation;
-    if (brief) row.title = explanation;
+    text.textContent = t(brief ? briefSigns[id] : explanation, englishSigns[id][brief ? 0 : 1]);
+    if (brief) row.title = t(explanation, englishSigns[id][1]);
     row.append(glyph, text);
     return row;
 }
-document.querySelector('.reference-list').append(...Object.keys(signs).map(id => signEntry(id)));
+
 function explain(bar) {
     let ids = inMeasure[bar.number];
     if (!ids && bar.number >= 73 && bar.number <= 87) ids = 'dot tie';
@@ -244,7 +315,7 @@ function explain(bar) {
     if (!ids && bar.notes[0].some(([pitch,span]) => pitch === '休' && span === '0.5 拍')) ids = 'rest8';
     const marked = ids ? ids.split(' ') : [];
     $('signs').replaceChildren(...marked.map(id => signEntry(id, true)));
-    $('memo').textContent = bar.tip;
+    $('memo').textContent = t(bar.tip, englishTips[bar.number] || '');
 }
 
 const firstBeat = index => index * duration;
@@ -263,11 +334,26 @@ let fullRow = defaultView.matches, userZoom = false, activeRow = -1, currentBar 
 const origin = 32, width = 531;
 const paperX = fraction => origin + width * fraction;
 $('glyphs').innerHTML = glyphs;
-bars.forEach((bar, i) => {
-    if (!i || bar.page !== bars[i-1].page) {
-        $('page').append(new Option('第 ' + bar.page + ' 页', i));
+function localizePlayer() {
+    notify(...notice);
+    document.querySelector('.reference-list').replaceChildren(...Object.keys(signs).map(id => signEntry(id)));
+    $('page').replaceChildren();
+    bars.forEach((bar, i) => {
+        if (!i || bar.page !== bars[i-1].page) {
+            $('page').append(new Option(t('第 ' + bar.page + ' 页', 'Page ' + bar.page), i));
+        }
+    });
+    $('play').setAttribute('aria-label', audio.paused ? t('播放','Play') : t('暂停','Pause'));
+    $('to').setCustomValidity('');
+    setLoop(loop, once);
+    if (currentBar) {
+        lastState = undefined;
+        explain(currentBar);
+        render(position);
     }
-});
+}
+localizePlayer();
+window.addEventListener('archive-language', localizePlayer);
 
 function drawScore() {
     const bar = bars[selected], row = systems[bar.row];
@@ -280,7 +366,9 @@ function drawScore() {
     const labelSize = fullRow ? 6.8 : 5.8;
     const top = row.y - (126 - row.h)/2;
     const barCount = fullRow ? line.length : 1;
-    const title = barCount > 1 ? '第 ' + first.number + ' 至 ' + last.number + ' 小节' : '第 ' + bar.number + ' 小节';
+    const title = barCount > 1
+        ? t('第 ' + first.number + ' 至 ' + last.number + ' 小节', 'Bars ' + first.number + '–' + last.number)
+        : t('第 ' + bar.number + ' 小节', 'Bar ' + bar.number);
     attrs(sheet, {viewBox: [x, top - 10, span, 136].join(' '), 'aria-label': title});
     sheet.classList.toggle('zoomed', !fullRow);
     attrs($('scoreWindow'), {x, y:row.y, width:span, height:row.h, viewBox:[x,row.y,span,row.h].join(' ')});
@@ -302,7 +390,7 @@ function drawScore() {
     $('measure').textContent = bar.number;
     $('prev').disabled = selected === 0;
     $('next').disabled = selected === bars.length-1;
-    const viewLabel = fullRow ? '放大本节' : '显示整行';
+    const viewLabel = fullRow ? t('放大本节','Zoom in on this bar') : t('显示整行','Show full line');
     attrs($('view'), {'aria-pressed':String(!fullRow),'aria-label':viewLabel,title:viewLabel});
     $('zoomIcon').setAttribute('d', fullRow ?
         'M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6' :
@@ -382,7 +470,7 @@ async function preview(pitches,atScore=false){
       if(generation===token)excerptTimer=setTimeout(()=>excerpt.pause(),span*1000);
       return;
     }
-    if(!SoundContext){notify('此浏览器不支持单键试听。可用 Chrome 或 Edge 打开。');return}
+    if(!SoundContext){notify('此浏览器不支持单键试听。可用 Chrome 或 Edge 打开。', 'This browser cannot preview individual keys. Try Chrome or Edge.');return}
     if(!context)context=new SoundContext();
     if(context.state!=='running')await context.resume();
     const BANK=await getSamples();
@@ -406,7 +494,7 @@ async function preview(pitches,atScore=false){
       source.start(t);source.stop(t+1.5);
       previewVoices.push({gain,source});
     }
-  }catch(err){notify('当前浏览器无法试听单音。可用播放键听整曲。')}
+  }catch(err){notify('当前浏览器无法试听单音。可用播放键听整曲。', 'Key preview unavailable. Press Play to hear the piece.')}
 }
 
 $('keys').addEventListener('pointerdown', e => {
@@ -422,7 +510,7 @@ function setLoop(pair, single = false) {
     once = single;
     $('loop').setAttribute('aria-pressed',String(!!pair && !once));
     $('one').setAttribute('aria-pressed',String(once));
-    $('rangeText').textContent = !pair || once ? '循环' :
+    $('rangeText').textContent = !pair || once ? t('循环','Loop') :
         pair[0]===pair[1] ? String(pair[0]+1) : pair.map(v=>v+1).join('–');
     if (currentBar) drawScore();
 }
@@ -458,14 +546,14 @@ function play() {
     if (audio.ended || position >= total-.015) move(loop ? startOfBar(loop[0]) : 0);
     audio.playbackRate = +$('rate').value;
     audio.play().catch(e => {
-        if (e.name !== 'AbortError') notify('钢琴录音暂时无法播放，请重新加载。');
+        if (e.name !== 'AbortError') notify('钢琴录音暂时无法播放，请重新加载。', 'Cannot play the recording. Reload to try again.');
     });
 }
 function toggle() { if (audio.paused) play(); else audio.pause(); }
 function playState() {
     const running = !audio.paused;
     $('play').classList.toggle('playing',running);
-    $('play').setAttribute('aria-label', running ? '暂停' : '播放');
+    $('play').setAttribute('aria-label', running ? t('暂停','Pause') : t('播放','Play'));
     if (frame) cancelAnimationFrame(frame);
     if (running) frame = requestAnimationFrame(animate);
     else sync();
@@ -487,7 +575,7 @@ async function makeSeekable(){
     audio.load();
     if(resume)play();
   }catch(error){
-    notify('录音未加载完成，请刷新页面重试。');
+    notify('录音未加载完成，请刷新页面重试。', 'The recording did not finish loading. Refresh the page to try again.');
   }finally{bufferingTrack=false}
 }
 function init(){
@@ -533,7 +621,7 @@ audio.addEventListener('ended', () => {
         else play();
     } else playState();
 });
-audio.addEventListener('error', () => notify('暂时无法加载钢琴录音，请重新加载。'));
+audio.addEventListener('error', () => notify('暂时无法加载钢琴录音，请重新加载。', 'Cannot load the recording. Refresh the page to try again.'));
 audio.preservesPitch = true;
 $('play').onclick = toggle;
 $('reset').onclick = reset;
@@ -595,7 +683,7 @@ $('setLoop').onsubmit = e => {
     e.preventDefault();
     const a = +$('from').value-1, b = +$('to').value-1;
     if (a>b) {
-        $('to').setCustomValidity('结束小节不能早于起始小节。');
+        $('to').setCustomValidity(t('结束小节不能早于起始小节。', 'The last bar must come after or match the first.'));
         $('to').reportValidity();
         return;
     }
