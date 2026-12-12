@@ -60,7 +60,8 @@
   document.addEventListener('change', event => {
     if (event.target.matches('select[data-language]')) set(event.target.value);
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint, {once:true});
+  // Apply copy as soon as markup is ready, before deferred scores and 3D assets.
+  if (document.readyState === 'loading') document.addEventListener('readystatechange', paint, {once:true});
   else paint();
   window.addEventListener('pageshow', e => {
     if (e.persisted) update(saved() || requested() || current);
