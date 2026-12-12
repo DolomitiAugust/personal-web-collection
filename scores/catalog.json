@@ -14,5 +14,15 @@
       "title": "La La Land · Another Day of Sun",
       "credit": "Justin Hurwitz · Lotus Flower"
     }
+  },
+  {
+    "title": "青花瓷",
+    "credit": "周杰伦",
+    "score": "qinghuaci/score.pdf",
+    "lesson": "qinghuaci/index.html",
+    "en": {
+      "title": "Blue and White Porcelain · 青花瓷",
+      "credit": "Jay Chou"
+    }
   }
 ]
