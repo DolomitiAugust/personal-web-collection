@@ -30,5 +30,15 @@
     "credit": "Wiz Khalifa · Charlie Puth",
     "score": "see-you-again/score.pdf",
     "lesson": "see-you-again/index.html"
+  },
+  {
+    "title": "爱在西元前 · 进阶版",
+    "credit": "周杰伦",
+    "score": "love-before-bc-advanced/score.pdf",
+    "lesson": "love-before-bc-advanced/index.html",
+    "en": {
+      "title": "Love Before BC · 爱在西元前 (Advanced)",
+      "credit": "Jay Chou"
+    }
   }
 ]
