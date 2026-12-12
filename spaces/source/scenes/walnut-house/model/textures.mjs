@@ -23,8 +23,11 @@ function grain(x,y,s){
  return [v+6,v,v-3];
 }
 function ceramic(x,y,s){
- const edge=x<2||y%(s/2)<2;
- return (edge?171:248)+rand()*5+(y>s/2?1:-1);
+ const edge=x<1.5||y%(s/2)<1.5, a=x/s*tau,b=y/s*tau;
+ const cloud=Math.cos(6*b+2.1*Math.cos(a*3)+.7*Math.sin(7*b+5*a))+Math.sin(3*a+2*b+.8*Math.sin(2*b-a));
+ const seam=2.7*Math.sin(14*b+1.5*Math.cos(7*a+2*b))+1.7*Math.sin(a*23+b*41+Math.sin(a*4));
+ const pit=rand()>.484?21+rand()*15:0;
+ return (edge?179:238+cloud*2.5+seam+rand()*11-pit)+(y>s/2?1.5:-1.5);
 }
 function cloth(x,y){return 239+rand()*15+(x%3===1?4:0)+(y%3===1?4:0);}
 function le(n){const v=Buffer.alloc(4);v.writeUInt32LE(n);return v}
@@ -54,19 +57,19 @@ export function finish(bin){
  photo('black_walnut_veneer_02_diff_1k','base',['wood','woodDark']);
  photo('black_walnut_veneer_02_nor_gl_1k','normal',['wood','woodDark','woodLight'],1.25);
  add('Light oak',512,grain,['woodLight']);
- photo('rough_linen_nor_gl_1k','normal',['sofa','linen','rug','curtain','coral','coralLight','sage','taupe','fabric','rust','darkRug'],1.2);
+ photo('rough_linen_nor_gl_1k','normal',['sofa','linen','rug','curtain','oat','pine','sage','taupe','fabric','olive','darkRug'],1.2);
  add('Satin porcelain 1500 x 750',768,ceramic,['tiles']);
  add('Porcelain 600 x 300',384,ceramic,['wetTiles']);
- add('Woven textile',192,cloth,['sofa','linen','curtain']);
+ add('Woven textile',192,cloth,['sofa','linen','curtain','oat','olive','pine']);
  add('Loop pile',384,(x,y)=>222+rand()*29+13*Math.sin(Math.PI*y/3)+5*Math.sin(Math.PI*x/2)+5*Math.sin(Math.PI*y/32)+6*Math.sin(Math.PI*(x+y)/48),['rug','darkRug']);
  for(const [index,key] of ['arcPrint','bauPrint','midPrint'].entries()){
   add(key,512,(x,y,n)=>{
    const u=(x/n-.5)*55,v=(y/n-.5)*35;
-   const paper=[234,224,205], black=[39,44,42], red=[181,72,49], tan=[194,147,83], blue=[41,78,87];
+   const paper=[234,224,205], black=[39,44,42], moss=[80,90,65], tan=[194,147,83], blue=[41,78,87];
    const disk=(a,b,r)=>Math.hypot(u-a,v-b)<r;
    let col=paper;
    if(index===0){
-    if(disk(-10,6,8.7))col=red;
+    if(disk(-10,6,8.7))col=moss;
     if(v<-1&&u<-5&&u>-21&&(u+13)**2+(v+1)**2<64)col=tan;
     const dx=u-8.3,h=Math.hypot(dx,Math.max(0,v-.5));
     if(h<13&&v>-13&&h%1.26<.67)col=black;
@@ -74,20 +77,20 @@ export function finish(bin){
     if(h<4.8&&v>-13)col=blue;
    }else if(index===1){
     if(disk(-8,0,13.3)&&u<-8)col=blue;
-    if(u>-7&&u<4&&Math.abs(v)<13.4)col=v>1?red:tan;
+    if(u>-7&&u<4&&Math.abs(v)<13.4)col=v>1?moss:tan;
     if(u>6&&u<20&&Math.abs(v)<13.4&&(v+14)%1.7<.8)col=black;
    }else{
     if(disk(8,4,10))col=tan;
     if(disk(8,-6,8.4)&&v<-6)col=blue;
     if(v<10&&v>-14&&u>-20&&u<-1&&Math.hypot(u+9,Math.max(0,v+2))%1.3<.62)col=black;
-    if(disk(-11,4,6.8))col=red;
+    if(disk(-11,4,6.8))col=moss;
    }
    const grain=rand()*20;
    return col.map(q=>q+grain);
   },[key]);
  }
  g.buffers[0].byteLength=data.length;
- g.asset.generator='Coral House / Spatial Notes';
+ g.asset.generator='Walnut House / Spatial Notes';
  const j=pad(Buffer.from(JSON.stringify(g)),32);
  return Buffer.concat([bin.subarray(0,8),le(j.length+data.length+28),le(j.length),Buffer.from('JSON'),j,le(data.length),Buffer.from('BIN\0'),data]);
 }

@@ -21,8 +21,7 @@ def arguments():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, help="GLB path; defaults to the shared model.glb")
-    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail"), default="overview")
-    parser.add_argument("--coral", action="store_true", help="Compare the coral and cherry finishes")
+    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading"), default="overview")
     parser.add_argument("--width", type=int, default=1800)
     parser.add_argument("--height", type=int, help="Optional fixed height; model views otherwise fit their projected bounds")
     parser.add_argument("--samples", type=int, default=10)
@@ -36,7 +35,6 @@ def model_path(requested):
     if requested:
         return requested.resolve()
     candidates = [HERE / "model.glb", HERE.parent / "model.glb", PROJECT / "model.glb"]
-    candidates.extend(PROJECT.glob("archive/spaces/source/scenes/coral-house/**/model.glb"))
     return next((p for p in candidates if p.exists()), candidates[0])
 
 
@@ -58,13 +56,13 @@ def run():
     scene.cycles.device = "CPU"
     scene.cycles.samples = args.samples
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 13
+    scene.render.threads = 9
     scene.cycles.use_denoising = True
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.033
     scene.cycles.max_bounces = 10
-    scene.cycles.diffuse_bounces = 5
-    scene.cycles.glossy_bounces = 5
+    scene.cycles.diffuse_bounces = 4
+    scene.cycles.glossy_bounces = 4
     scene.cycles.transmission_bounces = 8
     scene.cycles.transparent_max_bounces = 10
     scene.render.resolution_percentage = 100
@@ -80,6 +78,14 @@ def run():
 
     bpy.ops.import_scene.gltf(filepath=str(path))
     imported = list(scene.objects)
+    for item in imported:
+        if item.name.startswith("BounceProxy"):
+            item.hide_render = True
+            item.hide_set(True)
+        if 'travelX' in item and args.view not in ('overview','plan'):
+            fraction = .38 if item.get('opening') in ('south_living','diagonal_living','diagonal_kitchen','upper_bed3') else 0
+            item.location += Vector((item['travelX']*fraction,-item['travelZ']*fraction,0))
+    bpy.context.view_layer.update()
     model_view = args.view in ("overview", "plan")
     hidden = []
     for obj in imported:
@@ -113,6 +119,9 @@ def run():
         elif any(k in name for k in ("chrome", "steel", "brass")):
             socket(node, "Metallic", 0.9)
             socket(node, "Roughness", 0.2)
+        elif name == "cove":
+            socket(node, "Emission Color", (1.0, .72, .42, 1))
+            socket(node, "Emission Strength", 11.6)
         elif name == "light":
             socket(node, "Emission Color", (1.0, 0.82, 0.6, 1))
             socket(node, "Emission Strength", 2.0)
@@ -126,10 +135,10 @@ def run():
         if not pbr:
             continue
         name = m.name.lower()
-        if name in {"wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "coral", "corallight", "linen", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight"}:
+        if name in {"wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight"}:
             nodes, links = m.node_tree.nodes, m.node_tree.links
             uv = nodes.new("ShaderNodeTexCoord")
-            weave = name in {"rug","sofa","taupe","fabric","coral","corallight","linen","curtain","sage"}
+            weave = name in {"rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage"}
             fine = nodes.new("ShaderNodeTexNoise")
             fine.inputs["Scale"].default_value = 205 if name == "rug" else 395 if weave else 165 if name.startswith("wood") else 245
             fine.inputs["Detail"].default_value = 2.4
@@ -152,23 +161,6 @@ def run():
                 socket(pbr,"Roughness",.48)
             if name=="wall":
                 socket(pbr,"Roughness",.91)
-
-    if args.coral:
-        palette = {"sofa": "d47460", "coral": "cb513b", "corallight": "f6b886", "rust": "9f3e2e", "wood": "e3a27d", "wooddark": "a17461", "woodlight": "d59668"}
-        for material in bpy.data.materials:
-            tone = palette.get(material.name.lower())
-            if not tone:
-                continue
-            c = [int(tone[i:i+2], 16)/255 for i in (0, 2, 4)]
-            color = tuple((v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4) for v in c) + (1,)
-            base = principled(material).inputs["Base Color"]
-            if base.is_linked:
-                mult = base.links[0].from_node
-                for item in mult.inputs:
-                    if item.type == "RGBA" and not item.is_linked:
-                        item.default_value = color
-            else:
-                base.default_value = color
 
     points = [obj.matrix_world @ Vector(v) for obj in imported if obj.type == "MESH" and not obj.hide_render for v in obj.bound_box]
     if not points:
@@ -285,10 +277,21 @@ def run():
         ceiling = bpy.data.objects.new("InteriorWhiteCeiling", mesh)
         scene.collection.objects.link(ceiling)
         ceiling.data.materials.append(material("CeilingWhite", (0.88, 0.87, 0.83), 0.85))
-        if args.view == "living":
-            camera.location = pixel(448, 277, 1.32)
-            target = pixel(312, 374, .95)
-            camera_data.lens = 23.0
+        if args.view == "evening":
+            camera.location = pixel(460, 292, 1.29)
+            target = pixel(302, 381, 1.39)
+            camera_data.lens = 19.7
+            sun.energy = .08
+            background.inputs["Strength"].default_value = .19
+            area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),35,3.2,(.78,.86,1))
+            area("Opal shade",pixel(345,365,2.62),pixel(345,365,.75),40,1.35,(1,.78,.52))
+            area("Table lamp",pixel(289,295,1.07),pixel(262,301,.95),8,.32,(1,.72,.43))
+            area("Dining bounce",pixel(440,330,2.3),pixel(302,381,.95),42,2.5,(1,.84,.67))
+            scene.view_settings.exposure=-.20
+        elif args.view == "living":
+            camera.location = pixel(454, 269, 1.38)
+            target = pixel(311, 374, 1.11)
+            camera_data.lens = 22.0
             area("LivingCeilingSoftbox", pixel(370, 350, 2.71), pixel(330, 370, 0.3), 54, 3.5)
             area("LivingWindowDaylight", pixel(345, 514, 1.9), pixel(310, 355, 1.1), 330, 3.2, (1.0, 0.93, 0.81))
             area("LivingGentleFill", pixel(457, 304, 2.3), pixel(301, 370, 1.0), 45, 2.8)
@@ -330,7 +333,7 @@ def run():
         for item in imported:
             if item.hide_render:
                 item.hide_set(True)
-        for name in ("Floor", "WallsLow", "WallsUpper", "DoorsLow", "DoorsUpper", "WindowsLow", "WindowsUpper", "HighLights", "Bedroom01", "Bedroom02", "Bedroom03", "Bedroom04", "Bedroom05", "Bath01", "Bath02", "Bath03", "Bath04", "Bath05", "Kitchen", "Entry", "TeaRoom", "WestLounge", "EastLounge", "Dining", "ExternalBasins"):
+        for name in ("Floor", "WallsLow", "WallsUpper", "DoorsLow", "DoorsUpper", "WindowsLow", "WindowsUpper", "HighLights", "Bedroom01", "Bedroom02", "Bedroom03", "Bedroom04", "Bedroom05", "Bath01", "Bath02", "Bath03", "Bath04", "Bath05", "Kitchen", "Entry", "TeaRoom", "WestLounge", "EastLounge", "Dining", "Laundry", "ExternalBasins"):
             obj = bpy.data.objects.get(name)
             if obj is None:
                 continue
@@ -341,8 +344,8 @@ def run():
                 for old in list(part.users_collection):
                     old.objects.unlink(part)
                 collection.objects.link(part)
-                part.hide_render = False
-                part.hide_set(False)
+                part.hide_render = part.name.startswith("BounceProxy")
+                part.hide_set(part.hide_render)
             if name in HIDDEN_IN_MODEL_VIEWS and model_view:
                 collection.hide_render = True
                 collection.hide_viewport = True
@@ -356,7 +359,7 @@ def run():
             space.shading.color_type = 'MATERIAL'
             space.shading.show_cavity = True
         bpy.ops.object.select_all(action='DESELECT')
-        scene.render.filepath = "//overview.png"
+        scene.render.filepath = f"//{args.view}.png"
         bpy.ops.wm.save_as_mainfile(filepath=str(args.save_blend.resolve()), compress=True)
         if args.save_only:
             return

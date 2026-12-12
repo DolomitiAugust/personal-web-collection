@@ -44,7 +44,7 @@ function arrangement(api,x,z,h,s,kind){
   // changes in radius follow the horizontal marks of the potter's wheel.
   function pot(profile,n,earth=false){
     let last;
-    const clay=earth?0xba7454:0xdad1bb;
+    const clay=earth?0x767a65:0xdad1bb;
     for(const [radius,height,c=clay,light=1] of profile){
       const first=vessel.p.length/3;
       for(let j=0;j<n;j++){
@@ -156,7 +156,7 @@ export function bouquet(api,x,z,h,s=1){
   pot([[.001,0],[2.55,0],[2.72,.11],[2.72,.35],[2.9,.46],[3.25,.71],[3.57,1.2],
     [3.71,2.15],[3.68,3.48],[3.38,4.35],[2.92,5.14],[2.11,5.94],[1.59,6.52],
     [1.37,7.02],[1.32,8.83],[1.44,9.41],[1.51,9.64],[1.46,9.86],[1.2,9.94],
-    [1.08,9.81,0xb36f53],[1,9.45,0x8a523e],[.96,8.47,0x513c2c],[.001,8.35,0x302115]],32,true);
+    [1.08,9.81,0x6a6c58],[1,9.45,0x585b4c],[.96,8.47,0x513c2c],[.001,8.35,0x302115]],32,true);
   const spin=range(0,TAU);
   for(let k=0;k<6;k++){
     const a=k*golden+spin;

@@ -8,20 +8,28 @@ import {service} from './service.mjs';
 import {architecture} from './architecture.mjs';
 import {living} from './living.mjs';
 import {dining} from './dining.mjs';
+import {loungelife} from './loungelife.mjs';
+import {bedlife} from './bedlife.mjs';
+import {bathlife} from './bathlife.mjs';
+import {records} from './records.mjs';
 import {finish} from './textures.mjs';
 const plan=JSON.parse(readFileSync(new URL('plan.json',import.meta.url)));
-const colors={coffee:'372116',caramel:'bd8050',arcPrint:'ffffff',bauPrint:'ffffff',midPrint:'ffffff',olive:'73734d',marble:'ede9df',leafLight:'86975b',leafDark:'233b27',fabric:'b9ab8b',taupe:'9e856d',wall:'edeae2', wallEdge:'e9e0d1', plaster:'f7f3ec',foundation:'afa69a',wood:'bca58f',woodDark:'795b4e',woodLight:'caa477',coral:'bf5740',coralLight:'dc8e7c',rust:'b44834',ochre:'d89c49',ink:'252727',chrome:'a7afb0',linen:'dfd2bc',cream:'f6eddb',white:'faf9f5',gray:'938f88',blue:'274565',teal:'285957',sage:'82937a',leaf:'355843',glass:'aacace',light:'fff1cc',ceramic:'f6f4ed',brass:'bc8950',rug:'d6c2a3',terracotta:'b6654d',book:'d3bfa0',mirror:'9cb2b6',black:'191a1b',steel:'9e9e9a',tiles:'b8b8b4',wetTiles:'b7b8b5',screen:'172329',sofa:'ded5c6',frost:'c4d3cd',trim:'bfb4a4',curtain:'efe6d7',cushion:'be5445',green:'637957',cap:'d4c7b7',darkRug:'b2a99a',seam:'ae9b87'};
+const colors={glow:'fff1cc',cove:'fff5df',coffee:'372116',caramel:'bd8050',arcPrint:'ffffff',bauPrint:'ffffff',midPrint:'ffffff',olive:'73734d',marble:'ede9df',leafLight:'86975b',leafDark:'233b27',fabric:'b9ab8b',taupe:'9e856d',wall:'edeae2', wallEdge:'e9e0d1', plaster:'f7f3ec',foundation:'afa69a',wood:'a5998a',woodDark:'786457',woodLight:'b79470',pine:'374f44',oat:'d5c7b0',oxide:'343635',aluminium:'666861',soap:'becebc',enamel:'e4e2d8',readout:'b2dfca',smoke:'242a2f',recess:'111616',broth:'714e28',ochre:'d89c49',ink:'252727',chrome:'a7afb0',linen:'dfd2bc',cream:'f6eddb',white:'faf9f5',gray:'938f88',blue:'274565',teal:'285957',sage:'82937a',leaf:'355843',glass:'aacace',light:'fff1cc',ceramic:'f6f4ed',brass:'bc8950',rug:'d6c2a3',book:'d3bfa0',mirror:'9cb2b6',black:'191a1b',steel:'9e9e9a',tiles:'d7cfc0',wetTiles:'c8c1b3',screen:'172329',sofa:'ded5c6',frost:'c4d3cd',trim:'bfb4a4',curtain:'efe6d7',cushion:'756c53',green:'637957',cap:'d4c7b7',darkRug:'b2a99a',seam:'ae9b87'};
 const materials=new Map(),geos=new Map(),groups=new Map();
-const scene=new THREE.Scene();scene.name='Coral House';
+const scene=new THREE.Scene();scene.name='Walnut House';
 const P=48.775, u=1/P;
 function mat(k){
   if(k?.isMaterial)return k;
   if(!colors[k]) throw Error('Unknown finish '+k);
   if(!materials.has(k)){
-    const metal=['chrome','brass','ink','steel','mirror'].includes(k);
+    const metal=['chrome','brass','ink','steel','mirror','aluminium','oxide'].includes(k);
     const m=new THREE.MeshStandardMaterial({color:'#'+colors[k],roughness:metal?.32:k==='glass'?.1:k==='ceramic'?.33:k.startsWith('wood')?.56:.84,metalness:metal?(k==='ink'?.38:.74):0});
     m.name=k;
     if(['glass','frost'].includes(k)){m.transparent=true;m.opacity=k==='glass'?.17:.49;m.depthWrite=false;}
+    if(k==='smoke'){m.metalness=.43;m.roughness=.14;}
+    if(k==='enamel'){m.metalness=.1;m.roughness=.29;}
+    if(k==='readout'){m.emissive.set('#a6d7cb');m.emissiveIntensity=.82;}
+    if(k==='cove'){m.emissive.set('#ffe4ba');m.emissiveIntensity=2.2;}
     if(k==='light'){m.emissive.set('#ffebc0');m.emissiveIntensity=.68;}
     materials.set(k,m);
   }return materials.get(k);
@@ -69,7 +77,7 @@ function prism(n,points,bottom,top,m){
  const o=new THREE.Mesh(g,mat(m));o.name=n;o.position.y=bottom;current.add(o);return o;
 }
 const api={THREE,scene,plan,mat,group,box,ball,cyl,rod,prism,mesh,P};
-architecture(api);bedrooms(api);service(api);dining(api);living(api);
+architecture(api);bedrooms(api);service(api);dining(api);living(api);records(api);loungelife(api);bedlife(api);bathlife(api);
 for(const [k,g] of groups)console.log(k,g.children.length);
 let objs=0,tris=0;
 scene.updateMatrixWorld();

@@ -15,8 +15,8 @@ const stage=$('stage'), canvas=$('model'), plate=$('plate'), sheet=$('sheet');
 const images=[
  ['cover.webp','全屋鸟瞰','Overview',0],
  ['plan.webp','正俯视','Plan',1],
- ['living.webp','左客厅 · 木色','Lounge · Walnut',2],
- ['coral.webp','左客厅 · 珊瑚','Lounge · Coral',2],
+ ['living.webp','左客厅 · 日光','Lounge · Day',2],
+ ['evening.webp','左客厅 · 晚灯','Lounge · Evening',2],
  ['dining.webp','餐厅','Dining',3],
  ['tea.webp','茶角','Tea nook',7],
  ['bedroom.webp','3 号卧室','Bedroom 3',8],
@@ -27,7 +27,12 @@ const images=[
  ['sw.webp','1 号卧室','Bedroom 1',10],
  ['nw.webp','2 号卧室','Bedroom 2',11],
  ['ne.webp','4 号卧室','Bedroom 4',12],
- ['detail.webp','茶几细部','Coffee table',13]
+ ['detail.webp','茶几细部','Coffee table',13],
+ ['pantry.webp','冰箱与储物','Pantry',14],
+ ['laundry.webp','洗衣区','Laundry',15],
+ ['records.webp','唱片柜','Record player',16],
+ ['chair.webp','实木休闲椅','Armchair',17],
+ ['reading.webp','折窗阅读角','Reading nook',18]
 ];
 // Coordinates are in metres, with the top of the DWG facing -Z.
 const views=[
@@ -44,29 +49,44 @@ const views=[
  ['1 号卧室','Bedroom 1',[3.4,.56,6.85],[.26,1.9,1],4.6,5.3],
  ['2 号卧室','Bedroom 2',[2.35,.55,1.98],[-.17,2.1,-1],5.9,5],
  ['4 号卧室','Bedroom 4',[19.84,.61,2.24],[-.21,1.75,1],5.66,5.24],
- ['茶几细部','Coffee table',[6.6,.38,7],[1,.8,-.46],1.68,1.28]
+ ['茶几细部','Coffee table',[6.6,.38,7],[1,.8,-.46],1.68,1.28],
+ ['冰箱与储物','Pantry',[11.82,.82,10.65],[-1,1.5,.6],3.7,3.65],
+ ['洗衣区','Laundry',[8.76,.7,11.03],[-.64,1.65,-1],3.85,3.45],
+ ['唱片柜','Record player',[12.72,.42,9.89],[1,1.3,.32],3.4,2.9],
+ ['实木休闲椅','Armchair',[6.46,.4,8.49],[1,1,-1],2.65,2.2],
+ ['折窗阅读角','Reading nook',[20.05,.48,12.42],[-.2,1.4,-1],3.42,2.8]
 ];
 // Interior cameras use the same pixel coordinates and focal lengths as the rendered plates.
 const rooms = [
- [2,[448,277,1.32],[312,374,.95],23.0],
+ [2,[454,269,1.38],[311,374,1.11],22],
  [3,[685,363,1.37],[537,421,1.08],26],
  [4,[681,425,1.42],[850,513,.99],23.5],
  [5,[928,597,1.45],[1031,515,.96],25],
- [6,[580,517,1.43],[535,606,.95],22.5],
+ [6,[573,511,1.32],[529,600,.77],20],
  [7,[700,586,1.28],[790,636,.74],25],
  [8,[413,158,1.39],[318,113,.99],23.5],
  [9,[996,407,1.29],[1017,340,1.15],15.5],
  [10,[125,307,1.4],[226,382,.93],22.5],
  [11,[203,62,1.4],[109,163,.96],23],
  [12,[944,168,1.44],[1038,112,.98],22],
- [13,[408,335,.87],[341,364,.58],43]
+ [13,[408,335,.87],[341,364,.58],43],
+ [14,[525,579,1.39],[603,550,1.09],20],
+ [15,[365,487,1.28],[460,565,.92],22.6],
+ [16,[709,550,.84],[642,505,.61],29],
+ [17,[420,366,1.13],[339,438,.69],37],
+ [18,[977,538,1.23],[995,638,.96],24]
 ];
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
 let inside=false,seat=0;
-let imageIndex=2,viewIndex=0,interactive=false,loading=false,low=true,coral=false,viewer,loadError=false;
+let imageIndex=2,viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
 $('download').href=asset('model.glb');
 if(window.HOUSE_FILES || location.protocol==='file:') $('archive').hidden=true;
+function windowText(){
+ $('slideText').textContent=opened?t('合上窗','Close windows'):t('推开窗','Open windows');
+ $('slide').setAttribute('aria-pressed',String(opened));
+}
 function labelMode(){
+ windowText();
  $('modeText').textContent=interactive?t('返回效果图','View renders'):loading?t('加载中…','Loading…'):t('进入 3D','Enter 3D');
  $('mode').disabled=loading;
  $('cube').toggleAttribute('hidden',interactive);
@@ -95,6 +115,11 @@ function current(){
  const buttons=[...$('options').children];
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ix===i)));
  $('counter').textContent=String(ix+1).padStart(2,'0')+' / '+String(buttons.length).padStart(2,'0');
+ const bar=$('options'), b=buttons[ix];
+ if(b&&bar.scrollWidth>bar.clientWidth){
+  const delta=b.getBoundingClientRect().left-bar.getBoundingClientRect().left;
+  if(delta<0||delta+b.offsetWidth>bar.clientWidth)bar.scrollLeft+=delta-(bar.clientWidth-b.offsetWidth)/2;
+ }
  const [,zh,en]=images[imageIndex];
  plate.alt=t(zh+'效果图',en+' rendering');
 }
@@ -120,10 +145,10 @@ function show(is3D){
   const id=rooms[seat][0];
   setInterior(false);
   const img=images.findIndex(v=>v[3]===id);
-  if(img!==-1)imageIndex=id===2&&coral?3:img;
+  if(img!==-1)imageIndex=id===2&&evening?3:img;
  }else if(!is3D&&interactive){
   const img=images.findIndex(v=>v[3]===viewIndex);
-  if(img!==-1)imageIndex=viewIndex===2&&coral?3:img;
+  if(img!==-1)imageIndex=viewIndex===2&&evening?3:img;
  }
  interactive=is3D;
  $('settings').hidden=$('modelTools').hidden=canvas.hidden=!is3D;
@@ -131,7 +156,9 @@ function show(is3D){
  sheet.classList.toggle('is-model',is3D);
  labelMode(); renderOptions();
  if(is3D){
-  updateStyle();viewer.fit(viewIndex); canvas.focus({preventScroll:true});
+  updateStyle(); viewer.fit(viewIndex);
+  if(viewIndex>=2)setInterior(true);
+  canvas.focus({preventScroll:true});
   if(sheet.getBoundingClientRect().bottom>window.innerHeight)sheet.scrollIntoView({block:'nearest'});
  }
  else setImage(imageIndex);
@@ -233,18 +260,28 @@ function setup(renderer,root,background){
  light.shadow.camera.updateProjectionMatrix();
  light.shadow.bias=-.00025;light.shadow.normalBias=.016;
  light.shadow.radius=2.7;light.shadow.intensity=.75;
- scene.add(light,light.target,new THREE.HemisphereLight(0xfffdf9,0xe5ded5,1.05));
+ const diffuse=new THREE.HemisphereLight(0xfffdf9,0xe5ded5,1.05);
+ const pendant=new THREE.PointLight(0xffdba8,0,6,2);
+ scene.add(light,light.target,diffuse,pendant);
  const fill=new THREE.DirectionalLight(0xe4edff,.75);fill.position.set(9,8,-9);scene.add(fill);
- const materials=new Map(),upper=[],cap=[];
+ const materials=new Set(),upper=[],cap=[],sashes=[];
+ const mask=document.createElement('canvas');mask.width=2;mask.height=128;
+ const ctx=mask.getContext('2d'),fade=ctx.createLinearGradient(0,0,0,128);
+ for(let i=0;i<=16;i++)fade.addColorStop(i/16,'rgba(255,255,255,'+((1-i/16)**2.6)+')');
+ ctx.fillStyle=fade;ctx.fillRect(0,0,2,128);
+ const wash=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mask),color:0xffda9c,
+   side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
  root.traverse(o=>{
   if(/^(WallsUpper|WindowsUpper|DoorsUpper|HighLights)/i.test(o.name))upper.push(o);
   if(/^(CutCaps|WallCaps|CapsLow|LowCaps|WallCut)/i.test(o.name))cap.push(o);
+  if(Number.isFinite(o.userData.travelX))sashes.push(o);
   if(!o.isMesh)return;
+  if(o.material?.name==='glow')o.material=wash;
   o.receiveShadow=!o.material.transparent;
   o.castShadow=o.receiveShadow&&o.parent?.name!=='Floor';
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(m?.color&&!materials.has(m)){
-    materials.set(m,m.color.clone());
+    materials.add(m);
     for(const tex of [m.map,m.normalMap])if(tex)tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
    }
   }
@@ -294,7 +331,7 @@ function setup(renderer,root,background){
   renderer.setSize(w,h,false);
   const aspect=w/h, v=views[viewIndex], direction=new THREE.Vector3(...v[3]).normalize();
   eye.aspect=aspect;
-  const lens=rooms[seat][3];
+  const lens=activeRoom()[3];
   eye.fov=THREE.MathUtils.radToDeg(2*Math.atan(18/(lens*THREE.MathUtils.clamp(aspect,.85,1.55))));
   eye.updateProjectionMatrix();
   let span=Math.max(v[5],v[4]/aspect);
@@ -330,11 +367,17 @@ function setup(renderer,root,background){
   eye.rotation.x=THREE.MathUtils.clamp(eye.rotation.x+dy,-1.49,1.49);
   draw();
  }
+ function activeRoom(){
+  return seat===0&&evening?[2,[460,292,1.29],[302,381,1.39],19.7]:rooms[seat];
+ }
  function lookAtSeat(){
   fingers.clear();
-  const [,from,to]=rooms[seat];
+  const [,from,to]=activeRoom();
   eye.position.copy(px(from));eye.zoom=1;
-  eye.lookAt(px(to));resize();draw();
+  eye.lookAt(px(to));
+  pendant.position.lerpVectors(eye.position,px(to),.62);
+  pendant.position.y=2.32;
+  resize();draw();
  }
  function setInterior(){
   orbit.enabled=!inside;
@@ -374,27 +417,55 @@ function setup(renderer,root,background){
   lid.visible=bounce.visible=inside;
   scene.background=(inside&&background)||null;
   renderer.setClearColor(inside?0xfffdf7:0xedeae3);
-  const palette={sofa:0xd47460,coral:0xcb513b,corallight:0xf6b886,rust:0x9f3e2e,wood:0xe3a27d,wooddark:0xa17461,woodlight:0xd59668};
-  for(const [mat,original] of materials){
-   const name=mat.name.toLowerCase().replace(/[._ -]\d+$/,'');
-   if(coral&&Object.prototype.hasOwnProperty.call(palette,name))mat.color.setHex(palette[name]);
-   else mat.color.copy(original);
+  scene.environmentIntensity=evening?.14:.66;
+  scene.backgroundIntensity=evening?.135:1.7;
+  light.intensity=evening?.35:2.2;
+  fill.intensity=evening?.25:.75;
+  diffuse.intensity=evening?.73:1.05;
+  bounce.intensity=evening?1.25:.54;
+  bounce.color.setHex(evening?0xffd9ac:0xfff5e6);
+  pendant.visible=inside&&evening;
+  pendant.intensity=2.45;
+  wash.opacity=inside?(evening?.80:.38):0;
+  for(const m of materials){
+   if(m.name==='light')m.emissiveIntensity=evening?2.4:.68;
+   if(m.name==='cove')m.emissiveIntensity=evening?3.1:1.4;
   }
   renderer.shadowMap.needsUpdate=true;
   draw();
  }
+ let slideFrame=0,progress=0;
+ function slide(){
+  cancelAnimationFrame(slideFrame);
+  const start=performance.now(),from=progress,to=opened?.78:0;
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:730;
+  function step(time){
+   const u=duration?THREE.MathUtils.clamp((time-start)/duration,0,1):1;
+   progress=from+(to-from)*u*u*(3-2*u);
+   for(const s of sashes)s.position.set(s.userData.travelX*progress,0,s.userData.travelZ*progress);
+   if(u<1)slideFrame=requestAnimationFrame(step);
+   else renderer.shadowMap.needsUpdate=true;
+   draw();
+  }
+  slideFrame=requestAnimationFrame(step);
+ }
  new ResizeObserver(resize).observe(stage);
  style();
- return {fit,resize,zoom,style,setInterior,lookAtSeat};
+ return {fit,resize,zoom,style,slide,setInterior,lookAtSeat};
 }
 function updateStyle(){
- for(const [id,pressed] of Object.entries({cut:low,full:!low,warm:!coral,coral}))$(id).setAttribute('aria-pressed',String(pressed));
+ for(const [id,pressed] of Object.entries({cut:low,full:!low,day:!evening,evening}))$(id).setAttribute('aria-pressed',String(pressed));
  viewer?.style();
 }
 $('cut').onclick=()=>{low=true;updateStyle()};
 $('full').onclick=()=>{low=false;updateStyle()};
-$('coral').onclick=()=>{coral=true;updateStyle()};
-$('warm').onclick=()=>{coral=false;updateStyle()};
+$('evening').onclick=()=>{evening=true;updateStyle()};
+$('day').onclick=()=>{evening=false;updateStyle()};
+$('slide').onclick=()=>{
+ opened=!opened;
+ if(low&&!inside){low=false;updateStyle()}
+ windowText();viewer?.slide();
+};
 $('interior').onclick=()=>setInterior(!inside);
 $('reset').onclick=()=>inside?setSeat(seat):setView(viewIndex);
 $('plus').onclick=()=>viewer?.zoom(1.25);
@@ -403,7 +474,7 @@ $('mode').onclick=async()=>{
  if(interactive){status();show(false);return}
  if(loading)return;
  viewIndex=images[imageIndex][3];
- coral=images[imageIndex][0]==='coral.webp';
+ evening=images[imageIndex][0]==='evening.webp';
  if(viewer){show(true);return}
  loadError=false;loading=true;translate();
  let renderer;

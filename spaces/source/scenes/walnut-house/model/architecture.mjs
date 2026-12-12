@@ -1,5 +1,8 @@
+import {ceiling} from './lighting.mjs';
+import {sliders} from './windows.mjs';
 // Millimetre shell and openings, sourced from the fourth-floor drawing.
-export function architecture({THREE,plan,group,box,prism,rod,ball,cyl,P}){
+export function architecture(api){
+ const {THREE,plan,group,box,prism,rod,ball,cyl,P}=api;
  const {footprint,doors,windows,walls}=plan;
  const X=v=>24+v*P/1000,Z=v=>23.5+v*P/1000;
  const pi=Math.PI, low=.93, ceil=2.8, split=.93, rail=2.12;
@@ -41,20 +44,14 @@ export function architecture({THREE,plan,group,box,prism,rod,ball,cyl,P}){
    const [x,z,xx,zz]=w.centerline,ang=Math.atan2(zz-z,xx-x),c=Math.cos(ang),s=Math.sin(ang);
    const points=walls.windowPolygons.find(v=>v.id===w.id).points;
    const wet=/bath|suite/.test(w.id),bay=w.id.startsWith('bay'),sill=wet?1.35:bay?.53:.9,top=2.39;
-   const len=Math.hypot(xx-x,zz-z)/1000,div=Math.max(1,Math.round(len/.9));
+   const len=Math.hypot(xx-x,zz-z)/1000;
    const b=(name,offset,h,width,d,height,m,side=0)=>box(name,X((x+xx)/2)+P*(offset*c-side*s),Z((z+zz)/2)+P*(offset*s+side*c),h*P,width*P,d*P,height*P,m,0,ang);
    skirting(points);group('WallsLow');prism('Parapet',points,0,Math.min(sill,low),'wall');
    group('WallsUpper');if(sill>low)prism('Privacy parapet',points,low,sill,'wall');
    prism('Window head',points,top,ceil,'wall');
    group(wet?'WindowsUpper':'WindowsLow');
    prism('Sill',points,sill,sill+.021,'trim');
-   b('Base profile',0,sill+.043,len,.079,.044,'ink');
-   group('WindowsUpper');
-   b('Head profile',0,top-.023,len,.079,.046,'ink');
-   for(let j=0;j<=div;j++)b('Mullion',(j/div-.5)*(len-.04),(sill+top)/2,.04,.064,top-sill,'ink');
-   b('Transom',0,top-.34,len,.060,.035,'ink');
-   b('Glazing',0,(sill+top)/2,len-.035,.012,top-sill-.06,wet?'frost':'glass');
-   if(len>1.2){b('Handle',-.062,1.27,.014,.025,.14,'chrome',.055);b('Window latch',-.062,1.34,.027,.05,.025,'chrome',.036);}
+   sliders(api,w,len,ang,sill,top,wet,b);
  }
  for(const door of doors){
    const [x,z,u,v]=door.span,along=door.axis==='x',rot=along?0:pi/2,depth=door.kind==='double'?.24:.12;
@@ -95,10 +92,7 @@ export function architecture({THREE,plan,group,box,prism,rod,ball,cyl,P}){
    });
  }
  // The exposed cornice and pendants can be toggled with the upper envelope.
- group('HighLights');
- for(const [x,z] of [[141,93],[365,136],[180,344],[995,143],[970,535],[540,562],[410,252],[794,368],[345,365],[770,506]]){
-   cyl('Black ceiling rose',x,z,135,8.6,2.3,'ink');cyl('Opal diffuser',x,z,133.6,8.2,1.4,'light');
- }
+ ceiling(api);
  for(const [x,z,h,r] of [[544,420,86,11],[544,391,91,7],[544,449,94,6.5],[778,631,90,8]]){
    cyl('Canopy',x,z,135,3.8,2,'ink');rod('Textile cord',[x,z,h+r],[x,z,135],.17,'ink');
    cyl('Pendant fitting',x,z,h+r,1.8,3,'brass');ball('Opal pendant',x,z,h,2*r,2*r,2*r,'light');

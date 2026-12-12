@@ -1,3 +1,7 @@
+import {cookware} from './cookware.mjs';
+import {fridge} from './fridge.mjs';
+import {laundry} from './laundry.mjs';
+import {appliances} from './appliances.mjs';
 export function service(api) {
   const { THREE, box, ball, cyl, rod, mat, group, mesh } = api;
   const PI = Math.PI;
@@ -20,21 +24,21 @@ export function service(api) {
     };
   }
 
-  function towel(x, z, h, angle = 0, material = 'coralLight', width = 10) {
+  function towel(x, z, h, angle = 0, material = 'sage', width = 10) {
     const l = local(x, z, angle);
     l.r('TowelRail', -width * 0.65, 0, h + 4, width * 0.65, 0, h + 4, 0.55, 'black');
     l.b('FoldedTowel', 0, 0.8, h - 1, width, 1.8, 11, material, 0.5);
     l.b('TowelHem', 0, 1.8, h - 5, width - 0.8, 0.3, 0.5, 'cream');
   }
 
-  function bottle(l, u, v, h, color = 'coral', size = 1) {
+  function bottle(l, u, v, h, color = 'pine', size = 1) {
     l.c('BottleBody', u, v, h + 2.4 * size, 1.5 * size, 4.8 * size, color);
     l.c('BottleNeck', u, v, h + 5.3 * size, 0.65 * size, 1.2 * size, 'black');
     l.b('BottlePump', u + 0.7 * size, v, h + 6.1 * size, 2.8 * size, 0.7 * size, 0.6 * size, 'black', 0.2);
   }
 
   function plant(x, z, h, size = 1) {
-    C('HerbPot', x, z, h + 2.4 * size, 3 * size, 4.8 * size, 'terracotta', 3.4 * size);
+    C('HerbPot', x, z, h + 2.4 * size, 3 * size, 4.8 * size, 'ceramic', 3.4 * size);
     C('PotSoil', x, z, h + 4.9 * size, 2.9 * size, 0.5 * size, 'woodDark');
     R('HerbStem', [x, z, h + 4.6 * size], [x, z, h + 12 * size], 0.4 * size, 'leaf');
     E('HerbLeaf', x - 2.3 * size, z, h + 8.8 * size, 5 * size, 2.4 * size, 1.6 * size, 'sage', -0.5);
@@ -64,12 +68,12 @@ export function service(api) {
     l.b('LoosePaper', -13, 2.8, 24, 4, 0.4, 6.5, 'linen', 0.2);
   }
 
-  function vanity(x, z, width, depth, angle = 0, { mirror = true, compact = false, coral = false } = {}) {
+  function vanity(x, z, width, depth, angle = 0, { mirror = true, compact = false, accent = false } = {}) {
     const l = local(x, z, angle);
-    const body = coral ? 'coral' : 'wood';
+    const body = 'wood';
     l.b('VanityCarcass', 0, 0, 23, width - 1, depth - 1.4, 33, body, 0.5);
-    l.b('VanityDoorLeft', -width / 4, depth / 2, 23.5, width / 2 - 1.1, 1.1, 31, coral ? 'coralLight' : 'cream', 0.4);
-    l.b('VanityDoorRight', width / 4, depth / 2, 23.5, width / 2 - 1.1, 1.1, 31, coral ? 'coralLight' : 'cream', 0.4);
+    l.b('VanityDoorLeft', -width / 4, depth / 2, 23.5, width / 2 - 1.1, 1.1, 31, accent ? 'wood' : 'cream', 0.4);
+    l.b('VanityDoorRight', width / 4, depth / 2, 23.5, width / 2 - 1.1, 1.1, 31, accent ? 'wood' : 'cream', 0.4);
     l.r('VanityHandle', -2.5, depth / 2 + 1, 28, -2.5, depth / 2 + 1, 34, 0.45, 'black');
     l.r('VanityHandle', 2.5, depth / 2 + 1, 28, 2.5, depth / 2 + 1, 34, 0.45, 'black');
     l.b('VanityPlinth', 0, 0, 4, width - 7, depth - 5, 5, 'ink', 0.3);
@@ -94,14 +98,14 @@ export function service(api) {
     l.c('MixerAeratorOutlet',0,back+.15*unit,42.2+.20*unit,.24,.08,'ink');
     l.c('BasinMixerControl',2.8,back,44.6,.6,3.8,'chrome');
     l.r('BasinMixerControlLever',2.8,back,46.7,2.8,back+2.8,46.7,.20,'chrome');
-    l.b('VanityBacksplash', 0, -depth / 2, 47, width + 1, 0.9, 10, coral ? 'coralLight' : 'ceramic', 0.3);
+    l.b('VanityBacksplash', 0, -depth / 2, 47, width + 1, 0.9, 10, accent ? 'sage' : 'ceramic', 0.3);
     if (mirror) {
       l.b('MirrorBacking', 0, -depth / 2 - 0.1, 76.5, Math.max(12, width - 4), 1, 42, 'ink', 2.2);
       l.b('MirrorGlass', 0, -depth / 2 + 0.55, 76.5, Math.max(10, width - 6), 0.25, 39.8, 'mirror', 1.8);
       l.b('MirrorLight', 0, -depth / 2 + 1.4, 99.5, Math.max(9, width - 8), 2.2, 1.2, 'light', 0.4);
     }
     if (width > 26) {
-      bottle(l, -width / 2 + 4, -2.3, 42.5, 'coral', 0.75);
+      bottle(l, -width / 2 + 4, -2.3, 42.5, 'pine', 0.75);
       l.b('SoapDispenserLabel',-width/2+4,-1.13,44.5,1.4,.07,1.7,'linen',.08);
     }
     if(width>38){const u=width/2-4.5;l.c('ToothbrushTumbler',u,-5,44.5,1.8,4.2,'ceramic');l.c('TumblerInterior',u,-5,46.65,1.42,.12,'gray');for(let i=0;i<2;i++){l.r('ToothbrushHandle',u-.6+i*1.2,-5,43.5,u-.9+i*1.7,-5,51.6,.16,i?'sage':'white');l.b('ToothbrushBristles',u-.9+i*1.7,-4.8,51.5,.45,.6,1.5,'linen',.08);}}
@@ -111,12 +115,12 @@ export function service(api) {
     }
   }
 
-  function shower(x, z, width, depth, { screenSide = 'front', coral = false, angle = 0 } = {}) {
+  function shower(x, z, width, depth, { screenSide = 'front', accent = false, angle = 0 } = {}) {
     const l = local(x, z, angle);
     l.b('ShowerTray', 0, 0, 1.6, width, depth, 3.2, 'ceramic', 1.6);
     l.b('ShowerTrayInset', 0, 0, 3.35, width - 3, depth - 3, 0.35, 'cream', 0.9);
     l.b('ShowerDrain', width / 2 - 8, depth / 2 - 6, 3.8, 10, 2.2, 0.4, 'chrome', 0.4);
-    l.b('ShowerWallTile', 0, -depth / 2 + 0.6, 57, width, 0.85, 106, coral ? 'coralLight' : 'cream');
+    l.b('ShowerWallTile', 0, -depth / 2 + 0.6, 57, width, 0.85, 106, accent ? 'sage' : 'cream');
     for (let j = 1; j <= 4; j++) l.b('TileGroutHorizontal', 0, -depth / 2 + 1.1, 4 + j * 21, width, 0.3, 0.45, 'white');
     l.b('TileGroutVertical', 0, -depth / 2 + 1.15, 57, 0.45, 0.35, 106, 'white');
     l.r('ShowerRiser', 0, -depth / 2 + 3.7, 43, 0, -depth / 2 + 3.7, 100, 0.7, 'black');
@@ -133,7 +137,7 @@ export function service(api) {
     l.r('HandShowerHandle', 10, -depth / 2 + 4.6, 54, 10, -depth / 2 + 4.6, 65, 0.48, 'black');
     l.e('HandShowerHead', 10, -depth / 2 + 4.6, 66, 4.2, 1.7, 5.3, 'black');
     l.b('ShowerShelf', -width / 2 + 10, -depth / 2 + 4.5, 60, 13, 6, 1.1, 'black', 0.4);
-    bottle(l, -width / 2 + 7, -depth / 2 + 4.6, 60.7, 'coral', 0.8);
+    bottle(l, -width / 2 + 7, -depth / 2 + 4.6, 60.7, 'pine', 0.8);
     bottle(l, -width / 2 + 12, -depth / 2 + 4.6, 60.7, 'cream', 0.65);
     l.b('ShampooBottleLabel',-width/2+7,-depth/2+5.85,63,1.5,.06,2.0,'linen',.08);
     l.b('ConditionerBottleLabel',-width/2+12,-depth/2+5.65,62.7,1.4,.06,1.8,'gray',.08);
@@ -156,40 +160,40 @@ export function service(api) {
 
   group('Bath01');
   toilet(57, 337, -PI / 2);
-  shower(89, 378, 48, 34, { coral: true, angle: PI / 2 });
+  shower(89, 378, 48, 34, { accent: true, angle: PI / 2 });
   towel(101, 350, 51, PI / 2, 'linen', 10);
   B('BathMat', 91, 349, 0.65, 18, 17, 0.9, 'rug', 1);
 
   group('Bath02');
-  shower(511, 60, 56, 42, { coral: false });
+  shower(511, 60, 56, 42, { accent: false });
   toilet(522, 117, PI / 2);
-  towel(483, 117, 53, -PI / 2, 'coralLight', 10);
+  towel(483, 117, 53, -PI / 2, 'sage', 10);
   B('BathMat', 496, 104, 0.65, 18, 14, 0.9, 'rug', 1);
 
   group('Bath03');
-  shower(583, 60, 48, 38, { coral: true });
+  shower(583, 60, 48, 38, { accent: true });
   toilet(590, 117, PI / 2);
   towel(557, 108, 53, -PI / 2, 'linen', 9);
   B('BathMat', 568, 96, 0.65, 17, 14, 0.9, 'rug', 1);
 
   group('Bath04');
-  shower(1064, 282, 47, 52, { screenSide: 'side', coral: true });
+  shower(1064, 282, 47, 52, { screenSide: 'side', accent: true });
   toilet(1026, 299, PI);
   towel(1087, 300, 52, PI / 2, 'linen', 10);
   B('BathMat', 1026, 274, 0.65, 20, 14, 0.9, 'rug', 1);
 
   group('Bath05');
-  shower(1064, 347, 46, 34, { screenSide: 'side', coral: false });
+  shower(1064, 347, 46, 34, { screenSide: 'side', accent: false });
   toilet(1067, 392, PI / 2);
-  vanity(991, 340, 64, 22, 0, { coral: true });
-  towel(1087, 374, 53, PI / 2, 'coralLight', 10);
+  vanity(991, 340, 64, 22, 0, { accent: true });
+  towel(1087, 374, 53, PI / 2, 'sage', 10);
   B('BathMat', 1011, 366, 0.65, 28, 16, 0.9, 'rug', 1);
 
   group('ExternalBasins');
-  vanity(73, 224, 69, 23, 0, { coral: false });
-  vanity(533, 174, 25, 18, PI / 2, { compact: true, coral: true });
+  vanity(73, 224, 69, 23, 0, { accent: false });
+  vanity(533, 174, 25, 18, PI / 2, { compact: true, accent: true });
   vanity(600, 197, 23, 17, PI / 2, { compact: true });
-  vanity(975, 309, 41, 22, 0, { coral: false });
+  vanity(975, 309, 41, 22, 0, { accent: false });
 
   const SCALE = 48.775;
   function roundedOutline(width, depth, radius, u = 0, v = 0, Type = THREE.Shape) {
@@ -216,19 +220,20 @@ export function service(api) {
     l.b('KitchenCarcassBottom', 0, 0, 6, width - 1.5, depth - 1.4, 1, 'wood', 0.1);
     l.b('CounterShadowReveal', 0, depth / 2 + 0.2, 40.7, width - 1.3, 0.7, 0.6, 'ink', 0.08);
     l.b('KitchenToeKick', 0, 0, 3.1, width - 5, depth - 5, 5.5, 'ink');
-    for (let i = 0; i < doors; i++) {
-      const u = -width / 2 + (i + 0.5) * width / doors;
-      l.b('KitchenCabinetDoor', u, depth / 2 + 0.25, 23.4, width / doors - 0.45, 0.95, 33.5, i % 2 === 0 ? color : 'wood', 0.12);
-      l.r('KitchenCabinetPull', u - width / doors / 2 + 3.4, depth / 2 + 1.3, 32, u - width / doors / 2 + 3.4, depth / 2 + 1.3, 38, 0.22, 'black');
-      for (const h of [32.4, 37.6]) l.r('PullMount', u - width / doors / 2 + 3.4, depth / 2 + 0.7, h, u - width / doors / 2 + 3.4, depth / 2 + 1.3, h, 0.19, 'black');
-      l.b('CabinetDoorBottomEdging', u, depth / 2 + 0.77, 6.8, width / doors - 0.6, 0.06, 0.14, 'woodDark');
+    // Two cabinet fronts meet the sides of the 600 mm oven.
+    for (const [left,right,sign] of [[-width/2,-15.66,1],[13.66,width/2,-1]]) {
+      const u=(left+right)/2, w=right-left-.36, grip=u+sign*(w/2-2.23);
+      l.b('KitchenCabinetDoor', u, depth/2+.25, 23.4, w, .95, 33.5, color, .14);
+      l.r('KitchenCabinetPull',grip,depth/2+1.3,32,grip,depth/2+1.3,38,.22,'black');
+      for(const h of [32.4,37.6])l.r('PullMount',grip,depth/2+.7,h,grip,depth/2+1.3,h,.19,'black');
+      l.b('CabinetDoorBottomEdging',u,depth/2+.77,6.8,w-.15,.06,.14,'woodDark');
     }
     for (const u of [-width / 2 + 4, width / 2 - 4]) {
       l.c('CabinetFrontFoot', u, depth / 2 - 4, 3, 1, 6, 'black');
       l.c('CabinetBackFoot', u, -depth / 2 + 4, 3, 1, 6, 'black');
     }
     l.m('QuartzCountertopWithCutout', slab(width + 1.2, depth + 1.8, 1.65, sinkHole), 'marble', 0, 0, 43.7);
-    l.b('KitchenBacksplash', 0, -depth / 2 + 0.2, 49, width + 1.2, 0.7, 10.6, 'coralLight', 0.1);
+    l.b('KitchenBacksplash', 0, -depth / 2 + 0.2, 49, width + 1.2, 0.7, 10.6, 'sage', 0.1);
     l.b('BacksplashSiliconeJoint', 0, -depth / 2 + 0.65, 43.9, width, 0.2, 0.22, 'white', 0.05);
     return l;
   }
@@ -274,13 +279,12 @@ export function service(api) {
   const diagonal = Math.atan2(38, 70);
   const main = cabinet(504, 560, 67, 26, -PI / 2, 3, 'cream');
   cooktop(main, -1, 0, 28, 22);
-  main.b('OvenSurround', -1, 14.4, 22.5, 29, 1.6, 27, 'steel', 0.4);
-  main.b('OvenGlass', -1, 15.4, 21, 25, 0.7, 20, 'black', 0.7);
-  main.b('OvenViewingWindow', -1, 15.9, 20, 21, 0.25, 13, 'ink', 0.8);
+  main.b('OvenControls',-1,14.4,36.53,29,1.62,7.39,'aluminium',.19);
+  main.b('OvenVentPanel',-1,14.38,8.13,29,1.76,3.21,'aluminium',.14);
+  for(const u of [-15.04,13.04])main.b('OvenSide',u,14.36,21.13,.93,1.7,22.98,'aluminium',.11);
   main.r('OvenPull', -11.5, 17.4, 33, 9.5, 17.4, 33, 0.75, 'black');
-  for(const u of [-10,8]) { const knob=new THREE.CylinderGeometry(1.05/SCALE,1.05/SCALE,.8/SCALE,32);knob.rotateX(PI/2);main.m('OvenRotaryControl',knob,'steel',u,15.3,36.6);main.b('OvenKnobIndicator',u,15.78,37.15,.13,.05,.55,'black'); }
+  for(const u of [-10,8]) { const knob=new THREE.CylinderGeometry(1.05/SCALE,1.05/SCALE,1.25/SCALE,32);knob.rotateX(PI/2);main.m('OvenRotaryControl',knob,'steel',u,15.3,36.6);main.b('OvenKnobIndicator',u,15.95,37.15,.13,.05,.55,'black'); }
   main.b('OvenDigitalDisplay',-1,15.5,36.5,8,.2,3.2,'ink',.2);
-  for(const u of [-3.5,-1.5,.5,2.5]) { main.b('OvenDisplayDigit',u,15.64,36.7,.16,.03,1.6,'white');main.b('OvenDisplayDigit',u+.5,15.64,37.4,.8,.03,.14,'white'); }
   main.b('OvenDoorGasket',-1,16,10,23,.18,.24,'gray');
   main.b('OvenDoorGasket',-1,16,30,23,.18,.24,'gray');
   main.b('ExtractorHood', -1, -0.5, 91, 36, 23, 4.5, 'black', 0.7);
@@ -298,72 +302,72 @@ export function service(api) {
   main.b('WorktopOutletPlate',22,-11.95,51.5,8,.45,5.3,'white',.3);
   for(const u of [20,24])for(const du of [-.55,.55])main.b('OutletSocket',u+du,-11.65,51.8,.23,.12,1.1,'ink',.04);
   main.b('CuttingBoard', 25, 0, 44.6, 13, 16, 1, 'woodLight', 1);
-  main.e('Tomato', 24, 0, 46.7, 4, 4, 3.6, 'coral');
-  main.e('Tomato', 28, 3, 46.3, 3.4, 3.4, 3, 'rust');
+  main.e('Lime', 24, 0, 46.7, 4, 4, 3.6, 'pine');
+  main.e('Lime', 28, 3, 46.3, 3.4, 3.4, 3, 'olive');
   main.b('KnifeBlade',24,-3,45.3,7,1.15,.13,'steel',.1);
   main.b('KnifeHandle',18.8,-3,45.4,3.5,1,.45,'woodDark',.2);
   for(const u of [18,19.3])main.c('KnifeHandleRivet',u,-3,45.65,.13,.05,'steel');
 
-  const sink = cabinet(551, 626, 88, 27, diagonal + PI, 4, 'cream',{u:4,v:0,w:29,d:16,r:1.4});
+  const sink = local(551,626,diagonal+PI);
+  sink.m('Full length quartz',slab(89.2,28.8,1.65,{u:4,v:0,w:29,d:16,r:1.4}),'marble',0,0,43.7);
+  sink.b('Sage splashback',0,-13.32,48,89.2,.72,8.5,'soap',.14);
+  sink.b('Toe kick',14.9,0,3,57,23,6,'ink');
+  sink.b('Built in base',14.9,-.65,23.3,58.1,25.25,36.9,'woodDark',.23);
+  for(let j=0;j<3;j++){
+    const x=-4.45+19.33*j;
+    sink.b('Walnut veneer door',x,13.15,23.5,18.98,1.76,35.42,j===1?'cream':'wood',.22);
+    if(j!==2)sink.r('Bronze pull',x+6,14.65,31,x+6,14.65,37,.235,'brass');
+  }
   kitchenSink(sink, 4, 0, 31, 18);
   sink.b('DishRackDripTray', -29, 0.3, 44.4, 17, 17, .65, 'black', .3);
   for(let i=0;i<6;i++)sink.r('DishRackWire',-35.7+i*2.7,-6.8,45.2,-35.7+i*2.7,7.5,45.2,.13,'steel');
   for(let i=0;i<4;i++){const u=-33.5+i*3;const plate=new THREE.CylinderGeometry(5.5/SCALE,5.5/SCALE,.20/SCALE,48);plate.rotateZ(PI/2);sink.m('RoundCeramicPlate',plate,'ceramic',u,.3,50.8);const rim=new THREE.TorusGeometry(5.1/SCALE,.13/SCALE,6,48);rim.rotateY(PI/2);sink.m('CeramicPlateRim',rim,'white',u-.12,.3,50.8);sink.r('DishRackDivider',u-1,-5,45,u-1,-5,49,.13,'steel');}
-  bottle(sink, 26, -6.5, 43.8, 'coral', 0.85);
+  bottle(sink, 26, -6.5, 43.8, 'pine', 0.85);
   sink.b('SinkSponge', 26, 1, 44.7, 5, 3.2, 1.3, 'sage', 0.4);
   sink.r('TeaTowelRail', 28, 15.2, 33, 39, 15.2, 33, 0.5, 'black');
-  sink.b('KitchenTeaTowel', 33.5, 15.7, 27.5, 8.5, 1.1, 13, 'coralLight', 0.4);
+  sink.b('KitchenTeaTowel', 33.5, 15.7, 27.5, 8.5, 1.1, 13, 'sage', 0.4);
   sink.b('FoldedLinenCloth',34,-1,44.2,10,10,.8,'linen',.2);
   for(let i=0;i<3;i++)sink.b('LinenWovenStripe',31+i*2,-1,44.65,.12,9,.07,'gray');
   B('KitchenCornerCarcass',503,599,23,24,13,35,'wood',.15);
   B('KitchenCornerQuartz',503,599,42.88,25,14,1.65,'marble',.15);
   B('KitchenCornerToeKick',503,599,3,20,10,5.5,'ink',.1);
 
-  const fridge = local(606, 533, PI / 2);
-  fridge.b('RefrigeratorBody', 0, 0, 45, 35, 28, 89, 'cream', 1.2);
-  fridge.b('RefrigeratorMainDoor', 0, 14.7, 54, 33.4, 1.6, 65.8, 'white', 0.9);
-  fridge.b('FreezerDoor', 0, 14.7, 11, 33.4, 1.6, 18.5, 'cream', 0.9);
-  fridge.r('RefrigeratorPull', -13, 16.6, 39, -13, 16.6, 65, 0.75, 'black');
-  fridge.r('FreezerPull', -13, 16.6, 7, -13, 16.6, 16, 0.75, 'black');
-  fridge.b('FridgeMagnet', 8, 15.7, 66, 4.5, 0.4, 4.5, 'coral', 0.6);
-  fridge.b('FridgeNote', 7, 15.8, 57.5, 8, 0.2, 10, 'linen', 0.2);
-  fridge.b('FridgeNoteLine', 7, 16, 59, 5, 0.15, 0.5, 'gray');
-  fridge.b('FridgeNoteLine', 7, 16, 56, 5, 0.15, 0.5, 'gray');
-
-  // A separate narrow exterior worktop follows the original left-hand service bay.
-  const outer = cabinet(466, 565, 51, 25, PI / 2, 3, 'wood',{u:-15,v:0,w:15,d:14,r:1.4});
-  kitchenSink(outer, -15, 0, 17, 16);
-  cooktop(outer, 13, 0, 18, 20, true);
-  outer.b('OuterWorktopBacksplash', 0, -11.8, 51, 50, 0.8, 14, 'coralLight', 0.3);
-  outer.r('ExteriorUtensilRail', -22, -10.2, 65, 22, -10.2, 65, 0.55, 'black');
-  outer.r('HangingSpatula', -8, -9.3, 64, -8, -9.3, 55, 0.45, 'black');
-  outer.b('SpatulaHead', -8, -9.3, 53, 3.4, 0.8, 4.2, 'black', 0.4);
-  outer.r('HangingLadle', 1, -9.3, 64, 1, -9.3, 55, 0.45, 'black');
-  outer.e('LadleBowl', 1, -9.3, 53, 4.2, 2.7, 4.2, 'steel');
-  plant(476, 541, 44, 0.7);
-
-  const shelf = local(609, 580, PI / 2);
+  fridge(api);
+  const shelf = local(596, 578, PI / 2);
+  shelf.b('Walnut pantry wall',0,-8.35,63,40,1.75,79,'wood',.21);
+  shelf.b('Pantry unit',0,-2.75,23,40,11,45,'wood',.3);
   shelf.b('OpenKitchenShelf', 0, 0, 69, 39, 16, 1.8, 'wood', 0.5);
   shelf.b('OpenKitchenShelf', 0, 0, 89, 39, 16, 1.8, 'wood', 0.5);
   shelf.r('ShelfBracket', -14, -5, 69, -14, -5, 92, 0.6, 'black');
   shelf.r('ShelfBracket', 14, -5, 69, 14, -5, 92, 0.6, 'black');
   for (let i = 0; i < 3; i++) {
-    shelf.c('StorageJar', -11 + 10 * i, 0, 74, 3, 8, i === 1 ? 'coralLight' : 'glass');
+    shelf.c('StorageJar', -11 + 10 * i, 0, 74, 3, 8, i === 1 ? 'cream' : 'glass');
     shelf.c('StorageJarLid', -11 + 10 * i, 0, 78.4, 3.2, 1, 'wood');
   }
-  shelf.b('Cookbook', -9, 0, 95, 3, 10, 10, 'coral', 0.25);
+  shelf.b('Cookbook', -9, 0, 95, 3, 10, 10, 'pine', 0.25);
   shelf.b('Cookbook', -4.5, 0, 95.5, 4, 10, 11, 'linen', 0.25);
   shelf.b('Cookbook', 0, 0, 95, 3, 10, 10, 'teal', 0.25);
-  plant(608, 590, 90, 0.7);
+  plant(595, 588, 90, 0.7);
 
+  shelf.b('Slim stone pantry counter',0,0,46,40,17,1.75,'marble',.36);
   const kettle = local(507, 529, -PI / 2);
-  kettle.c('ElectricKettle', 0, 0, 49, 4, 9, 'coralLight', 3.2);
+  kettle.c('ElectricKettle', 0, 0, 49, 4, 9, 'sage', 3.2);
   kettle.c('KettleLid', 0, 0, 53.8, 3.4, 0.9, 'black');
   kettle.r('KettleHandle', -4.4, 0, 46, -5.7, 0, 52, 0.65, 'black');
   kettle.r('KettleSpout', 3, 0, 50, 6, 0, 53, 0.9, 'steel');
   kettle.b('KettleBase', 0, 0, 44, 10, 9, 1.2, 'black', 1);
   B('KitchenRunner', 553, 567, 0.6, 31, 77, 0.8, 'rug', 1.5);
-  B('WasteBin', 579, 596, 13, 14, 15, 26, 'cream', 1.5);
-  B('WasteBinLid', 579, 596, 26.7, 15, 16, 1.9, 'black', 1);
-  B('WasteBinPedal', 579, 604.6, 2.5, 6, 2.7, 1, 'chrome', 0.4);
+  B('WasteBin', 584, 572, 13, 14, 15, 26, 'cream', 1.5);
+  B('WasteBinLid', 584, 572, 26.7, 15, 16, 1.9, 'black', 1);
+  B('WasteBinPedal', 576, 572, 2.5, 6, 2.7, 1, 'chrome', 0.4);
+  cookware(api, main, sink, shelf);
+  appliances(api,sink,main);
+  laundry(api);
+  const outer=local(463,562,PI/2);
+  const bench=new THREE.Shape([[-27,-3.6],[-12.3,-3.6],[-12.3,-14.6],[26.92,-14.6],[26.92,14.6],[-27,14.6]].map(([x,z])=>new THREE.Vector2(x/SCALE,z/SCALE)));
+  bench.holes.push(roundedOutline(17.2,10.5,1,-15,4,THREE.Path));
+  const surface=new THREE.ExtrudeGeometry(bench,{depth:1.65/SCALE,bevelEnabled:true,bevelSize:.06/SCALE,bevelThickness:.06/SCALE,bevelSegments:2});
+  surface.rotateX(PI/2);
+  outer.m('Laundry quartz',surface,'marble',0,0,43.7);
+  kitchenSink(outer,-15,4,19.2,12.5);
 }

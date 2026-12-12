@@ -1,4 +1,5 @@
 import {tableware} from './objects.mjs';
+import {walnutLounge} from './armchair.mjs';
 import {greenery,bouquet} from './botanical.mjs';
 import {softGoods} from './upholstery.mjs';
 // The two seating arrangements face in opposite directions, as in the plan.
@@ -26,22 +27,12 @@ export function living(api){
    soft(f,angle,'Boxed seat',j*27.9,3.35,17.5,27.55,31.6,7.52,'sofa',2.3,.023,.01*j,0,.6);
    soft(f,angle,'Lumbar support',j*27.9,-9.95,29.2,27.4,9.8,23.2,'sofa',3.5,-.139,.01*j,0,.96);
   }
-  soft(f,angle,'Terra linen pillow',-30.2,.5,30.5,19.5,6.9,20,cushion,2.75,-.29,-.23,-.14,1.61);
+  soft(f,angle,'Pine linen pillow',-30.2,.5,30.5,19.5,6.9,20,cushion,2.75,-.29,-.23,-.14,1.61);
   soft(f,angle,'Herringbone pillow',29,.04,30.45,20.8,7.7,20.5,'taupe',3.18,-.22,.17,.36,1.53);
-  soft(f,angle,'Boucle accent',19,5.6,27.75,20,6.7,13.5,'coralLight',2.22,-.25,.17,.1,1.3);
+  soft(f,angle,'Boucle accent',19,5.6,27.75,20,6.7,13.5,'sage',2.22,-.25,.17,.1,1.3);
  }
  function lounge(x,z,a,color){
-  const f=frame(x,z,a);
-  for(const u of [-15.8,15.8]){
-    tube(f,a,[[u,-14,1.6],[u,-3,1.6],[u,10.5,1.6],[u,12.8,2.2],[u,14,4.8],[u,14,22.7],[u,13.3,25.5],[u,10.7,26.7],[u,-10,26.7],[u,-13.5,25.9],[u,-14.7,23],[u,-14.7,5],[u,-14.6,1.6]],.65,'chrome','Bent chromed frame');
-    f.r('Back upright',u,-12.6,13,u,-18,36,.61,'chrome');
-    for(const j of [-1,1]){f.b('Glide',u,j*10,.78,1.6,4,.78,'ink',.3);f.c('Arm bolt',u,j*9,28.64,.33,.18,'brass');}
-    f.b('Wood arm',u,.4,27.8,3.4,26.5,1.5,'wood',.65);
-  }
-  for(const v of [-12,12])f.r('Cross member',-16,v,13,16,v,13,.75,'ink');
-  soft(f,a,'Sling seat',0,.5,16.6,29.8,29.95,6.02,color,2.22,-.09,0,0,.62);
-  soft(f,a,'Seat back',0,-14.5,27.72,30.4,5.3,20.8,color,2.42,-.24,0,0,.69);
-  f.b('Walnut crest rail',0,-18.1,36.5,33,2.6,2.3,'wood',1);
+  walnutLounge(api,frame(x,z,a),a,color,soft);
  }
  function plant(x,z,h=0,s=1){greenery(api,x,z,h,s)}
  function rug(x,z,w,d,theme){
@@ -69,12 +60,12 @@ export function living(api){
     local.b('Page edges',0,0,h+t/2,w-.48,d-.5,t-.3,'cream',.09);
     if(top){
      local.b('Paper jacket',1,0,h+t+.012,w-2.2,d-.1,.026,'cream');
-     local.c('Cover motif',1.1,-1,h+t+.043,2.41,.025,'coral');
+     local.c('Cover motif',1.1,-1,h+t+.043,2.41,.025,'pine');
      for(let j=0;j<4;j++)local.b('Letterpress line',1,2.05+j*.42,h+t+.044,6.3-j%2*1.48,.16,.02,'ink');
     }
    }
    book(-6.5,6,19.7,15,11.3,1.38,'teal',.155,false);
-   book(-7,5,21.08,12,9.65,1.17,'coral',-.095,true);
+   book(-7,5,21.08,12,9.65,1.17,'pine',-.095,true);
    tableware(api).cup(frame(...f.p(7,-5,0).slice(0,2),turn+.58),turn+.58,19.7);
    bouquet(api,...f.p(-8.8,-9.2,19.7),.87);
  }
@@ -94,8 +85,10 @@ export function living(api){
    f.b('Entertainment cabinet',0,9,15,82,17.8,16.2,'wood',.8);
    f.b('Shadow reveal',0,18.1,15,80.2,.7,14.6,'ink');
    for(let i=-1;i<=1;i++)f.b('Walnut front',i*26.6,18.6,15,26,.65,13.8,'wood',.3);
+   for(let j=-1;j<=1;j++) f.r('Recessed brass pull',j*26.6-3,19.25,18.6,j*26.6+3,19.25,18.6,.24,'brass');
+   if(x>600)return;
    f.b('Speaker',0,10,25.2,39,4.7,3.6,'ink',1.5);
-   for(let j=0;j<3;j++)f.b('Art books',-29,9,24.15+j*1.52,12,8,1.48,['coral','cream','teal'][j],.22,.06*j);
+   for(let j=0;j<3;j++)f.b('Art books',-29,9,24.15+j*1.52,12,8,1.48,['pine','cream','teal'][j],.22,.06*j);
    f.e('Stoneware',29,10,27.6,8,8,10,'ceramic');f.c('Vase neck',29,10,32.8,1.7,3.5,'ceramic');
  }
  function archPrint(x,z,a){
@@ -106,7 +99,7 @@ export function living(api){
    mesh('Gouache on paper',art,x>800?'arcPrint':x>400?'bauPrint':'midPrint',...f.p(0,.94,79),a);
  }
  group('WestLounge');
- rug(342,366,125,153,'rust');sofa(292.5,364,-pi/2,'coral');lounge(344,296,.14,'coral');lounge(344,434,pi-.13,'taupe');coffee(346,365,.06);
+ rug(342,366,125,153,'olive');sofa(292.5,364,-pi/2,'pine');lounge(344,296,.19,'olive');lounge(344,434,pi-.21,'linen');coffee(346,365,.06);
  side(289.8,295,1);side(289.8,434,0);screen(475.1,418,pi/2);archPrint(267.5,360,-pi/2);
  const wallWood=(x,z,a,w)=>{
    const f=frame(x,z,a);
@@ -117,17 +110,17 @@ export function living(api){
  wallWood(266.6,340,-pi/2,116);
  wallWood(878.1,511,pi/2,148);
  group('Dining');archPrint(484.5,414,-pi/2);group('WestLounge');
- plant(425,505,0,.99);plant(304,467,0,.96);
+ plant(304,467,0,.96);plant(355,509,0,1.02);
  group('EastLounge');
- rug(808,502,120,138,'teal');sofa(858.3,500,pi/2,'rust');lounge(810,435,-.18,'coral');coffee(808,501,-.045);
+ rug(808,502,120,138,'teal');sofa(858.3,500,pi/2,'olive');lounge(810,435,-.25,'linen');coffee(808,501,-.045);
  side(862,431,0);side(862,570,1);screen(630,505,-pi/2);archPrint(877.5,502,pi/2);plant(665,557,0,1.03);
  // High rail and softly rippled curtains, set inside the actual window reveals.
  group('WindowsUpper');
- for(const [x,z,xx,zz,side] of [[113,40,186,40,1],[310,40,426,40,1],[949,40,1020,40,1],[650,669,844,669,-1],[286,498,456,585,-1],[157,433,219,465,-1],[40,89,40,161,-1],[933,687,1042,687,-1]]){
+ for(const [x,z,xx,zz,side] of [[113,40,186,40,1],[310,40,426,40,1],[949,40,1020,40,1],[650,669,844,669,-1],[286,498,419,566,-1],[157,433,219,465,-1],[40,89,40,161,-1],[933,687,1042,687,-1]]){
   const angle=Math.atan2(zz-z,xx-x),w=Math.hypot(xx-x,zz-z),f=frame((x+xx)/2,(z+zz)/2,angle);
   f.r('Track',-w/2-3,0,127,w/2+3,0,127,.66,'ink');
   for(const s of [-1,1]){
-   curtain(f,angle,side,s,w,Math.min(26,w*.28));
+   curtain(f,angle,side,s,w,x===286&&s===1?11.5:Math.min(26,w*.28));
   }
  }
 }

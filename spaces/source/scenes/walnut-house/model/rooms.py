@@ -13,6 +13,35 @@ def configure(view, camera, camera_data, pixel, aim, area):
         camera_data.lens = 23.5
         area("BedroomWindowKey", pixel(366, 22, 1.95), pixel(325, 123, 0.72), 230, 2.4, (1.0, 0.94, 0.86))
         area("BedroomCeilingFill", pixel(400, 125, 2.7), pixel(327, 119, 0.65), 32, 2.5, (1.0, 0.97, 0.92))
+    elif view == "reading":
+        camera.location = pixel(977, 538, 1.23)
+        target = pixel(995, 638, .96)
+        camera_data.lens = 24
+        area("ReadingDaylight",pixel(999,707,1.95),pixel(991,621,.88),234,2.65,(1,.96,.89))
+        area("ReadingBounce",pixel(954,559,2.4),pixel(999,629,.74),48,2.25)
+    elif view == "chair":
+        camera.location = pixel(420, 366, 1.13)
+        target = pixel(339, 438, .69)
+        camera_data.lens = 37
+        area("Window",pixel(345,514,1.87),pixel(330,380,.68),240,3.4)
+        area("Bounce",pixel(400,370,2.5),pixel(335,433,.82),38,2.8)
+    elif view == "laundry":
+        camera.location = pixel(365, 487, 1.28)
+        target = pixel(460, 565, .92)
+        camera_data.lens = 22.6
+        area("LaundryFacade",pixel(377,574,1.8),pixel(464,557,.96),195,2.8,(1,.97,.92))
+        area("LaundryFill",pixel(412,488,2.54),pixel(456,553,.78),44,2.0)
+    elif view == "pantry":
+        camera.location=pixel(525,579,1.39)
+        target=pixel(603,550,1.09)
+        camera_data.lens=20
+        area("Window",pixel(548,652,1.95),pixel(585,535,.74),190,2.1,(1,.95,.86))
+        area("Ceiling",pixel(547,551,2.58),pixel(600,542,.83),58,2.4)
+    elif view == "records":
+        camera.location=pixel(709,550,.84)
+        target=pixel(642,505,.61)
+        camera_data.lens=29
+        area("Console",pixel(696,516,2.05),pixel(640,505,.57),105,2.4,(1,.88,.7))
     elif view == "detail":
         camera.location = pixel(408, 335, .87)
         target = pixel(341, 364, .58)
@@ -64,9 +93,9 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("TeaWindowKey", pixel(755, 688, 1.95), pixel(787, 626, 0.65), 230, 3.4, (1.0, 0.94, 0.85))
         area("TeaCeilingFill", pixel(772, 611, 2.7), pixel(782, 634, 0.65), 28, 2.5, (1.0, 0.97, 0.93))
     elif view == "kitchen":
-        camera.location = pixel(580, 517, 1.43)
-        target = pixel(535, 606, 0.95)
-        camera_data.lens = 22.5
+        camera.location = pixel(573, 511, 1.32)
+        target = pixel(529, 600, 0.77)
+        camera_data.lens = 20
         area("KitchenWindowKey", pixel(548, 652, 1.95), pixel(540, 577, 0.9), 210, 2.0, (1.0, 0.94, 0.86))
         area("KitchenCeilingFill", pixel(551, 567, 2.7), pixel(535, 604, 0.75), 38, 2.1, (1.0, 0.97, 0.93))
     else:
