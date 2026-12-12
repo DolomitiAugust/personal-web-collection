@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f5ea">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="乐谱档案馆，按曲目浏览乐谱和实时跟谱教学网页。">
   <title>乐谱档案馆</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
       color-scheme: light;
-      --paper: #f8f5ea;
-      --ink: #18342c;
-      --soft: #506359;
-      --line: #c8cbbd;
-      --rust: #944a29;
+      --paper: #ffffff;
+      --ink: #1b2834;
+      --soft: #5e6872;
+      --line: #dee2e6;
+      --rust: #3d6798;
       --serif: "Songti SC", "STSong", "Source Han Serif SC", "SimSun", Georgia, serif;
       font: 16px/1.65 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       background: var(--paper);
       color: var(--ink);
     }
     * { box-sizing: border-box; }
-    body { width: min(1160px, calc(100% - clamp(40px, 10vw, 144px))); margin: auto; }
+    body { width: min(960px, calc(100% - clamp(40px, 10vw, 144px))); margin: auto; }
     h1, h2, h3, p, ol { margin: 0; }
     h1, h2, h3 { font-family: var(--serif); font-weight: 600; }
     a { color: inherit; text-decoration: none; }
@@ -32,25 +32,15 @@
     nav { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
     nav a { gap: 10px; min-height: 44px; }
     nav a:last-child { color: var(--soft); }
-    .intro {
-      display: grid;
-      grid-template-columns: 1fr 1.23fr;
-      gap: 5%;
-      align-items: center;
-      padding: clamp(32px, 4.25vw, 62px) 0;
-    }
-    .intro img { display: block; width: 100%; height: auto; }
-    .kicker { font: italic clamp(18px, 1.7vw, 24px)/1.2 Georgia, serif; color: var(--rust); }
-    h1 { font-size: clamp(40px, 5.15vw, 72px); line-height: 1.2; letter-spacing: .035em; margin: 16px 0 20px; }
-    .intro p:last-child { color: var(--soft); text-wrap: pretty; line-height: 1.9; }
-    .heading { border-bottom: 1px solid var(--ink); padding-bottom: 14px; gap: 12px; }
-    h2 { font-size: clamp(23px, 2.1vw, 30px); letter-spacing: .05em; }
+    h1 { margin: clamp(28px, 5vw, 56px) 0 30px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25; }
+    .heading { border-bottom: 1px solid var(--line); padding-bottom: 12px; gap: 12px; }
+    h2 { font-family: inherit; font-size: 15px; font-weight: 500; }
     #count, #status, .byline { color: var(--soft); font-size: 14px; }
-    #status { padding: 32px 0; }
+    #status { padding: 28px 0; }
     section { padding-bottom: 58px; }
     ol { padding: 0; list-style: none; counter-reset: piece; }
     li { gap: 22px; border-bottom: 1px solid var(--line); padding: 22px 0; counter-increment: piece; }
-    li::before { content: counter(piece, decimal-leading-zero); font: italic 20px Georgia, serif; color: var(--rust); }
+    li::before { content: counter(piece, decimal-leading-zero); font-size: 16px; font-variant-numeric: tabular-nums; color: var(--rust); }
     .work { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
     h3 { font-size: 22px; line-height: 1.45; }
     .byline { margin-top: 4px; }
@@ -59,16 +49,12 @@
       display: inline-flex; min-height: 44px; padding: 8px 17px; align-items: center; justify-content: center;
       font-size: 14px; border: 1px solid var(--ink); border-radius: 4px; white-space: nowrap;
     }
-    .score:hover { background: #e8eadd; }
+    .score:hover { background: #eff3f7; }
     .lesson { color: var(--paper); background: var(--ink); }
-    .lesson:hover { background: #2d5043; }
+    .lesson:hover { background: #344e66; }
     @media (max-width: 750px) {
       nav { padding: 7px 0; font-size: 13px; }
       nav a { gap: 7px; }
-      .intro { grid-template-columns: 1fr; gap: 24px; padding: 34px 0 30px; }
-      h1 { font-size: clamp(36px, 10.8vw, 55px); margin: 10px 0 12px; }
-      .intro p:last-child { font-size: 15px; }
-      .heading { padding-bottom: 10px; }
       li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; }
       li::before { padding-top: 4px; font-size: 18px; }
       .actions { grid-column: 2; flex-wrap: wrap; gap: 10px; }
@@ -90,17 +76,10 @@
     </a>
   </nav>
   <main>
-    <header class="intro">
-      <div>
-        <p class="kicker" lang="en">Sheet Music Archive</p>
-        <h1>乐谱档案馆</h1>
-        <p>按曲目查阅乐谱，打开实时跟谱教学，逐小节练习。</p>
-      </div>
-      <img src="cover.svg" alt="窗前的三角钢琴与摊开的乐谱" width="1200" height="680">
-    </header>
+    <h1>乐谱档案馆</h1>
     <section aria-labelledby="works">
       <div class="heading">
-        <h2 id="works">馆藏曲目</h2>
+        <h2 id="works">乐谱与实时跟谱教学</h2>
         <span id="count"></span>
       </div>
       <p id="status" role="status"><noscript>请启用 JavaScript，或<a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/scores/pieces">浏览曲目文件夹</a>。</noscript></p>
