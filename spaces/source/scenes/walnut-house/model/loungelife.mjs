@@ -1,4 +1,4 @@
-// A folded throw, reading glasses and TV remote, each in its own living room.
+// A folded throw, reading glasses and TV remote, in the west family room.
 export function loungelife(api){
   const {THREE:T,mesh,box,cyl,mat,group,P}=api;
   const {sin,cos,PI,pow,abs,exp,min,max}=Math;
@@ -6,15 +6,15 @@ export function loungelife(api){
   // Local axis u runs across the west seat, v runs towards the coffee table.
   // Follow the front roll before the free-hanging section. The outside corners
   // pull at different angles, so each ripple travels diagonally across the cloth.
-  const tau=PI*2, ox=292.5,oz=364;
+  const tau=PI*2, ox=297.5,oz=374;
   function drape(s,t){
-    const q=s-.5,edge=pow(2*q,4),start=8.97+2.27*q+1.06*sin(7*s+.17);
-    const bend=16.23+.51*q,rad=3.68;
+    const q=s-.5,edge=pow(2*q,4),start=14.93+2.27*q+1.06*sin(7*s+.17);
+    const bend=21.61+.51*q,rad=4.21;
     const run=bend-start,arc=PI*rad/2;
     const len=run+arc+11.71+3.94*q+.48*sin(9*s)+.81*edge;
     const d=t*len,hang=max(0,d-run-arc),phi=max(0,min(PI/2,(d-run)/rad));
     const traverse=min(1,d/run);
-    const u=-24.55+q*(19.74+2.37*t)-3.68*t+.67*sin(5*t+s*3)+.36*cos(6*s+t*3);
+    const u=1.38+q*(19.74+2.37*t)-3.68*t+.67*sin(5*t+s*3)+.36*cos(6*s+t*3);
     const phase=tau*(3.44*s+.087*sin(4*t+3*s)+.061*sin(8*s-2*t));
     const fold=pow(.5+.5*cos(phase),2)*(.6+.65*t)+pow(.5+.5*sin(phase*1.91+.39),3)*.24;
     const ripple=.083*cos(37*s+6*t)+.048*sin(41*s-15*t);
@@ -22,7 +22,7 @@ export function loungelife(api){
     const rib=.036*cos(46*PI*s);
     const lift=.19+fold+ripple+tuck+rib+.094*edge;
     const v=start+min(d,run)+(rad+lift)*sin(phi)+hang*(.042+.034*sin(11*s));
-    const h=22.11-.63*traverse-rad*(1-cos(phi))+lift*cos(phi)-hang;
+    const h=21.95-1.08*traverse-rad*(1-cos(phi))+lift*cos(phi)-hang;
     return new T.Vector3(v/P,h/P,-u/P);
   }
   const yarn=mat('oat').clone();
@@ -77,7 +77,7 @@ export function loungelife(api){
     }
   }
   // Folded brass bridge spectacles on the top volume, with thin tinted lenses.
-  const bx=346-7*cos(.06)-5*sin(.06),bz=365-7*sin(.06)+5*cos(.06),yaw=-.33;
+  const bx=359-7*cos(.021)-5*sin(.021),bz=347-7*sin(.021)+5*cos(.021),yaw=-.33;
   const lens=mat('glass').clone();lens.name='glass';lens.opacity=.145;lens.color.set('#bec9bd');
   function line(points,r,m){
     cord('Spectacle detail',points.map(([x,z,y])=>new T.Vector3(x/P,y/P,z/P)),r,m,20,bx,bz,yaw);
@@ -96,9 +96,8 @@ export function loungelife(api){
     line([[-side*1.5,.07,y],[-side*2.18,.3,y],[-side*2.4,.46,y]],.103,'woodDark');
   }
   line([[-.56,-.42,22.84],[0,-.67,22.91],[.56,-.42,22.84]],.064,'brass');
-  group('EastLounge');
-  // Keep clear of the cup, platter and vase on the right coffee table.
-  const rx=820.6,rz=509.35,rot=.291;
+  // Keep clear of the cup, platter and vase on the walnut coffee table.
+  const rx=368.4,rz=356.21,rot=.249;
   const local=(u,v,h)=>[rx+u*cos(rot)-v*sin(rot),rz+v*cos(rot)+u*sin(rot),h];
   function key(u,v,h,w,d,t,m,r){
     return box('Remote detail',...local(u,v,h),w,d,t,m,r,rot);

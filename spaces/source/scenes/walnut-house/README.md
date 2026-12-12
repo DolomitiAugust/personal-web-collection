@@ -2,11 +2,11 @@
 
 [浏览模型与效果图](../../../scenes/walnut-house/) · [通用 GLB 文件](model.glb)
 
-根据四楼变动布局建模，保留斜外墙、折窗、两处起居室、餐厨区和五间卧室。图纸中部未注明用途的空间留空。家具按平面布置和相对比例制作。五间卫浴和外置台盆区各自成组。
+根据四楼变动布局建模，保留斜外墙、折窗、两处起居室、餐厨区和五间卧室。图纸中部未注明用途的空间留空。两厅保留图纸中的墙、门和窗，重新安排坐席和视听设备。五间卫浴和外置台盆区各自成组。
 
-北美黑胡桃木色的实木家具搭配燕麦色布艺和暖米灰哑光砖。客厅用了弧形扶手、收细的椅腿、乳白玻璃灯和黄铜拉手，右客厅有黑胶唱机与音箱。厨房配置洗碗机、烤箱和四门冰箱。图纸未标独立阳台，厨房外沿斜窗的第二组台面改作洗衣台，保留小水槽。
+北美黑胡桃木色的实木家具搭配燕麦色布艺和暖米灰哑光砖。左厅用约 3 米宽的低座沙发、圆角胡桃木茶几和褶皱落地灯，朝向电视和低柜。右厅沿原电视墙放置约 3.36 米宽的黑胡桃木书柜。唱机和两只音箱共用中部开放格，底柜收纳黑胶。双人阅读区与窗边茶桌分开。厨房配置洗碗机、烤箱和四门冰箱。图纸未标独立阳台，厨房外沿斜窗的第二组台面改作洗衣台，保留小水槽。
 
-网页可看 20 张效果图，在 17 个室内位置环顾，也可以切换到 19 个鸟瞰角度。推拉窗有双轨、窗锁、密封条和拉手，折窗两侧短玻璃固定。按「推开窗」可同步滑动活动窗扇。日光和晚灯共用同一套材质，静态效果图使用光线追踪，网页用简化光照模拟灯槽反射。
+网页可看 24 张效果图，在 20 个室内位置环顾，也可以切换到 22 个鸟瞰角度。推拉窗有双轨、窗锁、密封条和拉手，折窗两侧短玻璃固定。按「推开窗」可同步滑动活动窗扇。日光和晚灯共用同一套材质，静态效果图使用光线追踪，网页用简化光照模拟灯槽反射。
 
 ## 尺寸与假设
 
@@ -31,10 +31,11 @@ node model/offline.mjs Walnut-House.html
 ```sh
 python -B model/render.py --view living --width 1840 --samples 20 --output living.png
 python -B model/render.py --view evening --width 1600 --samples 20 --output evening.png
+python -B model/render.py --view east --save-blend Walnut-Music.blend --save-only
 python -B model/render.py --view overview --save-blend Walnut-House.blend --save-only
 ```
 
-机位包括 `overview`、`plan`、`living`、`evening`、`chair`、`records`、`reading`、`laundry`、`pantry`、`east`、`dining`、`tea`、`kitchen`、`bathroom`、`detail`。五间卧室依次对应 `sw`、`nw`、`bedroom`、`ne`、`bay`。鸟瞰图使用 `cover.webp`，其余图片使用对应机位名。
+机位包括 `overview`、`plan`、`living`、`evening`、`cinema`、`stereo`、`studio`、`listening`、`chair`、`records`、`reading`、`laundry`、`pantry`、`east`、`dining`、`tea`、`kitchen`、`bathroom`、`detail`。五间卧室依次对应 `sw`、`nw`、`bedroom`、`ne`、`bay`。鸟瞰图使用 `cover.webp`，其余图片使用对应机位名。
 
 ## 素材
 

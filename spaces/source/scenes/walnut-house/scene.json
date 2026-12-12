@@ -3,15 +3,15 @@
   "title": "四楼住宅",
   "category": "住宅设计",
   "date": "2026-12-12",
-  "summary": "按四楼平面图布置两处客厅、五间卧室和斜窗下的家务区。北美黑胡桃木搭配暖米灰哑光砖，可在室内切换日光与晚灯。",
+  "summary": "左厅用低座转角沙发围合家庭观影区。右厅把黑胶唱机嵌入黑胡桃木书墙，两把扶手椅与窗边茶桌相邻。",
   "cover": "cover.webp",
   "model": "model.glb",
-  "assets": ["plan.webp", "living.webp", "evening.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp", "pantry.webp", "laundry.webp", "records.webp", "chair.webp", "reading.webp"],
+  "assets": ["plan.webp", "living.webp", "evening.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp", "pantry.webp", "laundry.webp", "records.webp", "chair.webp", "reading.webp", "cinema.webp", "stereo.webp", "studio.webp", "listening.webp"],
   "alt": "四楼住宅的剖切鸟瞰图，斜边外墙连接起居室和厨房。",
   "en": {
     "title": "Fourth-floor residence",
     "category": "Residential design",
-    "summary": "Explore two lounges, five bedrooms and a laundry nook by the angled window. Switch between daylight and warm cove lighting to see the walnut and matte stone finishes.",
+    "summary": "The family lounge pairs a low sectional with a walnut media console. Across the dining room, two armchairs face the record player and walnut shelves beside a sunny tea table.",
     "alt": "Cutaway of the fourth-floor home with an angled facade along the living room and kitchen."
   }
 }
