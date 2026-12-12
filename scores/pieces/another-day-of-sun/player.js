@@ -51,20 +51,13 @@ for (let midi = 21; midi <= 108; midi++) {
     keyboard.append(key);
 }
 
-// Fit the relevant octaves on a narrow screen without moving the keys mid-phrase.
-const compact = matchMedia('(max-width: 750px)');
+// Six complete octaves keep the key widths stable. Shift by just one octave
+// for the high passage, with no half black keys at the window edges.
+const compact = matchMedia('(max-width: 520px) and (orientation: portrait)');
 function fitKeyboard() {
-    const bar = selected + 1;
-    let first = 0, count = 52;
-    if (compact.matches) {
-        if (bar >= 89 && bar <= 91) {
-            first = 23; count = 29;  // C4–C8, including the ottava passage
-        } else {
-            first = 2;              // C1
-            count = bar <= 42 ? 31 : bar <= 52 ? 43 : 38;
-        }
-    }
-    keyboard.classList.toggle('dense', count > 32);
+    const high = selected >= 88 && selected <= 90;
+    const first = compact.matches ? (high ? 9 : 2) : 0; // C2 or C1, otherwise A0
+    const count = compact.matches ? 42 : 52;
     keyboard.style.width = (52 * 100 / count) + '%';
     keyboard.style.transform = 'translateX(' + (-first * 100 / 52) + '%)';
 }
@@ -776,18 +769,33 @@ document.addEventListener('keydown', e => {
         if (!e.repeat) reset();
     }
 });
+// Keep the score and controls stationary when a bar has a longer explanation.
+const mobilePlayer = matchMedia('(max-width: 750px), (orientation: landscape) and (max-height: 560px)');
+const tips = document.querySelector('.tips');
+const barHints = tips.querySelector('.bar-hints');
+function placeTips() {
+    if (mobilePlayer.matches) {
+        $('help').before($('showGuide'));
+        document.querySelector('.reference-list').before(barHints);
+    } else {
+        tips.append(barHints, $('showGuide'));
+    }
+}
+placeTips();
+mobilePlayer.addEventListener('change', placeTips);
+
 // Keep space for Safari's expanded controls even when the visual viewport
 // momentarily reports the full screen during a rotation.
+const short=Math.min(screen.width,screen.height);
+const long=Math.max(screen.width,screen.height);
 function fitViewport(){
   const viewport=window.visualViewport;
   if(document.querySelector('dialog[open]') || (viewport && viewport.scale>1.05))return;
   const root=document.documentElement;
   const height=Math.floor(Math.min(innerHeight,viewport?.height || innerHeight));
   root.style.setProperty('--visible',height+'px');
-  const short=Math.min(screen.width,screen.height);
-  const long=Math.max(screen.width,screen.height);
   const landscape=innerWidth>innerHeight;
-  if(/iPhone|iPod/.test(navigator.userAgent) && short<=500 && long>=560){
+  if(/iPhone|iPod/.test(navigator.userAgent) && short>=320 && short<=500 && long>=560){
     const usable=landscape?short-86:long-144;
     root.style.setProperty('--safe-screen',Math.max(210,usable)+'px');
   }else root.style.removeProperty('--safe-screen');

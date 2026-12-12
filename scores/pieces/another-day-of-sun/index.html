@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" as="script" href="./score.js">
-<link rel="preload" as="script" href="./player.js?v=3">
+<link rel="preload" as="script" href="./player.js?v=4">
 <script src="../../../assets/language.js"></script>
 <title data-en="La La Land · Another Day of Sun · Piano practice">爱乐之城 · Another Day of Sun · 钢琴跟谱</title>
 <meta name="theme-color" content="#ffffff">
@@ -195,7 +195,7 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
   .hand span{display:block;overflow-wrap:anywhere;font-size:14px;word-spacing:0}.rh{text-align:right}
   .piano-key{padding-bottom:5px}
   .progress{gap:9px}.timing{font-size:12px;min-width:28px}
-  .transport{display:flex;justify-content:space-between;gap:0}#tempo{display:none}
+  .transport{display:flex;justify-content:space-between;gap:0}
   .buttons{gap:2px}.buttons button{min-width:32px}#play{width:44px;height:44px}.options{gap:2px}
   #loop{padding:0 6px;font-size:13px;gap:4px}#loop svg{width:17px}select{font-size:14px;padding:0 1px}
 }
@@ -214,10 +214,17 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
   .pressed::after{border-width:1.5px}
 }
 @media(max-width:660px) and (min-height:561px),(max-width:560px) and (orientation:portrait){
-  .barNav{display:grid;grid-template-columns:auto auto auto auto}
-  .barSteps{grid-column:1/-1;grid-row:2;justify-content:space-between}
+  header{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:3px 0}
+  .brand{grid-column:1/5;grid-row:1}
+  .barNav{display:contents}
+  #language{grid-column:5;grid-row:1;justify-self:end}
+  .barSteps{grid-column:3;grid-row:2;justify-content:center}
+  #page{grid-column:1;grid-row:2}
+  #view{grid-column:2;grid-row:2}
+  #showGuide{grid-column:4;grid-row:2}
+  #help{grid-column:5;grid-row:2}
   .barNav button,#page{height:32px}
-  h1{font-size:clamp(16px,5vw,25px)}.artist{margin-left:17px}
+  h1{font-size:clamp(19px,5.8vw,25px)}.artist{margin-left:17px}
   .artist .arranger{display:none}
   #language{min-width:32px}
 }
@@ -225,10 +232,6 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
   #one{font-size:12px;padding:0 3px}
   .options #rate{max-width:64px}#loop{padding:0 3px}
   .tips{font-size:12px}
-}
-@media(max-width:520px){
-  .piano-key>span{transform:scaleX(.76)}
-  #keyboard.dense .piano-key>span{font-size:8px;transform:scaleX(.68)}
 }
 /* Reserve the keyboard and controls first. The SVG scales uniformly into the remaining space. */
 @media(max-width:1024px),(max-height:810px){
@@ -251,13 +254,51 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
   .progress{margin:clamp(7px,1.7svh,16px) 0 6px}
   #notice{position:absolute;bottom:64px;background:white;z-index:3;width:100%;padding:4px}
 }
+#showGuide .notes-icon{display:none}
+#guide .bar-hints{line-height:1.55;border-bottom:1px solid var(--rule);padding:10px 0 14px}
+#guide .bar-hints .sign{padding:4px 0;border:0}
+#guide .bar-hints .sign i{min-width:auto}
+#guide .bar-hints .sign .arc,#guide .bar-hints .sign .hairpin{margin-inline:8px}
+#guide .bar-hints p{margin:6px 0 0}
+@media(max-width:750px),(orientation:landscape) and (max-height:560px){
+  html{-webkit-text-size-adjust:100%}
+  .tips{display:none}
+  #showGuide{align-self:center;min-width:28px;height:32px;color:var(--muted)}
+  #showGuide .notes-icon{display:block;width:17px;height:17px}
+  #showGuide span,#showGuide .arrow{display:none}
+  #tempo{display:flex}
+  #tempo>svg,#bpm{display:none}
+  #tempo #reset{min-width:29px;margin:0;height:36px}
+  #loop[aria-pressed=true] svg{display:none}
+  #keys{width:100%;height:auto;aspect-ratio:52 / 5.9}
+  .piano-key{padding-bottom:4px}
+  .piano-key.pressed::after{bottom:26%}
+  .piano-key.black.pressed::after{bottom:12%}
+}
+@media(orientation:portrait) and (max-width:520px){
+  #keys{aspect-ratio:42 / 6.2}
+  .piano-key{padding-bottom:2px;grid-template-columns:minmax(0,1fr)}
+  .piano-key>span{font-size:clamp(8px,2.15vw,10px);transform:scaleX(.68)}
+  .barNav button,.barNav #view{min-width:27px}
+  .buttons{gap:1px}.buttons button{min-width:30px}#play{width:42px;height:42px}
+}
+@media(max-width:374px){
+  body{padding-inline:9px}
+  .barNav button,.barNav #view,#showGuide{min-width:24px}
+  #one,#loop{padding-inline:2px;font-size:12px}
+  #loop svg{display:none}
+  #tempo #reset{min-width:25px}
+  #play{width:37px;height:37px}
+  .buttons button{min-width:26px}
+  .options #rate{width:57px;font-size:13px}
+}
 @media(max-height:560px) and (orientation:landscape){
   main{
     width:min(100%,970px);max-width:none;
     padding-block:2px 6px;
-    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-columns:auto auto minmax(0,1fr) auto;
     grid-template-rows:32px minmax(0,1fr) 21px auto 42px;
-    column-gap:clamp(8px,2vw,20px)
+    column-gap:clamp(5px,1.1vw,14px)
   }
   header,#scoreBox,.legend,#keys{grid-column:1/-1}
   header{padding:0;border:0}.brand{display:flex;gap:10px}h1{font-size:21px}
@@ -265,28 +306,27 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
   #page{height:30px}
   .piano-key>span{font-size:9px}
   .piano-key:not(.black).pressed::after{bottom:30%}
-  .tips{max-width:970px}
   .barNav button{height:32px}#scoreBox{margin:1px 0}
   .legend{margin:0;align-items:center;min-height:0}
   .hand{display:flex;gap:6px}.hand b,.hand span{font-size:12px}
-  #keys{height:clamp(50px,calc(var(--room) * .215),86px)}
+  #keys{max-height:calc(var(--room) * .265)}
   .piano-key{padding-bottom:4px}
-  .transport{display:contents}.progress{grid-row:5;grid-column:2;gap:8px;margin:0;min-width:0}
-  .buttons{grid-row:5;grid-column:1;gap:2px}
-  .options{grid-row:5;grid-column:3;gap:2px}
+  .transport{display:contents}.progress{grid-row:5;grid-column:3;gap:6px;margin:0;min-width:0}
+  .buttons{grid-row:5;grid-column:2;gap:2px}
+  .options{grid-row:5;grid-column:4;gap:2px}
   .buttons button,#loop,select{height:36px}
   #loop{padding:0 4px}#play{height:36px;width:36px;min-width:36px}
-  #tempo{display:none}.timing{font-size:12px;min-width:28px}
+  #tempo{grid-row:5;grid-column:1}.timing{font-size:12px;min-width:28px}
 }
 @media(max-height:560px) and (max-width:650px) and (orientation:landscape){
+  h1{font-size:18px}.barNav{gap:0}
   .timing{display:none}
-  .barNav button{height:30px}.buttons button{min-width:30px}
+  .barNav button,#showGuide{height:30px}.buttons button{min-width:30px}
 }
 @media(orientation:portrait) and (max-width:620px){
-  #keys{height:clamp(68px,min(24vw,16svh),108px)}
   .legend{min-height:42px}
-  #scoreBox{max-height:350px;align-self:center;height:calc(100% - 16px)}
-  main{height:min(var(--room),calc(320px + 95vw),750px)}
+  #scoreBox{max-height:380px;align-self:center;height:calc(100% - 16px)}
+  main{height:min(var(--room),750px)}
 }
 @media(orientation:portrait) and (max-height:595px){
   .artist{display:none}
@@ -295,8 +335,7 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
 }
 @media(orientation:landscape) and (max-height:290px){
   main{grid-template-rows:28px minmax(0,1fr) 19px auto 38px;padding-block:0 3px}
-  .barNav button{height:28px}.hand span,.hand b{font-size:11px}
-  #keys{height:clamp(42px,calc(var(--room) * .20),58px)}
+  .barNav button,#showGuide,#page{height:28px}.hand span,.hand b{font-size:11px}
 }
 
 @media(max-height:560px) and (orientation:landscape) and (max-width:560px){
@@ -364,11 +403,11 @@ main,.tips,dialog{filter:grayscale(1)}
   <p id="notice" role="status" hidden></p>
 </main>
 <section class="tips" aria-label="本小节的记号与提示" data-en-aria="Notation and practice tips for this bar">
-  <div><div id="signs"></div><p id="memo"></p></div>
-  <button id="showGuide" aria-haspopup="dialog"><span data-en="Symbols">记号速查</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="bar-hints"><div id="signs"></div><p id="memo"></p></div>
+  <button id="showGuide" aria-haspopup="dialog" aria-label="本节提示与记号速查" data-en-aria="Bar tips and symbols" title="本节提示与记号速查" data-en-title="Bar tips and symbols"><svg class="notes-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v11M9 10l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.3"/><ellipse cx="18" cy="14" rx="3" ry="2.3"/></svg><span data-en="Symbols">记号速查</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="dialogRow"><h2 id="guideTitle" data-en="Symbols">记号速查</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
+  <div class="dialogRow"><h2 id="guideTitle" data-en="Tips and symbols">练习提示与记号</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
   <div class="reference-list"></div>
 </dialog>
 <dialog id="jump"><form id="goto"><div class="dialogRow"><h2 data-en="Jump to bar">跳至小节</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div><input id="jumpTo" aria-label="小节号" data-en-aria="Bar number" type="number" inputmode="numeric" min="1" max="118" required><button class="primary" type="submit" data-en="Go">跳转</button></form></dialog>
@@ -379,7 +418,7 @@ main,.tips,dialog{filter:grayscale(1)}
 </form></dialog>
 <dialog id="about">
   <div class="dialogRow"><h2 data-en="Piano practice">跟谱练习</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
-  <p data-en="An open circle marks the left hand and a filled circle the right. Numbers after notes show octaves. C4 is middle C.">空心圆表示左手，实心圆表示右手。音名后的数字表示八度，C4 是中央 C。</p>
+  <p data-en="An open circle marks the left hand and a filled circle the right. Numbers after notes show octaves. C4 is middle C. On a phone, rotate to landscape for all 88 keys. Tap the music notes for bar tips and symbols.">空心圆表示左手，实心圆表示右手。音名后的数字表示八度，C4 是中央 C。手机竖屏显示当前乐段所需的六个八度，横屏显示全部 88 键。点音符按钮可查看本节提示和记号。</p>
   <p><strong data-en="Slow practice">慢练</strong>　<span data-en="Try 0.5× speed. Tap a note to jump to it or a key to hear it. The buttons beside Play pause the recording and step through the notes.">可以先用 0.5× 速度练习。点音符定位，点琴键试听。播放键两侧的按钮会暂停播放，逐组示范。</span></p>
   <p><strong data-en="Loop a passage">重复练习</strong>　<span data-en="Tap the bar number to jump. Choose Play bar to hear it once. Set the first and last bars under Loop. Use the same number to repeat one bar.">点小节号跳转，点「听本节」听一遍。在「循环」中填入起止小节，填同一个数字就只练一节。</span></p>
   <p data-en="The zoom button switches between a single bar and a full line. Press Space to play or pause, ← or → to step through notes, Shift + ← or → to change bars, and Home to restart.">点放大图标切换单小节和整行。空格键播放或暂停，← 和 → 逐组听音，按住 Shift 再按方向键切换小节，Home 从头播放。</p>
@@ -389,6 +428,6 @@ main,.tips,dialog{filter:grayscale(1)}
 </dialog>
 <audio id="audio" preload="none" playsinline src="./piano.mp3"></audio>
 <script defer src="./score.js"></script>
-<script defer src="./player.js?v=3"></script>
+<script defer src="./player.js?v=4"></script>
 </body>
 </html>
