@@ -89,6 +89,24 @@ export function finish(bin){
    return col.map(q=>q+grain);
   },[key]);
  }
+ // Periodic cellular grain for the leather seats, with a matching normal map.
+ const size=512,pores=92,height=new Float32Array(size*size);
+ const dots=Array.from({length:pores*pores},()=>[.5+rand()*.91,.5+rand()*.91]);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const a=x*pores/size,b=y*pores/size;
+   let first=9,next=9;
+   for(let i=Math.floor(a)-1;i<=Math.floor(a)+1;i++)for(let j=Math.floor(b)-1;j<=Math.floor(b)+1;j++){
+    const [du,dv]=dots[((i+pores)%pores)+pores*((j+pores)%pores)];
+    const r=(i+du-a)**2+(j+dv-b)**2;
+    if(r<first){next=first;first=r}else if(r<next)next=r;
+   }
+   height[y*size+x]=1-Math.exp(-3.8*(next-first))+.13*rand();
+ }
+ const h=(x,y)=>height[(x&511)+size*(y&511)];
+ add('Aniline hide',size,(x,y)=>231+12*h(x,y)+3*Math.sin(tau*(x+y)/128)+3*Math.cos(tau*(x-y)/256)+rand()*5,['saddle']);
+ const normalIndex=g.images.length;
+ add('Fine leather grain',size,(x,y)=>[128+41*(h(x-1,y)-h(x+1,y)),128+41*(h(x,y+1)-h(x,y-1)),252],[]);
+ for(const m of g.materials)if(m.name==='saddle')m.normalTexture={index:normalIndex,scale:.48};
  g.buffers[0].byteLength=data.length;
  g.asset.generator='Walnut House / Spatial Notes';
  const j=pad(Buffer.from(JSON.stringify(g)),32);

@@ -23,8 +23,8 @@ def configure(view, camera, camera_data, pixel, aim, area):
         shots = {
             "east": ((865,478,1.42), (683,517,1.02), 21.8),
             "listening": ((834,584,1.345), (691,518,1.035), 21.1),
-            "studio": ((660,394,1.34), (780,526,1.0), 24),
-            "chair": ((694,491,1.04), (773,535,.67), 38),
+            "studio": ((652,385,1.34), (771,524,.92), 24),
+            "chair": ((670,569,.874), (758,534,.42), 26),
             "records": ((710,536,.99), (642,505,.796), 28),
             "stereo": ((866,365,1.55), (710,527,1.03), 23.1),
         }
@@ -35,6 +35,20 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("North fill",pixel(695,389,2.37),pixel(704,519,.85),102,2.8,(1,.947,.89))
         area("Music nook",pixel(759,501,1.68),pixel(637,515,1.21),58,2.55)
         area("Reading lamp",pixel(773.62,447.39,1.284),pixel(763,480,.58),4,.21,(1,.74,.46))
+    elif view == "credenza":
+        camera.location = pixel(594, 416, 1.29)
+        target = pixel(550, 322, .59)
+        camera_data.lens = 24
+        area("Window",pixel(632,390,2.27),pixel(515,327,.55),117,2.54,(1,.94,.85))
+        area("Bounce",pixel(503,381,2.69),pixel(557,325,.78),59,2.57)
+        area("Soft light",pixel(580,407,1.7),pixel(529,332,.45),25,1.76)
+    elif view == "lamp":
+        camera.location = pixel(356, 256, 1.07)
+        target = pixel(290, 286, .702)
+        camera_data.lens = 43
+        area("Window",pixel(345,514,1.9),pixel(310,355,1.1),330,3.2,(1,.93,.81))
+        area("Bounce",pixel(368,275,2.35),pixel(290,293,.84),56,2.6)
+        area("Lamp glow",pixel(291,286,.725),pixel(293,286,.48),2,.25,(1,.72,.47))
     elif view == "cinema":
         camera.location=pixel(313,428,1.09)
         target=pixel(456,388,1.015)
@@ -55,9 +69,9 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("Window",pixel(548,652,1.95),pixel(585,535,.74),190,2.1,(1,.95,.86))
         area("Ceiling",pixel(547,551,2.58),pixel(600,542,.83),58,2.4)
     elif view == "detail":
-        camera.location = pixel(426, 316, .9)
-        target = pixel(357, 348, .53)
-        camera_data.lens = 43
+        camera.location = pixel(433, 304, 1.43)
+        target = pixel(359, 347, .46)
+        camera_data.lens = 35
         area("Window", pixel(345, 514, 1.9), pixel(310, 355, 1.1), 330, 3.2, (1.0, 0.93, 0.81))
         area("Ceiling", pixel(370, 350, 2.71), pixel(330, 370, 0.3), 54, 3.5)
         area("Bounce", pixel(457, 304, 2.3), pixel(301, 370, 1.0), 45, 2.8)

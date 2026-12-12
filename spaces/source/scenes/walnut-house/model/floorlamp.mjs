@@ -30,7 +30,7 @@ export function floorLamp(api, x, z, a=0) {
   spun('Brushed foot edge',brass,[[7.09,.39],[7.124,.4],[7.124,.55],[7.09,.57]]);
   spun('Lower ferrule',brass,[[1.44,1.34],[1.39,1.63],[1.08,1.76],[.99,2.04],
     [.99,3.1],[.89,3.2],[.48,3.2]]);
-  spun('Ebonised post','ink',[[.67,3.08],[.66,3.47],[.54,49.36],[.44,49.61]]);
+  spun('Satin post',brass,[[.67,3.08],[.66,3.47],[.54,49.36],[.44,49.61]]);
   spun('Sleeve',brass,[[.63,47.84],[.73,47.96],[.73,49.94],[.6,50.09],[.38,50.12]]);
   spun('Black compression ring','ink',[[.72,48.36],[.747,48.4],[.747,48.64],[.72,48.67]]);
   // The bent swan neck keeps the switch near the edge of the seat.
