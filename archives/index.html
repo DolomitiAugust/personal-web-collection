@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#18221e">
-  <meta name="description" content="档案馆目录。浏览鸟类摄影与全球鸟类名录，或翻阅百年前的未来想象图册。">
+  <meta name="description" content="浏览个人档案馆中的鸟类摄影、未来想象图册、游戏、三维空间与乐谱。">
   <link rel="icon" href="data:,">
   <title>档案馆目录</title>
   <style>
@@ -67,6 +67,7 @@
       <ul class="fallback">
         <li><a href="../">鸟类档案馆</a></li>
         <li><a href="../futures/">百年前，人们画出的未来</a></li>
+        <li><a href="../scores/">乐谱档案馆</a></li>
       </ul>
     </nav>
   </main>
@@ -113,7 +114,7 @@
       document.getElementById('collections').replaceChildren(list);
       document.getElementById('count').textContent='共 '+records.length+' 馆';
     }
-    // Keep the two ordinary links usable if the catalog cannot be read.
+    // Keep the ordinary links usable if the catalog cannot be read.
     loadCatalog().catch(()=>{});
   </script>
 </body>

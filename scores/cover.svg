@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title">
+  <title id="title">暮色中的湖山与窗前的三角钢琴</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#61857f"/><stop offset=".44" stop-color="#ebc88c"/><stop offset=".76" stop-color="#efac6d"/><stop offset="1" stop-color="#bd7647"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#e6b272"/><stop offset="1" stop-color="#71928a"/>
+    </linearGradient>
+    <linearGradient id="board" x2=".28" y2="1">
+      <stop stop-color="#91422b"/><stop offset=".5" stop-color="#d88a49"/><stop offset="1" stop-color="#fecb75"/>
+    </linearGradient>
+    <linearGradient id="lid" x1=".27" y1=".26" x2=".57" y2=".92">
+      <stop stop-color="#121f1c"/><stop offset=".57" stop-color="#1d3831"/><stop offset=".99" stop-color="#102320"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="1" y2=".04">
+      <stop stop-color="#0c1919"/><stop offset=".29" stop-color="#122925"/><stop offset=".66" stop-color="#223f36"/><stop offset=".84" stop-color="#172b28"/><stop offset="1" stop-color="#091b1a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1=".1" y1=".1" x2=".9" y2=".65">
+      <stop stop-color="#4e6352"/><stop offset=".5" stop-color="#2c4339"/><stop offset="1" stop-color="#122a27"/>
+    </linearGradient>
+    <linearGradient id="page">
+      <stop stop-color="#f5d39a"/><stop offset=".45" stop-color="#ffefc3"/><stop offset=".92" stop-color="#fae5b6"/><stop offset="1" stop-color="#dab57a"/>
+    </linearGradient>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1-1M0 6 6 0M5 7 7 5" stroke="#071e1b" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="strings" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+      <path d="M0 0H12M0 3H12M0 6H12" stroke="#623828" stroke-width="1.5"/>
+    </pattern>
+    <g id="pine">
+      <path d="M0 0-5 24-2 22-10 38-6 36-14 51-8 49-16 65-10 63-20 80-11 77-24 96-14 94-25 110-4 106-3 124H3L4 106 27 112 15 95 24 97 10 76 20 79 9 61 16 64 8 49 13 51 6 36 10 38 2 22 5 24Z"/>
+    </g>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(0 43) scale(.6)"/>
+      <use xlink:href="#pine" transform="translate(22 29) scale(.82)"/>
+      <use xlink:href="#pine" transform="translate(44 9) scale(.96)"/>
+      <use xlink:href="#pine" transform="translate(61 39) scale(.64)"/>
+      <use xlink:href="#pine" transform="translate(79 28) scale(.78)"/>
+      <use xlink:href="#pine" transform="translate(99 2) scale(1.1)"/>
+      <use xlink:href="#pine" transform="translate(128 38) scale(.65)"/>
+    </g>
+    <g id="octave">
+      <path d="M0 0H70V37H0Z" fill="#f9e5b9"/>
+      <path d="M0 0H70V6H0Z" fill="#d8b97c"/>
+      <path d="M0 0V37M10 0V37M20 0V37M30 0V37M40 0V37M50 0V37M60 0V37" stroke="#533c2e" stroke-width="1.2"/>
+      <path d="M6 0H12V23H6ZM18 0H24V23H18ZM36 0H42V23H36ZM47 0H53V23H47ZM58 0H64V23H58Z" fill="#0e1919"/>
+    </g>
+    <g id="stave" fill="#583d29">
+      <path d="M0 0H80M0 2.6H80M0 5.2H80M0 7.8H80M0 10.4H80M0 0V10.4M38 0V10.4M80 0V10.4" stroke="#604932" stroke-width=".8"/>
+      <path d="M4 5q5-6 4 1Q7 11 4 5M15 5v-6h11v4h-1v-2h-9v4M31 8V1h1v7M44 6v-8h13v6h-1v-4H45v6M63 7V1h1v6M72 5v-6h1v6"/>
+      <ellipse cx="14" cy="5.5" rx="2.4" ry="1.6"/><ellipse cx="24" cy="3.5" rx="2.4" ry="1.6"/><ellipse cx="30" cy="8.3" rx="2" ry="1.6"/><ellipse cx="43" cy="6.4" rx="2.4" ry="1.6"/><ellipse cx="55" cy="4.4" rx="2.4" ry="1.6"/><ellipse cx="62" cy="7.3" rx="2" ry="1.6"/><ellipse cx="71" cy="5" rx="2.4" ry="1.6"/>
+    </g>
+    <g id="music">
+      <use xlink:href="#stave"/>
+      <use xlink:href="#stave" transform="translate(0 17)"/>
+      <use xlink:href="#stave" transform="translate(0 40)"/>
+      <use xlink:href="#stave" transform="translate(0 57)"/>
+      <use xlink:href="#stave" transform="translate(0 80)"/>
+      <use xlink:href="#stave" transform="translate(0 97)"/>
+    </g>
+    <g id="leg">
+      <path d="M0 0 44 4 32 153 14 151Z" fill="#081817"/>
+      <path d="M3 3 12 5 18 149 14 149Z" fill="#4c5140"/>
+      <path d="M11 136 35 138 34 153 13 151Z" fill="#ce9453"/>
+      <path d="M20 151v7h10l1-7" fill="#9d6636"/>
+      <circle cx="25" cy="159" r="6" fill="#111f1c" stroke="#d4a061" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <!-- A sunset over a wooded inlet. -->
+  <path fill="url(#sky)" d="M0 0H1200V490H0Z"/>
+  <circle cx="264" cy="157" r="91" fill="#ffedb6"/>
+  <path fill="#ffe4a5" opacity=".72" d="M0 112 81 103 163 107 182 113 352 115 177 120 74 118 0 124ZM281 174 407 167 485 174 612 177 468 180 355 178ZM56 187 154 178 217 183 264 187 156 190Z"/>
+  <path d="M0 247 75 207 119 210 198 244 261 259 307 248 357 217 389 209 454 162 523 188 570 189 632 166 680 128 739 165 880 126 990 189 1043 185 1154 135 1200 111V386H0Z" fill="#b48c60"/>
+  <path d="M0 210 48 194 97 215 151 239 178 259 227 271 270 292 330 273 376 247 461 221 509 209 566 214 643 176 720 203 824 178 1005 235 1072 203 1118 201 1200 157V357H0Z" fill="#788372"/>
+  <path d="m297 308 124-37 73-23 45-23 66-12 70-7 50 42 148-39 167 67 106-61 54 7v161H0V258l99 10 79 48Z" fill="#41645a"/>
+  <path d="M0 314H1200V472H0Z" fill="url(#lake)"/>
+  <path d="M158 316H394L245 323 342 326 198 331 310 337 143 344 292 346 184 351 303 357 216 362 346 367 70 368 210 362 108 356 198 346 89 341 217 335 111 330 258 324Z" fill="#fce1a1" opacity=".83"/>
+  <path d="M0 232 62 258 103 286 146 291 190 309 246 317 257 323H0ZM338 321 481 274 602 287V329ZM1010 312 1096 259 1200 255V317L1102 332Z" fill="#274d43"/>
+  <g fill="#243f39">
+    <use xlink:href="#grove" transform="translate(16 182) scale(.91)"/>
+    <use xlink:href="#grove" transform="translate(129 241) scale(.62)"/>
+    <use xlink:href="#grove" transform="translate(466 190) scale(-.93 .98)"/>
+    <use xlink:href="#grove" transform="translate(1175 162) scale(-1.15 1.22)"/>
+  </g>
+  <path d="M94 359 134 355 183 360 244 380 309 414H0V348Z" fill="#304f42"/>
+  <path d="M150 154q12 0 18 8 6-9 18-9M110 136q9 0 13 6 5-7 14-7M332 105q8 0 13 7 6-7 14-7" fill="none" stroke="#31453a" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Window and parquet. -->
+  <path d="M0 0H59V421H0ZM413 0H426V367H413ZM990 0H1005V343H990ZM1142 0H1200V445H1142ZM0 388H1200V470H0Z" fill="#182c28"/>
+  <path d="M58 0H62V384H58ZM426 0H429V348H426ZM1140 0H1144V385H1140ZM57 384H1141V389H57Z" fill="#d49452"/>
+  <path d="M0 458H1200V680H0Z" fill="url(#wood)"/>
+  <path d="m39 458 536 222h470L317 458Zm498 0 640 177h23v-24L670 458Z" fill="#cc9356" opacity=".46"/>
+  <path d="M0 485H1200M0 544H1200M0 633H1200M301 458 87 680M519 458 463 680M818 458 969 680M1091 458 1200 536" stroke="#162c26" stroke-width="2.5" opacity=".58"/>
+  <path d="m84 551 166 26 269-16 126 101 210-14-72-120 373-35-85-48-530-3-282 29Z" fill="#0e211f" opacity=".76"/>
+  <!-- Brass-capped legs and damper pedals. -->
+  <use xlink:href="#leg" transform="translate(179 423) scale(.94 .86)"/>
+  <use xlink:href="#leg" transform="translate(1015 350) scale(.93 .9)"/>
+  <use xlink:href="#leg" transform="translate(651 473) scale(1.09 1.05)"/>
+  <path d="m448 451 19 110 40 4 22-105m-47 5 5 83 8-82" fill="#101f1d" fill-rule="evenodd"/>
+  <path d="m455 550 63 6-7 21-66-7Z" fill="#112320" stroke="#b7824b" stroke-width="2"/>
+  <path d="m462 564-24 14m43-12-24 16m43-14-23 16" stroke="#ebba6c" stroke-width="7" stroke-linecap="round"/>
+  <path d="m519 536 166-92m-218 91-92-104" stroke="#172a26" stroke-width="5"/>
+  <!-- Lacquered case, its soundboard and cast-iron frame. -->
+  <path d="M163 395 299 321 845 218Q935 197 1056 246C1155 282 1107 355 1100 366Q1066 395 959 398C867 400 773 462 706 519L166 448Z" fill="url(#rim)" stroke="#101e1c" stroke-width="6"/>
+  <path d="M167 402 699 469C796 386 875 362 969 356Q1073 352 1105 315V339C1094 367 1040 382 957 386Q814 397 704 503L167 435Z" fill="url(#hatch)" opacity=".48"/>
+  <path d="M229 368 309 320 833 216Q949 192 1056 238C1175 293 1081 341 970 344Q815 355 717 431Z" fill="#152b25" stroke="#0c1d1b" stroke-width="6"/>
+  <path d="M279 364 322 328 846 224C939 205 1083 247 1081 280 1078 309 1029 319 960 324Q827 329 710 408Z" fill="url(#board)"/>
+  <path d="M305 365 860 222Q992 210 1074 272C1068 309 1042 312 919 326Q824 341 709 411Z" fill="url(#strings)"/>
+  <path d="M996 231 540 379M1051 259 625 391M1061 300 685 403M852 223 406 371" stroke="#eab667" stroke-width="10"/>
+  <path d="M984 235 536 380M1048 263 619 394M1061 305 685 406M852 228 397 373" stroke="#6b4028" stroke-width="4"/>
+  <path d="M708 436C810 361 895 357 961 351Q1095 344 1109 298" fill="none" stroke="#be8547" stroke-width="3"/>
+  <!-- Raised lid. -->
+  <path d="M291 322 564 73Q582 57 627 51C835 14 809 126 963 123 1047 122 1085 155 1031 181L885 226 295 336Z" fill="#101e1b"/>
+  <path d="M293 322 566 69Q582 55 627 49C835 12 809 124 963 121 1047 120 1085 153 1031 179L885 214 293 327Z" fill="url(#lid)" stroke="#0b1c1a" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M303 318 581 73Q613 56 691 56C814 52 834 146 954 135Q1039 129 1038 161L908 202Z" fill="url(#hatch)" opacity=".65"/>
+  <path d="M342 297 586 85Q618 69 694 68C814 70 822 153 954 145 984 143 1011 145 1026 156L882 201Z" fill="#203b33"/>
+  <path d="M353 292 586 85Q618 69 694 68C814 70 822 153 954 145 984 143 1011 145 1026 156" fill="none" stroke="#48614d" stroke-width="2.5"/>
+  <path d="M296 318 565 68Q587 45 696 44C803 42 834 129 954 121Q1036 119 1051 146" fill="none" stroke="#dda25c" stroke-width="3.5"/>
+  <path d="m455 250 316-94 132 4-235 53Z" fill="#2f5042" opacity=".54"/>
+  <path d="M768 388 654 105" fill="none" stroke="#0d211f" stroke-width="13"/>
+  <path d="m760 383-111-278" fill="none" stroke="#b4884b" stroke-width="3"/>
+  <path d="m642 101 24-3 5 11-25 5ZM752 383l27-6 3 13-26 6Z" fill="#d6994f"/>
+
+  <!-- Key bed and fallboard. -->
+  <path d="M164 395 247 344 267 318 787 383 771 424 699 492 163 423Z" fill="#132521"/>
+  <path d="M253 340 777 406 746 430 222 363Z" fill="#203c33"/>
+  <path d="M240 358 754 423" stroke="#d09857" stroke-width="3"/>
+  <g transform="matrix(1 .129 -1.46 .95 238 363)">
+    <use xlink:href="#octave"/>
+    <use xlink:href="#octave" x="70"/>
+    <use xlink:href="#octave" x="140"/>
+    <use xlink:href="#octave" x="210"/>
+    <use xlink:href="#octave" x="280"/>
+    <use xlink:href="#octave" x="350"/>
+    <use xlink:href="#octave" x="420"/>
+    <path d="M490 0H500V37H490Z" fill="#f9e5b9" stroke="#63472a"/>
+  </g>
+  <path d="m184 398 500 65v7l-500-65Z" fill="#cbab72"/>
+  <path d="M163 395 184 398 238 363 234 347 204 359Z M683 464 738 429 745 411 785 409 704 470Z" fill="#0b1b19"/>
+  <path d="m164 414 540 70v35l-538-69Z" fill="#0b1917"/>
+  <path d="m165 419 535 70" stroke="#9f7244" stroke-width="3"/>
+  <!-- Music rest and two pages with staves. -->
+  <path d="M366 349 400 216 663 246 623 385Z" fill="#0a1a18"/>
+  <path d="M391 351 415 218Q478 217 524 242 579 233 642 247L616 377Q559 366 499 371 433 349 391 351Z" fill="#c18e52"/>
+  <path d="M392 343 419 209Q478 209 524 234L499 365Q443 340 392 343Z" fill="url(#page)"/>
+  <path d="M524 234Q574 224 642 240L615 369Q559 357 499 365Z" fill="url(#page)"/>
+  <path d="m524 234-25 131" stroke="#a87b44" stroke-width="2"/>
+  <use xlink:href="#music" transform="matrix(1.08 .207 -.19 1 428 227)"/>
+  <use xlink:href="#music" transform="matrix(1.12 .074 -.193 1 534 244)"/>
+  <path d="m356 342 280 36-4 13-282-36Z" fill="#10201c"/>
+  <path d="m356 342 280 36" stroke="#ce9050" stroke-width="3"/>
+</svg>

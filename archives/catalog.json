@@ -38,5 +38,13 @@
     "cover": "../spaces/preview.webp",
     "alt": "606 寝室的三维剖视图，床间过道连接两侧书桌和阳台",
     "caption": "606 寝室 · 依据 23 张现场照片重建"
+  },
+  {
+    "title": "乐谱档案馆",
+    "href": "../scores/",
+    "description": "按曲目查阅乐谱，打开对应的实时跟谱教学网页。",
+    "cover": "../scores/cover.svg",
+    "alt": "窗前的三角钢琴，谱架上摊开着乐谱，窗外是层叠的山峦",
+    "caption": "乐谱与实时跟谱教学"
   }
 ]

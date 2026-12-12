@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5ea">
+  <meta name="description" content="乐谱档案馆，按曲目浏览乐谱和实时跟谱教学网页。">
+  <title>乐谱档案馆</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f5ea;
+      --ink: #18342c;
+      --soft: #506359;
+      --line: #c8cbbd;
+      --rust: #944a29;
+      --serif: "Songti SC", "STSong", "Source Han Serif SC", "SimSun", Georgia, serif;
+      font: 16px/1.65 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { width: min(1160px, calc(100% - clamp(40px, 10vw, 144px))); margin: auto; }
+    h1, h2, h3, p, ol { margin: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: .25em; }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    nav, nav a, .heading, li, .actions { display: flex; align-items: center; }
+    nav, .heading, li { justify-content: space-between; }
+    nav { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    nav a { gap: 10px; min-height: 44px; }
+    nav a:last-child { color: var(--soft); }
+    .intro {
+      display: grid;
+      grid-template-columns: 1fr 1.23fr;
+      gap: 5%;
+      align-items: center;
+      padding: clamp(32px, 4.25vw, 62px) 0;
+    }
+    .intro img { display: block; width: 100%; height: auto; }
+    .kicker { font: italic clamp(18px, 1.7vw, 24px)/1.2 Georgia, serif; color: var(--rust); }
+    h1 { font-size: clamp(40px, 5.15vw, 72px); line-height: 1.2; letter-spacing: .035em; margin: 16px 0 20px; }
+    .intro p:last-child { color: var(--soft); text-wrap: pretty; line-height: 1.9; }
+    .heading { border-bottom: 1px solid var(--ink); padding-bottom: 14px; gap: 12px; }
+    h2 { font-size: clamp(23px, 2.1vw, 30px); letter-spacing: .05em; }
+    #count, #status, .byline { color: var(--soft); font-size: 14px; }
+    #status { padding: 32px 0; }
+    section { padding-bottom: 58px; }
+    ol { padding: 0; list-style: none; counter-reset: piece; }
+    li { gap: 22px; border-bottom: 1px solid var(--line); padding: 22px 0; counter-increment: piece; }
+    li::before { content: counter(piece, decimal-leading-zero); font: italic 20px Georgia, serif; color: var(--rust); }
+    .work { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+    h3 { font-size: 22px; line-height: 1.45; }
+    .byline { margin-top: 4px; }
+    .actions { gap: 12px; }
+    .actions a {
+      display: inline-flex; min-height: 44px; padding: 8px 17px; align-items: center; justify-content: center;
+      font-size: 14px; border: 1px solid var(--ink); border-radius: 4px; white-space: nowrap;
+    }
+    .score:hover { background: #e8eadd; }
+    .lesson { color: var(--paper); background: var(--ink); }
+    .lesson:hover { background: #2d5043; }
+    @media (max-width: 750px) {
+      nav { padding: 7px 0; font-size: 13px; }
+      nav a { gap: 7px; }
+      .intro { grid-template-columns: 1fr; gap: 24px; padding: 34px 0 30px; }
+      h1 { font-size: clamp(36px, 10.8vw, 55px); margin: 10px 0 12px; }
+      .intro p:last-child { font-size: 15px; }
+      .heading { padding-bottom: 10px; }
+      li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; }
+      li::before { padding-top: 4px; font-size: 18px; }
+      .actions { grid-column: 2; flex-wrap: wrap; gap: 10px; }
+      .actions a { padding-inline: 13px; }
+      h3 { font-size: 20px; }
+      #status { padding: 22px 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="馆际导航">
+    <a href="../archives/">
+      <svg aria-hidden="true" width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 9H2m7-7L2 9l7 7"/></svg>
+      档案馆目录
+    </a>
+    <a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/scores">
+      收录说明
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12 12 2M3 2h9v9"/></svg>
+    </a>
+  </nav>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="kicker" lang="en">Sheet Music Archive</p>
+        <h1>乐谱档案馆</h1>
+        <p>按曲目查阅乐谱，打开实时跟谱教学，逐小节练习。</p>
+      </div>
+      <img src="cover.svg" alt="窗前的三角钢琴与摊开的乐谱" width="1200" height="680">
+    </header>
+    <section aria-labelledby="works">
+      <div class="heading">
+        <h2 id="works">馆藏曲目</h2>
+        <span id="count"></span>
+      </div>
+      <p id="status" role="status"><noscript>请启用 JavaScript，或<a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/scores/pieces">浏览曲目文件夹</a>。</noscript></p>
+      <ol id="pieces" role="list"></ol>
+    </section>
+  </main>
+  <script type="module">
+    const list = document.getElementById('pieces');
+    const status = document.getElementById('status');
+    const base = new URL('./pieces/', location.href);
+    const text = value => typeof value === 'string' ? value.trim() : '';
+
+    function resource(path, kind, title) {
+      if (!text(path)) return null;
+      let url;
+      try { url = new URL(path, base); }
+      catch { return null; }
+      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
+      const link = document.createElement('a');
+      link.href = url.href;
+      link.className = kind;
+      link.textContent = kind === 'score' ? '查看乐谱' : '实时跟谱';
+      link.setAttribute('aria-label', link.textContent + ' · ' + title);
+      return link;
+    }
+
+    function entry(item) {
+      const title = text(item?.title);
+      if (!title) return null;
+      const row = document.createElement('li');
+      const work = document.createElement('div');
+      work.className = 'work';
+      const name = document.createElement('h3');
+      name.textContent = title;
+      work.append(name);
+      if (text(item.credit)) {
+        const credit = document.createElement('p');
+        credit.className = 'byline';
+        credit.textContent = text(item.credit);
+        work.append(credit);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      for (const kind of ['score', 'lesson']) {
+        const link = resource(item[kind], kind, title);
+        if (link) actions.append(link);
+      }
+      if (!actions.childElementCount) return null;
+      row.append(work, actions);
+      return row;
+    }
+
+    async function load() {
+      const response = await fetch('./catalog.json');
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const records = await response.json();
+      if (!Array.isArray(records)) throw new TypeError('Invalid catalog');
+      const rows = records.map(entry).filter(Boolean);
+      list.replaceChildren(...rows);
+      if (rows.length) document.getElementById('count').textContent = '共 ' + rows.length + ' 首';
+      if (rows.length !== records.length) status.textContent = '部分曲目资料不完整，未能显示。';
+      else if (!rows.length) status.textContent = '暂未收录曲目。';
+      else status.hidden = true;
+    }
+
+    load().catch(() => {
+      status.textContent = '曲目目录加载失败，请刷新页面重试。';
+    });
+  </script>
+</body>
+</html>
