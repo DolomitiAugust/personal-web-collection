@@ -1,0 +1,76 @@
+#beat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 12px;
+  padding: 4px 0 4px 20px;
+  border-left: 1px solid #e1e6ec;
+}
+#beat i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #dbe2ec;
+}
+#beat i.on {
+  background: #3269ba;
+  box-shadow: 0 0 0 3px #e9f2fd;
+}
+
+@media (max-width: 900px), (max-height: 560px) {
+  #beat { gap: 5px; margin: 0 7px 0 4px; padding-left: 10px }
+  #beat i { width: 6px; height: 6px }
+  .options { gap: 2px }
+  .options select { padding-inline: 2px }
+}
+
+@media (max-width: 520px) {
+  #beat { margin: 0 4px 0 0; padding-left: 7px }
+  .options select { font-size: 13px; padding-inline: 0 }
+}
+
+@media (max-width: 540px) and (orientation: portrait) {
+  .transport { display: grid; grid-template-columns: 1fr auto 1fr }
+  .buttons { grid-column: 2; grid-row: 1 }
+  .options { grid-column: 1 / -1; justify-content: space-evenly }
+}
+
+@media (max-width: 420px), (max-width: 600px) and (orientation: landscape) {
+  #beat { gap: 4px }
+  .barNav button { min-width: 24px }
+  #lineBar { min-width: auto; gap: 3px; padding: 0; font-size: 12px }
+}
+
+@media (max-width: 375px) {
+  #language { min-width: 24px }
+  #page { padding: 0; font-size: 11px }
+  #beat { gap: 3px; padding-left: 6px }
+  #lineBar { font-size: 11px }
+}
+
+@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+  h1 { font-size: 17px }
+  .options select, #one, #loop { font-size: 12px; padding-inline: 1px }
+  #loop svg { display: none }
+}
+
+@media (max-width: 710px) and (min-width: 661px) and (min-height: 561px) {
+  h1 { font-size: 22px }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 600px) {
+  #language { min-width: 24px }
+  #page { padding-inline: 0; font-size: 12px }
+  h1 { font-size: 16px }
+  .brand, h1 { min-width: 0 }
+  h1 a { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  h1 a svg { vertical-align: middle }
+}
+@media (max-width: 535px) and (orientation: landscape) {
+  #lineBar span { display: none }
+}
+@media (max-width: 480px) and (orientation: landscape) {
+  main { grid-template-rows: 32px minmax(0,1fr) 21px auto 36px 34px }
+  .progress { grid-column-end: -1 }
+  .options { grid-row: 6; grid-column: 1 / -1; justify-content: space-evenly }
+  .options > * { max-height: 34px }
+}

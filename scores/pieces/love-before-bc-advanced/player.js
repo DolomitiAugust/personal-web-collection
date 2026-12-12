@@ -63,6 +63,7 @@ let lastState;
 function followKeyboard(fraction) {
     const active = new Map();
     for (const note of keyTrack[selected]) {
+        if (!practice.includes(note.hand)) continue;
         const start = audio.paused ? note.groupStart : note.start;
         if (fraction >= start && fraction < note.end) {
             const other = active.get(note.midi);
@@ -173,7 +174,7 @@ function localizePlayer() {
             $('page').append(new Option(t('第 ' + bar.page + ' 页', 'Page ' + bar.page), i));
         }
     });
-    $('play').setAttribute('aria-label', audio.paused ? t('播放','Play') : t('暂停','Pause'));
+    $('play').setAttribute('aria-label', currentBar && practice.playing ? t('暂停','Pause') : t('播放','Play'));
     $('to').setCustomValidity('');
     setLoop(loop, once);
     if (currentBar) {
@@ -250,6 +251,7 @@ function paintNotes(time){
     const chosen=[null,null,null];
     const beat=bars[selected].number-1+time-selected;
     if (time<bars.length) for(const n of shownTimes) {
+        if (!practice.includes(+n.dataset.side ? 'left' : 'right')) continue;
         if (+n.dataset.start<=beat+1e-6 && +n.dataset.end>beat+1e-6)chosen[+n.dataset.voice]=n;
     }
     if(chosen.every((n,i)=>n===activeNotation[i]))return;
@@ -272,13 +274,14 @@ function render(time) {
     const x = paperX(x1 + (x2 - x1) * clamp((phase - t1) / (t2 - t1), 0, 1));
     attrs(head, {x1:x, x2:x, visibility:phase>=1?'hidden':'visible'});
     paintNotes(position/duration);
+    practice.showBeat(phase);
     followKeyboard(phase);
     held = [...pressed.keys()];
     if (!scrubbing) seek.value = position;
     seek.style.setProperty('--pct',position / total * 100 + '%');
     $('time').textContent = clock(position>=total-.01 ? Math.round(total) : position);
-    $('back').disabled = position <= steps[0] + .001;
-    $('forward').disabled = position >= steps[steps.length-1] - .001;
+    $('back').disabled = position <= practice.steps[0] + .001;
+    $('forward').disabled = position >= practice.steps[practice.steps.length-1] - .001;
 }
 
 const SoundContext=window.AudioContext||window.webkitAudioContext;
@@ -314,7 +317,7 @@ async function preview(pitches,atScore=false){
   try{
     if(!SoundContext&&atScore&&ready){
       if(!excerpt)excerpt=new Audio(audio.currentSrc);
-      const next=steps.find(t=>t>position+.001);
+      const next=practice.steps.find(t=>t>position+.001);
       const span=clamp((next||total)-position,.07,.68);
       excerpt.currentTime=position;
       await excerpt.play();
@@ -351,7 +354,7 @@ async function preview(pitches,atScore=false){
 $('keys').addEventListener('pointerdown', e => {
     const key = e.target.closest('.piano-key');
     if (!key || e.button !== 0) return;
-    audio.pause();
+    practice.pause();
     key.classList.add('preview');
     setTimeout(() => key.classList.remove('preview'), 320);
     preview([+key.dataset.midi]);
@@ -370,10 +373,10 @@ function move(time, sound = false) {
     const target = clamp(time,0,total);
     if (loop && (target < startOfBar(loop[0])-.00001 || target >= endOfBar(loop[1])-.000001)) setLoop(null);
     render(target);
-    const playing = !audio.paused;
-    if (useLocalTrack()) {
+    const playing = practice.playing;
+    if (practice.useLocalTrack()) {
         if (playing) play();
-    } else if (ready && (playing || localTrack)) {
+    } else if (ready && (playing || practice.cached)) {
         pendingSeek = false;
         audio.currentTime = target;
     } else {
@@ -384,12 +387,12 @@ function move(time, sound = false) {
 }
 function sync() {
     if (!ready || scrubbing || pendingSeek || audio.seeking) return;
-    const time = audio.currentTime;
+    const time = practice.clock;
     if (loop && !audio.paused && time >= endOfBar(loop[1])-.001) {
         const restart = startOfBar(loop[0]);
         if (once) {
             setLoop(null);
-            audio.pause();
+            practice.pause();
         }
         audio.currentTime = restart;
         render(restart);
@@ -404,71 +407,42 @@ function play() {
     quiet();
     notify('');
     if (position >= total-.015) move(loop ? startOfBar(loop[0]) : 0);
-    useLocalTrack();
+    practice.useLocalTrack();
     if (ready && pendingSeek) {
         pendingSeek = false;
         audio.currentTime = position;
     }
-    audio.playbackRate = +$('rate').value;
-    audio.play().catch(e => {
-        if (e.name !== 'AbortError') notify('钢琴录音暂时无法播放，请重新加载。', 'Cannot play the recording. Reload to try again.');
-    });
+    practice.start();
 }
-function toggle() { if (audio.paused) play(); else audio.pause(); }
+function toggle() { if (practice.playing) practice.pause(); else play(); }
 function playState() {
-    const running = !audio.paused;
+    const running = practice.playing;
     $('play').classList.toggle('playing',running);
     $('play').setAttribute('aria-label', running ? t('暂停','Pause') : t('播放','Play'));
     if (frame) cancelAnimationFrame(frame);
-    if (running) frame = requestAnimationFrame(animate);
+    if (!audio.paused) frame = requestAnimationFrame(animate);
     else sync();
 }
 
-// Keep the original MP3 available for immediate streaming. A complete copy
-// lets the browser seek anywhere without waiting for another range request.
-const recording = audio.src;
-let localTrack = '', download = null, needsLocalTrack = false;
-function useLocalTrack() {
-    if (!localTrack || audio.src === localTrack) return false;
-    ready = false;
-    audio.src = localTrack;
-    audio.preload = 'auto';
-    audio.load();
-    return true;
-}
-function warmTrack() {
-    if (localTrack || download) return;
-    const url = new URL(recording);
-    // Keep early playback independent of an in-flight full-file request.
-    url.searchParams.set('full', '1');
-    download = fetch(url, {priority:'low'}).then(async response => {
-        if (response.status !== 200) throw Error('Incomplete recording');
-        const blob = await response.blob();
-        if (!blob.size) throw Error('Empty recording');
-        localTrack = URL.createObjectURL(blob);
-        // Never interrupt normal playback. Switch on the next jump instead.
-        if (audio.paused || needsLocalTrack) {
-            const resume = !audio.paused;
-            useLocalTrack();
-            if (resume) play();
-        }
-    }).catch(() => {
-        download = null;
-        if (needsLocalTrack) {
-            notify('录音未加载完成，请刷新页面重试。', 'The recording did not finish loading. Refresh to try again.');
-        } else if (!ready && audio.paused) {
-            audio.preload = 'metadata';
-        }
-    });
-}
+const practice = createPractice({
+    audio, mode: $('mode'), rate: $('rate'), beat: $('beat'),
+    barDuration: duration, time: () => position, sync, playState,
+    steps,
+    handSteps: hand => played.filter(n => n.hand === (hand === 'left' ? 1 : 0))
+        .map(n => n.t * duration / 16),
+    onLoad() { ready = false; pendingSeek = true; },
+    onChange() {
+        quiet();
+        excerpt = null;
+        notify('');
+        render(position);
+    },
+    notify
+});
+
 function init() {
     if (ready || audio.readyState < 1 || !Number.isFinite(audio.duration)) return;
-    if (audio.src === recording && recording.startsWith('http') &&
-        audio.seekable.length && audio.seekable.end(0) === 0) {
-        needsLocalTrack = true;
-        warmTrack();
-        return;
-    }
+    if (!practice.canSeek()) return;
     ready = true;
     total = audio.duration;
     $('total').textContent = clock(Math.round(total));
@@ -481,11 +455,11 @@ function init() {
 }
 
 function step(dir) {
-    if (!audio.paused) audio.pause();
+    if (practice.playing) practice.pause();
     let dest;
-    if (dir > 0) dest = steps.find(t => t > position+.001);
-    else for (let j = steps.length - 1; j >= 0; j--) {
-        if (steps[j] < position-.001) {dest = steps[j]; break;}
+    if (dir > 0) dest = practice.steps.find(t => t > position+.001);
+    else for (let j = practice.steps.length - 1; j >= 0; j--) {
+        if (practice.steps[j] < position-.001) {dest = practice.steps[j]; break;}
     }
     if (dest !== undefined) move(dest, true);
 }
@@ -520,7 +494,7 @@ $('forward').onclick = () => step(1);
 $('prev').onclick = () => skip(-1);
 $('next').onclick = () => skip(1);
 $('one').onclick = () => {
-    if (once) {setLoop(null); audio.pause(); return;}
+    if (once) {setLoop(null); practice.pause(); return;}
     setLoop([selected,selected], true);
     move(startOfBar(selected));
     play();
@@ -533,16 +507,16 @@ $('rate').onchange = () => {
 seek.oninput = () => {
     if (!scrubbing) {
         scrubbing = true;
-        resumeAfterScrub = !audio.paused;
-        audio.pause();
+        resumeAfterScrub = practice.playing;
+        practice.pause();
         quiet();
     }
-    render(+seek.value);
+    render(practice.scrubTime(+seek.value));
 };
 function finishScrub() {
     if (!scrubbing) return;
     scrubbing = false;
-    move(+seek.value);
+    move(position);
     if (resumeAfterScrub) play();
 }
 for (const event of ['change','pointerup','pointercancel','blur']) {
@@ -668,8 +642,8 @@ window.addEventListener('orientationchange',()=>{
 document.addEventListener('close',scheduleFit,true);
 fitViewport();
 render(0);
-if (recording.startsWith('http') && !navigator.connection?.saveData) {
-    warmTrack();
+if (practice.prefetch) {
+    practice.warmTrack();
     getSamples().catch(() => {}); // First key press need not wait for the sample bank.
 } else {
     audio.preload = 'metadata';
