@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="script" href="./score.js">
+<link rel="preload" as="script" href="./player.js?v=3">
 <script src="../../../assets/language.js"></script>
 <title data-en="Closer · Piano practice · Sheet Music Archive">Closer · 钢琴跟谱 · 乐谱档案馆</title>
 <meta name="theme-color" content="#ffffff">
@@ -266,8 +268,8 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
     <p class="subtle"><a href="./score.pdf">View the five-page score</a> · 4/4 · 95 BPM<br>Piano samples adapted and mixed from <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Score engraved with Verovio.</p>
   </div>
 </dialog>
-<audio id="audio" preload="metadata" playsinline src="./Closer.mp3"></audio>
+<audio id="audio" preload="none" playsinline src="./Closer.mp3"></audio>
 <script defer src="./score.js"></script>
-<script defer src="./player.js?v=2"></script>
+<script defer src="./player.js?v=3"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@ const rows=DATA.layouts.map(layout=>{
   return byNumber;
 });
 let duration=221.989, position=BAR, number=2, loop=null, ready=false, frame=0;
+let scrubbing=false, resumeAfterScrub=false, pendingSeek=false;
 let currentRow=null, currentBar=null, priorNotes='', lastRange='', visibleKeys=new Map(), held=[];
 function notify(msg){
   $('notice').textContent=msg;
@@ -113,7 +114,7 @@ function render(time){
   const [t,x]=b[j-1], [t2,x2]=b[j];
   const cursor=x+(x2-x)*(phase-t)/(t2-t);
   attrs(head,{x1:cursor,x2:cursor,visibility:q>=END?'hidden':'visible'});
-  seek.value=position;
+  if(!scrubbing)seek.value=position;
   seek.style.setProperty('--pct',position/duration*100+'%');
   $('time').textContent=clock(position>=duration-.01?Math.round(duration):position);
   $('back').disabled=q<=steps[0]+.003;
@@ -203,12 +204,21 @@ function move(time,sound=false){
   quiet();
   const target=clamp(time,0,duration);
   if(loop&&(target<(loop[0]-1)*BAR-.0001||target>=loop[1]*BAR))setLoop(null);
-  if(ready)audio.currentTime=target;
   render(target);
-  if(sound&&audio.paused)preview(held,true);
+  const playing=!audio.paused;
+  if(useLocalTrack()){
+    if(playing)play();
+  }else if(ready&&(playing||localTrack)){
+    pendingSeek=false;
+    audio.currentTime=target;
+  }else{
+    // Paused previews use samples. Defer remote seeks until playback.
+    pendingSeek=true;
+  }
+  if(sound&&!playing)preview(held,true);
 }
 function sync(){
-  if(!ready)return;
+  if(!ready||scrubbing||pendingSeek||audio.seeking)return;
   const time=audio.currentTime;
   if(loop&&!audio.paused&&time>=loop[1]*BAR){
     audio.currentTime=(loop[0]-1)*BAR;
@@ -221,7 +231,14 @@ function animate(){
 }
 function play(){
   quiet();
-  if(audio.ended||position>=duration-.015)move(loop?(loop[0]-1)*BAR:BAR);
+  notify('');
+  if(position>=duration-.015)move(loop?(loop[0]-1)*BAR:BAR);
+  useLocalTrack();
+  if(ready&&pendingSeek){
+    pendingSeek=false;
+    audio.currentTime=position;
+  }
+  audio.playbackRate=+$('rate').value;
   audio.play().catch(e=>{if(e.name!=='AbortError')notify(t('录音暂时无法播放，请检查网络后重试。','Playback failed. Check your connection and try again.'))});
 }
 function toggle(){if(audio.paused)play();else audio.pause()}
@@ -233,35 +250,58 @@ function playState(){
   if(running)frame=requestAnimationFrame(animate);
   else sync();
 }
-// Some static hosts serve an MP3 as a continuous stream. Reopen it as
-// a local object URL when the browser cannot seek to a measure.
-let bufferingTrack=false, trackObjectURL='';
-async function makeSeekable(){
-  if(bufferingTrack)return;
-  bufferingTrack=true;
+// Keep streaming available for early playback. Once the full MP3 is cached,
+// jumps can use the local copy without fetching another byte range.
+const recording=audio.src;
+let localTrack='', downloading=false, needsLocalTrack=false;
+function useLocalTrack(){
+  if(!localTrack||audio.src===localTrack)return false;
+  ready=false;
+  audio.src=localTrack;
+  audio.preload='auto';
+  audio.load();
+  return true;
+}
+async function warmTrack(){
+  if(localTrack||downloading)return;
+  downloading=true;
   try{
-    const response=await fetch(audio.src,{cache:'no-store'});
-    if(!response.ok)throw Error('Track unavailable');
+    const url=new URL(recording);
+    // Keep a play request from waiting on this in-flight download.
+    url.searchParams.set('full','1');
+    const response=await fetch(url,{priority:'low'});
+    if(response.status!==200)throw Error('Incomplete recording');
     const blob=await response.blob();
-    const resume=!audio.paused;
-    trackObjectURL=URL.createObjectURL(blob);
-    audio.src=trackObjectURL;
-    audio.load();
-    if(resume)play();
-  }catch(error){
-    notify(t('录音未加载完成，请刷新页面重试。','The recording could not load. Refresh the page to try again.'));
-  }finally{bufferingTrack=false}
+    if(!blob.size)throw Error('Empty recording');
+    localTrack=URL.createObjectURL(blob);
+    // Do not interrupt normal playback. The next jump will switch sources.
+    if(audio.paused||needsLocalTrack){
+      const resume=!audio.paused;
+      useLocalTrack();
+      if(resume)play();
+    }
+  }catch{
+    if(needsLocalTrack){
+      notify(t('录音未加载完成，请刷新页面重试。','The recording could not load. Refresh the page to try again.'));
+    }else if(!ready&&audio.paused){
+      audio.preload='metadata';
+    }
+  }finally{downloading=false}
 }
 function init(){
-  if(ready||bufferingTrack||audio.readyState<1||!Number.isFinite(audio.duration))return;
-  if(!trackObjectURL&&audio.seekable.length&&audio.seekable.end(0)===0){
-    makeSeekable();
+  if(ready||audio.readyState<1||!Number.isFinite(audio.duration))return;
+  if(audio.src===recording&&recording.startsWith('http')&&audio.seekable.length&&audio.seekable.end(0)===0){
+    needsLocalTrack=true;
+    warmTrack();
     return;
   }
   ready=true;duration=audio.duration;
   $('total').textContent=clock(Math.round(duration));seek.max=duration;
-  audio.currentTime=position;
-  render(position);
+  if(!scrubbing){
+    pendingSeek=false;
+    if(position>0)audio.currentTime=position;
+    render(position);
+  }
 }
 function step(dir){
   if(!audio.paused)audio.pause();
@@ -292,7 +332,27 @@ $('rate').onchange=()=>{
   audio.playbackRate=+$('rate').value;
   $('bpm').textContent=+(95*audio.playbackRate).toFixed(1)+' BPM';
 };
-seek.oninput=()=>move(+seek.value);
+// Preview the score and keys while dragging. Seek the recording only on release.
+seek.oninput=()=>{
+  if(!scrubbing){
+    scrubbing=true;
+    resumeAfterScrub=!audio.paused;
+    audio.pause();
+    quiet();
+  }
+  // The slider rounds to milliseconds; keep exact bar starts on the right side of the barline.
+  const time=+seek.value, barStart=Math.round(time/BAR)*BAR;
+  render(Math.abs(time-barStart)<=.0005?barStart:time);
+};
+function finishScrub(){
+  if(!scrubbing)return;
+  scrubbing=false;
+  move(position);
+  if(resumeAfterScrub)play();
+}
+for(const event of ['change','pointerup','pointercancel','blur']){
+  seek.addEventListener(event,finishScrub);
+}
 sheet.addEventListener('click',e=>{
   const target=e.target.closest('[id^="e"]');
   const match=target?.id.match(/^e(\d+)h([12])i(\d+)$/);
@@ -398,4 +458,10 @@ window.addEventListener('orientationchange',()=>{
 document.addEventListener('close',scheduleFit,true);
 translatePlayer();
 fitViewport();
+if(recording.startsWith('http')&&!navigator.connection?.saveData){
+  warmTrack();
+  getSamples().catch(()=>{}); // A failed prefetch is retried on the next preview.
+}else{
+  audio.preload='metadata';
+}
 if(audio.readyState>=1)init();
