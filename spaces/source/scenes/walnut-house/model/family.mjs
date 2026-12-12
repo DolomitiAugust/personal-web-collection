@@ -31,16 +31,17 @@ export function sectional(api,frame,soft){
  soft(f,a,'Sage lumbar',33.81,6.8,26.14,23.37,8.14,14.32,'sage',3.12,-.27,.045,.215,1.26);
 }
 
-// A solid timber racetrack top with a round-over at its edge and a bevel underneath.
+// Offset each profile along the outward normal of the curved walnut perimeter.
 export function coffeeBase(api,f,turn){
  const {THREE:T,P,mesh}=api;
- const rings=[[-1.47,17.0],[-.5,17.59],[-.19,17.91],[0,18.33],[0,18.99],[-.07,19.24],[-.25,19.49],[-.5,19.64],[-.88,19.70]];
- const verts=[],uv=[],triangles=[];
- const n=80;
+ const edge=new T.CatmullRomCurve3([[14.4,-1],[17.26,13.9],[10.7,25.4],[-4.47,31.75],[-13.2,30.8],
+  [-18.8,22.25],[-17.68,11.93],[-15.52,2.83],[-19.96,-12.4],[-17.2,-22.3],[-9.14,-28.18],
+  [2.57,-28.54],[14.44,-23.69],[18.7,-15.62]].map(([u,v])=>new T.Vector3(u,0,v)),true);
+ const rings=[[-2.7,17.0],[-1.8,17.19],[-.66,17.77],[-.18,18.12],[0,18.55],[0,18.9],[-.07,19.24],[-.25,19.49],[-.5,19.64],[-.88,19.70]];
+ const verts=[],uv=[],triangles=[],n=120;
  for(const [e,h] of rings)for(let k=0;k<n;k++){
-   const a=2*Math.PI*k/n,c=Math.cos(a),s=Math.sin(a);
-   const x=(17.71+e)*Math.sign(c)*Math.pow(Math.abs(c),.755);
-   const z=(30.24+e)*Math.sign(s)*Math.pow(Math.abs(s),.755);
+   const t=k/n,point=edge.getPoint(t),dir=edge.getTangent(t);
+   const x=point.x+e*dir.z,z=point.z-e*dir.x;
    verts.push(x/P,h/P,z/P);uv.push(.3+z/66,.22+x/66+(h-19.7)*.002);
  }
  const first=rings.length*n;
@@ -57,15 +58,17 @@ export function coffeeBase(api,f,turn){
  g.setAttribute('position',new T.Float32BufferAttribute(verts,3));
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  g.setIndex(triangles);g.computeVertexNormals();
- mesh('Rounded walnut slab',g,'wood',...f.p(0,0,0),turn);
- for(const i of [-1,1]){
-   f.b('Apron rail',i*10,0,15.34,1.63,37.3,3.58,'wood',.63);
-   f.b('Mortised stretcher',0,i*18.86,13.93,21.51,2.64,4.5,'woodDark',.9);
-   for(const j of [-1,1]){
-     const leg=f.c('Turned tapered leg',j*10.93,i*20.1,9.13,1.24,16.87,'wood',2.24);
-     leg.rotateX(i*-.149);leg.rotateZ(j*.127);
-     f.c('Foot cap',j*11.97,i*21.33,1.11,1.19,.74,'woodDark');
-   }
+ mesh('Freeform black walnut slab',g,'wood',...f.p(0,0,0),turn);
+ // Three tapered legs set into a triangular apron with short brass ferrules.
+ const legs=[[-9,-21,-6.6,-15.3],[12.42,1.32,8.94,1],[-9,23.6,-5.8,17]];
+ for(const [i,[x,z,u,v]] of legs.entries()){
+   const [, ,a,b]=legs[(i+1)%3];
+   f.b('Solid apron',(u+a)/2,(v+b)/2,15.34,Math.hypot(a-u,b-v),1.93,3.62,'woodDark',.84,Math.atan2(b-v,a-u));
+   const d=(h)=>[x+(h-.78)*(u-x)/16.22,z+(h-.78)*(v-z)/16.22,h];
+   const [mx,mz]=d(9.74),dx=u-x,dz=v-z;
+   const o=f.c('Sculpted walnut leg',mx,mz,9.74,1.03,Math.hypot(dx,dz,16.22)*.929,'wood',2.54);
+   o.quaternion.multiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,16.22,dz).normalize()));
+   f.r('Brass ferrule',...d(.94),...d(2.58),1.12,'brass');
  }
 }
 export function mediaWall(api,frame){

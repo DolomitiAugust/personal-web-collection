@@ -21,7 +21,7 @@ def arguments():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, help="GLB path; defaults to the shared model.glb")
-    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening"), default="overview")
+    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening", "lamp", "credenza"), default="overview")
     parser.add_argument("--width", type=int, default=1800)
     parser.add_argument("--height", type=int, help="Optional fixed height; model views otherwise fit their projected bounds")
     parser.add_argument("--samples", type=int, default=10)
@@ -108,7 +108,19 @@ def run():
         if not node:
             continue
         name = material.name.lower()
-        if "glass" in name:
+        if name == "reeded":
+            socket(node, "Transmission Weight", .94)
+            socket(node, "Roughness", .099)
+            socket(node, "IOR", 1.46)
+            socket(node, "Alpha", .72)
+        elif name == "saddle":
+            socket(node, "Roughness", .43)
+            socket(node, "Coat Weight", .14)
+            socket(node, "Coat Roughness", .38)
+        elif name == "milk glass":
+            socket(node, "Emission Color", (1.0, .66, .35, 1))
+            socket(node, "Emission Strength", .54)
+        elif "glass" in name:
             socket(node, "Transmission Weight", 0.0)
             socket(node, "Roughness", 0.09)
             socket(node, "IOR", 1.45)
@@ -285,7 +297,7 @@ def run():
             background.inputs["Strength"].default_value = .19
             area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),35,3.2,(.78,.86,1))
             area("Opal shade",pixel(345,365,2.62),pixel(345,365,.75),40,1.35,(1,.78,.52))
-            area("Table lamp",pixel(290,286,1.07),pixel(262,288,.95),8,.32,(1,.72,.43))
+            area("Table lamp",pixel(289,286,.726),pixel(268,288,.43),4,.3,(1,.72,.43))
             area("Warm pleated shade",pixel(287,455.5,1.303),pixel(299,428,.42),14,.33,(1,.685,.39))
             area("Dining bounce",pixel(440,330,2.3),pixel(302,381,.95),42,2.5,(1,.84,.67))
             scene.view_settings.exposure=-.20
@@ -297,9 +309,10 @@ def run():
             area("LivingWindowDaylight", pixel(345, 514, 1.9), pixel(310, 355, 1.1), 330, 3.2, (1.0, 0.93, 0.81))
             area("LivingGentleFill", pixel(457, 304, 2.3), pixel(301, 370, 1.0), 45, 2.8)
         elif args.view == "dining":
-            camera.location = pixel(685, 363, 1.37)
-            target = pixel(537, 421, 1.08)
-            camera_data.lens = 26
+            camera.location = pixel(684, 365, 1.37)
+            target = pixel(537, 413, .922)
+            camera_data.lens = 23.8
+            area("Reflector",pixel(544,420,1.655),pixel(544,420,.81),13,.31,(1,.84,.61))
             area("DiningCeilingSoftbox", pixel(544, 417, 2.72), pixel(544, 417, 0.4), 100, 2.8)
             area("DiningDaylight", pixel(643, 360, 2.2), pixel(528, 424, 0.8), 190, 3.1, (1.0, 0.94, 0.84))
             area("DiningGentleFill", pixel(569, 478, 2.35), pixel(540, 370, 1.2), 56, 2.5)

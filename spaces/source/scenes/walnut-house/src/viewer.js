@@ -22,11 +22,11 @@ const images=[
  ['cinema.webp','沙发看电视','TV from the sofa',19],
  ['stereo.webp','书墙与茶桌','Library & tea',20],
  ['studio.webp','双人阅读区','Reading for two',21],
- ['chair.webp','休闲椅与边几','Chair & side table',17],
+ ['chair.webp','皮椅与脚凳','Lounge chair & ottoman',17],
  ['records.webp','黑胶唱机','Record player',16],
  ['tea.webp','窗边茶桌','Tea nook',7],
  ['detail.webp','胡桃木茶几','Coffee table',13],
- ['dining.webp','餐厅','Dining',3],
+ ['dining.webp','餐厅与藤编椅','Dining & cane chairs',3],
  ['kitchen.webp','厨房','Kitchen',6],
  ['pantry.webp','冰箱与储物','Pantry',14],
  ['laundry.webp','洗衣区','Laundry',15],
@@ -36,7 +36,9 @@ const images=[
  ['ne.webp','4 号卧室','Bedroom 4',12],
  ['bay.webp','折窗卧室','Bay bedroom',5],
  ['reading.webp','折窗阅读角','Reading nook',18],
- ['bathroom.webp','卫浴','Bathroom',9]
+ ['bathroom.webp','卫浴','Bathroom',9],
+ ['credenza.webp','长虹玻璃餐边柜','Reeded glass sideboard',22],
+ ['lamp.webp','蘑菇台灯','Mushroom lamp',23]
 ];
 // Coordinates are in metres, with the top of the DWG facing -Z.
 const views=[
@@ -57,16 +59,18 @@ const views=[
  ['冰箱与储物','Pantry',[11.82,.82,10.65],[-1,1.5,.6],3.7,3.65],
  ['洗衣区','Laundry',[8.76,.7,11.03],[-.64,1.65,-1],3.85,3.45],
  ['唱片柜','Record player',[12.72,1.17,9.89],[1,.35,.31],3.4,2.9],
- ['休闲椅与边几','Armchair',[15.3,.46,10.48],[-1,1.4,-.43],3.28,2.95],
+ ['皮椅与脚凳','Lounge chair & ottoman',[15.05,.46,10.48],[-1,1.42,.4],3.28,2.95],
  ['折窗阅读角','Reading nook',[20.05,.48,12.42],[-.2,1.4,-1],3.42,2.8],
  ['沙发看电视','TV from the sofa',[9.01,.76,7.68],[-1,.86,.23],4.3,3.24],
  ['书墙与茶桌','Library & tea',[14.33,.7,10.78],[1,1.42,-.6],7.1,6.3],
- ['双人阅读区','Reading for two',[15.32,.46,9.87],[-.8,1.39,-1],5.3,4.9]
+ ['双人阅读区','Reading for two',[15.32,.46,9.87],[-.8,1.39,-1],5.3,4.9],
+ ['长虹玻璃餐边柜','Reeded glass sideboard',[10.74,.54,6.1],[.38,1.52,1],3.08,2.34],
+ ['蘑菇台灯','Mushroom lamp',[5.47,.64,5.37],[1,1.19,-.44],1.49,1.32]
 ];
 // Interior cameras use the same pixel coordinates and focal lengths as the rendered plates.
 const rooms = [
  [2,[452,269,1.32],[313,376,1.02],23.5],
- [3,[685,363,1.37],[537,421,1.08],26],
+ [3,[684,365,1.37],[537,413,.922],23.8],
  [4,[865,478,1.42],[683,517,1.02],21.8],
  [5,[928,597,1.45],[1031,515,.96],25],
  [6,[573,511,1.32],[529,600,.77],20],
@@ -76,18 +80,20 @@ const rooms = [
  [10,[125,307,1.4],[226,382,.93],22.5],
  [11,[203,62,1.4],[109,163,.96],23],
  [12,[944,168,1.44],[1038,112,.98],22],
- [13,[426,316,.9],[357,348,.53],43],
+ [13,[433,304,1.43],[359,347,.46],35],
  [14,[525,579,1.39],[603,550,1.09],20],
  [15,[365,487,1.28],[460,565,.92],22.6],
  [16,[710,536,.99],[642,505,.796],28],
- [17,[694,491,1.04],[773,535,.67],38],
+ [17,[670,569,.874],[758,534,.42],26],
  [18,[977,538,1.23],[995,638,.96],24],
  [19,[313,428,1.09],[456,388,1.015],23.75],
  [20,[866,365,1.55],[710,527,1.03],23.1],
- [21,[660,394,1.34],[780,526,1],24]
+ [21,[652,385,1.34],[771,524,.92],24],
+ [22,[594,416,1.29],[550,322,.59],24],
+ [23,[356,256,1.07],[290,286,.702],43]
 ];
 // Place the two principal rooms next to each other in both navigation modes.
-const roomOrder=[2,4,19,20,21,17,16,7,13,3,6,14,15,10,11,8,12,5,18,9];
+const roomOrder=[2,4,21,17,13,23,3,22,19,20,16,7,6,14,15,10,11,8,12,5,18,9];
 rooms.sort(([a],[b])=>roomOrder.indexOf(a)-roomOrder.indexOf(b));
 const nightCameras=new Map([
  [2,[2,[458,309,1.29],[302,378,1.22],19.7]],
@@ -100,7 +106,8 @@ function plateFor(id){
 }
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
 let inside=false,seat=0;
-let imageIndex=location.hash==='#music'?3:2,viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
+const focusImage=new Map([['#family',2],['#music',3],['#chair',9],['#dining',13],['#credenza',24],['#lamp',25]]);
+let imageIndex=focusImage.get(location.hash)??8,viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
 $('download').href=asset('model.glb');
 if(window.HOUSE_FILES || location.protocol==='file:') $('archive').hidden=true;
 function windowText(){
@@ -145,6 +152,8 @@ function current(){
  const [,zh,en]=images[imageIndex];
  plate.alt=t(zh+'效果图',en+' rendering');
 }
+// Keep the selected room visible when the multi-row selector becomes a mobile strip.
+new ResizeObserver(current).observe($('options'));
 function setImage(n){
  imageIndex=(n+images.length)%images.length;
  plate.src=asset(images[imageIndex][0]); current();
@@ -282,7 +291,7 @@ function setup(renderer,root,background){
  light.shadow.radius=2.7;light.shadow.intensity=.75;
  const diffuse=new THREE.HemisphereLight(0xfffdf9,0xe5ded5,1.05);
  const pendant=new THREE.PointLight(0xffdba8,0,6,2);
- const shelfLights=[[644,513,.996],[644,560,1.85],[644,466,1.725]].map(coords=>{
+ const shelfLights=[[644,513,.996],[644,560,1.85],[644,466,1.725],[291,286,.714],[591,321,1.14]].map(coords=>{
   const lamp=new THREE.PointLight(0xffcb8a,.18,.86,1.5);
   lamp.position.copy(px(coords));scene.add(lamp);return lamp;
  });
@@ -455,6 +464,8 @@ function setup(renderer,root,background){
   wash.opacity=inside?(evening?.80:.38):0;
   for(const m of materials){
    if(m.name==='light')m.emissiveIntensity=evening?2.4:.68;
+   if(m.name==='Milk glass')m.emissiveIntensity=evening?1.16:.28;
+   if(m.name==='Buffet concealed glow')m.emissiveIntensity=evening?6.9:2.3;
    if(m.name==='cove')m.emissiveIntensity=evening?3.1:1.4;
   }
   renderer.shadowMap.needsUpdate=true;

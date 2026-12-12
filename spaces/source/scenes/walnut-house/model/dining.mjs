@@ -1,4 +1,7 @@
+import {credenza} from './credenza.mjs';
+import {mushroom} from './vintage.mjs';
 import {tableware} from './objects.mjs';
+import {caneBack} from './canework.mjs';
 import {softGoods} from './upholstery.mjs';
 import {bouquet} from './botanical.mjs';
 /** Dining, entrance console and three-seat tea corner, in traced plan pixels. */
@@ -32,6 +35,7 @@ export function dining(api) {
   // Bend the complete solid, including its rounded edges, around a circular arc.
   // Timber coordinates follow the grain along the arc instead of crossing it.
   const chairParts = new Map();
+  const canedCrest = caneBack(api);
   function chairPart(key, make) {
     if (!chairParts.has(key)) chairParts.set(key, make());
     return chairParts.get(key);
@@ -58,7 +62,7 @@ export function dining(api) {
   function timberChair(x, z, a, tea = false) {
     const f = local(x, z, a);
     const add = (s, g) => api.mesh(name(s),g,'wood',x,z,0,a);
-    function spindle(s,p,q,r0,r1) {
+    function spindle(s,p,q,r0,r1,finish='wood') {
       const d = new THREE.Vector3(q[0]-p[0],q[2]-p[2],q[1]-p[1]);
       const len = d.length();
       const g = chairPart([s,len,r0,r1].join('/'),() => {
@@ -68,7 +72,7 @@ export function dining(api) {
         shaft.clearGroups();
         return shaft;
       });
-      const o = api.mesh(name(s),g,'wood',...f.p(...p.map((t,i)=>(t+q[i])/2)),a);
+      const o = api.mesh(name(s),g,finish,...f.p(...p.map((t,i)=>(t+q[i])/2)),a);
       o.quaternion.multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));
     }
     const w = tea ? 23.9 : 21.95;
@@ -79,17 +83,23 @@ export function dining(api) {
       for(const rear of [false,true]) {
         const dx=rear?xBack:xFront, dz=rear?zBack:zFront;
         const u=side*(dx+(rear?1.42:1)),v=dz+(rear?2.28:-1.32);
-        spindle('TaperedLeg',[u,v,.19],[side*dx,dz,19.92],.585,.972);
-        f.c('DarkFeltFoot',u,v,.137,.53,.23,'ink');
+        if(tea){
+          spindle('TaperedLeg',[u,v,.19],[side*dx,dz,19.92],.585,.972);
+        }else{
+          const heel=[u,v,.19],top=[side*dx,dz,19.92];
+          const shoulder=heel.map((p,i)=>p+(top[i]-p)*.106);
+          spindle('BrushedBrassFerrule',heel,shoulder,.51,.576,'brass');
+          spindle('TurnedWalnutLeg',shoulder,top,.56,.89);
+        }
+        f.c('DarkFeltFoot',u,v,.137,tea?.53:.46,.23,'ink');
       }
       spindle('SideStretcher',[side*xFront,zFront,18.44],[side*xBack,zBack,18.44],.70,.70);
       if(tea) {
         spindle('FrontArmSupport',[side*xFront,zFront,19.45],[side*11.92,-6.00,31.65],.95,.73);
         spindle('HoopJoint',[side*xBack,zBack,19.32],[side*8.44,10.03,36.50],.94,.77);
       } else {
-        spindle('CrestSupport',[side*xBack,zBack,19.51],[side*8.62,9.55,35.65],.93,.79);
-        // Two through dowels finished in contrasting end grain.
-        f.r('CrestDowel',side*8.65,9.72,35.57,side*8.93,10.07,35.57,.24,'woodDark');
+        spindle('WalnutStile',[side*xBack,zBack,19.51],[side*8.27,9.84,28.74],.87,.64);
+        f.r('CrestJointPin',side*8.28,9.92,28.82,side*8.60,10.49,28.82,.185,'brass');
       }
     }
     for(const [dx,dz] of [[xFront,zFront],[xBack,zBack]]) {
@@ -99,11 +109,7 @@ export function dining(api) {
     soft(f,a,'Boxed upholstery',0,-1.6,21.8,w-(tea?3.95:1.2),d-3.05,2.94,
       tea?'olive':'oat',1.38,-.015,0,0,.38);
     if(!tea) {
-      add('SculptedWalnutCrest',curvedWood('dining-crest',[27.05,7.55,1.11],.49,[54,13,5],(u,h,b)=>{
-        const t=u/15.4;
-        const r=15.4+b+h*.116;
-        return [r*Math.sin(t),35.95+h*(1-.32*t*t)-.87*t*t,12.25+r*Math.cos(t)-15.4];
-      }));
+      for(const [label,g,m] of canedCrest)api.mesh(name(label),g,m,x,z,0,a);
     } else {
       // A single horseshoe rises from arm height into the crest.
       add('SweptWalnutHoop',curvedWood('tea-hoop',[54.4,2.23,2.36],.96,[90,8,9],(u,h,b)=>{
@@ -236,28 +242,8 @@ export function dining(api) {
   breakfast(553.8,435.8,-PI/2+.04,false);
   fruitBowl(548.3,405.7,38);
   stemVase(541.4,424.4,38,.78);
-  // The double-sided dining cabinet retains both faces visible in the plan.
-  const s = local(548, 321);
-  s.b('SideboardPlinth', 0, 0, 2.1, 112, 28, 4.2, 'ink', 0.3);
-  s.b('SideboardBottom', 0, 0, 5.3, 116, 32, 2.0, 'wood', 0.6);
-  s.b('SideboardTop', 0, 0, 45.0, 116, 32, 2.5, 'wood', 1.3);
-  s.b('SideboardCenterBack', 0, 0, 25, 113, 1.2, 37.5, 'woodDark');
-  for (const u of [-57, -28.5, 0, 28.5, 57]) s.b('SideboardUpright', u, 0, 25, 1.7, 30.2, 37.5, 'wood', 0.2);
-  for (const front of [-1, 1]) {
-    const v = front * 16.2;
-    for (const u of [-42.8, 42.8]) {
-      s.b('SideboardClosedDoor', u, v, 25.2, 26.0, 1.0, 36.2, front < 0 || u < 0 ? 'wood' : 'cream', 0.5);
-      s.r('SideboardDoorPull', u - 4, v + front * 0.9, 34, u + 4, v + front * 0.9, 34, 0.38, 'ink');
-    }
-    s.b('SideboardOpenShelf', 14.3, front * 8, 24.0, 26.1, 14.0, 1.3, 'wood', 0.2);
-    s.b('SideboardCreamDrawer', -14.3, v, 35.2, 26.0, 1.0, 15.3, 'cream', 0.4);
-    s.r('SideboardDrawerPull', -19, v + front * 0.9, 36, -9.6, v + front * 0.9, 36, 0.38, 'ink');
-    const p = s.p(14.5, front * 8, 0);
-    bookStack(p[0], p[1], 6.4, 0, front < 0 ? 'sage' : 'ochre');
-    for (let j = 0; j < 3; j++) s.b('SideboardUprightBook', -21 + j * 4.4, front * 8, 15, 3.0, 9, 16.4,
-      ['sage', 'cream', 'woodDark'][j], 0.2);
-    s.c('SideboardOpenBowl', 14.3, front * 8, 27, 4.0, 4.5, 'ceramic', 6.1);
-  }
+  credenza(api);
+  mushroom(api,591,321,46.25,.86,true);
   wheel(name('LowSideboardDish'),573,321,46.25,'pine',[
     [0,.12],[3.25,.12],[3.27,0],[3.6,0],[3.65,.5],[5.2,1.06],[7,2.09],[7.31,2.46],
     [7.11,2.6],[5,1.37],[3.05,.78],[0,.62]

@@ -1,3 +1,4 @@
+import {saucerPendant} from './vintage.mjs';
 import {ceiling} from './lighting.mjs';
 import {sliders} from './windows.mjs';
 // Millimetre shell and openings, sourced from the fourth-floor drawing.
@@ -93,7 +94,8 @@ export function architecture(api){
  }
  // The exposed cornice and pendants can be toggled with the upper envelope.
  ceiling(api);
- for(const [x,z,h,r] of [[544,420,86,11],[544,391,91,7],[544,449,94,6.5],[778,631,90,8]]){
+ saucerPendant(api,544,420);
+ for(const [x,z,h,r] of [[778,631,90,8]]){
    cyl('Canopy',x,z,135,3.8,2,'ink');rod('Textile cord',[x,z,h+r],[x,z,135],.17,'ink');
    cyl('Pendant fitting',x,z,h+r,1.8,3,'brass');ball('Opal pendant',x,z,h,2*r,2*r,2*r,'light');
  }

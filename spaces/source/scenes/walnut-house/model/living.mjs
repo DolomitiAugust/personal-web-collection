@@ -1,3 +1,5 @@
+import {leatherLounge} from './leather.mjs';
+import {tripod} from './vintage.mjs';
 import {tableware} from './objects.mjs';
 import {walnutLounge} from './armchair.mjs';
 import {greenery,bouquet} from './botanical.mjs';
@@ -53,13 +55,6 @@ export function living(api){
    tableware(api).cup(frame(...f.p(7,-5,0).slice(0,2),turn+.58),turn+.58,19.7);
    bouquet(api,...f.p(-8.8,-9.2,19.7),.87);
  }
- function side(x,z,mode){
-   cyl('Low plinth',x,z,1.1,8.5,1.6,'ink');cyl('Round pedestal',x,z,11,.84,20,'ink');
-   cyl('Walnut side table',x,z,22.3,12.8,2.4,'wood');
-   if(mode){cyl('Lamp foot',x,z,24.3,5,1.5,'brass');cyl('Lamp neck',x,z,31,.56,13,'ink');
-     ball('Frost globe',x,z,40,13,13,13,'light');}
-   else plant(x,z,23.5,.36);
- }
  function archPrint(x,z,a){
    const f=frame(x,z,a);
    f.b('Oak frame',0,0,79,63,1.65,43,'woodDark',.32);
@@ -70,7 +65,7 @@ export function living(api){
  group('WestLounge');
  rug(354,374,151,159,'olive');
  sectional(api,frame,soft);coffee(359,347,.021);
- side(290.5,285.6,1);floorLamp(api,287,462,pi);
+ tripod(api,290.5,285.6);floorLamp(api,287,462,pi);
  mediaWall(api,frame);archPrint(267.5,354,-pi/2);
  const wallWood=(x,z,a,w)=>{
    const f=frame(x,z,a);
@@ -86,14 +81,16 @@ export function living(api){
  library(api);
  rug(742,504.5,148,142,'pine');
  lounge(771,466,1.21,'olive');
- lounge(773,544,1.946,'linen');
+ leatherLounge(api,frame(773,544,1.946),1.946,soft);
  readerTable(api,764.4,505,1.43);
  archPrint(877.5,502,pi/2);plant(849,555,0,1.09);
  // An articulated brass reading light behind the northern seat.
  const floor=frame(790,433,.85);
  floor.c('Counterweight',0,0,.89,7.26,1.71,'ink',7.18);
  floor.c('Brass step',0,0,1.98,3.6,.57,'brass',3.3);
- floor.r('Lamp post',0,0,2.21,0,0,63.31,.53,'ink');
+ floor.r('Lamp post',0,0,2.21,0,0,63.31,.53,'brass');
+ floor.c('Chrome adjustment collar',0,0,47.44,.74,1.67,'chrome');
+ floor.r('Wing screw',.21,0,47.46,1.49,0,47.46,.36,'ink');
  floor.r('Elbow',-1.2,0,63.31,1.2,0,63.31,1.21,'brass');
  floor.r('Cantilever',0,-5,61.24,0,21.8,72.4,.35,'brass');
  floor.r('Balance piston',0,-6,60.83,0,-1,62.92,.91,'ink');
