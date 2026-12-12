@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script defer src="../../../assets/language.js"></script>
 <script defer fetchpriority="high" src="./score.js"></script>
-<script defer src="../../practice.js?v=4"></script>
+<script defer src="../../practice.js?v=5"></script>
 <script defer src="./player.js?v=hands2"></script>
 <title data-en="See You Again · Piano practice">See You Again · 钢琴跟谱</title>
 <meta name="theme-color" content="#ffffff">
@@ -372,7 +372,8 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
 
 ::selection{color:black;background:#ddd}
 </style>
-<link rel="stylesheet" href="../../practice.css?v=1">
+<link rel="stylesheet" href="../../practice.css?v=2">
+<link rel="preload" as="style" href="../../examples.css" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
 </head>
 <body>
 <main>
@@ -434,6 +435,32 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
 <section class="tips" aria-label="本小节的记号与提示" data-en-aria="Notation and practice tips for this bar">
   <div class="bar-hints"><div id="signs"></div><p id="memo"></p></div>
   <button id="showGuide" aria-haspopup="dialog" aria-label="本节提示与记号速查" data-en-aria="Bar tips and symbols" title="本节提示与记号速查" data-en-title="Bar tips and symbols"><svg class="notes-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v11M9 10l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.3"/><ellipse cx="18" cy="14" rx="3" ry="2.3"/></svg><span data-en="Symbols">记号速查</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</section>
+<section class="score-examples" aria-label="本曲记号与弹法" data-en-aria="Notation examples from this piece">
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M16 24V3h1.3c.1 6 8.8 8.3 4.9 17l-.9-.3c1.6-6-2-7.3-4-8.7v13Z"/><ellipse cx="12.6" cy="24" rx="5" ry="3.5" transform="rotate(-22 12.6 24)"/><circle cx="22.8" cy="23" r="1.7"/></svg>
+      <span data-en="Dotted eighth">附点八分音符</span>
+      <button type="button" value="14" aria-label="跳到第 14 小节" data-en-aria="Jump to bar 14" data-en="Bar 14">第 14 小节</button>
+    </h2>
+    <p data-en="Count four equal parts on each of the first three beats. Hold D for three parts and play C on the last.">前三拍都按四等份来数。右手的 D 占前三份，C 占最后一份。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M9 22V4h1.3v18Zm20 0V4h1.3v18ZM8 25q8 6 16 0-8 10-16 0"/><g transform="skewY(-16)"><ellipse cx="6" cy="23.7" rx="4.3" ry="3"/><ellipse cx="26" cy="29.45" rx="4.3" ry="3"/></g></svg>
+      <span data-en="Tie across bars">跨小节延音线</span>
+      <button type="button" value="51" aria-label="跳到第 51 小节" data-en-aria="Jump to bar 51" data-en="Bar 51">第 51 小节</button>
+    </h2>
+    <p data-en="Hold C across the bar line without striking it again. Change to D halfway through beat 1 of bar 52.">右手的 C 一直按到下一小节。第一拍的后半拍再换 D，中途不用重弹 C。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M11 9a3.3 3.3 0 1 1 6.6 0c0 2 3.6 1.5 5.8-2.3l1.2.4-7 21h-2.8l6.8-17.3c-5.2 3.7-10.6 2.6-10.6-1.8"/></svg>
+      <span data-en="Eighth rest">八分休止符</span>
+      <button type="button" value="53" aria-label="跳到第 53 小节" data-en-aria="Jump to bar 53" data-en="Bar 53">第 53 小节</button>
+    </h2>
+    <p data-en="Rest the right hand for half a beat, then play G. Start the left hand on the downbeat and keep it steady.">第一拍右手先停半拍，再弹 G。左手从拍头开始，节奏保持均匀。</p>
+  </article>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="dialogRow"><h2 id="guideTitle" data-en="Tips and symbols">练习提示与记号</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>

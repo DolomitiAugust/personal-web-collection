@@ -74,3 +74,18 @@
   .options { grid-row: 6; grid-column: 1 / -1; justify-content: space-evenly }
   .options > * { max-height: 34px }
 }
+@media (max-width: 350px) {
+  /* Leave room for the pickup label between the bar navigation buttons. */
+  .barSteps #lineBar span { display: none }
+}
+/* A full system on a portrait tablet is much shorter than a zoomed bar.
+   Keep the extra height available when the player switches to bar view. */
+@media (min-width: 751px) and (max-width: 1024px) and (orientation: portrait) {
+  main:not(:has(#view[aria-pressed="true"])) {
+    height: min(var(--room), calc(425px + 33vw));
+  }
+}
+@media (min-width: 621px) and (max-width: 900px) and (orientation: portrait) {
+  /* Closer displays two bars at this width. */
+  main:not(:has(#view)) { height: min(var(--room), calc(414px + 50vw)) }
+}

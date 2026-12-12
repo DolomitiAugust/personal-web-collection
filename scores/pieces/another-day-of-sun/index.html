@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script defer src="../../../assets/language.js"></script>
 <script defer fetchpriority="high" src="./score.js"></script>
-<script defer src="../../practice.js?v=4"></script>
+<script defer src="../../practice.js?v=5"></script>
 <script defer src="./player.js?v=hands2"></script>
 <title data-en="La La Land · Another Day of Sun · Piano practice">爱乐之城 · Another Day of Sun · 钢琴跟谱</title>
 <meta name="theme-color" content="#ffffff">
@@ -351,7 +351,8 @@ dialog{max-height:calc(100svh - 20px);overflow:auto;overscroll-behavior:contain}
 main > :not(header),.tips,dialog{filter:grayscale(1)}
 ::selection{color:black;background:#ddd}
 </style>
-<link rel="stylesheet" href="../../practice.css?v=1">
+<link rel="stylesheet" href="../../practice.css?v=2">
+<link rel="preload" as="style" href="../../examples.css" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
 </head>
 <body>
 <main>
@@ -413,6 +414,32 @@ main > :not(header),.tips,dialog{filter:grayscale(1)}
 <section class="tips" aria-label="本小节的记号与提示" data-en-aria="Notation and practice tips for this bar">
   <div class="bar-hints"><div id="signs"></div><p id="memo"></p></div>
   <button id="showGuide" aria-haspopup="dialog" aria-label="本节提示与记号速查" data-en-aria="Bar tips and symbols" title="本节提示与记号速查" data-en-title="Bar tips and symbols"><svg class="notes-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v11M9 10l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.3"/><ellipse cx="18" cy="14" rx="3" ry="2.3"/></svg><span data-en="Symbols">记号速查</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</section>
+<section class="score-examples" aria-label="本曲记号与弹法" data-en-aria="Notation examples from this piece">
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M14 23V3h1.2c0 4.5 9 7.1 5.1 14.8l-.9-.4c1.6-5.6-2.4-6.9-4.2-7.4v13Z"/><ellipse cx="11" cy="23" rx="4.5" ry="3.2" transform="rotate(-22 11 23)"/><path d="m7 21 18-11" stroke="currentColor" stroke-width="1.7"/></svg>
+      <span data-en="Grace note">短倚音</span>
+      <button type="button" value="11" aria-label="跳到第 11 小节" data-en-aria="Jump to bar 11" data-en="Bar 11">第 11 小节</button>
+    </h2>
+    <p data-en="On the second half of beat 4, brush F♯ lightly, then play B♭ and G together in the right hand.">第四拍后半，右手轻快地带过小音符 F♯，随即一起按下 B♭ 和 G。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><text x="1" y="21" font-family="Georgia,serif" font-style="italic" font-size="21" font-weight="bold">8<tspan y="15" font-size="13">va</tspan></text><path d="M2 25h30" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/></svg>
+      <span data-en="Octave up">高八度记号</span>
+      <button type="button" value="89" aria-label="跳到第 89 小节" data-en-aria="Jump to bar 89" data-en="Bar 89">第 89 小节</button>
+    </h2>
+    <p data-en="Play the right-hand notes under the dashed line one octave higher. The keyboard shows the sounding pitches.">右手把虚线内的音移高一个八度。跟谱琴键已显示实际位置。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M1 21v-6h8m14 0h8v6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="10.5" y="22" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="20">6</text></svg>
+      <span data-en="Sextuplet">六连音</span>
+      <button type="button" value="90" aria-label="跳到第 90 小节" data-en-aria="Jump to bar 90" data-en="Bar 90">第 90 小节</button>
+    </h2>
+    <p data-en="Fit six even notes into beat 4. Practise them in two groups of three, half a beat each.">第四拍里均匀弹完六个音。先按三音一组慢练，两组各占半拍。</p>
+  </article>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="dialogRow"><h2 id="guideTitle" data-en="Tips and symbols">练习提示与记号</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>

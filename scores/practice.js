@@ -186,3 +186,14 @@ if (!navigator.connection?.saveData) {
         document.getElementById(id).addEventListener('pointerenter', prepare, {once: true});
     }
 }
+
+// Use each player's own bar mapping, including pickups and repeated sections.
+for (const button of document.querySelectorAll('.score-examples button')) {
+    button.onkeydown = e => { if (e.code === 'Space') e.stopPropagation(); };
+    button.onclick = () => {
+        document.getElementById('jumpTo').value = button.value;
+        document.getElementById('goto').requestSubmit();
+        document.getElementById('lineBar').focus({preventScroll:true});
+        document.querySelector('main').scrollIntoView({block:'start'});
+    };
+}
