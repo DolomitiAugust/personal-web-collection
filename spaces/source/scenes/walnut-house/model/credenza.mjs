@@ -17,7 +17,7 @@ export function credenza(api) {
     depthWrite:false,side:T.DoubleSide
   });
   reeded.name='reeded';
-  const strip=new T.MeshStandardMaterial({color:'#ffe0a5',emissive:'#ffd89e',emissiveIntensity:6.9});
+  const strip=new T.MeshStandardMaterial({color:'#ffe0a5',emissive:'#ffd89e',emissiveIntensity:1.4});
   strip.name='Buffet concealed glow';
   const urns=new Map();
   function thrown(n,u,v,h,profile,material,scale=1) {

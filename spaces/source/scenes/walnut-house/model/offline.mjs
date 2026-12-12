@@ -22,6 +22,7 @@ const html=read('src/index.html')
  .replace('<script src="../../../assets/language.js"></script>',()=>script(language))
  .replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+read('src/style.css')+'</style>')
  .replace('<script type="module" src="./viewer.js"></script>',()=>script(data)+script(bundle.outputFiles[0].text))
+ .replace('href="./lighting.html"','href="四楼住宅-灯光前后对照.html"')
  .replace('href="./bedrooms.html"','href="四楼住宅-卧室前后对照.html"')
  .replace('</body>',()=>'<template id="three-license">'+read('../../node_modules/three/LICENSE')+'</template></body>');
 fs.writeFileSync(target,html);
