@@ -1,0 +1,39 @@
+# 四楼住宅 · 木色包豪斯
+
+[浏览模型与效果图](../../../scenes/coral-house/) · [通用 GLB 文件](model.glb)
+
+根据四楼变动布局建模，保留斜外墙、折窗、两处起居室、餐厨区和五间卧室。图纸中部未注明用途的空间留空。家具按平面布置和相对比例制作。五间卫浴和外置台盆区各自成组。
+
+客厅主案用黑胡桃木做护墙板、茶几和扶手，配米色织物、珊瑚色单椅和低反光灰色地砖。左客厅有相同机位的暖红木色及珊瑚色沙发对照图。三维视图中可切换两种配色。静态图和网页使用同一个三维模型，室内效果图用离线光线追踪模拟间接光照和反射。
+
+## 尺寸与假设
+
+- 平面坐标按毫米整理，模型以米为单位。建筑外轮廓最宽 22.072 米，含折窗最深约 13.881 米。门洞 13 处，窗分 16 段。
+- 室内净高暂按 2.80 米，普通窗台按 0.90 米，卫浴高窗和折窗另按 1.35 米、0.53 米估计。门的开启角度为展示设置。
+- 普通空间灰砖按 1500 × 750 毫米排缝，湿区按 600 × 300 毫米。饰面、灯光、门窗立面、柜体及软装均为拟定方案。图中的太阳方向和室外景观用于效果演示。
+- 本页用于比较装修效果。图纸的平面轮廓和房间安排可在文件中还原，公开前请确认分享范围。
+
+## 修改与重建
+
+在 `spaces/source` 中执行 `npm ci`，再切换到本目录。建筑毫米坐标保存在 `model/plan.json`，家具按原平面参照坐标换算。建模模块按区域分开，材质、纹理和墙体在独立模块管理。
+
+```sh
+node model/build.mjs
+node model/offline.mjs Walnut-House.html
+```
+
+第一条重建 GLB，第二条把已有图片和最新模型嵌入离线网页。页面使用本地 Three.js，打包后无需联网。更改模型后需要另行重新渲染效果图。
+
+使用包含 bpy 4.4 的 Python 或 Blender 后台渲染。示例中的 `--output` 指定 PNG，网页使用同一效果图转换的 WebP。只需生成 Blender 文件时，可指定 `--save-blend` 并加 `--save-only`。
+
+```sh
+python -B model/render.py --view living --width 1840 --samples 20 --output living.png
+python -B model/render.py --view living --coral --output coral.png
+python -B model/render.py --view overview --save-blend Walnut-House.blend --save-only
+```
+
+机位包括 `overview`、`plan`、`living`、`east`、`dining`、`tea`、`kitchen`、`bathroom`、`detail`。五间卧室依次对应 `sw`、`nw`、`bedroom`、`ne`、`bay`。鸟瞰图使用 `cover.webp`，其余图片使用对应机位名，左客厅的珊瑚色另存为 `coral.webp`。
+
+## 素材
+
+扫描贴图及环境光来自 Poly Haven 的 [Black Walnut Veneer 02](https://polyhaven.com/a/black_walnut_veneer_02)、[Rough Linen](https://polyhaven.com/a/rough_linen) 和 [Lythwood Terrace](https://polyhaven.com/a/lythwood_terrace)，按 [CC0](https://polyhaven.com/license) 使用。网页用的室外全景由同一环境贴图转换。家具、装饰画和植栽由本目录的建模程序生成。

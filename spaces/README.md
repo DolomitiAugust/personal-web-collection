@@ -1,11 +1,12 @@
 # 空间档案馆
 
-按现场照片重建的个人三维空间笔记。第一个空间是 **606 寝室**：从走廊入口、两侧书桌、床尾到阳台洗手台，依据 23 张现场照片整理，尺寸按照片比例估算。[打开空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/)
+依据现场照片或平面图制作的个人三维空间笔记。第一个空间是 **606 寝室**：从走廊入口、两侧书桌、床尾到阳台洗手台，依据 23 张现场照片整理，尺寸按照片比例估算。[打开空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/)
 
 ## 收录空间
 
 | 空间 | 类别 | 记录日期 | 入口 |
 | --- | --- | --- | --- |
+| 四楼住宅 | 住宅设计 | 2026-12-12 | [空间预览](scenes/coral-house/) · [建模说明](source/scenes/coral-house/README.md) |
 | 606 寝室 | 居住空间 | 2026-11-28 | [交互模型](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/) · [建模笔记](scenes/dorm-606/README.md) |
 
 寝室的旧视角链接会进入同一视角，原 `dorm-room.glb` 下载地址继续可用（新址见下）。
@@ -21,11 +22,13 @@ spaces/
   dorm-room.glb               606 寝室模型（可下载）
   study-*.webp                局部近景配图
   model-viewer.js / model.css 通用模型查看器
+  scenes/coral-house/         四楼住宅的效果图与三维模型
   scenes/dorm-606/            606 寝室公开页面与建模笔记
   source/                     完整构建源码（可独立运行）
     README.md                 原项目说明
     build.mjs                 构建脚本
     src/                      目录页与模型页生成器
+    scenes/coral-house/       四楼住宅的建模、渲染与网页源码
     scenes/dorm-606/          场景清单、笔记与页面源码
     scripts/                  构建校验与发布渲染脚本
     .github/workflows/        原项目的构建发布工作流
