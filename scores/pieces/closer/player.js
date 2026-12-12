@@ -80,8 +80,8 @@ function drawBar(bar){
   }
 }
 function showNotes(n,phase,done){
-  const hands=DATA.score[n-1],hit=n===77&&phase>=16&&phase<18.4;
-  const indices=hands.map(seq=>done?-1:seq.findIndex(e=>phase>=e[0]&&phase<e[0]+e[1]));
+  const hands=DATA.score[n-1],hit=practice.includes('left')&&n===77&&phase>=16&&phase<18.4;
+  const indices=hands.map((seq,h)=>done||!practice.includes(h?'left':'right')?-1:seq.findIndex(e=>phase>=e[0]&&phase<e[0]+e[1]));
   const hash=[n,...indices,hit].join('/');
   if(priorNotes===hash)return;
   priorNotes=hash;
@@ -109,6 +109,7 @@ function render(time){
   if(row!==currentRow)drawRow(row);
   if(bar!==currentBar)drawBar(bar);
   drawKeys(n,innerWidth<=900?1:0);
+  practice.showBeat(q>=END ? 1 : phase/32);
   showNotes(n,phase,q>=END);
   const b=bar.beats, j=b.findIndex(item=>item[0]>phase);
   const [t,x]=b[j-1], [t2,x2]=b[j];
@@ -117,8 +118,8 @@ function render(time){
   if(!scrubbing)seek.value=position;
   seek.style.setProperty('--pct',position/duration*100+'%');
   $('time').textContent=clock(position>=duration-.01?Math.round(duration):position);
-  $('back').disabled=q<=steps[0]+.003;
-  $('forward').disabled=q>=steps[steps.length-1]-.003;
+  $('back').disabled=q<=practice.steps[0]+.003;
+  $('forward').disabled=q>=practice.steps[practice.steps.length-1]-.003;
 }
 const SoundContext=window.AudioContext||window.webkitAudioContext;
 let sampleRequest;
@@ -153,7 +154,7 @@ async function preview(pitches,atScore=false){
   try{
     if(!SoundContext&&atScore&&ready){
       if(!excerpt)excerpt=new Audio(audio.currentSrc);
-      const next=steps.find(t=>t>position/TICK+.01);
+      const next=practice.steps.find(t=>t>position/TICK+.01);
       const span=clamp((next||END)*TICK-position,.07,.68);
       excerpt.currentTime=position;
       await excerpt.play();
@@ -189,7 +190,7 @@ async function preview(pitches,atScore=false){
 $('keys').addEventListener('pointerdown',e=>{
   const key=e.target.closest('.key');
   if(!key||e.button!==0)return;
-  if(!audio.paused)audio.pause();
+  if(practice.playing)practice.pause();
   key.classList.add('pressed');
   window.setTimeout(()=>key.classList.remove('pressed'),320);
   preview([+key.dataset.note]);
@@ -205,10 +206,10 @@ function move(time,sound=false){
   const target=clamp(time,0,duration);
   if(loop&&(target<(loop[0]-1)*BAR-.0001||target>=loop[1]*BAR))setLoop(null);
   render(target);
-  const playing=!audio.paused;
-  if(useLocalTrack()){
+  const playing=practice.playing;
+  if(practice.useLocalTrack()){
     if(playing)play();
-  }else if(ready&&(playing||localTrack)){
+  }else if(ready&&(playing||practice.cached)){
     pendingSeek=false;
     audio.currentTime=target;
   }else{
@@ -219,7 +220,7 @@ function move(time,sound=false){
 }
 function sync(){
   if(!ready||scrubbing||pendingSeek||audio.seeking)return;
-  const time=audio.currentTime;
+  const time=practice.clock;
   if(loop&&!audio.paused&&time>=loop[1]*BAR){
     audio.currentTime=(loop[0]-1)*BAR;
     render((loop[0]-1)*BAR);
@@ -233,68 +234,48 @@ function play(){
   quiet();
   notify('');
   if(position>=duration-.015)move(loop?(loop[0]-1)*BAR:BAR);
-  useLocalTrack();
+  practice.useLocalTrack();
   if(ready&&pendingSeek){
     pendingSeek=false;
     audio.currentTime=position;
   }
-  audio.playbackRate=+$('rate').value;
-  audio.play().catch(e=>{if(e.name!=='AbortError')notify(t('录音暂时无法播放，请检查网络后重试。','Playback failed. Check your connection and try again.'))});
+  practice.start();
 }
-function toggle(){if(audio.paused)play();else audio.pause()}
+function toggle(){if(practice.playing)practice.pause();else play()}
 function playState(){
-  const running=!audio.paused;
+  const running=practice.playing;
   $('play').classList.toggle('playing',running);
   $('play').setAttribute('aria-label',running?t('暂停','Pause'):t('播放','Play'));
   if(frame)cancelAnimationFrame(frame);
-  if(running)frame=requestAnimationFrame(animate);
+  if(!audio.paused)frame=requestAnimationFrame(animate);
   else sync();
 }
-// Keep streaming available for early playback. Once the full MP3 is cached,
-// jumps can use the local copy without fetching another byte range.
-const recording=audio.src;
-let localTrack='', downloading=false, needsLocalTrack=false;
-function useLocalTrack(){
-  if(!localTrack||audio.src===localTrack)return false;
-  ready=false;
-  audio.src=localTrack;
-  audio.preload='auto';
-  audio.load();
-  return true;
-}
-async function warmTrack(){
-  if(localTrack||downloading)return;
-  downloading=true;
-  try{
-    const url=new URL(recording);
-    // Keep a play request from waiting on this in-flight download.
-    url.searchParams.set('full','1');
-    const response=await fetch(url,{priority:'low'});
-    if(response.status!==200)throw Error('Incomplete recording');
-    const blob=await response.blob();
-    if(!blob.size)throw Error('Empty recording');
-    localTrack=URL.createObjectURL(blob);
-    // Do not interrupt normal playback. The next jump will switch sources.
-    if(audio.paused||needsLocalTrack){
-      const resume=!audio.paused;
-      useLocalTrack();
-      if(resume)play();
-    }
-  }catch{
-    if(needsLocalTrack){
-      notify(t('录音未加载完成，请刷新页面重试。','The recording could not load. Refresh the page to try again.'));
-    }else if(!ready&&audio.paused){
-      audio.preload='metadata';
-    }
-  }finally{downloading=false}
-}
+const practice = createPractice({
+    audio, mode: $('mode'), rate: $('rate'), beat: $('beat'),
+    barDuration: BAR, time: () => position, sync, playState,
+    steps,
+    handSteps(hand) {
+        const left = hand === 'left';
+        const attacks = new Set(DATA.steps);
+        const times = DATA.score.flatMap((bar, i) => bar[left ? 1 : 0]
+            .filter(([t, , pitches]) => pitches.length && attacks.has(i * 32 + t))
+            .map(([t]) => i * 32 + t));
+        if (left) times.push(HIT);
+        return times;
+    },
+    onLoad() { ready = false; pendingSeek = true; },
+    onChange() {
+        quiet();
+        excerpt = null;
+        notify('');
+        render(position);
+    },
+    notify: (zh, en) => notify(t(zh, en))
+});
+
 function init(){
   if(ready||audio.readyState<1||!Number.isFinite(audio.duration))return;
-  if(audio.src===recording&&recording.startsWith('http')&&audio.seekable.length&&audio.seekable.end(0)===0){
-    needsLocalTrack=true;
-    warmTrack();
-    return;
-  }
+  if (!practice.canSeek()) return;
   ready=true;duration=audio.duration;
   $('total').textContent=clock(Math.round(duration));seek.max=duration;
   if(!scrubbing){
@@ -304,11 +285,11 @@ function init(){
   }
 }
 function step(dir){
-  if(!audio.paused)audio.pause();
+  if(practice.playing)practice.pause();
   const q=position/TICK;
   let dest;
-  if(dir>0)dest=steps.find(t=>t>q+.003);
-  else for(let j=steps.length-1;j>=0;j--){if(steps[j]<q-.003){dest=steps[j];break}}
+  if(dir>0)dest=practice.steps.find(t=>t>q+.003);
+  else for(let j=practice.steps.length-1;j>=0;j--){if(practice.steps[j]<q-.003){dest=practice.steps[j];break}}
   if(dest!==undefined)move(dest*TICK,true);
 }
 audio.addEventListener('loadedmetadata',init);
@@ -336,13 +317,11 @@ $('rate').onchange=()=>{
 seek.oninput=()=>{
   if(!scrubbing){
     scrubbing=true;
-    resumeAfterScrub=!audio.paused;
-    audio.pause();
+    resumeAfterScrub=practice.playing;
+    practice.pause();
     quiet();
   }
-  // The slider rounds to milliseconds; keep exact bar starts on the right side of the barline.
-  const time=+seek.value, barStart=Math.round(time/BAR)*BAR;
-  render(Math.abs(time-barStart)<=.0005?barStart:time);
+  render(practice.scrubTime(+seek.value));
 };
 function finishScrub(){
   if(!scrubbing)return;
@@ -418,7 +397,7 @@ document.addEventListener('keydown',e=>{
 $('language').onclick=()=>ArchiveLang.set(t('en','zh'));
 function translatePlayer(){
   $('language').lang=t('en','zh-CN');
-  $('play').setAttribute('aria-label',audio.paused?t('播放','Play'):t('暂停','Pause'));
+  $('play').setAttribute('aria-label',practice.playing?t('暂停','Pause'):t('播放','Play'));
   $('to').setCustomValidity('');
   currentRow=currentBar=null;
   setLoop(loop);
@@ -458,8 +437,8 @@ window.addEventListener('orientationchange',()=>{
 document.addEventListener('close',scheduleFit,true);
 translatePlayer();
 fitViewport();
-if(recording.startsWith('http')&&!navigator.connection?.saveData){
-  warmTrack();
+if (practice.prefetch) {
+  practice.warmTrack();
   getSamples().catch(()=>{}); // A failed prefetch is retried on the next preview.
 }else{
   audio.preload='metadata';
