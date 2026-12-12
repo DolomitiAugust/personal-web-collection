@@ -30,6 +30,21 @@
       <div id="stage">
         <img id="plate" alt="" fetchpriority="high" draggable="false">
         <canvas id="model" tabindex="0" aria-label="住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。" data-en-aria="Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan." hidden></canvas>
+        <div id="roam" hidden>
+          <button id="floorMap" aria-pressed="false" aria-label="显示或收起平面图" data-en-aria="Toggle floor plan">
+            <svg viewBox="0 0 24 24"><path d="M3 20V4h18v16H3ZM3 11h7M15 4v7h6M10 16v4"/></svg>
+            <span data-en="Floor plan">平面图</span>
+            <canvas width="368" height="240" id="locator" hidden></canvas>
+          </button>
+          <div id="movement">
+            <div id="stick" role="group" aria-label="行走摇杆" data-en-aria="Movement joystick">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 16l6-6 6 6M44 84l6 6 6-6M16 44l-6 6 6 6M84 44l6 6-6 6"/></svg>
+              <i></i>
+            </div>
+            <span class="walkHelp" data-en="WASD / arrows to walk · Drag to look">WASD 或方向键行走 · 拖动转头</span>
+            <span class="walkHelp touchHelp" data-en="Slide to walk · Drag to look">推摇杆行走 · 拖动转头</span>
+          </div>
+        </div>
         <div id="tools">
           <div id="modelTools" hidden>
             <button id="plus" aria-label="放大" data-en-aria="Zoom in" title="放大" data-en-title="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
@@ -48,7 +63,7 @@
           <nav id="options" aria-label="选择视角" data-en-aria="Choose a view"></nav>
         </div>
         <div id="settings" hidden>
-          <button id="interior" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="eyeLabel">室内看</span></button>
+          <button id="interior" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="eyeLabel">自由行走</span></button>
           <div class="group" id="wallHeight">
             <button id="cut" aria-pressed="true" data-en="Cutaway">低墙</button><button id="full" aria-pressed="false" data-en="Full height">全高</button>
           </div>
@@ -62,6 +77,9 @@
       </figcaption>
     </figure>
     <section class="notes">
+      <div><h2 data-en="Kitchen at dusk">晚饭时的厨房</h2>
+        <p data-en="Dumplings are browning in the pan. The chopping board sits beside the hob, the dishes dry by the window and coffee brews by the fridge. Use the room names to jump to a new starting point.">煎饺还在锅里，灶台旁留了一块切菜的地方。洗好的餐具在窗边沥水，冰箱旁的小柜用来冲咖啡。点房间名称可以换个地方继续走。</p>
+      </div>
       <div><h2 data-en="Two living rooms">两间客厅</h2>
         <p data-en="A low sectional with a chaise faces the only TV, in the left lounge. In the right lounge, two reading chairs face the hi-fi on a 3.36 m walnut bookcase. Tea is served by the long window.">左厅留给一家人休息、看电视。约 3 米宽的低座沙发沿墙展开，窗边一侧可以躺坐。右厅的唱机和音箱放在 3.36 米宽的书墙中间，书墙前有两把阅读椅，茶桌靠长窗。</p>
       </div>

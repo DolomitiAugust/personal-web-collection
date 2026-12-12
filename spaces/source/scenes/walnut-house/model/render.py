@@ -21,7 +21,7 @@ def arguments():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, help="GLB path; defaults to the shared model.glb")
-    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening", "lamp", "credenza"), default="overview")
+    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "prep", "sink", "supper", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening", "lamp", "credenza"), default="overview")
     parser.add_argument("--width", type=int, default=1800)
     parser.add_argument("--height", type=int, help="Optional fixed height; model views otherwise fit their projected bounds")
     parser.add_argument("--samples", type=int, default=10)
@@ -140,7 +140,7 @@ def run():
             socket(node, "Roughness", 0.2)
         elif name == "cove":
             socket(node, "Emission Color", (1.0, .72, .42, 1))
-            socket(node, "Emission Strength", 10.8 if args.view in ("evening","listening") else 6.4)
+            socket(node, "Emission Strength", 10.8 if args.view in ("evening","listening","supper") else 6.4)
         elif name == "light":
             socket(node, "Emission Color", (1.0, 0.82, 0.6, 1))
             socket(node, "Emission Strength", 2.0)
@@ -329,10 +329,14 @@ def run():
             sys.path.insert(0, str(HERE))
             from rooms import configure
             target = configure(args.view, camera, camera_data, pixel, aim, area)
-        if args.view not in ("listening","evening"):
+        if args.view not in ("listening","evening","supper"):
             for light in bpy.data.lights:
                 if light.type == "AREA" and light.energy >= 24:
                     light.color = tuple(v+(1.-v)*.43 for v in light.color)
+        if args.view == "supper":
+            sun.energy = .035
+            background.inputs["Strength"].default_value = .072
+            scene.view_settings.exposure = -.36
         if args.view == "listening":
             sun.energy = .04
             background.inputs["Strength"].default_value = .098

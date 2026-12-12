@@ -1,3 +1,7 @@
+import {sinkDetail} from './sinkdetail.mjs';
+import {supper} from './supper.mjs';
+import {pantryLife} from './pantrylife.mjs';
+import {kitchenLife} from './kitchenlife.mjs';
 import {cookware} from './cookware.mjs';
 import {fridge} from './fridge.mjs';
 import {laundry} from './laundry.mjs';
@@ -301,12 +305,7 @@ export function service(api) {
   for(let i=0;i<3;i++){const u=19+i*5;main.c('SpiceJar',u,-7,63.2,1.55,5.2,'glass');main.c('SpiceContents',u,-7,62.8,1.25,4.1,i===1?'woodDark':'ochre');main.c('SpiceMetalLid',u,-7,66,1.65,.7,'steel');main.b('SpicePaperLabel',u,-5.45,63,1.9,.06,1.7,'linen',.1);}
   main.b('WorktopOutletPlate',22,-11.95,51.5,8,.45,5.3,'white',.3);
   for(const u of [20,24])for(const du of [-.55,.55])main.b('OutletSocket',u+du,-11.65,51.8,.23,.12,1.1,'ink',.04);
-  main.b('CuttingBoard', 25, 0, 44.6, 13, 16, 1, 'woodLight', 1);
-  main.e('Lime', 24, 0, 46.7, 4, 4, 3.6, 'pine');
-  main.e('Lime', 28, 3, 46.3, 3.4, 3.4, 3, 'olive');
-  main.b('KnifeBlade',24,-3,45.3,7,1.15,.13,'steel',.1);
-  main.b('KnifeHandle',18.8,-3,45.4,3.5,1,.45,'woodDark',.2);
-  for(const u of [18,19.3])main.c('KnifeHandleRivet',u,-3,45.65,.13,.05,'steel');
+  supper(api,main);
 
   const sink = local(551,626,diagonal+PI);
   sink.m('Full length quartz',slab(89.2,28.8,1.65,{u:4,v:0,w:29,d:16,r:1.4}),'marble',0,0,43.7);
@@ -319,15 +318,7 @@ export function service(api) {
     if(j!==2)sink.r('Bronze pull',x+6,14.65,31,x+6,14.65,37,.235,'brass');
   }
   kitchenSink(sink, 4, 0, 31, 18);
-  sink.b('DishRackDripTray', -29, 0.3, 44.4, 17, 17, .65, 'black', .3);
-  for(let i=0;i<6;i++)sink.r('DishRackWire',-35.7+i*2.7,-6.8,45.2,-35.7+i*2.7,7.5,45.2,.13,'steel');
-  for(let i=0;i<4;i++){const u=-33.5+i*3;const plate=new THREE.CylinderGeometry(5.5/SCALE,5.5/SCALE,.20/SCALE,48);plate.rotateZ(PI/2);sink.m('RoundCeramicPlate',plate,'ceramic',u,.3,50.8);const rim=new THREE.TorusGeometry(5.1/SCALE,.13/SCALE,6,48);rim.rotateY(PI/2);sink.m('CeramicPlateRim',rim,'white',u-.12,.3,50.8);sink.r('DishRackDivider',u-1,-5,45,u-1,-5,49,.13,'steel');}
-  bottle(sink, 26, -6.5, 43.8, 'pine', 0.85);
-  sink.b('SinkSponge', 26, 1, 44.7, 5, 3.2, 1.3, 'sage', 0.4);
-  sink.r('TeaTowelRail', 28, 15.2, 33, 39, 15.2, 33, 0.5, 'black');
-  sink.b('KitchenTeaTowel', 33.5, 15.7, 27.5, 8.5, 1.1, 13, 'sage', 0.4);
-  sink.b('FoldedLinenCloth',34,-1,44.2,10,10,.8,'linen',.2);
-  for(let i=0;i<3;i++)sink.b('LinenWovenStripe',31+i*2,-1,44.65,.12,9,.07,'gray');
+  sinkDetail(api,sink);
   B('KitchenCornerCarcass',503,599,23,24,13,35,'wood',.15);
   B('KitchenCornerQuartz',503,599,42.88,25,14,1.65,'marble',.15);
   B('KitchenCornerToeKick',503,599,3,20,10,5.5,'ink',.1);
@@ -340,22 +331,14 @@ export function service(api) {
   shelf.b('OpenKitchenShelf', 0, 0, 89, 39, 16, 1.8, 'wood', 0.5);
   shelf.r('ShelfBracket', -14, -5, 69, -14, -5, 92, 0.6, 'black');
   shelf.r('ShelfBracket', 14, -5, 69, 14, -5, 92, 0.6, 'black');
-  for (let i = 0; i < 3; i++) {
-    shelf.c('StorageJar', -11 + 10 * i, 0, 74, 3, 8, i === 1 ? 'cream' : 'glass');
-    shelf.c('StorageJarLid', -11 + 10 * i, 0, 78.4, 3.2, 1, 'wood');
-  }
   shelf.b('Cookbook', -9, 0, 95, 3, 10, 10, 'pine', 0.25);
   shelf.b('Cookbook', -4.5, 0, 95.5, 4, 10, 11, 'linen', 0.25);
   shelf.b('Cookbook', 0, 0, 95, 3, 10, 10, 'teal', 0.25);
   plant(595, 588, 90, 0.7);
 
   shelf.b('Slim stone pantry counter',0,0,46,40,17,1.75,'marble',.36);
-  const kettle = local(507, 529, -PI / 2);
-  kettle.c('ElectricKettle', 0, 0, 49, 4, 9, 'sage', 3.2);
-  kettle.c('KettleLid', 0, 0, 53.8, 3.4, 0.9, 'black');
-  kettle.r('KettleHandle', -4.4, 0, 46, -5.7, 0, 52, 0.65, 'black');
-  kettle.r('KettleSpout', 3, 0, 50, 6, 0, 53, 0.9, 'steel');
-  kettle.b('KettleBase', 0, 0, 44, 10, 9, 1.2, 'black', 1);
+  pantryLife(api,shelf);
+  kitchenLife(api,main);
   B('KitchenRunner', 553, 567, 0.6, 31, 77, 0.8, 'rug', 1.5);
   B('WasteBin', 584, 572, 13, 14, 15, 26, 'cream', 1.5);
   B('WasteBinLid', 584, 572, 26.7, 15, 16, 1.9, 'black', 1);

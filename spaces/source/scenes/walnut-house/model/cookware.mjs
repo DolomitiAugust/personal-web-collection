@@ -27,7 +27,7 @@ export function cookware(api,main,sink,shelf) {
 
   turn(main,'SautePan',6,-5.5,y,[[0,.03],[4.17,.03],[4.41,.16],[4.79,.54],[5.5,1.88],[5.86,2.27],[5.8,2.45],[5.6,2.41],[5.22,2.02],[4.51,.71],[4.07,.39],[0,.39]],'oxide');
   rim(main,'PanLip',6,-5.5,y+2.38,5.76,.094,'steel');
-  const pan=(n,d,c,h,e,b,k,r,m)=>main.r(n,6+.80*d-.60*c,-5.5+.6*d+.8*c,y+h,6+.80*e-.6*b,-5.5+.6*e+.8*b,y+k,r,m);
+  const pan=(n,d,c,h,e,b,k,r,m)=>main.r(n,6+.36*d-.933*c,-5.5+.933*d+.36*c,y+h,6+.36*e-.933*b,-5.5+.933*e+.36*b,y+k,r,m);
   for(const side of [-1,1]){
     pan('ForkedHandle',5.17,.75*side,1.51,7.18,.14*side,2.79,.235,'steel');
     pan('Rivet',4.89,.75*side,1.51,5.43,.75*side,1.51,.276,'chrome');

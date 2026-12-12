@@ -1,8 +1,12 @@
 # 四楼住宅 · 黑胡桃木与暖灰石纹
 
-[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-house.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
+[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-walk.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
 
-![左厅日光](living.webp)
+[从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
+
+![厨房日光](kitchen.webp)
+
+电脑用 WASD 或方向键行走，拖动画面或按 Q、E 环顾。手机用左下角摇杆行走，拖动画面转头。点左上角的平面图可查看所在位置和朝向。选房间名可以换一个起点，复位键回到所选位置。
 
 ## 材质与配色
 
@@ -18,7 +22,7 @@
 
 餐厅六把黑胡桃木餐椅配弧框藤编靠背和燕麦色坐垫，餐边柜两扇长虹玻璃门之间设三层抽屉。餐桌上方用分层吊灯，沙发边和餐边柜分别摆放乳白色、深绿色蘑菇灯。厨房配置洗碗机、烤箱和四门冰箱。图纸未标独立阳台，厨房外沿斜窗的第二组台面改作洗衣台，保留小水槽。
 
-网页可看 26 张效果图，在 22 个室内位置环顾，也可以切换到 24 个鸟瞰角度。推拉窗有双轨、窗锁、密封条和拉手，折窗两侧短玻璃固定。按「推开窗」可同步滑动活动窗扇。日光和晚灯共用同一套材质，静态效果图使用光线追踪，网页用简化光照模拟灯槽反射。
+网页可看 29 张效果图，从 24 个室内位置出发自由行走，也可以切换到 26 个鸟瞰角度。推拉窗有双轨、窗锁、密封条和拉手，折窗两侧短玻璃固定。按「推开窗」可同步滑动活动窗扇。日光和晚灯共用同一套材质，静态效果图使用光线追踪，网页用简化光照模拟灯槽反射。
 
 ## 尺寸与假设
 
@@ -29,13 +33,14 @@
 
 ## 从 GitHub 取回项目
 
-模型存放在 [design/fourth-floor-20261212 分支](https://github.com/DolomitiAugust/personal-web-collection/tree/design/fourth-floor-20261212/spaces/source/scenes/walnut-house)。查看时可直接读此分支的源码和 WebP 效果图。使用现成的离线看房页面即可浏览全屋和下载 GLB，无需下载 Blender 工程。
+模型存放在 [主分支](https://github.com/DolomitiAugust/personal-web-collection/tree/main/spaces/source/scenes/walnut-house)。查看时可直接读此分支的源码和 WebP 效果图。使用现成的离线看房页面即可浏览全屋和下载 GLB，无需下载 Blender 工程。
 
 工程存档按版本独立分卷，每卷最多 24 MiB。将 [restore.py](model/restore.py) 和 [archives.json](model/archives.json) 放在同一目录，用 Python 3.10 或以上版本执行 `python restore.py` 即可下载、校验和拼合最新工程。若已检出本目录，则执行 `python model/restore.py`。程序只下载选中的一版，断网后可以重试，已有的整包不会被覆盖。
 
 | 版本参数 | 内容 |
 | --- | --- |
-| `04-finishes` | 最新材质配色、26 张 PNG、三份离线页面、GLB 与四份 Blender 文件 |
+| `05-walk` | 厨房细节与自由行走，含三份网页、GLB、全屋 Blender 工程和 8 张本轮更新的 PNG。其余机位的原始 PNG 可从上一版取得。 |
+| `04-finishes` | 材质配色、26 张 PNG、三份离线页面、GLB 与四份 Blender 文件 |
 | `03-furniture` | 中古家具调整完成，配色调整前 |
 | `02-two-lounges` | 双厅分工调整完成，中古家具调整前 |
 | `01-walnut` | 双厅分工调整前 |

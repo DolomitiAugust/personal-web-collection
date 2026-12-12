@@ -216,5 +216,37 @@
         "sha256": "24f422977517b58d21726f8aae3bc9dbbace83852a95b3bdd0d15b83ab69b877"
       }
     ]
+  },
+  "05-walk": {
+    "name": "05-walk.zip",
+    "bytes": 120033590,
+    "sha256": "71867c20fbe1c8fced1368c88a0a59415cae9d69f39bf603e97070d8826a086d",
+    "parts": [
+      {
+        "name": "05-walk.zip.001",
+        "bytes": 25165824,
+        "sha256": "e487e59b7d73e4fa98bf693aa0a3d6baae3ffce2c6db66c159443698a2c16a02"
+      },
+      {
+        "name": "05-walk.zip.002",
+        "bytes": 25165824,
+        "sha256": "ccadb47fa2cdf2e282cca14c92258b849735af62337dd591ab4199f8c79d33a1"
+      },
+      {
+        "name": "05-walk.zip.003",
+        "bytes": 25165824,
+        "sha256": "cce7bd5182ce4ac155103ab3c0963bf4e4290c3a8c814cf37c7d453ac2a94634"
+      },
+      {
+        "name": "05-walk.zip.004",
+        "bytes": 25165824,
+        "sha256": "67c4952448b62317565db0b4b3e7272fb4402a76fdb27403d6ba6a7cc0244ade"
+      },
+      {
+        "name": "05-walk.zip.005",
+        "bytes": 19370294,
+        "sha256": "be6f2c7639058ec63f2fd687340b116c876f54779be71f727d35c72daaf7603c"
+      }
+    ]
   }
 }

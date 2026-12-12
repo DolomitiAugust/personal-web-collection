@@ -25,42 +25,54 @@ const obstacles = [
   [0.36,0.54,1.83,2.17], [0.95,1.01,2.20,2.53], // Open carton and floor basin projecting beyond the stone
   [-1.25,-0.77,1.80,2.54], // Squat toilet and cistern
 ];
-const doorLeaves = [
-  [-0.437,1.672,-0.018,2.433], [bathroomDoor.hingeX,bathroomDoor.hingeZ,bathroomDoor.tipX,bathroomDoor.tipZ],
-];
+// Match the two door poses used by the model and its floor plan.
+const openLeaf=[-.437,1.672,-.018,2.433], closedLeaf=[-.437,1.672,.432,1.672];
+const bathroomLeaf=[bathroomDoor.hingeX,bathroomDoor.hingeZ,bathroomDoor.tipX,bathroomDoor.tipZ];
+const clearance=radius+.019;
 
-function canStand(x,z) {
+function contact(x,z,[ax,az,bx,bz]) {
+  const vx=bx-ax, vz=bz-az;
+  const t=MathUtils.clamp(((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz),0,1);
+  const dx=x-ax-t*vx, dz=z-az-t*vz;
+  const distance=Math.hypot(dx,dz);
+  return distance<clearance ? {dx,dz,distance} : null;
+}
+
+function canStand(x,z,leaf) {
   if (x < -1.56+radius || x > 1.56-radius || z < -2.82+radius || z > 3.65-radius) return false;
   for (const [left,right,near,far] of obstacles) {
     const dx=x-MathUtils.clamp(x,left,right), dz=z-MathUtils.clamp(z,near,far);
     if (dx*dx+dz*dz < radius*radius) return false;
   }
-  for (const [ax,az,bx,bz] of doorLeaves) {
-    const vx=bx-ax, vz=bz-az;
-    const t=MathUtils.clamp(((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz),0,1);
-    const dx=x-ax-t*vx, dz=z-az-t*vz;
-    if (dx*dx+dz*dz < (radius+0.019)**2) return false;
-  }
-  return true;
+  return !contact(x,z,leaf) && !contact(x,z,bathroomLeaf);
 }
 
-function spawnNear(eye) {
-  if (canStand(eye.x,eye.z)) return [eye.x,eye.z];
+function spawnNear(eye,leaf) {
+  if (canStand(eye.x,eye.z,leaf)) return [eye.x,eye.z];
   // Inside-camera presets can put the lens closer to a jamb than a person fits.
   for (let dist=0.05; dist<=0.45; dist+=0.05) {
     for (let i=0; i<16; i++) {
       const angle=i*Math.PI/8, x=eye.x+dist*Math.cos(angle), z=eye.z+dist*Math.sin(angle);
-      if (canStand(x,z)) return [x,z];
+      if (canStand(x,z,leaf)) return [x,z];
     }
   }
   return [0.08,0.94];
 }
 
-export function makeWalk({canvas,camera,onMove,onExit}) {
+export function makeWalk({canvas,camera,onMove,onExit,isDoorClosed}) {
   const pad=document.querySelector('#walk-pad');
   const pressed=new Set(), touches=new Map();
   let listeners=null, drag=null, yaw=0, pitch=0;
   let oldCursor='', oldTouch='', oldPadTouch='';
+
+  function canSwingDoor() {
+    const {x,z}=camera.position;
+    // Exclude the swept sector and the clearance around both end positions.
+    const [ax,az,bx,bz]=openLeaf;
+    const u=x-ax,v=z-az;
+    if (v>=0 && v*(bx-ax)<=u*(bz-az) && Math.hypot(u,v)<closedLeaf[2]-ax+clearance) return false;
+    return !contact(x,z,openLeaf) && !contact(x,z,closedLeaf);
+  }
 
   function orient() {
     camera.rotation.set(pitch,-yaw,0,'YXZ');
@@ -73,9 +85,19 @@ export function makeWalk({canvas,camera,onMove,onExit}) {
     const dz=(Math.sin(yaw)*strafe-Math.cos(yaw)*forward)*distance/norm;
     // Check short increments and slide along whichever axis remains clear.
     const n=Math.ceil(distance/0.030), p=camera.position;
+    const leaf=isDoorClosed() ? closedLeaf : openLeaf;
     for (let i=0;i<n;i++) {
-      if (canStand(p.x+dx/n,p.z)) p.x+=dx/n;
-      if (canStand(p.x,p.z+dz/n)) p.z+=dz/n;
+      let x=p.x+dx/n,z=p.z+dz/n;
+      // Retain the tangential movement along the angled glass leaf, so a
+      // straight walk down the aisle can pass its projecting outer corner.
+      const hit=contact(x,z,leaf);
+      if (hit && hit.distance>0) {
+        const push=(clearance+.0001)/hit.distance-1;
+        x+=hit.dx*push;
+        z+=hit.dz*push;
+      }
+      if (canStand(x,p.z,leaf)) p.x=x;
+      if (canStand(p.x,z,leaf)) p.z=z;
     }
     camera.updateMatrixWorld();
   }
@@ -150,7 +172,7 @@ export function makeWalk({canvas,camera,onMove,onExit}) {
   function start(eye,look) {
     stop();
     const inRoom=eye.y>0.15 && eye.y<2.68 && Math.abs(eye.x)<1.8 && eye.z>-3 && eye.z<3.9;
-    const [x,z]=inRoom ? spawnNear(eye) : [0.08,0.94];
+    const [x,z]=inRoom ? spawnNear(eye,isDoorClosed() ? closedLeaf : openLeaf) : [0.08,0.94];
     camera.position.set(x,eyeHeight,z);
     const dx=look.x-eye.x, dy=look.y-eye.y, dz=look.z-eye.z;
     const horizontal=Math.hypot(dx,dz);
@@ -196,5 +218,5 @@ export function makeWalk({canvas,camera,onMove,onExit}) {
     advance(strafe,forward,speed*dt);
     return true;
   }
-  return {start,stop,step,get active(){return Boolean(listeners);}};
+  return {start,stop,step,canSwingDoor,get active(){return Boolean(listeners);}};
 }
