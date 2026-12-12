@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <script src="../assets/language.js"></script>
+  <script defer src="../assets/language.js"></script>
+  <script>
+    // Start the list and language file in parallel, still checking for new pieces.
+    const loadCatalog = () => fetch('./catalog.json', {cache: 'no-cache'}).catch(() => null);
+    const firstCatalog = loadCatalog();
+  </script>
   <meta name="description" data-en-content="Browse piano sheet music and practice with a synchronized keyboard." content="乐谱档案馆，按曲目浏览乐谱和实时跟谱教学网页。">
   <title data-en="Sheet Music Archive">乐谱档案馆</title>
   <link rel="icon" href="data:,">
@@ -119,6 +124,42 @@
       return link;
     }
 
+    const warmed = new Set();
+    function prefetch(href) {
+      const net = navigator.connection;
+      if (warmed.has(href) || net?.saveData || /2g$/.test(net?.effectiveType)) return;
+      warmed.add(href);
+      const hint = document.createElement('link');
+      if (hint.relList.supports?.('prefetch')) {
+        hint.rel = 'prefetch';
+        hint.href = href;
+        document.head.append(hint);
+      } else {
+        fetch(href, {priority: 'low'}).catch(() => warmed.delete(href));
+      }
+    }
+
+    // Touchscreens have no hover time. Cache only visible lessons' small HTML
+    // pages on fast connections. Scores wait for intent, recordings for the player.
+    const visible = 'IntersectionObserver' in window && matchMedia('(hover: none)').matches
+      ? new IntersectionObserver(entries => {
+          for (const {target, isIntersecting} of entries) {
+            if (!isIntersecting) continue;
+            visible.unobserve(target);
+            const net = navigator.connection;
+            if (!net?.effectiveType || net.effectiveType === '4g') prefetch(target.href);
+          }
+        }) : null;
+
+    function warmLesson(link) {
+      if (!link.isConnected) return;
+      prefetch(link.href);
+      const files = link.pathname.endsWith('/daoxiang/index.html')
+        ? ['score.js?v=2', 'player.js?v=2', 'style.css?v=2']
+        : ['score.js', 'player.js?v=hands2', '../../practice.js?v=5', '../../practice.css?v=3'];
+      for (const path of files) prefetch(new URL(path, link.href).href);
+    }
+
     function entry(item) {
       const title = field(item, 'title');
       if (!title) return null;
@@ -138,7 +179,19 @@
       actions.className = 'actions';
       for (const kind of ['score', 'lesson']) {
         const link = resource(item[kind], kind, title);
-        if (link) actions.append(link);
+        if (!link) continue;
+        if (kind === 'lesson') {
+          visible?.observe(link);
+          let timer;
+          const warm = () => warmLesson(link);
+          link.addEventListener('pointerenter', e => {
+            if (e.pointerType === 'mouse') timer = setTimeout(warm, 90);
+          });
+          link.addEventListener('pointerleave', () => clearTimeout(timer));
+          link.addEventListener('focus', warm);
+          link.addEventListener('pointerdown', warm, {passive: true});
+        }
+        actions.append(link);
       }
       if (!actions.childElementCount) return null;
       row.append(work, actions);
@@ -147,6 +200,7 @@
 
     let catalog = [], loadFailed = false;
     function render() {
+      visible?.disconnect();
       const rows = catalog.map(entry).filter(Boolean);
       list.replaceChildren(...rows);
       document.getElementById('count').textContent =
@@ -161,11 +215,10 @@
       else status.hidden = true;
     }
 
-    async function refresh() {
+    async function refresh(request = loadCatalog()) {
       try {
-        // New pieces may be added without changing this page.
-        const response = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
-        if (!response.ok) throw new Error('Catalog unavailable');
+        const response = await request;
+        if (!response?.ok) throw new Error('Catalog unavailable');
         const records = await response.json();
         if (!Array.isArray(records)) throw new TypeError('Invalid catalog');
         catalog = records;
@@ -175,7 +228,7 @@
     }
 
     window.addEventListener('archive-language', render);
-    refresh();
+    refresh(firstCatalog);
     window.addEventListener('pageshow', event => {
       if (event.persisted) refresh();
     });

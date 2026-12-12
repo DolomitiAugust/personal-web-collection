@@ -1,37 +1,43 @@
 'use strict';
 const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), data=daoxiangScore;
 document.body.insertAdjacentHTML('beforeend',data.symbols);
-const {song,lines,grid,bank}=data, total=217.106576, score=$('score'), piano=$('piano');
+const {song,lines,grid}=data, total=217.106576, score=$('score'), piano=$('piano');
 function bytes(s){const bin=atob(s), b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
 const recordings=data.tracks.map((s,i)=>{
- const a=i?new Audio():$('music');a.preload='auto';a.dataset.file=s;a.volume=.86;a.preservesPitch=true;return a;
+ const a=i?new Audio():$('music');a.preload='metadata';a.dataset.file=s;a.volume=.86;a.preservesPitch=true;return a;
 });
 data.tracks=null;
 let audio=recordings[0],mode=0,rate=1,loop=null,once=null,zoom=false,bar=0,clock=0,view='',frame=0,toastTimer,level=.86;
-// Blob URLs let all hosts seek precisely, even without HTTP range requests.
+// Stream only the chosen recording. Keep a full-file fallback for servers
+// that cannot seek within an MP3 using HTTP range requests.
 let pendingPlay=false;
 function isPlaying(){return pendingPlay||(!audio.paused&&!audio.ended)}
-async function prepare(a){
- if(a.src||a.dataset.loading)return;
+function prepare(a){
+ if(!a.src&&!a.dataset.loading)a.src=a.dataset.file;
+}
+async function checkStream(a){
+ if(!a.src.startsWith('http')||a.dataset.loading)return;
+ if(a.seekable.length&&a.seekable.end(0)>0)return;
+ if(!a.seekable.length&&a.readyState<2)return;
  a.dataset.loading='1';
+ if(a===audio)pendingPlay=isPlaying();
+ a.pause();a.removeAttribute('src');a.load();
  try{
-  const path=a.dataset.file;
-  if(location.protocol==='file:')a.src=path;
-  else{
-   const response=await fetch(path,{priority:a===audio?'high':'low'});
-   if(!response.ok)throw Error('Audio unavailable');
-   a.src=URL.createObjectURL(await response.blob());
-  }
+  const response=await fetch(a.dataset.file+'?full=1');
+  if(response.status!==200)throw Error('Audio unavailable');
+  a.src=URL.createObjectURL(await response.blob());
+  delete a.dataset.loading;
   if(a===audio){
    a.currentTime=clock;
    if(pendingPlay)play();
   }
  }catch{
+  delete a.dataset.loading;
   if(a===audio){
    pendingPlay=false;syncPlay();
    notify(ArchiveLang.t('暂时无法加载录音，请再点一次播放。','Recording unavailable. Press play to try again.'));
   }
- }finally{delete a.dataset.loading}
+ }
 }
 const steps=song.flatMap((b,i)=>b.xs.map(([t])=>16*i+t));
 const keyNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
@@ -50,6 +56,19 @@ function toTick(s){
 function fraction(el,p){el.style.setProperty('--pct',clamp(p*100,0,100)+'%')}
 function rolled(i,t){return (i===7||i===31)&&t===0||i===71&&t===8}
 const keys=new Map();
+// The note-preview bank is larger than the score. It is not needed for playback.
+let bankRequest;
+function loadBank(){
+ if(data.bank)return Promise.resolve(data.bank);
+ if(!bankRequest)bankRequest=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='./key-samples.js';
+  script.onload=()=>resolve(data.bank);
+  script.onerror=()=>{bankRequest=null;script.remove();reject(Error('Missing samples'))};
+  document.head.append(script);
+ });
+ return bankRequest;
+}
 let ctx=null,cache=new Map(),auditions=[],serial=0;
 function silence(){
  serial++;
@@ -63,6 +82,8 @@ async function hear(pitches){
  try{
   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
   if(ctx.state!=='running')await ctx.resume();
+  const bank=await loadBank();
+  if(version!==serial)return;
   const sounds=await Promise.all(pitches.map(async m=>{
    const root=Math.round(m/3)*3;
    if(!cache.has(root))cache.set(root,ctx.decodeAudioData(bytes(bank[root]).buffer));
@@ -107,7 +128,7 @@ function dimensions(){
  const free=innerHeight-header-nav-pianoH-bottom-2*parseFloat(getComputedStyle(score).paddingTop)-20;
  const height=width*({4:.192,2:.347,1:.554})[count];
  const rows=short?1:zoom?(compact&&free>height*2?2:1):compact?(free>=190?2:1):(free>=height*1.55?2:1);
- return {count,rows,width,maxH:Math.max(short?76:100,free/rows),short};
+ return {count,rows,width,maxH:Math.max(short?38:50,free/rows),short};
 }
 function makeRow(start,count,live,past){
  const sys=lines[Math.floor(start/4)], stop=start+count-1;
@@ -227,6 +248,7 @@ function updateLoop(){
 }
 function tick(){
  if(audio.paused)return;
+ if(audio.seeking||audio.readyState<2){frame=requestAnimationFrame(tick);return}
  const end=once!==null?once:loop?.[1];
  if(end!==undefined&&audio.currentTime>=finish(end)-.007){boundary();return}
  draw(audio.currentTime);frame=requestAnimationFrame(tick);
@@ -247,7 +269,8 @@ function seek(s){
 function pause(){pendingPlay=false;audio.pause();syncPlay()}
 function play(){
  silence();if(audio.ended||clock>=total-.015)seek(loop?begin(loop[0]):0);
- if(!audio.src){pendingPlay=true;syncPlay();prepare(audio);return}
+ if(audio.dataset.loading){pendingPlay=true;syncPlay();return}
+ if(!audio.src){prepare(audio);audio.currentTime=clock}
  pendingPlay=false;audio.playbackRate=rate;
  const a=audio;const result=a.play();
  if(result)result.catch(e=>{if(a===audio&&e.name!=='AbortError'){notify(ArchiveLang.t('音频未能播放，请用 Edge 或 Chrome 重新打开。','Unable to start playback. Try Edge or Chrome.'));syncPlay()}});
@@ -255,6 +278,7 @@ function play(){
 }
 function toggle(){isPlaying()?pause():play()}
 recordings.forEach(a=>{
+ for(const event of ['loadedmetadata','canplay'])a.addEventListener(event,()=>checkStream(a));
  a.addEventListener('play',()=>{if(a===audio)syncPlay()});
  a.addEventListener('pause',()=>{if(a===audio)syncPlay()});
  a.addEventListener('timeupdate',()=>{
@@ -308,11 +332,11 @@ $('speed').onchange=e=>{
  $('speed').parentElement.classList.toggle('active',rate!==1);locationKey='';draw(clock);e.target.blur();
 };
 $('mode').onchange=e=>{
- const running=isPlaying(),s=audio.readyState?audio.currentTime:clock;
+ const running=isPlaying(),s=audio.readyState&&!audio.seeking?audio.currentTime:clock;
  pause();mode=Number(e.target.value);audio=recordings[mode];audio.playbackRate=rate;
  $('modeLabel').textContent=e.target.selectedOptions[0].textContent;
- e.target.parentElement.classList.toggle('active',mode>0);seek(s);
- if(running)play();else prepare(audio);e.target.blur();
+ prepare(audio);e.target.parentElement.classList.toggle('active',mode>0);seek(s);
+ if(running)play();e.target.blur();
 };
 function volume(v,muted){
  level=v;recordings.forEach(a=>{a.volume=v;a.muted=muted});
@@ -370,7 +394,7 @@ $('pdf').onclick=()=>{
  const a=document.createElement('a');a.href='./score.pdf';a.download='稻香-钢琴独奏五线谱.pdf';document.body.append(a);a.click();a.remove();
 };
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.tagName==='SELECT')return;
+ if(e.target.closest('.score-examples')||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.tagName==='SELECT')return;
  if(e.target.tagName==='INPUT'&&e.code!=='Space'&&e.code!=='Home')return;
  switch(e.code){
  case 'Space':if(!e.repeat)toggle();break;
@@ -398,4 +422,16 @@ function localize(){
 }
 window.addEventListener('archive-language',localize);
 localize();
-recordings.forEach(prepare);
+if(!navigator.connection?.saveData){
+ prepare(audio);
+ const warm=()=>loadBank().catch(()=>{});
+ for(const el of [piano,$('before'),$('after')])el.addEventListener('pointerenter',warm,{once:true});
+}
+
+for(const button of document.querySelectorAll('.score-examples button')){
+ button.onclick=()=>{
+  seek(begin(+button.value-1));
+  $('jump').focus({preventScroll:true});
+  document.querySelector('main').scrollIntoView({block:'start'});
+ };
+}

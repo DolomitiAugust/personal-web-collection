@@ -6,8 +6,10 @@
 <meta name="theme-color" content="#fafbfc">
 <title data-en="Rice Field · Jay Chou | Piano practice">稻香 · 周杰伦 | 钢琴实时跟谱</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%23213247'/%3E%3Ctext x='9' y='38' font-size='34' fill='%23f6d594'%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css">
-<script src="../../../assets/language.js"></script>
+<link rel="stylesheet" href="./style.css?v=2">
+<script defer src="../../../assets/language.js"></script>
+<script defer fetchpriority="high" src="./score.js?v=2"></script>
+<script defer src="./player.js?v=2"></script>
 <link rel="preload" as="style" href="../../examples.css" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
 </head>
 <body>
@@ -123,18 +125,6 @@
     <p data-en="On beat 1, roll C♯, E and A from low to high. Hold the chord for three beats in total.">第一拍从低到高依次按下 C♯、E、A。三个音连成一个和弦，共占三拍。</p>
   </article>
 </section>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    for (const button of document.querySelectorAll('.score-examples button')) {
-      button.onkeydown = e => { if (e.code === 'Space') e.stopPropagation(); };
-      button.onclick = () => {
-        seek(begin(+button.value - 1));
-        document.getElementById('jump').focus({preventScroll:true});
-        document.querySelector('main').scrollIntoView({block:'start'});
-      };
-    }
-  });
-</script>
 <dialog id="measures" aria-labelledby="mTitle">
 <div class="dh"><h2 id="mTitle" data-en="Jump to bar">跳转到小节</h2><button class="close" aria-label="关闭" data-en-aria="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
 <div id="bars"></div></dialog>
@@ -154,9 +144,7 @@
 <footer><span data-en="Music and lyrics by Jay Chou · Original score by 足球小将">词曲　周杰伦　·　原谱制谱　足球小将</span><br><span data-en="Video　">视频　</span><a href="https://www.xiaohongshu.com/explore/6a47c973000000000f029ac1" target="_blank" rel="noopener noreferrer">一只小橙音乐</a><span data-en=" · Score at Tan8, no. 18334">　·　原谱　弹琴吧 18334</span><br><span data-en="Piano samples　">钢琴采样　</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano</a> · Alexander Holm<br><span data-en="Samples from the archive, trimmed, tuned and mixed. ">取自个人乐谱档案馆，经裁剪、调音和混音。</span><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></footer>
 </dialog>
 <div id="toast" role="status" hidden></div>
-<audio id="music" preload="auto" playsinline></audio>
+<audio id="music" preload="none" playsinline></audio>
 <noscript>请在启用 JavaScript 的浏览器中打开此页。</noscript>
-<script defer src="./score.js"></script>
-<script defer src="./player.js"></script>
 </body>
 </html>

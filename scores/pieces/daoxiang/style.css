@@ -159,3 +159,9 @@ html[lang=en] h1{letter-spacing:-.02em;font-family:Georgia,serif;font-weight:500
  .navigator button{padding-inline:3px;min-width:24px}
  .views button{min-width:30px;padding-inline:3px}
 }
+
+@media (max-height:460px) and (orientation:portrait){
+ header{height:53px}
+ nav{height:40px}
+ .controls{margin-top:0}
+}
