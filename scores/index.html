@@ -133,20 +133,32 @@
     }
 
     async function load() {
-      const response = await fetch('./catalog.json');
+      // The small catalog can change independently of this page. Bypass stale edge and browser caches.
+      const response = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
       if (!response.ok) throw new Error('Catalog unavailable');
       const records = await response.json();
       if (!Array.isArray(records)) throw new TypeError('Invalid catalog');
       const rows = records.map(entry).filter(Boolean);
       list.replaceChildren(...rows);
-      if (rows.length) document.getElementById('count').textContent = '共 ' + rows.length + ' 首';
+      document.getElementById('count').textContent = '共 ' + rows.length + ' 首';
+      status.hidden = false;
       if (rows.length !== records.length) status.textContent = '部分曲目资料不完整，未能显示。';
       else if (!rows.length) status.textContent = '暂未收录曲目。';
       else status.hidden = true;
     }
 
-    load().catch(() => {
-      status.textContent = '曲目目录加载失败，请刷新页面重试。';
+    function refresh() {
+      load().catch(() => {
+        status.hidden = false;
+        status.textContent = list.childElementCount
+          ? '暂时无法更新曲目，仍显示上次的目录。'
+          : '曲目目录加载失败，请刷新页面重试。';
+      });
+    }
+
+    refresh();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) refresh();
     });
   </script>
 </body>
