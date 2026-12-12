@@ -53,7 +53,7 @@ export function finish(bin){
  photo('black_walnut_veneer_02_diff_1k','base',['wood','woodDark','woodPanel','woodTop']);
  photo('black_walnut_veneer_02_nor_gl_1k','normal',['wood','woodDark','woodPanel','woodTop'],1.08);
  add('Light oak',512,grain,['woodLight']);
- photo('rough_linen_nor_gl_1k','normal',['sofa','linen','curtain','oat','pine','sage','taupe','fabric','olive'],1.03);
+ photo('rough_linen_nor_gl_1k','normal',['sofa','linen','curtain','oat','pine','sage', 'taupe','fabric','olive','slate','honey'],1.03);
  stoneFinish(add,g);
  softFinish(add,g);
  mineralFinish(add,g);

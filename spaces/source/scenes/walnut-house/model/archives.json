@@ -248,5 +248,42 @@
         "sha256": "be6f2c7639058ec63f2fd687340b116c876f54779be71f727d35c72daaf7603c"
       }
     ]
+  },
+  "06-bedrooms": {
+    "name": "06-bedrooms.zip",
+    "bytes": 139124672,
+    "sha256": "587a29482c854e8a35170be8411c10b95d70c86e1acfabe6265106cd3473cf93",
+    "parts": [
+      {
+        "name": "06-bedrooms.zip.001",
+        "bytes": 25165824,
+        "sha256": "5482dfd41d88535e8e3cb598007e817538d7b139ab27cade64f0e67897d49781"
+      },
+      {
+        "name": "06-bedrooms.zip.002",
+        "bytes": 25165824,
+        "sha256": "d770dce18c877e1ffe5dfdbdee89c16b48f4a2501399247bbbdd13f77fe4c5c8"
+      },
+      {
+        "name": "06-bedrooms.zip.003",
+        "bytes": 25165824,
+        "sha256": "d0ea247543e7dd70c8e24b975559caca37133d6b9ad344b380cfbaf2a3671046"
+      },
+      {
+        "name": "06-bedrooms.zip.004",
+        "bytes": 25165824,
+        "sha256": "ee60f41f3a6d321947af01f842ed5e036821a809e1f117741d4df2922e84eb86"
+      },
+      {
+        "name": "06-bedrooms.zip.005",
+        "bytes": 25165824,
+        "sha256": "749abcb2cd75f12251b740f1bb84c96c628eba9cb9fa1588bc94500eaa639de0"
+      },
+      {
+        "name": "06-bedrooms.zip.006",
+        "bytes": 13295552,
+        "sha256": "99c353ec11b8838285dac68d0e4b4cca908ed260499186855ea03583e4f28af6"
+      }
+    ]
   }
 }

@@ -5,13 +5,16 @@
   "scenes/walnut-house/bathroom.webp",
   "scenes/walnut-house/bay.webp",
   "scenes/walnut-house/bedroom.webp",
+  "scenes/walnut-house/bedrooms.html",
   "scenes/walnut-house/chair.webp",
   "scenes/walnut-house/cinema.webp",
   "scenes/walnut-house/cover.webp",
   "scenes/walnut-house/credenza.webp",
   "scenes/walnut-house/detail.webp",
   "scenes/walnut-house/dining.webp",
+  "scenes/walnut-house/easel.webp",
   "scenes/walnut-house/east.webp",
+  "scenes/walnut-house/engine-B2KEI536.js",
   "scenes/walnut-house/evening.webp",
   "scenes/walnut-house/index.html",
   "scenes/walnut-house/kitchen.webp",
@@ -21,6 +24,7 @@
   "scenes/walnut-house/living.webp",
   "scenes/walnut-house/model.glb",
   "scenes/walnut-house/ne.webp",
+  "scenes/walnut-house/nightbay.webp",
   "scenes/walnut-house/nw.webp",
   "scenes/walnut-house/pantry.webp",
   "scenes/walnut-house/plan.webp",
@@ -35,5 +39,7 @@
   "scenes/walnut-house/sw.webp",
   "scenes/walnut-house/tea.webp",
   "scenes/walnut-house/terrace.jpg",
-  "scenes/walnut-house/viewer.js"
+  "scenes/walnut-house/vanity.webp",
+  "scenes/walnut-house/viewer.js",
+  "scenes/walnut-house/walk.glb"
 ]

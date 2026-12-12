@@ -67,14 +67,6 @@ export function bedlife(api){
   f.b('Connector',0,4.05,.3,.64,.96,.39,'enamel',.12);
   line(f,'Braided cable',[[0,4.44,.31],[.76,5.58,.16],[4.7,5.05,.14],[6.4,1.3,.13],[5.86,-7.82,.12],[5.5,-9.83,-.45],[5.5,-10,-3.2],[5,-10,-8.3]],.077,'white');
  }
- function calendar(f){
-  f.b('Walnut easel',0,0,.38,8.65,3.87,.76,'wood',.18);
-  f.b('Paper calendar',0,0,3.45,8.22,.55,5.64,'cream',.17);
-  f.b('Calendar title',0,.32,5.38,7.86,.12,1.02,'olive');
-  for(let i=-3;i<=3;i++)for(let j=0;j<(i<0?5:4);j++)
-   f.b('Date',i,.31,4.2-.7*j,.43,.08,.21,i===3?'sage':'ink');
-  for(let i=-3;i<=3;i++)f.m('Calendar rings',new T.TorusGeometry(.39/P,.069/P,6,14).rotateY(PI/2),i,0,6.1,'brass');
- }
  function laptop(f){
   f.b('Laptop case',0,0,.31,15.3,10.46,.62,'aluminium',.24);
   f.b('Trackpad',0,3.08,.64,5.9,2.92,.08,'steel',.03);
@@ -118,7 +110,7 @@ export function bedlife(api){
  const b2=stand(121.2,151.2,PI,71.5,-1,39.5);
  clock(b2.place(4,1.7,0,.08));
  glasses(b2.place(-2.38,6.54,0,-.16));
- calendar(at(60,199,37.53,PI).place(13.4,.24,0,-.12));
+
  group('Bedroom03');
  phone(stand(316.9,116.9,-PI/2,71.5,-1).place(2.48,-1.45,0));
  glasses(stand(316.9,116.9,-PI/2,71.5,1).place(3.97,4.09,2.77,-.28));
@@ -126,7 +118,7 @@ export function bedlife(api){
  group('Bedroom04');
  clock(stand(1036.5,124.5,PI/2,85,-1).place(4.6,2.88,0,-.15));
  glasses(stand(1036.5,124.5,PI/2,85,1).place(4.2,4.6,2.77,-.04));
- calendar(at(899,74,37.55,-PI/2).place(14.7,-.25,0,.11));
+
  group('Bedroom05');
  book(stand(1036.5,521.1,PI/2,84.5,-1).place(.97,4.76,0,.075));
  glasses(stand(1036.5,521.1,PI/2,84.5,1).place(-4.19,5.37,0,-.13));

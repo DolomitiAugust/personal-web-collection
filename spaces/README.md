@@ -6,7 +6,7 @@
 
 | 空间 | 类别 | 记录日期 | 入口 |
 | --- | --- | --- | --- |
-| 四楼住宅 | 住宅设计 | 2026-12-12 | [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [全屋鸟瞰](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#overview) · [建模说明](source/scenes/walnut-house/README.md) |
+| 四楼住宅 | 住宅设计 | 2026-12-12 | [五间卧室](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#bedrooms-3d) · [卧室前后对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/bedrooms.html) · [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [全屋鸟瞰](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#overview) · [建模说明](source/scenes/walnut-house/README.md) |
 | 606 寝室 | 居住空间 | 2026-11-28 | [交互模型](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/) · [建模笔记](scenes/dorm-606/README.md) |
 
 寝室的旧视角链接会进入同一视角，原 `dorm-room.glb` 下载地址继续可用（新址见下）。

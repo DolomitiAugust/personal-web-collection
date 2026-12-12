@@ -1,10 +1,24 @@
 # 四楼住宅 · 黑胡桃木与暖灰石纹
 
-[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-walk.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
+[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-bedrooms.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
 
-![厨房日光](kitchen.webp)
+## 五间卧室
+
+[进入卧室 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#bedrooms-3d) · [同机位前后对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/bedrooms.html)
+
+![斜窗客房](sw.webp)
+
+| 房间 | 设计 |
+| --- | --- |
+| [1 号斜窗客房](sw.webp) | 弧形藤编床头、细褶灯罩和植物版画，保留窗边单椅。 |
+| [2 号画室卧室](nw.webp) | 浅木细柱床头、床下抽屉和[小画台](easel.webp)。 |
+| [3 号写作卧室](bedroom.webp) | 蓝灰软靠、单侧书架、关节阅读灯和亚麻写作板。 |
+| [4 号梳妆卧室](ne.webp) | 鼠尾草绿弧形软包、圆床头柜和[梳妆台](vanity.webp)。 |
+| [5 号折窗主卧](bay.webp) | 黑胡桃木护墙、[双吊灯](nightbay.webp)和[折窗阅读角](reading.webp)。 |
+
+房间用途为模拟方案，床位和窗洞仍参照原图。
 
 电脑用 WASD 或方向键行走，拖动画面或按 Q、E 环顾。手机用左下角摇杆行走，拖动画面转头。点左上角的平面图可查看所在位置和朝向。选房间名可以换一个起点，复位键回到所选位置。
 
@@ -22,7 +36,7 @@
 
 餐厅六把黑胡桃木餐椅配弧框藤编靠背和燕麦色坐垫，餐边柜两扇长虹玻璃门之间设三层抽屉。餐桌上方用分层吊灯，沙发边和餐边柜分别摆放乳白色、深绿色蘑菇灯。厨房配置洗碗机、烤箱和四门冰箱。图纸未标独立阳台，厨房外沿斜窗的第二组台面改作洗衣台，保留小水槽。
 
-网页可看 29 张效果图，从 24 个室内位置出发自由行走，也可以切换到 26 个鸟瞰角度。推拉窗有双轨、窗锁、密封条和拉手，折窗两侧短玻璃固定。按「推开窗」可同步滑动活动窗扇。日光和晚灯共用同一套材质，静态效果图使用光线追踪，网页用简化光照模拟灯槽反射。
+网页可看 32 张效果图，从 26 个室内位置出发自由行走，也可以切换到 28 个鸟瞰角度。按「向外开窗」，18 扇活动窗绕竖向铰链向外转动。16 处窗洞中，折窗的两侧短玻璃保持固定。窗扇分格、开启方向和角度是设计预想。日光和晚灯共用同一套材质，静态效果图使用光线追踪，网页用简化光照模拟灯槽反射。
 
 ## 尺寸与假设
 
@@ -39,6 +53,7 @@
 
 | 版本参数 | 内容 |
 | --- | --- |
+| `06-bedrooms` | 五间卧室、外开窗、全屋工程、高清 GLB、离线看房和对照页，附本次更新的原尺寸效果图。 |
 | `05-walk` | 厨房细节与自由行走，含三份网页、GLB、全屋 Blender 工程和 8 张本轮更新的 PNG。其余机位的原始 PNG 可从上一版取得。 |
 | `04-finishes` | 材质配色、26 张 PNG、三份离线页面、GLB 与四份 Blender 文件 |
 | `03-furniture` | 中古家具调整完成，配色调整前 |
@@ -57,7 +72,7 @@ node model/offline.mjs 四楼住宅-交互看房.html
 node model/compare.mjs e01738ae96caca5e22b4d4bd3766217d753be78d
 ```
 
-第一条重建 GLB，第二条把已有图片和最新模型嵌入离线网页，第三条从 Git 读取指定版本的效果图，生成同机位配色对照。第三条需本地 Git 可读取相应提交。页面使用本地 Three.js，打包后无需联网。更改模型后需要另行重新渲染效果图。
+建模命令会生成完整的 model.glb 和在线用的 walk.glb。压缩贴图需要安装 Pillow 的 Python，可用环境变量 PYTHON 指定。在线页面按需加载 3D 引擎，仅在进入模型时下载并缓存小文件。请在更换 walk.glb 时同步更新 src/viewer.js 中的 revision。卧室对照页用 4f4fab3 版的同机位图，生成两种对照页均需本地 Git 能读到对应版本。离线看房页内含两个 GLB，查看时使用轻量模型，下载时导出高清模型。渲染图片需要单独生成。
 
 使用 Blender 后台渲染，或在临时 Python 3.11 环境里安装 `bpy==4.4.0`、`numpy==1.26.4` 和 Pillow。示例中的 `--output` 指定 PNG，网页使用同一效果图转换的 WebP。只需生成 Blender 文件时，可指定 `--save-blend` 并加 `--save-only`。
 
@@ -68,7 +83,7 @@ python -B model/render.py --view east --save-blend Walnut-Music.blend --save-onl
 python -B model/render.py --view overview --save-blend Walnut-House.blend --save-only
 ```
 
-机位包括 `overview`、`plan`、`living`、`evening`、`cinema`、`stereo`、`studio`、`listening`、`chair`、`credenza`、`lamp`、`records`、`reading`、`laundry`、`pantry`、`east`、`dining`、`tea`、`kitchen`、`bathroom`、`detail`。五间卧室依次对应 `sw`、`nw`、`bedroom`、`ne`、`bay`。鸟瞰图使用 `cover.webp`，其余图片使用对应机位名。
+机位包括 `overview`、`plan`、`living`、`evening`、`cinema`、`stereo`、`studio`、`listening`、`chair`、`credenza`、`lamp`、`records`、`reading`、`laundry`、`pantry`、`east`、`dining`、`tea`、`kitchen`、`sink`、`supper`、`prep`、`easel`、`vanity`、`nightbay`、`bathroom`、`detail`。五间卧室依次对应 `sw`、`nw`、`bedroom`、`ne`、`bay`。鸟瞰图使用 `cover.webp`，其余图片使用对应机位名。
 
 ## 素材
 

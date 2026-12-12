@@ -1,6 +1,6 @@
 import {saucerPendant} from './vintage.mjs';
 import {ceiling} from './lighting.mjs';
-import {sliders} from './windows.mjs';
+import {casements} from './windows.mjs';
 // Millimetre shell and openings, sourced from the fourth-floor drawing.
 export function architecture(api){
  const {THREE,plan,group,box,prism,rod,ball,cyl,P}=api;
@@ -46,13 +46,20 @@ export function architecture(api){
    const points=walls.windowPolygons.find(v=>v.id===w.id).points;
    const wet=/bath|suite/.test(w.id),bay=w.id.startsWith('bay'),sill=wet?1.35:bay?.53:.9,top=2.39;
    const len=Math.hypot(xx-x,zz-z)/1000;
-   const b=(name,offset,h,width,d,height,m,side=0)=>box(name,X((x+xx)/2)+P*(offset*c-side*s),Z((z+zz)/2)+P*(offset*s+side*c),h*P,width*P,d*P,height*P,m,0,ang);
+   // The drawing's centre lines are not consistently oriented. Sample the
+   // floor slab on both sides, beyond the exterior wall and its reveal.
+   const mx=(x+xx)/2,mz=(z+zz)/2;
+   const plus=inside(mx-300*s,mz+300*c),minus=inside(mx+300*s,mz-300*c);
+   if(plus===minus)throw Error('Ambiguous window normal: '+w.id);
+   const out=plus?-1:1;
+   const point=(u,h,v)=>[X(mx)+P*(u*c-v*s*out),Z(mz)+P*(u*s+v*c*out),h*P];
+   const b=(name,offset,h,width,d,height,m,side=0,r=0)=>box(name,...point(offset,h,side),width*P,d*P,height*P,m,r*P,ang);
    skirting(points);group('WallsLow');prism('Parapet',points,0,Math.min(sill,low),'wall');
    group('WallsUpper');if(sill>low)prism('Privacy parapet',points,low,sill,'wall');
    prism('Window head',points,top,ceil,'wall');
    group(wet?'WindowsUpper':'WindowsLow');
    prism('Sill',points,sill,sill+.021,'trim');
-   sliders(api,w,len,ang,sill,top,wet,b);
+   casements(api,w,len,sill,top,wet,out,point,b);
  }
  for(const door of doors){
    const [x,z,u,v]=door.span,along=door.axis==='x',rot=along?0:pi/2,depth=door.kind==='double'?.24:.12;

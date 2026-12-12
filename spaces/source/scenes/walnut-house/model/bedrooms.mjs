@@ -1,3 +1,7 @@
+import {guestWall} from './bedguest.mjs';
+import {studyWall} from './bedstudy.mjs';
+import {bayWall} from './bedbay.mjs';
+import {privateRooms} from './atelier.mjs';
 import { tableware } from './objects.mjs';
 /**
  * Five furnished bedrooms traced from the supplied fourth-floor plan.
@@ -216,18 +220,26 @@ export function bedrooms(api) {
       width * 0.435, 21.2, 7.2, 'white', phase, -0.028);
     softCushion(f, 'CottonPillowRight', width * 0.243, -length / 2 + 13.7, 24.35,
       width * 0.435, 21.6, 6.9, 'white', phase + 2.4, 0.036);
+    const room=Number(prefix.slice(-1));
     const throwMaterial = accent;
-    const cushionU = width * 0.16, cushionV = -length / 2 + 27, cushionYaw = -0.13;
+    const cushionU = room===4?0:room===5?-2.5:room===1?-11:width * 0.16, cushionV = -length / 2 + 27, cushionYaw = room===4?0:-0.13;
     const cushionSupport = (cu, cv) => bodyHeight(
       cushionU + cu * Math.cos(cushionYaw) - cv * Math.sin(cushionYaw),
       cushionV + cu * Math.sin(cushionYaw) + cv * Math.cos(cushionYaw)) - 0.05;
-    softCushion(f, 'LinenAccentCushion', cushionU, cushionV, 0,
-      18.7, 15.2, 5.2, prefix === 'Bedroom01' ? 'pine' : prefix === 'Bedroom05' ? 'oat' : throwMaterial,
+    if(room!==2)softCushion(f, 'LinenAccentCushion', cushionU, cushionV, 0,
+      room===5?39:room===4?32:18.7, room===4?10.5:15.2, 5.2, room===1?'pine':room===5?'oat':room===4?'olive':throwMaterial,
       phase + 4.7, cushionYaw, 0, cushionSupport);
 
+    if(room===4)return;
+    const [span,center,slope,dropWidth,offset]=({
+      1:[19.4,foot-18.8,.034,30,2.5],
+      2:[37,foot-24.8,-.018,28,0],
+      3:[25,foot-21,.22,-14,-20],
+      5:[29,foot-19.6,.052,30,2.5]
+    })[room];
     const throwAt = (s, t) => {
-      const rawU = (s - 0.5) * (width + 30) + 2.5;
-      const rawV = foot - 18.8 + (t - 0.5) * 25.8 + rawU * 0.052
+      const rawU = (s - 0.5) * (width + dropWidth) + offset;
+      const rawV = center + (t - 0.5) * span + (rawU-offset) * slope
         + 0.47 * Math.sin(rawU * 0.15 + phase) * Math.abs(t * 2 - 1) ** 4;
       const U = bendPastEdge(rawU, hw - 2.25, 3.72);
       const boundedU = Math.max(-hw, Math.min(hw, rawU));
@@ -241,6 +253,16 @@ export function bedrooms(api) {
     const throwLower = (s, t) => { const p = throwAt(s, t); p[2] -= 0.24; return p; };
     f.m('LooseLinenThrow', fabricShell(88, 38, throwAt, throwLower, 'LooseLinenThrow', [width + 30, 25.8]), fabricFinish(throwMaterial));
     f.m('LinenThrowTurnedHem', pipingGeometry(throwAt, 0.043, 0.006, 0.015), throwMaterial);
+    if(room===1||room===2){
+      for(const edge of [0,1])for(const t0 of (room===1?[.054,.101]:[.051,.086,.117,.155])){
+        const t=edge?1-t0:t0;
+        const pts=Array.from({length:118},(_,i)=>{
+          const [x,v,h]=throwAt(i/117,t);
+          return new THREE.Vector3(x/SCALE,(h+.038)/SCALE,v/SCALE);
+        });
+        f.m('Woven border',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),155,t0===.086?.39/SCALE:.117/SCALE,6,false),room===1?'taupe':t0===.086?'cream':'coffee');
+      }
+    }
     f.m('LinenThrowInsetStitch', pipingGeometry(throwAt, 0.021, 0.025, 0.025), 'linen');
   }
 
@@ -271,8 +293,31 @@ export function bedrooms(api) {
     }
   }
 
-  function bedside(x, z, a, accent, lamp = true, extra = false) {
+  function bedside(x, z, a, accent, extra) {
     const f = local(x, z, a);
+    if(prefix==='Bedroom02'||prefix==='Bedroom05'){
+      const tone=prefix==='Bedroom02'?'woodLight':'wood';
+      f.b('Cantilever bedside',0,0,21.05,20.97,19.24,9.9,tone,.58);
+      f.b('Inset drawer',0,9.58,20.97,20.2,.97,8.71,tone,.37);
+      f.b('Routed finger grip',0,10.07,23.68,6.82,.14,.65,'woodDark',.06);
+      if(prefix==='Bedroom02'){
+        for(const side of [-1,1])f.b('Side',9.8*side,0,8.2,1.38,18.8,16.4,tone,.32);
+        f.b('Bookshelf',0,.07,3.6,19.27,18,1.2,tone,.27);
+        books(x,z,4.26,a+.09,'teal');
+      }
+      return;
+    }
+    if(prefix==='Bedroom04'){
+      f.c('Cylindrical bed table',0,0,14.89,9.63,19.84,'wood');
+      f.c('Base plinth',0,0,2.5,7.96,5,'woodDark');
+      f.c('Circular travertine top',0,0,25.39,10.43,1.22,'marble');
+      for(let j=0;j<40;j++){
+        const t=j*PI/20;
+        f.c('Milled fluting',9.42*Math.sin(t),9.42*Math.cos(t),14.92,.42,19.58,'wood');
+      }
+      if(extra)books(x,z,26.01,a+.13,'oat');
+      return;
+    }
     f.b('NightstandBody', 0, 0, 18, 20, 19, 12, 'wood', 1.2);
     f.b('NightstandTop', 0, 0, 25, 22, 21, 2, 'woodDark', 1.0);
     f.b('DrawerShadow', 0, 9.6, 18.3, 18.5, 0.35, 9, 'ink', 0.2);
@@ -282,26 +327,13 @@ export function bedrooms(api) {
     for (const u of [-7.2, 7.2]) for (const v of [-6.8, 6.8]) {
       f.r('NightstandLeg', u, v, 1, u, v, 12.5, 0.75, 'ink');
     }
-    if (lamp) {
-      const p = f.p(-5.0, -3.0, 0);
-      globeLamp(p[0], p[1], 26, 'ink', 4.0);
-      const wire = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-5 / SCALE, 26.4 / SCALE, -3 / SCALE),
-        new THREE.Vector3(-7 / SCALE, 25.8 / SCALE, -8.6 / SCALE),
-        new THREE.Vector3(-7.8 / SCALE, 19 / SCALE, -10 / SCALE),
-        new THREE.Vector3(-8 / SCALE, 10.4 / SCALE, -10.2 / SCALE),
-      ], false, 'centripetal');
-      f.m('LampPowerCord', new THREE.TubeGeometry(wire, 30, 0.055 / SCALE, 5, false), 'ink');
-      f.b('BedsideSocketPlate', -8, -10.5, 10, 3.3, 0.45, 4.2, 'cream', 0.35);
-      f.b('LampPowerPlug', -8, -10.0, 10, 1.8, 1.4, 1.8, 'ink', 0.3);
-    }
     if (extra) {
       const p = f.p(4.2, 4.0, 0);
       books(p[0], p[1], 26.1, a + 0.06, accent);
     }
   }
 
-  function bed({ x, z, a, width, length, accent, head = 'linen', sides = [-1, 1] }) {
+  function bed({ x, z, a, width, length, accent, sides = [-1, 1] }) {
     const f = local(x, z, a);
     // The pale floor rug extends beyond the foot, without reaching a room door.
     f.b('BedRug', 0, 7, 0.42, width + 23, length + 18, 0.75, 'rug', 5);
@@ -310,18 +342,21 @@ export function bedrooms(api) {
     for (const u of [-width / 2 + 7, width / 2 - 7]) for (const v of [-length / 2 + 8, length / 2 - 8]) {
       f.c('BedTaperLeg', u, v, 4.2, 1.45, 8.4, 'woodDark', 1.05);
     }
-    f.b('BedShadowPlinth', 0, 0, 7, width - 5, length - 5, 5.0, 'woodDark', 2);
-    f.b('BedWoodFrame', 0, 0, 10.6, width + 2.4, length + 2.8, 6.4, 'wood', 2.0);
-    f.b('BedFootRail', 0, length / 2 + 1.2, 12.2, width + 1.4, 1.5, 6.8, 'woodDark', 0.6);
-    f.b('HeadboardWoodEdge', 0, -length / 2 - 2.5, 33.2, width + 7.0, 4.0, 48.5, 'wood', 2.0);
-    softCushion(f, 'TailoredFabricHeadboard', 0, -length / 2 - 0.6, 35,
-      width + 1.7, 41.5, 1.35, head, x * 0.01, 0, PI / 2);
+    if(prefix==='Bedroom02'){
+      f.b('Drawer plinth',0,0,6.07,width-1,length,11.06,'woodLight',.69);
+      for(const sign of [-1,1]){
+        f.b('Underbed drawer',sign*(width/4),length/2+.49,6.19,width/2-1.24,.96,9.8,'woodLight',.26);
+        f.b('Walnut inset grip',sign*width/4,length/2+1,8.75,7,.32,1.24,'wood',.16);
+      }
+    }else f.b('BedShadowPlinth', 0, 0, 7, width - 5, length - 5, 5.0, 'woodDark', 2);
+    f.b('BedWoodFrame', 0, 0, 10.6, width + 2.4, length + 2.8, 6.4, prefix==='Bedroom02'?'woodLight':'wood', 2.0);
+    if(prefix!=='Bedroom02')f.b('BedFootRail', 0, length / 2 + 1.2, 12.2, width + 1.4, 1.5, 6.8, 'woodDark', 0.6);
     f.b('Mattress', 0, 0, 18, width - 1.0, length - 1.2, 11.8, 'white', 4.5);
     bedTextiles(f, width, length, accent, x * 0.017 + z * 0.011);
     for (const sign of sides) {
       const clearance = prefix === 'Bedroom01' && sign===1 ? 19.2 : 9;
       const p = f.p(sign * (width / 2 + 11), -length / 2 + clearance, 0);
-      bedside(p[0], p[1], a, accent, true, sign === 1);
+      bedside(p[0], p[1], a, accent, sign === 1);
     }
     return f;
   }
@@ -445,6 +480,7 @@ export function bedrooms(api) {
     f.r('DeskRearBrace', -w / 2 + 3, -d / 2 + 3, 29, w / 2 - 3, -d / 2 + 3, 29, 0.6, 'ink');
     f.b('DeskSolidWoodTop', 0, 0, 36.1, w, d, 2.8, 'wood', 1.1);
     f.b('DeskEdgeShadow', 0, -d / 2 + 0.3, 34.9, w - 1.5, 0.8, 1.0, 'woodDark', 0.2);
+    if (styling===2) return;
     f.b('DeskWritingPad', 0, 0.5, 37.65, Math.min(w - 13, 29), d * 0.55, 0.35, 'linen', 0.8);
     f.b('DeskOpenNotebook', -1.4, 0.5, 38.05, 15.5, 10, 0.45, 'cream', 0.2);
     f.r('NotebookBinding', -1.5, -4.2, 38.35, -1.5, 5.1, 38.35, 0.13, 'woodDark');
@@ -461,22 +497,6 @@ export function bedrooms(api) {
     }
   }
 
-  function wallArt(x, z, a, width = 36, accent = 'pine') {
-    const f = local(x, z, a);
-    f.b('ArtWoodFrame', 0, 0, 88, width, 1.4, 38, 'woodDark', 0.3);
-    f.b('ArtPaper', 0, 0.85, 88, width - 2.2, 0.35, 35.8, 'cream', 0.15);
-    if(prefix==='Bedroom01'||prefix==='Bedroom02'){
-      f.m('ArtPrint',new THREE.PlaneGeometry((width-5)/SCALE,32/SCALE),prefix==='Bedroom01'?'arcPrint':'bauPrint',0,1.046,88);
-      return;
-    }
-    f.b('ArtColorBlock', width * 0.15, 1.12, 84, width * 0.30, 0.25, 18, accent);
-    f.b('ArtInkBaseline', 0, 1.15, 77.1, width * 0.68, 0.3, 0.65, 'ink');
-    const p = f.p(-width * 0.16, 1.2, 94.1);
-    const disc = cyl(name('ArtOchreCircle'), ...p, width * 0.17, 0.3, 'ochre');
-    disc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)));
-    f.r('ArtDiagonal', -width * 0.28, 1.5, 80, width * 0.25, 1.5, 99, 0.35, 'ink');
-  }
-
   function roundSideTable(x, z, accent = 'wood') {
     cyl(name('SideTableTop'), x, z, 24.5, 10.3, 2.2, accent);
     cyl(name('SideTableSteelStem'), x, z, 12.3, 0.75, 23, 'ink');
@@ -485,55 +505,55 @@ export function bedrooms(api) {
     tableware(api).cup(local(x + 1, z, -.35), -.35, 25.60);
   }
 
+  const kit = {local,softCushion,plant,books};
+  const {atelier,dressing} = privateRooms(api,kit);
   // Bedroom 04: northeast room; headboard against the east wall.
   group('Bedroom04'); prefix = 'Bedroom04';
-  bed({ x: 1036.5, z: 124.5, a: PI / 2, width: 85, length: 96, accent: 'olive', head: 'oat' });
+  bed({ x: 1036.5, z: 124.5, a: PI / 2, width: 85, length: 96, accent: 'olive' });
   wardrobe(1016, 226, 144, 25, PI, 5, 1);
-  desk(899, 74, 62, 23, -PI / 2, 'olive', 0);
-  chair(927, 81, -PI / 2, 'oat');
-  wallArt(1088, 124.5, PI / 2, 42, 'olive');
+  dressing();
 
   // Bedroom 02: northwest room; the plan explicitly places the headboard south.
   group('Bedroom02'); prefix = 'Bedroom02';
-  bed({ x: 121.2, z: 151.2, a: PI, width: 71.5, length: 97, accent: 'taupe', head: 'cream', sides: [-1] });
+  bed({ x: 121.2, z: 151.2, a: PI, width: 71.5, length: 97, accent: 'honey', sides: [-1] });
   wardrobe(242.2, 94.0, 114, 27, PI / 2, 4, 1);
-  desk(60.0, 199.0, 43, 16.5, PI, 'pine', 0);
+  desk(60, 195, 44, 18, PI, 'pine', 2);
   chair(62.5, 177.5, PI, 'linen');
-  wallArt(121.2, 203.6, PI, 37, 'olive');
+  atelier();
   // Compact shelves sit above the desk, clear of the west window and chair.
   const shelf02 = local(58, 203.5, PI);
   shelf02.b('DeskWallShelf', 0, 0, 72, 39, 7.5, 1.6, 'wood', 0.4);
   shelf02.b('ShelfBookOchre', -11, 0, 77.6, 3.0, 4.8, 10, 'ochre', 0.15);
   shelf02.b('ShelfBookPine', -7.3, 0, 76.7, 2.6, 5.0, 8.5, 'pine', 0.15);
   shelf02.b('ShelfBookCream', -3.7, 0, 77.3, 3.0, 4.8, 9.7, 'cream', 0.15);
-  plant(71, 203.5, 73, 'ceramic', true);
+  plant(45.7, 202.9, 73, 'ceramic', true);
 
   // Bedroom 03: upper middle-left room; headboard west, wardrobe south.
   group('Bedroom03'); prefix = 'Bedroom03';
-  bed({ x: 316.9, z: 116.9, a: -PI / 2, width: 71.5, length: 96, accent: 'sage', head: 'linen' });
+  bed({ x: 316.9, z: 116.9, a: -PI / 2, width: 71.5, length: 96, accent: 'slate' });
   wardrobe(321.5, 190.5, 114.5, 26.0, PI, 4, 2);
   desk(460, 69.5, 62, 23, PI / 2, 'ochre', 1);
   chair(436.5, 77.5, PI / 2, 'sage');
-  wallArt(265.3, 116.9, -PI / 2, 38, 'teal');
+  studyWall(api,kit);
 
   // Bedroom 01: southwest angled room; bedhead east, lower diagonal glazing clear.
   group('Bedroom01'); prefix = 'Bedroom01';
-  bed({ x: 206.9, z: 365, a: PI / 2, width: 70.5, length: 96, accent: 'oat', head: 'cream' });
+  bed({ x: 206.9, z: 365, a: PI / 2, width: 70.5, length: 96, accent: 'oat' });
   wardrobe(231.1, 293.0, 60.5, 26, 0, 2, 0);
   chair(210.6, 434.2, 0.18, 'pine', true);
   roundSideTable(243.2, 440.2, 'wood');
-  wallArt(259.2, 365.0, PI / 2, 36, 'pine');
+  guestWall(api,kit);
   plant(240, 292, 120.4, 'ceramic', true);
 
   // Bedroom 05: southeast suite; headboard east and two wardrobe banks west.
   group('Bedroom05'); prefix = 'Bedroom05';
-  bed({ x: 1036.5, z: 521.1, a: PI / 2, width: 84.5, length: 96, accent: 'pine', head: 'taupe' });
+  bed({ x: 1036.5, z: 521.1, a: PI / 2, width: 84.5, length: 96, accent: 'pine' });
   wardrobe(899.7, 534.3, 102.5, 24.2, -PI / 2, 4, 2);
   wardrobe(899.7, 643.2, 61.0, 24.2, -PI / 2, 2, -1);
   box(name('ReadingRug'), 1005, 640, 0.44, 77, 64, 0.8, 'rug', 9, -0.12);
   chair(1005.0, 638.5, -0.60, 'linen', true);
   roundSideTable(1031.0, 614.6, 'wood');
-  wallArt(1088, 521.1, PI / 2, 43, 'pine');
+  bayWall(api,kit);
   // One tall floor lamp belongs to the reading corner, away from the bay glazing.
   cyl(name('ReadingLampBase'), 974.8, 610.4, 1.0, 7, 2, 'ink');
   rod(name('ReadingLampUpright'), [974.8, 610.4, 1.7], [974.8, 610.4, 70], 0.65, 'ink');
