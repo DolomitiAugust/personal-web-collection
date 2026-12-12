@@ -1,6 +1,6 @@
 # 四楼住宅 · 黑胡桃木与暖灰石纹
 
-[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-lighting.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
+[下载离线看房](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/walnut-smooth.html) · [下载配色对照页](https://github.com/DolomitiAugust/personal-web-collection/releases/download/walnut-house-20261212/compare-finishes.html) · [通用 GLB 文件](model.glb) · [各版完整工程](https://github.com/DolomitiAugust/personal-web-collection/releases/tag/walnut-house-20261212)
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
 
