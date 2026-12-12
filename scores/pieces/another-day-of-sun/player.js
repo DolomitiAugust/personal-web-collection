@@ -5,6 +5,7 @@ const audio = $('audio'), sheet = $('sheet'), head = $('head'), seek = $('seek')
 const duration = 240 / 130; // seconds per bar
 let total = +seek.max, position = 0, selected = 0, frame = 0, ready = false;
 let loop = null, once = false, held = [];
+let scrubbing = false, resumeAfterScrub = false, pendingSeek = false;
 const clamp = (x, l, h) => Math.max(l, Math.min(h, x));
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0');
 const attrs = (el, data) => {
@@ -40,7 +41,11 @@ for (let midi = 21; midi <= 108; midi++) {
     key.setAttribute('aria-label', key.title);
     key.style.left = (whiteCount - (black ? .315 : 0)) * 100 / 52 + '%';
     key.style.width = (black ? .63 : 1) * 100 / 52 + '%';
-    if (midi === 60) key.textContent = 'C4';
+    if (midi % 12 === 0) {
+        const label = document.createElement('span');
+        label.textContent = key.title;
+        key.append(label);
+    }
     if (!black) whiteCount++;
     pianoKeys.set(midi, key);
     keyboard.append(key);
@@ -59,6 +64,7 @@ function fitKeyboard() {
             count = bar <= 42 ? 31 : bar <= 52 ? 43 : 38;
         }
     }
+    keyboard.classList.toggle('dense', count > 32);
     keyboard.style.width = (52 * 100 / count) + '%';
     keyboard.style.transform = 'translateX(' + (-first * 100 / 52) + '%)';
 }
@@ -334,7 +340,9 @@ let fullRow = defaultView.matches, userZoom = false, activeRow = -1, currentBar 
 const origin = 32, width = 531;
 const paperX = fraction => origin + width * fraction;
 $('glyphs').innerHTML = glyphs;
+$('language').onclick = () => ArchiveLang.set(t('en', 'zh'));
 function localizePlayer() {
+    $('language').lang = t('en', 'zh-CN');
     notify(...notice);
     document.querySelector('.reference-list').replaceChildren(...Object.keys(signs).map(id => signEntry(id)));
     $('page').replaceChildren();
@@ -423,7 +431,7 @@ function render(time) {
     attrs(head, {x1:x, x2:x, visibility:phase>=1?'hidden':'visible'});
     followKeyboard(phase);
     held = [...pressed.keys()];
-    seek.value = position;
+    if (!scrubbing) seek.value = position;
     seek.style.setProperty('--pct',position / total * 100 + '%');
     $('time').textContent = clock(position>=total-.01 ? Math.round(total) : position);
     $('back').disabled = position <= steps[0] + .001;
@@ -518,12 +526,21 @@ function move(time, sound = false) {
     quiet();
     const target = clamp(time,0,total);
     if (loop && (target < startOfBar(loop[0])-.00001 || target >= endOfBar(loop[1])-.000001)) setLoop(null);
-    if (ready) audio.currentTime = target;
     render(target);
-    if (sound && audio.paused) preview(held,true);
+    const playing = !audio.paused;
+    if (useLocalTrack()) {
+        if (playing) play();
+    } else if (ready && (playing || localTrack)) {
+        pendingSeek = false;
+        audio.currentTime = target;
+    } else {
+        // A paused note preview uses the piano samples, not the full recording.
+        pendingSeek = true;
+    }
+    if (sound && !playing) preview(held,true);
 }
 function sync() {
-    if (!ready) return;
+    if (!ready || scrubbing || pendingSeek || audio.seeking) return;
     const time = audio.currentTime;
     if (loop && !audio.paused && time >= endOfBar(loop[1])-.001) {
         const restart = startOfBar(loop[0]);
@@ -543,7 +560,12 @@ function animate() {
 function play() {
     quiet();
     notify('');
-    if (audio.ended || position >= total-.015) move(loop ? startOfBar(loop[0]) : 0);
+    if (position >= total-.015) move(loop ? startOfBar(loop[0]) : 0);
+    useLocalTrack();
+    if (ready && pendingSeek) {
+        pendingSeek = false;
+        audio.currentTime = position;
+    }
     audio.playbackRate = +$('rate').value;
     audio.play().catch(e => {
         if (e.name !== 'AbortError') notify('钢琴录音暂时无法播放，请重新加载。', 'Cannot play the recording. Reload to try again.');
@@ -559,35 +581,60 @@ function playState() {
     else sync();
 }
 
-// Some static hosts serve an MP3 as a continuous stream. Reopen it as
-// a local object URL when the browser cannot seek to a measure.
-let bufferingTrack=false, trackObjectURL='';
-async function makeSeekable(){
-  if(bufferingTrack)return;
-  bufferingTrack=true;
-  try{
-    const response=await fetch(audio.src,{cache:'no-store'});
-    if(!response.ok)throw Error('Track unavailable');
-    const blob=await response.blob();
-    const resume=!audio.paused;
-    trackObjectURL=URL.createObjectURL(blob);
-    audio.src=trackObjectURL;
+// Keep the original MP3 available for immediate streaming. A complete copy
+// lets the browser seek anywhere without waiting for another range request.
+const recording = audio.src;
+let localTrack = '', download = null, needsLocalTrack = false;
+function useLocalTrack() {
+    if (!localTrack || audio.src === localTrack) return false;
+    ready = false;
+    audio.src = localTrack;
+    audio.preload = 'auto';
     audio.load();
-    if(resume)play();
-  }catch(error){
-    notify('录音未加载完成，请刷新页面重试。', 'The recording did not finish loading. Refresh the page to try again.');
-  }finally{bufferingTrack=false}
+    return true;
 }
-function init(){
-  if(ready||bufferingTrack||audio.readyState<1||!Number.isFinite(audio.duration))return;
-  if(!trackObjectURL && audio.src.startsWith('http') && audio.seekable.length && audio.seekable.end(0)===0){
-    makeSeekable();
-    return;
-  }
-  ready=true;total=audio.duration;
-  $('total').textContent=clock(Math.round(total));seek.max=total;
-  audio.currentTime=position;
-  render(position);
+function warmTrack() {
+    if (localTrack || download) return;
+    const url = new URL(recording);
+    // Keep early playback independent of an in-flight full-file request.
+    url.searchParams.set('full', '1');
+    download = fetch(url, {priority:'low'}).then(async response => {
+        if (response.status !== 200) throw Error('Incomplete recording');
+        const blob = await response.blob();
+        if (!blob.size) throw Error('Empty recording');
+        localTrack = URL.createObjectURL(blob);
+        // Never interrupt normal playback. Switch on the next jump instead.
+        if (audio.paused || needsLocalTrack) {
+            const resume = !audio.paused;
+            useLocalTrack();
+            if (resume) play();
+        }
+    }).catch(() => {
+        download = null;
+        if (needsLocalTrack) {
+            notify('录音未加载完成，请刷新页面重试。', 'The recording did not finish loading. Refresh to try again.');
+        } else if (!ready && audio.paused) {
+            audio.preload = 'metadata';
+        }
+    });
+}
+function init() {
+    if (ready || audio.readyState < 1 || !Number.isFinite(audio.duration)) return;
+    if (audio.src === recording && recording.startsWith('http') &&
+        audio.seekable.length && audio.seekable.end(0) === 0) {
+        needsLocalTrack = true;
+        warmTrack();
+        return;
+    }
+    ready = true;
+    total = audio.duration;
+    $('total').textContent = clock(Math.round(total));
+    seek.max = total;
+    if (!scrubbing) {
+        pendingSeek = false;
+        if (position > 0) audio.currentTime = position;
+        render(position);
+    }
 }
 
 function step(dir) {
@@ -639,7 +686,25 @@ $('rate').onchange = () => {
     audio.playbackRate = +$('rate').value;
     $('bpm').textContent = +(130 * audio.playbackRate).toFixed(1) + ' BPM';
 };
-seek.oninput = () => move(+seek.value);
+// Draw while dragging, but issue just one audio seek at the final position.
+seek.oninput = () => {
+    if (!scrubbing) {
+        scrubbing = true;
+        resumeAfterScrub = !audio.paused;
+        audio.pause();
+        quiet();
+    }
+    render(+seek.value);
+};
+function finishScrub() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    move(+seek.value);
+    if (resumeAfterScrub) play();
+}
+for (const event of ['change','pointerup','pointercancel','blur']) {
+    seek.addEventListener(event, finishScrub);
+}
 $('page').onchange = event => move(startOfBar(+event.target.value));
 $('view').onclick = () => {userZoom = true; fullRow = !fullRow; drawScore();};
 defaultView.addEventListener('change', () => {
@@ -711,5 +776,41 @@ document.addEventListener('keydown', e => {
         if (!e.repeat) reset();
     }
 });
+// Keep space for Safari's expanded controls even when the visual viewport
+// momentarily reports the full screen during a rotation.
+function fitViewport(){
+  const viewport=window.visualViewport;
+  if(document.querySelector('dialog[open]') || (viewport && viewport.scale>1.05))return;
+  const root=document.documentElement;
+  const height=Math.floor(Math.min(innerHeight,viewport?.height || innerHeight));
+  root.style.setProperty('--visible',height+'px');
+  const short=Math.min(screen.width,screen.height);
+  const long=Math.max(screen.width,screen.height);
+  const landscape=innerWidth>innerHeight;
+  if(/iPhone|iPod/.test(navigator.userAgent) && short<=500 && long>=560){
+    const usable=landscape?short-86:long-144;
+    root.style.setProperty('--safe-screen',Math.max(210,usable)+'px');
+  }else root.style.removeProperty('--safe-screen');
+}
+let viewportFrame;
+function scheduleFit(){
+  cancelAnimationFrame(viewportFrame);
+  viewportFrame=requestAnimationFrame(fitViewport);
+}
+window.addEventListener('resize',scheduleFit);
+window.visualViewport?.addEventListener('resize',scheduleFit);
+window.addEventListener('pageshow',scheduleFit);
+window.addEventListener('orientationchange',()=>{
+  scheduleFit();
+  setTimeout(scheduleFit,350);
+});
+document.addEventListener('close',scheduleFit,true);
+fitViewport();
 render(0);
+if (recording.startsWith('http') && !navigator.connection?.saveData) {
+    warmTrack();
+    getSamples().catch(() => {}); // First key press need not wait for the sample bank.
+} else {
+    audio.preload = 'metadata';
+}
 if (audio.readyState>=1) init();
