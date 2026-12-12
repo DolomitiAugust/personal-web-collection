@@ -7,7 +7,9 @@
 <title data-en="Rice Field · Jay Chou | Piano practice">稻香 · 周杰伦 | 钢琴实时跟谱</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%23213247'/%3E%3Ctext x='9' y='38' font-size='34' fill='%23f6d594'%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
-<script src="../../../assets/language.js"></script></head>
+<script src="../../../assets/language.js"></script>
+<link rel="preload" as="style" href="../../examples.css" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
+</head>
 <body>
 <svg width="0" height="0" class="icons" aria-hidden="true">
 <defs>
@@ -95,6 +97,44 @@
  </div>
 </section>
 </main>
+<section class="score-examples" aria-label="本曲记号与弹法" data-en-aria="Notation examples from this piece">
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M9 23V7h1.3v16Zm20-5V2h1.3v16ZM6 27q13 4 21-5-8 13-21 5"/><g transform="skewY(-16)"><ellipse cx="6" cy="24.7" rx="4.3" ry="3"/><ellipse cx="26" cy="25.45" rx="4.3" ry="3"/></g></svg>
+      <span data-en="Slur">连奏线</span>
+      <button type="button" value="5" aria-label="跳到第 5 小节" data-en-aria="Jump to bar 5" data-en="Bar 5">第 5 小节</button>
+    </h2>
+    <p data-en="Play A, C♯ and E smoothly with the right hand. Release each key as you press the next.">右手依次弹 A、C♯、E。按下后一个键时再松开前一个，让旋律连贯。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M18 24V4h1.5v20Z"/><ellipse cx="14.5" cy="24" rx="5.4" ry="3.6" transform="rotate(-22 14.5 24)"/><circle cx="25" cy="23" r="1.8"/></svg>
+      <span data-en="Dotted quarter">附点四分音符</span>
+      <button type="button" value="7" aria-label="跳到第 7 小节" data-en-aria="Jump to bar 7" data-en="Bar 7">第 7 小节</button>
+    </h2>
+    <p data-en="The dot adds half the original length. Hold A for a beat and a half, then play E for half a beat.">音符右侧的小圆点把时值延长一半。右手的 A 保持一拍半，再接半拍 E。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M9 2C-1 9 14 9 6 16S13 23 5 30" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M24 24V2h1.4v22Z"/><g transform="skewY(-16)"><ellipse cx="20.8" cy="16.6" rx="4.6" ry="3.2"/><ellipse cx="20.8" cy="23.3" rx="4.6" ry="3.2"/><ellipse cx="20.8" cy="30" rx="4.6" ry="3.2"/></g></svg>
+      <span data-en="Rolled chord">琶音</span>
+      <button type="button" value="8" aria-label="跳到第 8 小节" data-en-aria="Jump to bar 8" data-en="Bar 8">第 8 小节</button>
+    </h2>
+    <p data-en="On beat 1, roll C♯, E and A from low to high. Hold the chord for three beats in total.">第一拍从低到高依次按下 C♯、E、A。三个音连成一个和弦，共占三拍。</p>
+  </article>
+</section>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const button of document.querySelectorAll('.score-examples button')) {
+      button.onkeydown = e => { if (e.code === 'Space') e.stopPropagation(); };
+      button.onclick = () => {
+        seek(begin(+button.value - 1));
+        document.getElementById('jump').focus({preventScroll:true});
+        document.querySelector('main').scrollIntoView({block:'start'});
+      };
+    }
+  });
+</script>
 <dialog id="measures" aria-labelledby="mTitle">
 <div class="dh"><h2 id="mTitle" data-en="Jump to bar">跳转到小节</h2><button class="close" aria-label="关闭" data-en-aria="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
 <div id="bars"></div></dialog>

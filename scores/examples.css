@@ -1,0 +1,69 @@
+/* Keep the examples outside the height reserved for the score and controls. */
+.score-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 1140px);
+  margin: 18px auto 0;
+  padding: 14px 0 max(18px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule, var(--border));
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+.tips + .score-examples { margin-top: 0 }
+.score-examples article { padding-inline: clamp(16px, 2.1vw, 30px) }
+.score-examples article + article { border-left: 1px solid var(--rule, var(--border)) }
+.score-examples article:first-child { padding-left: 0 }
+.score-examples article:last-child { padding-right: 0 }
+.score-examples h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 9px;
+  margin: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.score-examples svg { width: 32px; height: 32px; fill: currentColor }
+.score-examples p {
+  margin: 1px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted, var(--secondary));
+  text-wrap: pretty;
+}
+.score-examples button {
+  margin-left: auto;
+  padding-inline: 6px;
+  gap: 6px;
+  min-height: 44px;
+  white-space: nowrap;
+  color: var(--muted, var(--secondary));
+  font-size: 13px;
+  font-weight: 400;
+}
+.score-examples button::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  transform: rotate(45deg);
+}
+@media (max-width: 900px) {
+  .score-examples { grid-template-columns: 1fr; padding-top: 0 }
+  .score-examples article { padding: 7px 0 13px }
+  .score-examples article + article {
+    border-left: none;
+    border-top: 1px solid var(--rule, var(--border));
+  }
+  .score-examples p { margin-left: 41px }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  main:has(#sheet) ~ .score-examples { max-width: 500px }
+  .score-examples p { margin-left: 0 }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .score-examples { max-width: 970px; margin-top: 8px }
+}

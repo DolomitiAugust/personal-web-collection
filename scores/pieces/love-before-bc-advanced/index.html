@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script defer src="../../../assets/language.js"></script>
 <script defer fetchpriority="high" src="./score.js"></script>
-<script defer src="../../practice.js?v=4"></script>
+<script defer src="../../practice.js?v=5"></script>
 <script defer src="./player.js?v=hands2"></script>
 <title data-en="Love Before BC · Advanced piano">爱在西元前 · 进阶跟谱</title>
 <meta name="theme-color" content="#ffffff">
@@ -388,7 +388,8 @@ h1{font-family:Georgia,"STKaiti","KaiTi","Songti SC","SimSun",serif;letter-spaci
 #jump input{font-size:16px}
 @media(max-width:520px){.hand span{font-size:clamp(10px,3.15vw,14px);letter-spacing:-.03em}}
 </style>
-<link rel="stylesheet" href="../../practice.css?v=1">
+<link rel="stylesheet" href="../../practice.css?v=2">
+<link rel="preload" as="style" href="../../examples.css" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
 </head>
 <body>
 <main>
@@ -450,6 +451,32 @@ h1{font-family:Georgia,"STKaiti","KaiTi","Songti SC","SimSun",serif;letter-spaci
 <section class="tips" aria-label="本小节的记号与提示" data-en-aria="Notation and practice tips for this bar">
   <div class="bar-hints"><div id="signs"></div><p id="memo"></p></div>
   <button id="showGuide" aria-haspopup="dialog" aria-label="本节提示与记号速查" data-en-aria="Bar tips and symbols" title="本节提示与记号速查" data-en-title="Bar tips and symbols"><svg class="notes-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l12-3v11M9 10l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.3"/><ellipse cx="18" cy="14" rx="3" ry="2.3"/></svg><span data-en="Symbols">记号速查</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</section>
+<section class="score-examples" aria-label="本曲记号与弹法" data-en-aria="Notation examples from this piece">
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M11 2h1.6v10l8.4-2.8V30h-1.6V20L11 22.8Zm1.6 13.3v3.8l6.8-2.3V13Z" fill-rule="evenodd"/></svg>
+      <span data-en="Natural sign">还原号</span>
+      <button type="button" value="17" aria-label="跳到第 17 小节" data-en-aria="Jump to bar 17" data-en="Bar 17">第 17 小节</button>
+    </h2>
+    <p data-en="On beat 3, both hands play E natural on the white keys instead of E♭.">第三拍，双手都把 E♭ 还原成 E，弹白键。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><text x="1" y="21" font-family="Georgia,serif" font-style="italic" font-size="21" font-weight="bold">8<tspan y="15" font-size="13">va</tspan></text><path d="M2 25h30" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/></svg>
+      <span data-en="Octave up">高八度记号</span>
+      <button type="button" value="46" aria-label="跳到第 46 小节" data-en-aria="Jump to bar 46" data-en="Bar 46">第 46 小节</button>
+    </h2>
+    <p data-en="Play the first two sixteenths as written. Move the right hand up an octave at the first three-note chord.">右手前两个十六分音符照谱弹，从第一个三音和弦起移高一个八度。</p>
+  </article>
+  <article>
+    <h2>
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M9 2C-1 9 14 9 6 16S13 23 5 30" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M24 24V2h1.4v22Z"/><g transform="skewY(-16)"><ellipse cx="20.8" cy="16.6" rx="4.6" ry="3.2"/><ellipse cx="20.8" cy="23.3" rx="4.6" ry="3.2"/><ellipse cx="20.8" cy="30" rx="4.6" ry="3.2"/></g></svg>
+      <span data-en="Rolled chord">琶音</span>
+      <button type="button" value="61" aria-label="跳到第 61 小节" data-en-aria="Jump to bar 61" data-en="Bar 61">第 61 小节</button>
+    </h2>
+    <p data-en="On beat 3, roll A♭, B♭ and E♭ upwards with the right hand. Hold each key as you add the next.">第三拍，右手从低到高弹 A♭、B♭、E♭。每按下一个音，先别松开前面的键。</p>
+  </article>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="dialogRow"><h2 id="guideTitle" data-en="Tips and symbols">练习提示与记号</h2><button type="button" class="close" aria-label="关闭" data-en-aria="Close">×</button></div>
