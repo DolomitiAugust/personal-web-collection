@@ -124,8 +124,20 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
       generated.add(relative + name);
     }
     if (scene.type === 'notebook') {
-      await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
-      await writeFile(path.join(dest,'index.html'), localizePaths(await readFile(path.join(dir,'src/index.html'),'utf8')));
+      if(scene.splitViewer){
+        const result=await build({entryPoints:[path.join(dir,'src/viewer.js')],outdir:dest,format:'esm',
+          splitting:true,metafile:true,bundle:true,target:'es2020',minify:true,legalComments:'eof',chunkNames:'[name]-[hash]'});
+        for(const key of Object.keys(result.metafile.outputs))generated.add(relative+path.basename(key));
+      }else await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
+      let html=await readFile(path.join(dir,'src/index.html'),'utf8');
+      if(scene.splitViewer){
+        const version=(await import('node:crypto')).createHash('sha256');
+        version.update(await readFile(path.join(dest,'viewer.js')));
+        version.update(await readFile(path.join(dir,'src/style.css')));
+        const tag=version.digest('hex').slice(0,10);
+        html=html.replace('src="./viewer.js"','src="./viewer.js?v='+tag+'"').replace('href="./style.css"','href="./style.css?v='+tag+'"');
+      }
+      await writeFile(path.join(dest,'index.html'),localizePaths(html));
       await copyFile(path.join(dir,'src/style.css'), path.join(dest,'style.css'));
       generated.add(relative + 'viewer.js');
       generated.add(relative + 'style.css');

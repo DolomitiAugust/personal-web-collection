@@ -21,7 +21,7 @@ def arguments():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, help="GLB path; defaults to the shared model.glb")
-    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "prep", "sink", "supper", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening", "lamp", "credenza"), default="overview")
+    parser.add_argument("--view", choices=("overview", "plan", "living", "dining", "bedroom", "tea", "kitchen", "prep", "sink", "supper", "easel", "vanity", "nightbay", "bathroom", "east", "bay", "sw", "nw", "ne", "detail", "laundry", "pantry", "chair", "evening", "records", "reading", "cinema", "stereo", "studio", "listening", "lamp", "credenza"), default="overview")
     parser.add_argument("--width", type=int, default=1800)
     parser.add_argument("--height", type=int, help="Optional fixed height; model views otherwise fit their projected bounds")
     parser.add_argument("--samples", type=int, default=10)
@@ -82,9 +82,10 @@ def run():
         if item.name.startswith("BounceProxy"):
             item.hide_render = True
             item.hide_set(True)
-        if 'travelX' in item and args.view not in ('overview','plan'):
-            fraction = .38 if item.get('opening') in ('south_living','diagonal_living','diagonal_kitchen','upper_bed3') else 0
-            item.location += Vector((item['travelX']*fraction,-item['travelZ']*fraction,0))
+        if 'openAngle' in item and args.view not in ('overview','plan','nightbay'):
+            if item.get('opening') in ('south_living','diagonal_living','diagonal_kitchen','upper_bed3','bay_center','upper_bed2'):
+                item.rotation_mode = 'XYZ'
+                item.rotation_euler.z = item['openAngle'] * .74
     bpy.context.view_layer.update()
     model_view = args.view in ("overview", "plan")
     hidden = []
@@ -140,7 +141,7 @@ def run():
             socket(node, "Roughness", 0.2)
         elif name == "cove":
             socket(node, "Emission Color", (1.0, .72, .42, 1))
-            socket(node, "Emission Strength", 10.8 if args.view in ("evening","listening","supper") else 6.4)
+            socket(node, "Emission Strength", 10.8 if args.view in ("evening","listening","supper","nightbay") else 6.4)
         elif name == "light":
             socket(node, "Emission Color", (1.0, 0.82, 0.6, 1))
             socket(node, "Emission Strength", 2.0)
@@ -154,10 +155,10 @@ def run():
         if not pbr:
             continue
         name = m.name.lower().split(".")[0]
-        if name in {"wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight", "woodpanel", "woodtop", "darkrug"}:
+        if name in {"wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "slate", "honey", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight", "woodpanel", "woodtop", "darkrug"}:
             nodes, links = m.node_tree.nodes, m.node_tree.links
             uv = nodes.new("ShaderNodeTexCoord")
-            weave = name in {"darkrug","rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage"}
+            weave = name in {"darkrug","rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage","slate","honey"}
             fine = nodes.new("ShaderNodeTexNoise")
             fine.inputs["Scale"].default_value = 205 if name == "rug" else 395 if weave else 165 if name.startswith("wood") else 245
             fine.inputs["Detail"].default_value = 2.4
@@ -329,11 +330,11 @@ def run():
             sys.path.insert(0, str(HERE))
             from rooms import configure
             target = configure(args.view, camera, camera_data, pixel, aim, area)
-        if args.view not in ("listening","evening","supper"):
+        if args.view not in ("listening","evening","supper","nightbay"):
             for light in bpy.data.lights:
                 if light.type == "AREA" and light.energy >= 24:
                     light.color = tuple(v+(1.-v)*.43 for v in light.color)
-        if args.view == "supper":
+        if args.view in ("supper","nightbay"):
             sun.energy = .035
             background.inputs["Strength"].default_value = .072
             scene.view_settings.exposure = -.36

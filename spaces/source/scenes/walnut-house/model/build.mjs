@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {bedrooms} from './bedrooms.mjs';
@@ -26,7 +26,7 @@ const colors={
  marble:'ece8df',soap:'becebc',celadon:'9baa9d',ceramic:'f6f4ed',enamel:'e4e2d8',brass:'b29869',
  oxide:'343635',aluminium:'666861',chrome:'a7afb0',steel:'a6a8a6',ink:'2a2b29',black:'191a1b',
  readout:'b2dfca',smoke:'242a2f',recess:'111616',broth:'714e28',ochre:'c78e49',gray:'938f88',
- blue:'274565',teal:'335653',glass:'aacace',light:'fff1cc',mirror:'9cb2b6',screen:'172329',
+ slate:'708792',honey:'bca06e',blue:'274565',teal:'335653',glass:'aacace',light:'fff1cc',mirror:'9cb2b6',screen:'172329',
  frost:'c4d3cd',trim:'bfb4a4',cap:'d4c7b7'
 };
 const materials=new Map(),geos=new Map(),groups=new Map();
@@ -110,3 +110,27 @@ console.log({objs,tris,dimensions:new THREE.Box3().setFromObject(scene,true).get
 globalThis.FileReader=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(r=>{this.result=r;this.onloadend()})}};
 const data=await new GLTFExporter().parseAsync(scene,{binary:true,trs:true,onlyVisible:false});
 writeFileSync(new URL('../model.glb',import.meta.url),finish(Buffer.from(data)));
+// Merge independent static meshes before encoding for the web. Each hinged
+// sash keeps its own parent so animation can use the original local axis.
+if(process.argv.includes('--web')){
+ const targets=[];
+ scene.traverse(o=>{if(o.children.some(p=>p.isMesh))targets.push(o)});
+ for(const parent of targets){
+  const buckets=new Map();
+  for(const o of parent.children){
+   if(!o.isMesh||o.children.length||o.material.transparent||!o.geometry.index||o.name==='Porcelain')continue;
+   const key=o.material.uuid+Object.keys(o.geometry.attributes).sort().join();
+   if(!buckets.has(key))buckets.set(key,[]);
+   buckets.get(key).push(o);
+  }
+  for(const nodes of buckets.values()){
+   if(nodes.length<2)continue;
+   const geometry=mergeGeometries(nodes.map(o=>o.geometry.clone().applyMatrix4(o.matrix)),false);
+   if(!geometry)continue;
+   parent.remove(...nodes);parent.add(new THREE.Mesh(geometry,nodes[0].material));
+  }
+ }
+ const web=await new GLTFExporter().parseAsync(scene,{binary:true,trs:true,onlyVisible:false});
+ const {encode}=await import('./webmodel.mjs');
+ await encode(finish(Buffer.from(web)));
+}

@@ -1,15 +1,7 @@
-import {setupWalk} from './walk.js';
-import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-
-function asset(file){return window.HOUSE_FILES?.[file]||('./'+file)}
+// The photo gallery stays independent of Three.js on the network.
+let plan,THREE,setupWalk,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+const revision='bedrooms-06';
+function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
 const $ = id => document.getElementById(id);
 const t = (zh,en) => window.ArchiveLang?.t(zh,en) ?? zh;
 const stage=$('stage'), canvas=$('model'), plate=$('plate'), sheet=$('sheet');
@@ -34,12 +26,15 @@ const images=[
  ['pantry.webp','咖啡角与冰箱','Coffee & pantry',14],
  ['supper.webp','厨房 · 晚灯','Kitchen · Evening',6],
  ['laundry.webp','洗衣区','Laundry',15],
- ['sw.webp','1 号卧室','Bedroom 1',10],
- ['nw.webp','2 号卧室','Bedroom 2',11],
- ['bedroom.webp','3 号卧室','Bedroom 3',8],
- ['ne.webp','4 号卧室','Bedroom 4',12],
- ['bay.webp','折窗卧室','Bay bedroom',5],
+ ['sw.webp','1 · 斜窗客房','1 · Guest room',10],
+ ['nw.webp','2 · 画室卧室','2 · Art room',11],
+ ['bedroom.webp','3 · 写作卧室','3 · Writing room',8],
+ ['ne.webp','4 · 梳妆卧室','4 · Vanity bedroom',12],
+ ['bay.webp','5 · 折窗主卧','5 · Bay suite',5],
+ ['nightbay.webp','主卧 · 晚灯','Suite · Evening',5],
  ['reading.webp','折窗阅读角','Reading nook',18],
+ ['easel.webp','窗边画台','Painting desk',26],
+ ['vanity.webp','胡桃木梳妆台','Walnut vanity',27],
  ['bathroom.webp','卫浴','Bathroom',9],
  ['credenza.webp','长虹玻璃餐边柜','Reeded glass sideboard',22],
  ['lamp.webp','蘑菇台灯','Mushroom lamp',23]
@@ -51,14 +46,14 @@ const views=[
  ['左厅 · 家庭起居','Family room',[7.16,.59,7.34],[.31,2,1],6.48,5.93],
  ['餐厅','Dining',[10.85,.55,7.81],[-.55,1.85,1],4.8,4.7],
  ['右厅 · 音乐阅读','Music room',[14.92,.71,10.38],[1.05,1.85,.15],7,6.9],
- ['折窗卧室','Bay bedroom',[19.9,.55,10.8],[-.38,1.8,1],6.3,6.4],
+ ['5 · 折窗主卧','5 · Bay suite',[19.9,.55,10.8],[-.38,1.8,1],6.3,6.4],
  ['厨房','Kitchen',[10.94,.63,11.62],[.42,1.65,-1],4.9,4.6],
  ['茶角','Tea nook',[15.17,.52,12.27],[.23,1.95,1],4.9,3.9],
- ['3 号卧室','Bedroom 3',[7.04,.55,2.03],[-.45,2,1],5.85,4.95],
+ ['3 · 写作卧室','3 · Writing room',[7.04,.55,2.03],[-.45,2,1],5.85,4.95],
  ['卫浴','Bathroom',[20.55,.61,7.04],[-.08,2.4,1],3.6,2.8],
- ['1 号卧室','Bedroom 1',[3.4,.56,6.85],[.26,1.9,1],4.6,5.3],
- ['2 号卧室','Bedroom 2',[2.35,.55,1.98],[-.17,2.1,-1],5.9,5],
- ['4 号卧室','Bedroom 4',[19.84,.61,2.24],[-.21,1.75,1],5.66,5.24],
+ ['1 · 斜窗客房','1 · Guest room',[3.4,.56,6.85],[.26,1.9,1],4.6,5.3],
+ ['2 · 画室卧室','2 · Art room',[2.35,.55,1.98],[-.17,2.1,-1],5.9,5],
+ ['4 · 梳妆卧室','4 · Vanity bedroom',[19.84,.61,2.24],[-.21,1.75,1],5.66,5.24],
  ['茶几细部','Coffee table',[6.84,.38,6.65],[1,.8,-.46],1.68,1.28],
  ['咖啡角与冰箱','Coffee & pantry',[11.82,.82,10.65],[-1,1.5,.6],3.7,3.65],
  ['洗衣区','Laundry',[8.76,.7,11.03],[-.64,1.65,-1],3.85,3.45],
@@ -71,7 +66,9 @@ const views=[
  ['长虹玻璃餐边柜','Reeded glass sideboard',[10.74,.54,6.1],[.38,1.52,1],3.08,2.34],
  ['蘑菇台灯','Mushroom lamp',[5.47,.64,5.37],[1,1.19,-.44],1.49,1.32],
  ['灶台备菜','At the hob',[9.83,.94,10.88],[1,1.38,-.1],2.2,2.06],
- ['窗边水槽','By the sink',[10.79,.89,12.36],[.49,1.28,-1],2.78,2.3]
+ ['窗边水槽','By the sink',[10.79,.89,12.36],[.49,1.28,-1],2.78,2.3],
+ ['窗边画台','Painting desk',[.74,.86,3.52],[.62,1.52,-1],2.45,2.36],
+ ['胡桃木梳妆台','Walnut vanity',[17.95,.71,1.05],[1,1.46,.66],2.75,2.56]
 ];
 // Interior cameras use the same pixel coordinates and focal lengths as the rendered plates.
 const rooms = [
@@ -98,17 +95,20 @@ const rooms = [
  [22,[594,416,1.29],[550,322,.59],24],
  [23,[356,256,1.07],[290,286,.702],43],
  [24,[546,551,1.735],[502,551,.99],27],
- [25,[576,564,1.425],[550,626,.89],21.5]
+ [25,[576,564,1.425],[550,626,.89],21.5],
+ [26,[102,124,1.24],[60,196,1.08],29],
+ [27,[992,137,1.36],[900,69,1.12],31]
 ];
 // Place the two principal rooms next to each other in both navigation modes.
-const roomOrder=[2,4,21,17,13,23,3,22,19,20,16,7,6,24,25,14,15,10,11,8,12,5,18,9];
+const roomOrder=[2,4,21,17,13,23,3,22,19,20,16,7,6,24,25,14,15,10,11,26,8,12,27,5,18,9];
 rooms.sort(([a],[b])=>roomOrder.indexOf(a)-roomOrder.indexOf(b));
 const nightCameras=new Map([
+ [5,[5,[941,545,1.235],[1086,520,1.162],28]],
  [6,[6,[578,516,1.32],[511,578,1.05],24]],
  [2,[2,[458,309,1.29],[302,378,1.22],19.7]],
  [4,[4,[834,584,1.345],[691,518,1.035],21.1]]
 ]);
-const isEvening=img=>['evening.webp','listening.webp','supper.webp'].includes(img[0]);
+const isEvening=img=>['evening.webp','listening.webp','supper.webp','nightbay.webp'].includes(img[0]);
 function plateFor(id){
  const ix=images.findIndex(img=>img[3]===id && isEvening(img)===(evening&&nightCameras.has(id)));
  if(ix!==-1)imageIndex=ix;
@@ -116,14 +116,16 @@ function plateFor(id){
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
 let inside=false,seat=0;
 const focusImage=new Map(images.map(([file],i)=>['#'+file.replace(/\.webp$/,''),i]));
-for(const [key,name] of Object.entries({overview:'cover',family:'living',music:'east','kitchen-3d':'kitchen'})){
+for(const [key,name] of Object.entries({overview:'cover',family:'living',music:'east',bedrooms:'sw'})){
  focusImage.set('#'+key,focusImage.get('#'+name));
 }
-let imageIndex=focusImage.get(location.hash)??focusImage.get('#kitchen'),viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
-$('download').href=asset('model.glb');
+const startKey=location.hash.replace(/-3d$/,'');
+let imageIndex=focusImage.get(startKey)??focusImage.get('#sw'),viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
+if(window.HOUSE_FILES)$('download').addEventListener('click',()=>{$('download').href=asset('model.glb')},{once:true});
+else $('download').href=asset('model.glb');
 if(window.HOUSE_FILES || location.protocol==='file:') $('archive').hidden=true;
 function windowText(){
- $('slideText').textContent=opened?t('合上窗','Close windows'):t('推开窗','Open windows');
+ $('slideText').textContent=opened?t('合上窗','Close windows'):t('向外开窗','Open outwards');
  $('slide').setAttribute('aria-pressed',String(opened));
 }
 function labelMode(){
@@ -152,7 +154,16 @@ function renderOptions(){
  }));
  current();
 }
+const shortcuts=[...document.querySelectorAll('[data-room]')];
+for(const btn of shortcuts)btn.onclick=()=>{
+ const ix=focusImage.get('#'+btn.dataset.room),id=images[ix][3];
+ if(!interactive)setImage(ix);
+ else if(inside)setSeat(rooms.findIndex(r=>r[0]===id));
+ else setView(id);
+};
 function current(){
+ const selection=interactive?(inside?rooms[seat][0]:viewIndex):images[imageIndex][3];
+ for(const b of shortcuts)b.setAttribute('aria-pressed',String(images[focusImage.get('#'+b.dataset.room)][3]===selection));
  const ix=interactive?(inside?seat:viewIndex):imageIndex;
  const buttons=[...$('options').children];
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ix===i)));
@@ -241,28 +252,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')setImage(imageIndex+1);
  }
 });
-// Merge small, static, opaque parts per room. The editable GLB stays unmerged.
-function batch(root){
- const rooms=[];root.traverse(g=>{if(g.children.some(o=>o.isMesh))rooms.push(g)});
- for(const group of rooms){
-  const parts=new Map();
-  for(const o of group.children){
-   if(!o.isMesh||o.children.length||o.material?.transparent||!o.geometry.index||Array.isArray(o.material)||o.geometry.index.count>6000)continue;
-   const key=o.material.uuid+'_'+Object.keys(o.geometry.attributes).sort().join(',');
-   if(!parts.has(key))parts.set(key,[]);
-   parts.get(key).push(o);
-  }
-  for(const list of parts.values()){
-   if(list.length<4)continue;
-   const meshes=list.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});
-   const result=mergeGeometries(meshes,false);
-   if(result){group.remove(...list);group.add(new THREE.Mesh(result,list[0].material))}
-   for(const g of meshes)g.dispose();
-  }
- }
-}
 function setup(renderer,root,background){
- batch(root);
  const scene=new THREE.Scene();
  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,180);
  const eye=new THREE.PerspectiveCamera(55,1,.025,65);
@@ -278,12 +268,11 @@ function setup(renderer,root,background){
   scene.backgroundBlurriness=.045;
   scene.backgroundIntensity=1.7;
  }
- const slab=root.getObjectByName('Porcelain')||root.getObjectByName('Slab');
- const lid=new THREE.Mesh(slab?.geometry||new THREE.BoxGeometry(22.072,.012,13.881),
-    new THREE.MeshStandardMaterial({color:0xfffdf7,roughness:1,side:THREE.DoubleSide}));
- lid.geometry.computeBoundingBox();
- lid.position.y=2.8-lid.geometry.boundingBox.min.y;
- if(!slab)lid.position.set(11.036,2.806,6.94);
+ // The browser mesh uses quantized positions. Derive the lid from the drawing.
+ const polygon=new THREE.Shape(plan.footprint.map(([x,z])=>new THREE.Vector2(x/1000,-z/1000)));
+ const lid=new THREE.Mesh(new THREE.ShapeGeometry(polygon).rotateX(-Math.PI/2),
+  new THREE.MeshStandardMaterial({color:0xfffdf7,roughness:1,side:THREE.DoubleSide}));
+ lid.position.y=2.8;
  const bounce=new THREE.HemisphereLight(0xfff9ef,0xebe5dc,.54);
  scene.add(lid,bounce);
  renderer.setClearColor(0xedeae3);
@@ -314,6 +303,13 @@ function setup(renderer,root,background){
   const lamp=new THREE.PointLight(0xffcb8a,.18,.86,1.5);
   lamp.position.copy(px(coords));scene.add(lamp);return lamp;
  });
+ const lamps=[[250.55,315.65,.72],[239.7,411.45,.72],[168,190,.99],[285.5,150,.958],[271.2,70.1,.827],[1081,68.5,1.04],[1081,180.5,1.04],[1073.8,467.85,1.04],[1073.8,574.35,1.04]].map(px);
+ const bedsideLights=[0,1].map(()=>{const bulb=new THREE.PointLight(0xffcf8a,.46,1.67,1.65);scene.add(bulb);return bulb});
+ function updateLamps(){
+  if(!evening||!inside)return;
+  lamps.sort((a,b)=>a.distanceToSquared(eye.position)-b.distanceToSquared(eye.position));
+  bedsideLights.forEach((l,i)=>l.position.copy(lamps[i]));
+ }
  scene.add(light,light.target,diffuse,pendant);
  const fill=new THREE.DirectionalLight(0xe4edff,.75);fill.position.set(9,8,-9);scene.add(fill);
  const materials=new Set(),upper=[],cap=[],sashes=[];
@@ -326,7 +322,7 @@ function setup(renderer,root,background){
  root.traverse(o=>{
   if(/^(WallsUpper|WindowsUpper|DoorsUpper|HighLights)/i.test(o.name))upper.push(o);
   if(/^(CutCaps|WallCaps|CapsLow|LowCaps|WallCut)/i.test(o.name))cap.push(o);
-  if(Number.isFinite(o.userData.travelX))sashes.push(o);
+  if(Number.isFinite(o.userData.openAngle))sashes.push(o);
   if(!o.isMesh)return;
   if(o.material?.name==='glow')o.material=wash;
   o.receiveShadow=!o.material.transparent;
@@ -372,7 +368,7 @@ function setup(renderer,root,background){
   clearTimeout(settle);
   raf=requestAnimationFrame(()=>{raf=0;if(interactive){
    movingQuality(inside&&walk.inMotion);
-   if(inside)walk.paint();
+   if(inside){walk.paint();updateLamps()}
    renderer.render(scene,inside?eye:camera);
    settle=setTimeout(()=>{
     if(!interactive||walk.inMotion)return;
@@ -492,6 +488,7 @@ function setup(renderer,root,background){
   pendant.visible=inside&&evening;
   pendant.intensity=2.45;
   for(const l of shelfLights)l.visible=inside&&evening;
+  for(const l of bedsideLights)l.visible=inside&&evening;
   wash.opacity=inside?(evening?.77:.25):0;
   for(const m of materials){
    if(m.name==='light')m.emissiveIntensity=evening?2.4:.68;
@@ -503,14 +500,14 @@ function setup(renderer,root,background){
   draw();
  }
  let slideFrame=0,progress=0;
- function slide(){
+ function swing(){
   cancelAnimationFrame(slideFrame);
-  const start=performance.now(),from=progress,to=opened?.78:0;
+  const start=performance.now(),from=progress,to=opened?1:0;
   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:730;
   function step(time){
    const u=duration?THREE.MathUtils.clamp((time-start)/duration,0,1):1;
    progress=from+(to-from)*u*u*(3-2*u);
-   for(const s of sashes)s.position.set(s.userData.travelX*progress,0,s.userData.travelZ*progress);
+   for(const s of sashes)s.rotation.y=s.userData.openAngle*progress;
    if(u<1)slideFrame=requestAnimationFrame(step);
    else renderer.shadowMap.needsUpdate=true;
    draw();
@@ -519,7 +516,7 @@ function setup(renderer,root,background){
  }
  new ResizeObserver(resize).observe(stage);
  style();
- return {fit,resize,zoom,style,slide,setInterior,lookAtSeat};
+ return {fit,resize,zoom,style,swing,setInterior,lookAtSeat};
 }
 function updateStyle(){
  for(const [id,pressed] of Object.entries({cut:low,full:!low,day:!evening,evening}))$(id).setAttribute('aria-pressed',String(pressed));
@@ -532,12 +529,44 @@ $('day').onclick=()=>{evening=false;updateStyle()};
 $('slide').onclick=()=>{
  opened=!opened;
  if(low&&!inside){low=false;updateStyle()}
- windowText();viewer?.slide();
+ windowText();viewer?.swing();
 };
 $('interior').onclick=()=>setInterior(!inside);
 $('reset').onclick=()=>inside?setSeat(seat):setView(viewIndex);
 $('plus').onclick=()=>viewer?.zoom(1.25);
 $('minus').onclick=()=>viewer?.zoom(.8);
+async function readModel(){
+ const url=asset('walk.glb');
+ if(window.HOUSE_FILES)return (await fetch(url)).arrayBuffer();
+ // Keep one verified model version; never store the source or unrelated assets.
+ let cache;
+ try{
+  cache=await caches.open('walnut-house:walk');
+  const hit=await cache.match(url);
+  if(hit)return await hit.arrayBuffer();
+ }catch{}
+ const r=await fetch(url,{cache:'force-cache'});
+ if(!r.ok)throw Error('3D '+r.status);
+ const length=Number(r.headers.get('content-length'));
+ const reader=r.body.getReader(),parts=[];
+ let total=0;
+ for(;;){
+  const {value,done}=await reader.read();if(done)break;
+  total+=value.length;parts.push(value);
+  const amount=length>0&&length>=total?Math.round(100*total/length)+'%':(total/1e6).toFixed(1)+' MB';
+  status(t('正在加载 3D · ','Loading 3D · ')+amount);
+ }
+ const bytes=await new Blob(parts).arrayBuffer(),header=new DataView(bytes);
+ if(header.getUint32(0,true)!==0x46546c67||header.getUint32(8,true)!==bytes.byteLength)throw Error('Incomplete GLB');
+ if(cache)cache.put(url,new Response(bytes,{headers:{'Content-Type':'model/gltf-binary'}})).then(async()=>{
+  const key=new URL(url,location.href);
+  for(const req of await cache.keys()){
+   if(new URL(req.url).pathname===key.pathname&&req.url!==key.href)await cache.delete(req);
+  }
+ }).catch(()=>{});
+ status(t('正在布置房间…','Preparing the rooms…'));
+ return bytes;
+}
 $('mode').onclick=async()=>{
  if(interactive){status();show(false);return}
  if(loading)return;
@@ -547,10 +576,16 @@ $('mode').onclick=async()=>{
  loadError=false;loading=true;translate();
  let renderer;
  try{
+  const request=readModel();
+  const engine=import('./engine.js');
+  const [lib,bytes]=await Promise.all([engine,request]);
+  ({plan,THREE,setupWalk,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [file,environment]=await Promise.all([loader.loadAsync(asset('model.glb')),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null)]);
+  const [file,environment]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null)]);
   if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
+  viewIndex=images[imageIndex][3];
+  evening=isEvening(images[imageIndex]);
   viewer=setup(renderer,file.scene,environment);
   loading=false;status();show(true);
  }catch(error){
@@ -564,4 +599,4 @@ canvas.addEventListener('webglcontextlost',e=>{
 plate.onerror=()=>status(t('图像未能打开，请切换视角或下载模型。','Image unavailable. Try another view or download the model.'));
 plate.onload=()=>{if(!loading&&!loadError)status()};
 show(false);
-if(location.hash==='#kitchen-3d')$('mode').click();
+if(location.hash.endsWith('-3d')&&focusImage.has(startKey))$('mode').click();

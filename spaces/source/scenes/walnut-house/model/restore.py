@@ -62,7 +62,7 @@ def restore(meta, folder):
 if __name__ == "__main__":
     versions = json.loads(MANIFEST.read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", nargs="?", default="05-walk", choices=versions)
+    parser.add_argument("version", nargs="?", default="06-bedrooms", choices=versions)
     parser.add_argument("--out", type=Path, default=Path.cwd())
     args = parser.parse_args()
     restore(versions[args.version], args.out)

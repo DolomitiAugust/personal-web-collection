@@ -125,3 +125,9 @@ body:has(.expanded){overflow:hidden}
  .touchHelp{display:block;font-size:11px}
 }
 @media(max-height:480px){#stick{width:76px}#locator{width:120px}}
+
+.bed-links{display:flex;align-items:center;gap:clamp(12px,2vw,32px);padding:0 0 14px;overflow:auto;white-space:nowrap;scrollbar-width:thin}
+.bed-links :is(a,button){flex-shrink:0;color:var(--muted);font-size:14px;min-height:34px}
+.bed-links a{font-weight:600;color:var(--accent);border-right:1px solid var(--line);padding-right:clamp(12px,2vw,32px)}
+.bed-links :is(a,button):hover,.bed-links button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+@media(max-width:670px){.bed-links{gap:14px;padding-bottom:8px}.bed-links :is(a,button){font-size:12px}}
