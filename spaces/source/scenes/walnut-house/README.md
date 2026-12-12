@@ -4,15 +4,21 @@
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
 
+## 四个时段
+
+[走进左厅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#evening-3d) 后，在画面下方切换「清晨」「日光」「午后」「晚灯」，可以站在原地比较窗边和室内的明暗。窗外树木、远处楼房和阳光方向均为模拟，不能用来判断实际日照或视野。
+
+餐桌有沿长边拼接的黑胡桃木板。近看能看到窗帘褶皱、沙发坐垫的下陷、搭在贵妃榻上的毯子和翻开的书。窗台、门套、插座和风口为装修示意，位置需现场复核。四份前后对照页保留各轮设计时的画面。
+
 ## 行走和开关
 
 进入 3D 后，用 WASD、方向键或摇杆行走，按 Q / E 或拖动画面转头。按住 Shift 可快走。点「平面图」可看朝向，点图中房间名直接前往。切到鸟瞰或效果图再回来，仍能从同一位置和方向继续。主动选择新视角或点复位会回到预设位置。
 
-轻点门扇、活动窗或灯罩，可单独开关。左上角「门窗灯」按距离列出开关，适合操作高窗和隐藏灯。门扇会挡住通道，站在开合范围内时请先退开。窗户保留全屋开关，固定玻璃不动。日光和晚灯各自记住本次看房的灯光设置。静态效果图和下载的 GLB 不随操作改变。
+轻点门扇、活动窗、灯罩或墙面开关，可单独开关。左上角「门窗灯」按距离列出开关，适合操作高窗和隐藏灯。门扇会挡住通道，站在开合范围内时请先退开。窗户保留全屋开关，固定玻璃不动。三个白天时段共用一组手动灯光设置，晚灯单独记忆。静态效果图和下载的 GLB 不随操作改变。
 
 ## 漫游画质
 
-进入 3D 后，打开画面下方的「设置」，可选择「自动」「流畅」或「高清」。默认自动，移动时临时简化家具并降低绘制分辨率，停下后恢复原有家具细节。流畅模式适合高分屏和集成显卡。高清模式在设备支持时会计算接触阴影。画质选择保存在当前浏览器中，不影响下载的 GLB。
+进入 3D 后，打开画面下方的「设置」，可选择「自动」「流畅」或「高清」。默认自动，移动时临时简化家具并降低绘制分辨率，停下后恢复原有家具细节。流畅模式适合高分屏和集成显卡。所有画质都能显示预先计算的家具落地阴影。高清模式在设备支持时会额外计算实时阴影。画质选择保存在当前浏览器中，不影响下载的 GLB。
 
 ## 晚灯
 
@@ -87,11 +93,14 @@
 
 ```sh
 node model/build.mjs --web
+python -B model/shade.py
 node model/compare-light.mjs 离线目录
 node model/compare-rooms.mjs 离线目录/四楼住宅-卧室前后对照.html
 node model/offline.mjs 离线目录/四楼住宅-交互看房.html
 node model/compare.mjs e01738ae96caca5e22b4d4bd3766217d753be78d
 ```
+
+生成阴影需要 NumPy、Pillow 和 embreex。每次更新 walk.glb 后，运行 `python -B model/shade.py` 生成对应的 shade.bin 和 floor-shade.webp，再制作离线看房页和网页。
 
 建模命令会生成完整的 model.glb、漫游用的 walk.glb 和移动时使用的 motion.bin。单独更新移动网格可运行 `node model/motion.mjs`。该文件只存储简化的三角形索引，需与对应的 walk.glb 一起发布。浏览器无法读取它时仍可使用完整的漫游网格。压缩贴图需要安装 Pillow 的 Python，可用环境变量 PYTHON 指定。在线页面按需加载 3D 引擎，仅在进入模型时下载并缓存小文件。请在更换 walk.glb 时同步更新 src/viewer.js 中的 revision。卧室对照页用 4f4fab3 版的同机位图，灯光对照页用 43a06c7 版的晚灯图，生成对照页时本地 Git 需能读到对应版本。离线看房页内含两个 GLB，查看时使用轻量模型，下载时导出高清模型。渲染图片需要单独生成。
 
@@ -108,4 +117,4 @@ python -B model/render.py --view overview --save-blend Walnut-House.blend --save
 
 ## 素材
 
-扫描贴图及环境光来自 Poly Haven 的 [Black Walnut Veneer 02](https://polyhaven.com/a/black_walnut_veneer_02)、[Rough Linen](https://polyhaven.com/a/rough_linen) 和 [Lythwood Terrace](https://polyhaven.com/a/lythwood_terrace)，按 [CC0](https://polyhaven.com/license) 使用。网页用的室外全景由同一环境贴图转换。家具、装饰画和植栽由本目录的建模程序生成。
+扫描贴图及环境光来自 Poly Haven 的 [Black Walnut Veneer 02](https://polyhaven.com/a/black_walnut_veneer_02)、[Rough Linen](https://polyhaven.com/a/rough_linen) 和 [Lythwood Terrace](https://polyhaven.com/a/lythwood_terrace)，按 [CC0](https://polyhaven.com/license) 使用。网页窗外的树木和楼房由 `src/outlook.js` 生成，静态图使用同一场景导出的日间和晚间全景。家具、装饰画和植栽由本目录的建模程序生成。

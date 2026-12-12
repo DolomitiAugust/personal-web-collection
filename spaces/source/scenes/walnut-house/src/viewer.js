@@ -1,6 +1,6 @@
 // The photo gallery stays independent of Three.js on the network.
-let plan,THREE,makeCasements,makeDoors,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
-const revision='lighting-07';
+let plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+const revision='materials-10';
 function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
 const $ = id => document.getElementById(id);
 const t = (zh,en) => window.ArchiveLang?.t(zh,en) ?? zh;
@@ -124,7 +124,7 @@ function plateFor(id){
  if(ix!==-1)imageIndex=ix;
 }
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
-let inside=false,seat=0;
+let inside=false,seat=0,daylight='day';
 let resumeWalk=false,returnMode=null;
 const focusImage=new Map(images.map(([file],i)=>['#'+file.replace(/\.webp$/,''),i]));
 for(const [key,name] of Object.entries({overview:'cover',family:'living',music:'east',bedrooms:'sw'})){
@@ -282,10 +282,10 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')setImage(imageIndex+1);
  }
 });
-async function setup(renderer,root,background,associations,sourceSize){
+async function setup(renderer,root,background,associations,sourceSize,shade){
  const scene=new THREE.Scene();
  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,180);
- const eye=new THREE.PerspectiveCamera(55,1,.025,65);
+ const eye=new THREE.PerspectiveCamera(55,1,.025,240);
  eye.rotation.order='YXZ';
  const orbit=new OrbitControls(camera,canvas);
  scene.add(root);
@@ -302,7 +302,7 @@ async function setup(renderer,root,background,associations,sourceSize){
  const polygon=new THREE.Shape(plan.footprint.map(([x,z])=>new THREE.Vector2(x/1000,-z/1000)));
  const lid=new THREE.Mesh(new THREE.ShapeGeometry(polygon).rotateX(-Math.PI/2),
   new THREE.MeshStandardMaterial({color:0xfffdf7,roughness:1,side:THREE.DoubleSide}));
- lid.position.y=2.8;
+ lid.position.y=2.8;lid.castShadow=true;
  const bounce=new THREE.HemisphereLight(0xfff9ef,0xebe5dc,.54);
  scene.add(lid,bounce);
  renderer.setClearColor(0xedeae3);
@@ -397,9 +397,11 @@ async function setup(renderer,root,background,associations,sourceSize){
   composer.render();
  }
  root.updateMatrixWorld(true);
+ const outlook=makeOutlook({THREE,scene,renderer});
  const doors=makeDoors({THREE,root,plan,eye});
  const windows=makeCasements(THREE,sashes);
  const lamps=makeLamps({THREE,root,eye,scene,px,materials,wash});
+ shade(root,associations,sourceSize);
  const controls=makeControls({THREE,root,eye,doors,windows,lamps,draw,windowText,
   shadow:()=>{renderer.shadowMap.needsUpdate=true}});
  const visibility=indoorVisibility(THREE,root,plan.walls);
@@ -561,24 +563,35 @@ async function setup(renderer,root,background,associations,sourceSize){
   e.preventDefault();zoom(Math.exp(-THREE.MathUtils.clamp(e.deltaY,-160,160)*.0015));
  },{passive:false});
  const walk=setupWalk({canvas,eye,active:()=>interactive&&inside,draw,go:id=>setSeat(rooms.findIndex(r=>r[0]===id))});
- let shadowUpper;
+ let shadowUpper,shadowPeriod;
  function style(interior=inside){
   for(const o of upper)o.visible=interior||!low;
   for(const o of cap)o.visible=!interior&&low;
   lid.visible=bounce.visible=interior;
   scene.background=(interior&&background)||null;
   renderer.setClearColor(interior?0xfffdf7:0xedeae3);
-  scene.environmentIntensity=evening?(interior?.054:.095):.66;
+  const period=evening?'evening':daylight;
+  outlook.style(interior,period);
+  const sun=periods[period];
+  const [dx,dy,dz]=sun.from;
+  light.position.set(11+dx,dy,7+dz);
+  light.color.setHex(sun.color);
+  light.shadow.intensity=interior?.95:.75;
+  light.shadow.radius=period==='day'?2.7:1.7;
+  scene.environmentIntensity=evening?(interior?.054:.095):sun.sky;
   scene.backgroundIntensity=evening?.09:1.7;
-  light.intensity=evening?(interior?.08:.145):2.2;
-  fill.intensity=evening?(interior?.051:.12):.75;
-  diffuse.intensity=evening?(interior?.14:.36):1.05;
-  bounce.intensity=evening?.39:.54;
-  bounce.color.setHex(evening?0xffdbb1:0xfff9ef);
+  light.intensity=evening?(interior?.08:.145):sun.strength;
+  fill.intensity=evening?(interior?.051:.12):sun.fill;
+  diffuse.intensity=evening?(interior?.14:.36):sun.ambient;
+  bounce.intensity=evening?.47:.54;
+  bounce.color.setHex(sun.tint);
   lamps.style(interior,evening);
   controls.refresh();
   const upperShown=interior||!low;
-  if(shadowUpper!==upperShown){shadowUpper=upperShown;renderer.shadowMap.needsUpdate=true}
+  const silhouette=interior?'inside':upperShown?'full':'low';
+  if(shadowUpper!==silhouette||shadowPeriod!==period){
+   shadowUpper=silhouette;shadowPeriod=period;renderer.shadowMap.needsUpdate=true;
+  }
   draw();
  }
  function room(){
@@ -594,14 +607,26 @@ async function setup(renderer,root,background,associations,sourceSize){
  }
  return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged};
 }
+// Illustrative directions only. No site orientation is assumed.
+const periods={
+ morning:{from:[14,8,17],color:0xffe4bc,tint:0xffefd9,strength:3.35,sky:.51,fill:.52,ambient:.91},
+ day:{from:[-6,19,13],color:0xfff4e5,tint:0xfff9ef,strength:2.85,sky:.69,fill:.74,ambient:1.16},
+ afternoon:{from:[-13,8,18],color:0xffcd96,tint:0xffe3c4,strength:3.65,sky:.44,fill:.43,ambient:.85},
+ evening:{from:[-9,16,14],color:0xffe6c8,tint:0xffdbb1}
+};
 function updateStyle(){
- for(const [id,pressed] of Object.entries({cut:low,full:!low,day:!evening,evening}))$(id).setAttribute('aria-pressed',String(pressed));
+ $('period').value=evening?'evening':daylight;
+ for(const [id,pressed] of Object.entries({cut:low,full:!low}))$(id).setAttribute('aria-pressed',String(pressed));
  viewer?.style();
 }
 $('cut').onclick=()=>{low=true;updateStyle()};
 $('full').onclick=()=>{low=false;updateStyle()};
-$('evening').onclick=()=>{evening=true;updateStyle()};
-$('day').onclick=()=>{evening=false;updateStyle()};
+$('period').onchange=()=>{
+ const value=$('period').value;
+ evening=value==='evening';
+ if(!evening)daylight=value;
+ updateStyle();canvas.focus({preventScroll:true});
+};
 $('slide').onclick=()=>{
  if(low&&!inside){low=false;updateStyle()}
  viewer?.controls.allWindows();
@@ -645,7 +670,7 @@ async function readModel(){
 $('mode').onclick=async()=>{
  if(interactive){status();show(false);return}
  if(loading)return;
- if(!returnMode){viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex])}
+ if(!returnMode){viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex]);daylight='day'}
  if(viewer){show(true);return}
  loadError=false;loading=true;translate();
  let renderer;
@@ -653,15 +678,15 @@ $('mode').onclick=async()=>{
   const request=readModel();
   const engine=import('./engine.js');
   const [lib,bytes]=await Promise.all([engine,request]);
-  ({plan,THREE,makeCasements,makeDoors,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
+  ({plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [file,environment]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null)]);
+  const [file,environment,shade]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),readShade(THREE,asset)]);
   if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
   status(t('正在准备光照…','Preparing the lighting…'));
-  viewer=await setup(renderer,file.scene,environment,file.parser.associations,bytes.byteLength);
+  viewer=await setup(renderer,file.scene,environment,file.parser.associations,bytes.byteLength,shade);
   viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex]);
   loading=false;status();show(true);
  }catch(error){

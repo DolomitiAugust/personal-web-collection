@@ -12,6 +12,10 @@ import {loungelife} from './loungelife.mjs';
 import {bedlife} from './bedlife.mjs';
 import {bathlife} from './bathlife.mjs';
 import {records} from './records.mjs';
+import {clothLabel} from './softfinish.mjs';
+import {textiles} from './textiles.mjs';
+import {joinery} from './joinery.mjs';
+import {millwork} from './millwork.mjs';
 import {finish} from './textures.mjs';
 const plan=JSON.parse(readFileSync(new URL('plan.json',import.meta.url)));
 // sRGB tints multiply the embedded scans. Walnut tints are intentionally neutral
@@ -101,6 +105,7 @@ function prism(n,points,bottom,top,m){
 }
 const api={THREE,scene,plan,mat,group,box,ball,cyl,rod,prism,mesh,P};
 architecture(api);bedrooms(api);service(api);dining(api);living(api);records(api);loungelife(api);bedlife(api);bathlife(api);
+textiles(api);joinery(api);millwork(api);
 for(const [k,g] of groups)console.log(k,g.children.length);
 let objs=0,tris=0;
 scene.updateMatrixWorld();
@@ -119,7 +124,8 @@ if(process.argv.includes('--web')){
   const buckets=new Map();
   for(const o of parent.children){
    if(!o.isMesh||o.children.length||o.material.transparent||!o.geometry.index||o.name==='Porcelain')continue;
-   const key=o.material.uuid+Object.keys(o.geometry.attributes).sort().join();
+   const cloth=/^(linen|oat|olive|pine|sage|taupe|fabric)$/.test(o.material.name)&&clothLabel.test(o.name);
+   const key=o.material.uuid+Object.keys(o.geometry.attributes).sort().join()+cloth;
    if(!buckets.has(key))buckets.set(key,[]);
    buckets.get(key).push(o);
   }
@@ -127,7 +133,10 @@ if(process.argv.includes('--web')){
    if(nodes.length<2)continue;
    const geometry=mergeGeometries(nodes.map(o=>o.geometry.clone().applyMatrix4(o.matrix)),false);
    if(!geometry)continue;
-   parent.remove(...nodes);parent.add(new THREE.Mesh(geometry,nodes[0].material));
+   parent.remove(...nodes);
+   const combined=new THREE.Mesh(geometry,nodes[0].material);
+   combined.name=nodes[0].name;
+   parent.add(combined);
   }
  }
  const web=await new GLTFExporter().parseAsync(scene,{binary:true,trs:true,onlyVisible:false});

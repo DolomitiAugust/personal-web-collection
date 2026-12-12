@@ -52,6 +52,19 @@ export function finish(bin){
  }
  photo('black_walnut_veneer_02_diff_1k','base',['wood','woodDark','woodPanel','woodTop']);
  photo('black_walnut_veneer_02_nor_gl_1k','normal',['wood','woodDark','woodPanel','woodTop'],1.08);
+ // Fine variation in the satin finish, following the long grain. The
+ // green channel modulates roughness; the metal channel stays neutral.
+ const satin=add('Walnut satin',384,(x,y,n)=>{
+   const u=tau*x/n,v=tau*y/n;
+   const r=215+9*Math.sin(19*v+Math.sin(2*u))+
+    7*Math.sin(54*v+.69*Math.cos(3*u-2*v))+4*Math.sin(112*v+.43*Math.cos(5*u))+rand()*18;
+   return [255,r,255];
+ },[]);
+ for(const m of g.materials)if(/^wood(Dark|Panel|Top)?$/.test(m.name)){
+  const p=m.pbrMetallicRoughness;
+  p.metallicRoughnessTexture={index:satin};
+  p.roughnessFactor=m.name==='woodTop'?.46:m.name==='woodPanel'?.66:.575;
+ }
  add('Light oak',512,grain,['woodLight']);
  photo('rough_linen_nor_gl_1k','normal',['sofa','linen','curtain','oat','pine','sage', 'taupe','fabric','olive','slate','honey'],1.03);
  stoneFinish(add,g);
