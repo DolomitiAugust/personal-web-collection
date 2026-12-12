@@ -1,0 +1,17 @@
+{
+  "type": "notebook",
+  "title": "四楼住宅",
+  "category": "住宅设计",
+  "date": "2026-12-12",
+  "summary": "依据四楼平面图建模。两处客厅以黑胡桃木和浅橡木为主，搭配灰色哑光砖与珊瑚色织物。",
+  "cover": "cover.webp",
+  "model": "model.glb",
+  "assets": ["plan.webp", "living.webp", "coral.webp", "dining.webp", "tea.webp", "bedroom.webp", "kitchen.webp", "terrace.jpg", "bathroom.webp", "east.webp", "bay.webp", "sw.webp", "nw.webp", "ne.webp", "detail.webp"],
+  "alt": "四楼住宅的剖切鸟瞰图，斜边外墙连接起居室和厨房。",
+  "en": {
+    "title": "Fourth-floor residence",
+    "category": "Residential design",
+    "summary": "Explore a home modeled from its floor plan. Two living rooms pair black walnut and pale oak with matte grey tiles and touches of coral.",
+    "alt": "Cutaway of the fourth-floor home with an angled facade along the living room and kitchen."
+  }
+}
