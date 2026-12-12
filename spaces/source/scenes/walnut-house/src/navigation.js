@@ -6,6 +6,21 @@ const mm = 1000 / 48.775;
 const X = x => (x - 24) * mm, Z = z => (z - 23.5) * mm;
 const wallClearance = 145, furnitureClearance = 85;
 
+// Each leaf carries a collision segment, updated in place with its mesh.
+// Keep the references stable even when navigation is initialized before the model.
+const doorEdges = [];
+export function resetDoorEdges() { doorEdges.length = 0 }
+export function doorEdge() {
+  const edge = {radius: wallClearance + 21};
+  doorEdges.push(edge);
+  return (x,z,u,v) => {
+    const {radius} = edge, dx = u-x, dz = v-z;
+    Object.assign(edge, {x,z,dx,dz,length2:dx*dx+dz*dz,
+      left:Math.min(x,u)-radius, right:Math.max(x,u)+radius,
+      back:Math.min(z,v)-radius, front:Math.max(z,v)+radius});
+  };
+}
+
 function barriers() {
   const edges = [];
   function segment(x, z, u, v, radius, furniture) {
@@ -21,32 +36,12 @@ function barriers() {
   function box(x, z, u, v) {
     polygon([[x,z],[u,z],[u,v],[x,v]]);
   }
-  const { walls, doors, footprint } = plan;
+  const { walls, footprint } = plan;
   polygon(footprint);
   for (const layer of ['exterior','interior','columns','core','tv']) {
     for (const rect of walls[layer]) box(...rect);
   }
   for (const {points} of [...walls.polygons, ...walls.windowPolygons]) polygon(points);
-
-  // Match the stationary door leaves in architecture.mjs, including the
-  // overlapping panels on the right half of the kitchen doorway.
-  for (const door of doors) {
-    const [x,z,u,v] = door.span, [l,t,r,b] = door.swingExtents;
-    const along = door.axis === 'x', width = door.opening;
-    if (door.kind === 'sliding') {
-      const start = (x + u) / 2 - .0255 * width;
-      segment(start,z,u,v,wallClearance + 45);
-      continue;
-    }
-    const side = along ? (b-z > z-t ? 1 : -1) : (r-x > x-l ? 1 : -1);
-    const angle = (door.kind === 'double' ? 66 : width < 800 ? 72 : 77) * Math.PI/180;
-    door.hinges.forEach(([hx,hz], i) => {
-      const length = door.swingRadii[i] - 14;
-      const dir = (along ? hx < (x+u)/2 : hz < (z+v)/2) ? 1 : -1;
-      const a = length * dir * Math.cos(angle), d = length * side * Math.sin(angle);
-      segment(hx,hz,hx+(along?a:d),hz+(along?d:a),wallClearance+21);
-    });
-  }
 
   // Keep the floor footprints separate from the shell. A few detail shots
   // start over seating, so it must be possible to step out of that seat.
@@ -94,13 +89,15 @@ function barriers() {
 }
 
 export function createNavigation() {
-  const edges = barriers();
+  const edges = barriers(), count = edges.length;
   return function move(position, dx, dz) {
     const length = Math.hypot(dx,dz)*1000;
     if (!Number.isFinite(length) || !length) return;
     // Substeps are shorter than the smallest clearance, even after a frame
     // stall. Clip only the inward motion so oblique approaches slide along
     // walls, including the diagonal facade and opened door leaves.
+    edges.length = count;
+    edges.push(...doorEdges);
     const steps = Math.ceil(length/40), step = length/steps;
     let x = position.x*1000, z = position.z*1000;
     for (let i = 0; i < steps; i++) {

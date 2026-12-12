@@ -1,5 +1,5 @@
 // The photo gallery stays independent of Three.js on the network.
-let plan,THREE,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+let plan,THREE,makeCasements,makeDoors,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
 const revision='lighting-07';
 function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
 const $ = id => document.getElementById(id);
@@ -89,7 +89,7 @@ const rooms = [
  [6,[582,512,1.46],[520,588,1.01],20.5],
  [7,[700,586,1.28],[790,636,.74],25],
  [8,[413,158,1.39],[318,113,.99],23.5],
- [9,[996,407,1.29],[1017,340,1.15],15.5],
+ [9,[996,400,1.29],[1017,340,1.15],15.5],
  [10,[125,307,1.4],[226,382,.93],22.5],
  [11,[203,62,1.4],[109,163,.96],23],
  [12,[944,168,1.44],[1038,112,.98],22],
@@ -125,108 +125,126 @@ function plateFor(id){
 }
 const px=([x,z,h])=>new THREE.Vector3((x-24)/48.775,h,(z-23.5)/48.775);
 let inside=false,seat=0;
+let resumeWalk=false,returnMode=null;
 const focusImage=new Map(images.map(([file],i)=>['#'+file.replace(/\.webp$/,''),i]));
 for(const [key,name] of Object.entries({overview:'cover',family:'living',music:'east',bedrooms:'sw'})){
  focusImage.set('#'+key,focusImage.get('#'+name));
 }
 const startKey=location.hash.replace(/-3d$/,'');
-let imageIndex=focusImage.get(startKey)??focusImage.get('#evening'),viewIndex=0,interactive=false,loading=false,low=true,opened=false,evening=false,viewer,loadError=false;
+let imageIndex=focusImage.get(startKey)??focusImage.get('#evening'),viewIndex=0,interactive=false,loading=false,low=true,evening=false,viewer,loadError=false;
 if(window.HOUSE_FILES)$('download').addEventListener('click',()=>{$('download').href=asset('model.glb')},{once:true});
 else $('download').href=asset('model.glb');
 if(window.HOUSE_FILES || location.protocol==='file:') $('archive').hidden=true;
-function windowText(){
- $('slideText').textContent=opened?t('合上窗','Close windows'):t('向外开窗','Open outwards');
- $('slide').setAttribute('aria-pressed',String(opened));
+function windowText(items){
+ const all=items.every(item=>item.on),some=items.some(item=>item.on);
+ $('slideText').textContent=all?t('全屋关窗','Close all windows'):t('全屋开窗','Open all windows');
+ $('slide').setAttribute('aria-pressed',some&&!all?'mixed':String(all));
 }
 function labelMode(){
- windowText();
+ viewer?.controls.refresh();
  $('modeText').textContent=interactive?t('返回效果图','View renders'):loading?t('加载中…','Loading…'):t('进入 3D','Enter 3D');
  $('mode').disabled=loading;
+ $('more').open=false;
  $('cube').toggleAttribute('hidden',interactive);
  $('interior').setAttribute('aria-pressed',String(inside));
- $('eyeLabel').textContent=inside?t('返回鸟瞰','Back to orbit'):t('自由行走','Walk inside');
+ $('eyeLabel').textContent=inside?t('返回鸟瞰','Back to orbit'):resumeWalk?t('继续行走','Resume walk'):t('自由行走','Walk inside');
  $('wallHeight').hidden=inside;
  $('roam').hidden=!interactive||!inside;
- $('hint').textContent=inside?t('方向键移动 · Q / E 转头 · 复位回到起点','Arrows to move · Q / E to turn · Reset to return'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
+ $('hint').textContent=inside?t('方向键行走 · 拖动转头 · 轻点门窗或灯','Arrows to walk · Drag to look · Tap to switch'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
  canvas.setAttribute('aria-label',inside?t('WASD、方向键或摇杆行走。拖动或按 Q、E 转头。','Walk with WASD, arrows or joystick. Drag or use Q and E to turn.'):t('住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。','Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan.'));
 }
 function status(message=''){
  $('status').textContent=message;
  $('status').hidden=!message;
 }
+const picker=$('options');
 function renderOptions(){
  const options=interactive?(inside?rooms.map(([id])=>views[id]):views):images;
- $('options').replaceChildren(...options.map((v,i)=>{
-  const b=document.createElement('button');
-  b.textContent=interactive?t(v[0],v[1]):t(v[1],v[2]);
-  b.onclick=()=>!interactive?setImage(i):inside?setSeat(i):setView(i);
-  return b;
- }));
+ picker.replaceChildren(...options.map((v,i)=>new Option(interactive?t(v[0],v[1]):t(v[1],v[2]),i)));
  current();
 }
-const shortcuts=[...document.querySelectorAll('[data-room]')];
-for(const btn of shortcuts)btn.onclick=()=>{
- const ix=focusImage.get('#'+btn.dataset.room),id=images[ix][3];
- if(!interactive)setImage(ix);
- else if(inside)setSeat(rooms.findIndex(r=>r[0]===id));
- else setView(id);
+picker.onchange=()=>{
+ const i=picker.selectedIndex;
+ if(!interactive)setImage(i);
+ else if(inside)setSeat(i);
+ else setView(i);
+ picker.blur();
 };
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#more'))$('more').open=false;
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('more').open=false});
 function current(){
  const selection=interactive?(inside?rooms[seat][0]:viewIndex):images[imageIndex][3];
- for(const b of shortcuts)b.setAttribute('aria-pressed',String(images[focusImage.get('#'+b.dataset.room)][3]===selection));
  const ix=interactive?(inside?seat:viewIndex):imageIndex;
- const buttons=[...$('options').children];
- buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ix===i)));
- $('counter').textContent=String(ix+1).padStart(2,'0')+' / '+String(buttons.length).padStart(2,'0');
- const bar=$('options'), b=buttons[ix];
- if(b&&bar.scrollWidth>bar.clientWidth){
-  const delta=b.getBoundingClientRect().left-bar.getBoundingClientRect().left;
-  if(delta<0||delta+b.offsetWidth>bar.clientWidth)bar.scrollLeft+=delta-(bar.clientWidth-b.offsetWidth)/2;
- }
+ picker.selectedIndex=ix;
+ $('counter').textContent=String(ix+1).padStart(2,'0')+' / '+String(picker.options.length).padStart(2,'0');
  const match=images.find(img=>img[3]===selection&&isEvening(img));
  $('lightCompare').hash=match?match[0].replace('.webp',''):'evening';
  const [,zh,en]=images[imageIndex];
  plate.alt=t(zh+'效果图',en+' rendering');
 }
-// Keep the selected room visible when the multi-row selector becomes a mobile strip.
-new ResizeObserver(current).observe($('options'));
-function setImage(n){
+function setImage(n,manual=true){
+ if(manual){returnMode=null;resumeWalk=false}
  imageIndex=(n+images.length)%images.length;
- plate.src=asset(images[imageIndex][0]); current();
+ plate.src=asset(images[imageIndex][0]);current();
 }
-function setView(i){
- viewIndex=i; viewer?.fit(i); current();
+function setView(i,manual=true){
+ if(manual)resumeWalk=false;
+ viewIndex=i;viewer?.fit(i);current();labelMode();
 }
 function setSeat(i){
- seat=i;viewer?.lookAtSeat();current();canvas.focus({preventScroll:true});
+ if(i<0)return;
+ resumeWalk=false;seat=i;
+ viewer?.lookAtSeat();current();canvas.focus({preventScroll:true});
+}
+function fromHere(){
+ // Keep the exact 3D pose. Choose a nearby illustration only after walking
+ // into a different room, leaving close-up and seated views intact.
+ const room=viewer?.room();
+ return room??rooms[seat][0];
 }
 function setInterior(state){
+ if(!state){
+  if(inside){viewIndex=fromHere();resumeWalk=true}
+ }else if(!resumeWalk){
+  seat=Math.max(0,rooms.findIndex(([id])=>id===viewIndex));
+ }
  inside=state;
- if(inside)seat=Math.max(0,rooms.findIndex(([id])=>id===viewIndex));
  labelMode();renderOptions();viewer?.setInterior();
- if(inside)setSeat(seat);
- else{setView(rooms[seat][0]);canvas.focus({preventScroll:true});}
+ if(inside){
+  if(!resumeWalk)setSeat(seat);
+  resumeWalk=false;
+ }else setView(viewIndex,false);
+ canvas.focus({preventScroll:true});
 }
 function show(is3D){
- if(!is3D&&inside){
-  const id=rooms[seat][0];
-  setInterior(false);
-  plateFor(id);
- }else if(!is3D&&interactive){
-  plateFor(viewIndex);
+ if(!is3D&&interactive){
+  if(viewer){
+   returnMode=inside?'walk':'orbit';
+   if(inside){viewIndex=fromHere();resumeWalk=true}
+   plateFor(viewIndex);
+  }else{resumeWalk=false;returnMode=null}
+  inside=false;
+  viewer?.setInterior();
  }
  interactive=is3D;
  $('settings').hidden=$('modelTools').hidden=canvas.hidden=!is3D;
  plate.hidden=is3D;
  sheet.classList.toggle('is-model',is3D);
- labelMode(); renderOptions();
+ $('more').open=false;
+ labelMode();renderOptions();
  if(is3D){
-  updateStyle(); viewer.fit(viewIndex);
-  if(viewIndex>=2)setInterior(true);
+  const walk=returnMode?returnMode==='walk':viewIndex>=2;
+  const restoreOrbit=returnMode==='orbit';
+  returnMode=null;
+  if(!restoreOrbit)viewer.fit(viewIndex);
+  updateStyle();
+  if(walk)setInterior(true);
+  else viewer.resize();
   canvas.focus({preventScroll:true});
   if(sheet.getBoundingClientRect().bottom>window.innerHeight)sheet.scrollIntoView({block:'nearest'});
- }
- else setImage(imageIndex);
+ }else setImage(imageIndex,false);
 }
 function translate(){
  labelMode();renderOptions();
@@ -324,37 +342,7 @@ async function setup(renderer,root,background,associations,sourceSize){
  light.shadow.bias=-.00025;light.shadow.normalBias=.016;
  light.shadow.radius=2.7;light.shadow.intensity=.75;
  const diffuse=new THREE.HemisphereLight(0xfffefa,0xe6e2dc,1.05);
- // Only actual fixtures emit light. All positions are fixed to the floor plan.
- // Use a constant number of lights so walking never recompiles a material.
- const fixtures=[
-  // Bookcase, floor lamp by the reading chair, tea table.
-  [646,513,1.05,.122,1.14],[645,560,1.83,.075,.88],[645,466,1.71,.084,.96],
-  [773.62,447.39,1.25,.36,2.05],[778,631,1.58,.3,1.76],
-  // Family room, dining table, buffet.
-  [290,286,.71,.096,1.05],[287,455.5,1.28,.42,2.15],
-  [544,420,1.62,.42,2.12],[591,321,1.14,.047,.8],
-  // Kitchen hood, cutting board, coffee station.
-  [509,561,1.59,.55,1.57],[508,535,1.38,.245,1.18],[591,578,1.34,.07,.94],
-  // Bedside pendants, sconces and shaded lamps.
-  [250.55,315.65,.72,.13,1.22],[239.7,411.45,.72,.13,1.22],
-  [168,190,.99,.19,1.35],[285.5,150,.958,.21,1.48],[271.2,70.1,.827,.084,.93],
-  [1081,68.5,1.04,.12,1.3],[1081,180.5,1.04,.12,1.3],
-  [1073.8,467.85,1.04,.21,1.61],[1073.8,574.35,1.04,.21,1.61]
- ].map(([x,z,h,power,reach])=>({p:px([x,z,h]),power,reach}));
- // Keep a small local pool. Sources fade to zero before leaving the pool.
- const bulbs=Array.from({length:10},()=>new THREE.PointLight(0xffd69e,0,1,1.65));
- function updateLamps(){
-  if(!evening||!inside)return;
-  for(const f of fixtures)f.dist=f.p.distanceToSquared(eye.position);
-  fixtures.sort((a,b)=>a.dist-b.dist);
-  const rear=Math.min(64,fixtures[bulbs.length].dist);
-  bulbs.forEach((lamp,i)=>{
-   const f=fixtures[i];
-   lamp.position.copy(f.p);lamp.distance=f.reach;
-   lamp.intensity=f.power*(1-THREE.MathUtils.smoothstep(f.dist,rear*.68,rear));
-  });
- }
- scene.add(light,light.target,diffuse,...bulbs);
+ scene.add(light,light.target,diffuse);
  const fill=new THREE.DirectionalLight(0xe4edff,.75);fill.position.set(9,8,-9);scene.add(fill);
  const materials=new Set(),upper=[],cap=[],sashes=[];
  const mask=document.createElement('canvas');mask.width=2;mask.height=128;
@@ -408,6 +396,12 @@ async function setup(renderer,root,background,associations,sourceSize){
   if(ao.width!==canvas.width||ao.height!==canvas.height)composer.setSize(canvas.width,canvas.height);
   composer.render();
  }
+ root.updateMatrixWorld(true);
+ const doors=makeDoors({THREE,root,plan,eye});
+ const windows=makeCasements(THREE,sashes);
+ const lamps=makeLamps({THREE,root,eye,scene,px,materials,wash});
+ const controls=makeControls({THREE,root,eye,doors,windows,lamps,draw,windowText,
+  shadow:()=>{renderer.shadowMap.needsUpdate=true}});
  const visibility=indoorVisibility(THREE,root,plan.walls);
  let swapIndices,reduced=false;
  if(typeof DecompressionStream==='function'){
@@ -438,9 +432,11 @@ async function setup(renderer,root,background,associations,sourceSize){
  }
  function paint(now){
   if(!interactive||!width||!height){raf=0;return}
-  if(inside)walk.advance(now);
+  const dt=Math.min(.07,Math.max(.001,(now-(lastFrame||now-16))/1000));
+  const animating=controls.advance(dt);
+  if(inside){walk.advance(now);advanceLook(dt)}
   sampleTime(now);resolution(false);
-  if(inside){walk.paint();updateLamps()}
+  if(inside){walk.paint();lamps.update()}
   // Retain all geometry whenever the sun's shadow map needs rebuilding.
   const cull=inside&&!renderer.shadowMap.needsUpdate;
   if(cull)visibility.hide(eye);
@@ -448,7 +444,7 @@ async function setup(renderer,root,background,associations,sourceSize){
   if(reduced)swapIndices(true);
   try{renderer.render(scene,inside?eye:camera)}
   finally{if(reduced)swapIndices(false);if(cull)visibility.restore();raf=0}
-  if(inside&&walk.inMotion)draw();
+  if(animating||(inside&&(walk.inMotion||pendingLook())))draw();
   else settle=setTimeout(rest,quality.value==='detail'?650:460);
  }
  function draw(){
@@ -464,7 +460,7 @@ async function setup(renderer,root,background,associations,sourceSize){
   width=w;height=h;
   const aspect=w/h, v=views[viewIndex], direction=new THREE.Vector3(...v[3]).normalize();
   eye.aspect=aspect;
-  const lens=activeRoom()[3];
+  const lens=walkingLens;
   eye.fov=THREE.MathUtils.radToDeg(2*Math.atan(18/(lens*THREE.MathUtils.clamp(aspect,.85,1.55))));
   eye.updateProjectionMatrix();
   let span=Math.max(v[5],v[4]/aspect);
@@ -495,52 +491,76 @@ async function setup(renderer,root,background,associations,sourceSize){
   cam.updateProjectionMatrix();draw();
  }
  const fingers=new Map();
- function turn(dx,dy){
+ let walkingLens=rooms[0][3];
+ let lookX=0,lookY=0,tap,startArea;
+ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function pendingLook(){return !!(lookX||lookY)}
+ function advanceLook(dt){
+  if(!pendingLook())return;
+  // Integrate all pointer events once per frame. Never amplify a long frame
+  // or lose movement when a touch is released between frames.
+  const k=reduceMotion.matches?1:1-Math.exp(-dt/.021);
+  const dx=Math.abs(lookX)<.0003?lookX:lookX*k;
+  const dy=Math.abs(lookY)<.0003?lookY:lookY*k;
   eye.rotation.y+=dx;
   eye.rotation.x=THREE.MathUtils.clamp(eye.rotation.x+dy,-1.49,1.49);
-  draw();
+  lookX-=dx;lookY-=dy;
+ }
+ function clearInput(){
+  fingers.clear();tap=null;lookX=lookY=0;walk.reset();controls.close();
  }
  function activeRoom(){
   const room=rooms[seat];
   return evening&&nightCameras.has(room[0])?nightCameras.get(room[0]):room;
  }
  function lookAtSeat(){
-  walk.reset();
-  fingers.clear();
-  const [,from,to]=activeRoom();
+  clearInput();
+  const [,from,to,lens]=activeRoom();
   eye.position.copy(px(from));eye.zoom=1;
-  eye.lookAt(px(to));
+  eye.lookAt(px(to));walkingLens=lens;startArea=roomAt(eye.position);
   resize();draw();
  }
  function setInterior(){
-  walk.reset();orbit.enabled=!inside;
-  fingers.clear();style();resize();
+  clearInput();orbit.enabled=!inside;
+  style();resize();
  }
  canvas.addEventListener('pointerdown',e=>{
-  if(!inside)return;
+  if(!inside||e.button!==0)return;
   canvas.focus({preventScroll:true});
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  tap=fingers.size===1?{x:e.clientX,y:e.clientY,time:e.timeStamp,id:e.pointerId,
+   radius:e.pointerType==='touch'?8:4}:null;
  });
  canvas.addEventListener('pointermove',e=>{
   if(!inside||!fingers.has(e.pointerId))return;
+  if(tap){
+   if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<tap.radius)return;
+   tap=null;
+  }
   const [x,y]=fingers.get(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(fingers.size===1){
-   const speed=THREE.MathUtils.degToRad(eye.getEffectiveFOV())/Math.max(1,stage.clientHeight);
-   turn((e.clientX-x)*speed,(e.clientY-y)*speed);
+   const speed=THREE.MathUtils.degToRad(eye.getEffectiveFOV())/Math.max(1,height);
+   lookX+=(e.clientX-x)*speed;lookY+=(e.clientY-y)*speed;draw();
   }else if(fingers.size===2){
    const [,other]=[...fingers].find(([id])=>id!==e.pointerId);
    const dist=Math.hypot(other[0]-x,other[1]-y);
    if(dist>4)zoom(Math.hypot(other[0]-e.clientX,other[1]-e.clientY)/dist);
   }
  });
- for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>fingers.delete(e.pointerId));
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{
+  if(!fingers.delete(e.pointerId))return;
+  if(name==='pointerup'&&inside&&tap?.id===e.pointerId&&e.timeStamp-tap.time<550&&
+     Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<tap.radius)controls.pick(e.clientX,e.clientY);
+  tap=null;
+ });
+ window.addEventListener('blur',clearInput);
  canvas.addEventListener('wheel',e=>{
   if(!inside)return;
   e.preventDefault();zoom(Math.exp(-THREE.MathUtils.clamp(e.deltaY,-160,160)*.0015));
  },{passive:false});
- const walk=setupWalk({canvas,eye,active:()=>interactive&&inside,draw});
+ const walk=setupWalk({canvas,eye,active:()=>interactive&&inside,draw,go:id=>setSeat(rooms.findIndex(r=>r[0]===id))});
  let shadowUpper;
  function style(interior=inside){
   for(const o of upper)o.visible=interior||!low;
@@ -555,33 +575,15 @@ async function setup(renderer,root,background,associations,sourceSize){
   diffuse.intensity=evening?(interior?.14:.36):1.05;
   bounce.intensity=evening?.39:.54;
   bounce.color.setHex(evening?0xffdbb1:0xfff9ef);
-  for(const bulb of bulbs)bulb.visible=interior&&evening;
-  wash.opacity=interior&&evening?.14:0;
-  for(const m of materials){
-   if(m.name==='light')m.emissiveIntensity=evening?.45:.035;
-   if(m.name==='Milk glass')m.emissiveIntensity=evening?.41:.045;
-   if(m.name==='Warm flax pleats'||(m.name==='linen'&&m.emissive?.r>0))m.emissiveIntensity=evening?.22:.025;
-   if(m.name==='Buffet concealed glow')m.emissiveIntensity=evening?1.4:.08;
-   if(m.name==='cove')m.emissiveIntensity=evening?.62:0;
-  }
+  lamps.style(interior,evening);
+  controls.refresh();
   const upperShown=interior||!low;
   if(shadowUpper!==upperShown){shadowUpper=upperShown;renderer.shadowMap.needsUpdate=true}
   draw();
  }
- let slideFrame=0,progress=0;
- function swing(){
-  cancelAnimationFrame(slideFrame);
-  const start=performance.now(),from=progress,to=opened?1:0;
-  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:730;
-  function step(time){
-   const u=duration?THREE.MathUtils.clamp((time-start)/duration,0,1):1;
-   progress=from+(to-from)*u*u*(3-2*u);
-   for(const s of sashes)s.rotation.y=s.userData.openAngle*progress;
-   if(u<1)slideFrame=requestAnimationFrame(step);
-   else renderer.shadowMap.needsUpdate=true;
-   draw();
-  }
-  slideFrame=requestAnimationFrame(step);
+ function room(){
+  const id=roomAt(eye.position);
+  return id&&id!==startArea?id:rooms[seat][0];
  }
  new ResizeObserver(resize).observe(stage);
  // Compile the initial light configuration while the current still is visible.
@@ -590,7 +592,7 @@ async function setup(renderer,root,background,associations,sourceSize){
  if(renderer.extensions.has('KHR_parallel_shader_compile')){
   await renderer.compileAsync(scene,startInside?eye:camera);
  }
- return {fit,resize,zoom,style,swing,setInterior,lookAtSeat,qualityChanged};
+ return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged};
 }
 function updateStyle(){
  for(const [id,pressed] of Object.entries({cut:low,full:!low,day:!evening,evening}))$(id).setAttribute('aria-pressed',String(pressed));
@@ -601,9 +603,8 @@ $('full').onclick=()=>{low=false;updateStyle()};
 $('evening').onclick=()=>{evening=true;updateStyle()};
 $('day').onclick=()=>{evening=false;updateStyle()};
 $('slide').onclick=()=>{
- opened=!opened;
  if(low&&!inside){low=false;updateStyle()}
- windowText();viewer?.swing();
+ viewer?.controls.allWindows();
 };
 $('interior').onclick=()=>setInterior(!inside);
 $('reset').onclick=()=>inside?setSeat(seat):setView(viewIndex);
@@ -644,8 +645,7 @@ async function readModel(){
 $('mode').onclick=async()=>{
  if(interactive){status();show(false);return}
  if(loading)return;
- viewIndex=images[imageIndex][3];
- evening=isEvening(images[imageIndex]);
+ if(!returnMode){viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex])}
  if(viewer){show(true);return}
  loadError=false;loading=true;translate();
  let renderer;
@@ -653,7 +653,7 @@ $('mode').onclick=async()=>{
   const request=readModel();
   const engine=import('./engine.js');
   const [lib,bytes]=await Promise.all([engine,request]);
-  ({plan,THREE,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
+  ({plan,THREE,makeCasements,makeDoors,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [file,environment]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null)]);
