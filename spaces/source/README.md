@@ -8,6 +8,18 @@
 
 旧的寝室视角链接会进入同一视角，原有 GLB 下载地址继续可用。
 
+## 同一住宅的不同装修方案
+
+一个实际户型对应一个 `project.id`。四楼住宅统一用 `fourth-floor`，其他住宅另建项目。没有 project 的场景（例如 606 寝室）沿用旧目录方式。
+
+- 风格用 `theme.id` 与项目内固定的 `edition` 区分。A 是 `bauhaus-walnut`，B 是 `italian-minimal`。新风格使用独立场景目录、新标识与新字母。
+- 同一风格的小改动沿用主题和字母，递增 `version`。保留多个修订时给每个修订单独的场景目录和离线文件名。目录在各风格下按版本号从新到旧排列。
+- `materials` 与 `rooms` 用稳定标识和中英文名。相同房间复用同一个标识。日光图填入 `day`，晚灯图存在时再填 `evening`。封面列入 `cover`，其余文件列入 `assets`。可选的 `comparison` 与 `comparisonLabel` 指向对应方案的对照页。
+- 新主题先画平面布局，说明坐向、活动分区和通道，再设计独立的主家具、固定收纳、照明和材质。保留原户型及同机位对照。仅改变配色、面材或装饰时归入原风格修订。
+- 整屋检查应包括门窗开启、主要家具的碰撞边界、默认视角和日夜灯光。使用 `npm run check:themes` 校验标识、版本号、双语标签和图片文件。使用 `npm run pack:residence -- <输出目录>` 生成四楼住宅离线档案。
+
+[意式极简的配置](scenes/fourth-floor-milano/scene.json) · [方案说明](scenes/fourth-floor-milano/README.md)
+
 ## 添加一个空间
 
 例如准备发布工位时，在 `scenes/workstation/` 放入模型、封面和 `scene.json`。目录名使用小写英文字母、数字和连字符，它也是公开网址的最后一段。

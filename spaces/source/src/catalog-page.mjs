@@ -92,6 +92,253 @@ function escapeHtml(value) {
   })[ch]);
 }
 
+const projectStyles = `
+[hidden] { display: none !important; }
+.project { grid-column: 1 / -1; min-width: 0; border-top: 2px solid var(--ink); }
+.project-head,.style-title,.version-footer,.compare { display:flex; align-items:center; gap:12px; }
+.project-head { justify-content:space-between; flex-wrap:wrap; padding-top:20px; }
+.project-head h2 { font-size:clamp(25px,2.45vw,36px); line-height:1.15; }
+.compare { font-size:14px; font-weight:620; color:var(--accent); padding:8px 0; gap:8px; }
+.compare:hover,.version-footer a:hover { text-decoration:underline; text-underline-offset:4px; }
+.filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:12px 24px; margin:16px 0 22px; }
+.filters label,.lighting { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; color:var(--muted); font-size:12px; }
+.filters select,.lighting button,.reset { color:var(--ink); cursor:pointer; font:500 14px/1.35 var(--sans); }
+.filters select { min-width:0; max-width:100%; width:100%; height:40px; padding:0 4px 0 0; border:none; border-bottom:1px solid var(--rule); background:transparent; text-overflow:ellipsis; }
+.filters select:focus-visible,.filters button:focus-visible,.reset:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.lighting div { display:flex; }
+.lighting button { flex:1; border:1px solid var(--rule); padding:0 16px; height:40px; background:transparent; }
+.lighting button + button { border-left:0; }
+.lighting button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.lighting button:disabled { color:#747d81; cursor:default; text-decoration:line-through; }
+.styles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px clamp(20px,2.3vw,36px); }
+.style { min-width:0; }
+.style-title { margin:0 0 12px; color:var(--ink); font:600 clamp(20px,2vw,29px)/1.25 var(--serif); overflow-wrap:anywhere; }
+.edition { font:500 1.26em/1 var(--serif); color:var(--accent); padding-right:12px; border-right:1px solid var(--rule); }
+.version + .version { margin-top:22px; }
+.version .preview { display:block; border-bottom:0; }
+.version .preview img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.version .preview:hover img { filter:brightness(1.045); }
+.version-footer { justify-content:space-between; gap:8px; margin-top:10px; }
+.version-footer .meta { gap:4px 10px; line-height:1.6; overflow-wrap:anywhere; }
+.version-footer .open { flex:none; margin-top:0; gap:6px; border:0; min-height:36px; }
+.version-footer .open:hover { color:var(--accent); }
+.version-number { font:500 12px var(--mono); color:var(--accent); }
+.materials { font-size:13px; }
+.reset { border:none; background:none; margin-left:10px; text-decoration:underline; text-underline-offset:4px; padding:8px; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:860px) {
+  .filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; }
+  .filters select { font-size:16px; }
+  .lighting button { padding:0 4px; font-size:13px; }
+}
+@media (max-width:680px) {
+  .project-head { padding-top:14px; gap:8px; }
+  .project-head h2 { font-size:24px; }
+  .compare { font-size:13px; }
+  .filters { margin:10px 0 20px; gap:10px 14px; }
+  .styles { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .style-title { margin-bottom:9px; }
+  .version-footer { margin-top:6px; }
+  .version-footer .open { min-height:44px; }
+}
+`;
+
+// Scenes arrive newest-first. Keep the first occurrence of a project in that
+// position, then order parallel styles by edition and revisions newest-first.
+function groupScenes(scenes) {
+  const rows = [], projects = new Map();
+  for (const scene of scenes) {
+    if (!scene.project?.id || !scene.theme?.id) {
+      rows.push({scene});
+      continue;
+    }
+    const id = scene.project.id;
+    if (!projects.has(id)) {
+      const project = {label:scene.project, themes:new Map(), comparisons:[]};
+      projects.set(id, project);
+      rows.push(project);
+    }
+    const project = projects.get(id);
+    if (!project.themes.has(scene.theme.id)) project.themes.set(scene.theme.id, []);
+    project.themes.get(scene.theme.id).push(scene);
+    if (scene.comparison) project.comparisons.push(scene);
+  }
+  return rows;
+}
+
+function localized({zh, en}) {
+  return `<span data-en="${escapeHtml(en ?? zh)}">${escapeHtml(zh)}</span>`;
+}
+
+function selectFilter(key, label, options, all) {
+  const values = all ? [{...all,id:''},...options] : options;
+  return `<label>${localized(label)}
+    <select data-filter="${key}">${values.map(item =>
+      `<option value="${escapeHtml(item.id)}" data-en="${escapeHtml(item.en ?? item.zh)}">${escapeHtml(item.zh)}</option>`
+    ).join('')}</select>
+  </label>`;
+}
+
+function versionCard(scene, roomId, priority) {
+  const e = escapeHtml;
+  const root = `./scenes/${scene.id}/`;
+  const viewer=scene.offlineViewer ?? root;
+  const rooms = scene.rooms ?? [];
+  const room = rooms.find(r => r.id === roomId) ?? rooms[0];
+  const file = room?.day ?? scene.cover;
+  const fragment = room ? '#' + file.replace(/\.[^.]+$/, '') : '';
+  const materials = scene.materials ?? [];
+  const title = [scene.edition,scene.theme.zh,scene.version].filter(Boolean).join(' · ');
+  const titleEn = [scene.edition,scene.theme.en,scene.version].filter(Boolean).join(' · ');
+  const version = scene.version ? `<span class="version-number">v${e(scene.version)}</span>` : '';
+  return `<div class="version" data-root="${e(root)}" data-viewer="${e(viewer)}" data-rooms="${e(JSON.stringify(rooms))}"
+        data-materials="${e(JSON.stringify(materials.map(m => m.id)))}" data-scene="${e(scene.id)}">
+      <a class="preview" data-lang-link href="${e(viewer + fragment)}">
+        <img src="${e(root + file)}" alt="${e(title)} · ${e(room?.zh ?? scene.title)}"
+          width="1152" height="648" decoding="async" ${priority ? 'fetchpriority="high"' : 'loading="lazy"'}>
+      </a>
+      <div class="version-footer">
+        <div class="meta">${version}<time datetime="${e(scene.date)}">${e(scene.date.replaceAll('-','.'))}</time>
+          <span class="materials">${materials.map(localized).join(' · ')}</span>
+        </div>
+        <a class="open" data-lang-link href="${e(viewer + (room ? fragment + '-3d' : scene.startView ?? ''))}">
+          <span data-en="Open 3D">进入 3D</span>
+          <span class="sr-only" data-en="${e(titleEn)}">${e(title)}</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>`;
+}
+
+function projectRow(project, index) {
+  const themes = [...project.themes.values()].sort(([a],[b]) =>
+    String(a.edition ?? '').localeCompare(String(b.edition ?? ''), 'en', {numeric:true}));
+  for (const revisions of themes) {
+    revisions.sort((a,b)=>String(b.version).localeCompare(String(a.version),'en',{numeric:true}));
+  }
+  const versions = themes.flat();
+  const labels = key => [...new Map(versions.flatMap(v => (v[key] ?? []).map(item => [item.id,item]))).values()];
+  const rooms = labels('rooms'), materials = labels('materials');
+  const compare = project.comparisons.map(link => `<a class="compare" data-views="${escapeHtml(JSON.stringify(link.rooms.filter(r=>r.compare!==false).map(r=>r.id)))}" data-lang-link href="${escapeHtml(link.offlineComparison ?? ('./scenes/' + link.id + '/' + link.comparison))}">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 3H2v12h5m4-12h5v12h-5M9 0v18"/></svg>
+    <span data-en="Compare ${escapeHtml(link.comparisonLabel ?? 'styles')}">对比 ${escapeHtml(link.comparisonLabel ?? '风格')}</span></a>`).join('');
+  const cards = themes.map((revisions, i) => {
+    const {theme, edition} = revisions[0];
+    const badge = edition ? `<span class="edition">${escapeHtml(edition)}</span>` : '';
+    return `<article class="style" data-theme="${escapeHtml(theme.id)}">
+      <h3 class="style-title">${badge}${localized(theme)}</h3>
+      ${revisions.map((v,j) => versionCard(v,rooms[0]?.id, index === 0 && i < 2 && !j)).join('\n')}
+    </article>`;
+  });
+  return `<li class="project" data-project="${escapeHtml(project.label.id)}">
+    <section aria-labelledby="project-${index}">
+      <header class="project-head"><h2 id="project-${index}">${localized(project.label)}</h2>${compare}</header>
+      <div class="filters" hidden>
+        ${selectFilter('theme',{zh:'风格',en:'Style'},themes.map(([s])=>s.theme),{zh:'全部风格',en:'All styles'})}
+        ${rooms.length ? selectFilter('room',{zh:'房间',en:'Room'},rooms) : ''}
+        ${selectFilter('material',{zh:'材料',en:'Material'},materials,{zh:'全部材料',en:'All materials'})}
+        ${!rooms.length ? '' : `<div class="lighting" role="group" aria-label="时段" data-en-aria="Lighting">
+          <span data-en="Lighting">时段</span>
+          <div><button type="button" data-time="day" aria-pressed="true" data-en="Daylight">日光</button>
+            <button type="button" data-time="evening" aria-pressed="false" data-en="Evening">晚灯</button></div>
+        </div>`}
+      </div>
+      <div class="styles">${cards.join('\n')}</div>
+      <p class="empty" hidden><span data-en="No versions match these filters.">没有符合条件的版本。</span>
+        <button type="button" class="reset" data-en="Clear filters">清除筛选</button></p>
+      <output class="sr-only" aria-live="polite"></output>
+    </section>
+  </li>`;
+}
+
+// Inline only the small filter controller. The catalog never loads the 3D engine.
+function enableProjects() {
+  const lang = window.ArchiveLang;
+  function localUrl(href) {
+    return lang ? lang.url(href) : new URL(href, document.baseURI).href;
+  }
+  for (const project of document.querySelectorAll('[data-project]')) {
+    const select = key => project.querySelector('[data-filter="' + key + '"]');
+    const style = select('theme'), room = select('room'), material = select('material');
+    const times = [...project.querySelectorAll('[data-time]')];
+    const pairs = [...project.querySelectorAll('.compare')].map(link=>({link,ids:JSON.parse(link.dataset.views)}));
+    const groups = [...project.querySelectorAll('[data-theme]')];
+    const cards = [...project.querySelectorAll('[data-scene]')].map(node => ({
+      node, theme:node.closest('[data-theme]').dataset.theme,
+      materials:JSON.parse(node.dataset.materials),
+      rooms:JSON.parse(node.dataset.rooms),
+      link:node.querySelector('.preview'), image:node.querySelector('img'),
+      launch:node.querySelector('.open')
+    }));
+    const params = new URLSearchParams(location.search);
+    if(room && [...room.options].some(o => o.value === params.get('room'))) room.value = params.get('room');
+    let light = params.get('time') === 'evening' ? 'evening' : 'day';
+
+    function refresh() {
+      const en = lang?.current === 'en';
+      const matches = cards.filter(card => {
+        card.view = card.rooms.find(r => r.id === room?.value);
+        return (!style.value || style.value === card.theme) &&
+          (!material.value || card.materials.includes(material.value)) &&
+          (!room || card.view);
+      });
+      // Not every camera has an evening plate. Never label a day view as evening.
+      const hasNight = matches.some(card => card.view?.evening);
+      if (!hasNight) light = 'day';
+      for (const button of times) {
+        button.disabled = button.dataset.time === 'evening' && !hasNight;
+        button.setAttribute('aria-pressed', String(button.dataset.time === light));
+      }
+      const visible = matches.filter(card => !room || card.view[light]);
+      for (const card of cards) {
+        const {node,view,image,link,launch} = card;
+        node.hidden = !visible.includes(card);
+        if (node.hidden) continue;
+        const name = launch.querySelector('.sr-only').textContent;
+        image.alt = name;
+        if (!view) continue;
+        const file = view[light];
+        const src = node.dataset.root + file;
+        const target = node.dataset.viewer + '#' + file.replace(/\.[^.]+$/, '');
+        const lighting = light === 'day' ? (en ? 'Daylight' : '日光') : (en ? 'Evening' : '晚灯');
+        image.alt = [name, en ? view.en : view.zh, lighting].join(' · ');
+        if (image.getAttribute('src') !== src) image.src = src;
+        link.href = localUrl(target);
+        launch.href = localUrl(target + '-3d');
+      }
+      for (const group of groups) group.hidden = !group.querySelector('.version:not([hidden])');
+      if (room) for (const {link:compare,ids} of pairs) {
+        compare.hidden = !ids.includes(room.value);
+        const url = new URL(compare.href);
+        url.searchParams.set('room',room.value);
+        url.searchParams.set('time',light);
+        compare.href = localUrl(url.href);
+      }
+      const n = visible.length;
+      project.querySelector('.empty').hidden = n > 0;
+      project.querySelector('output').textContent = en
+        ? n + (n === 1 ? ' version' : ' versions') : '显示 ' + n + ' 个版本';
+    }
+
+    const controls = project.querySelector('.filters');
+    controls.addEventListener('change',refresh);
+    for (const button of times) button.addEventListener('click',() => {
+      light = button.dataset.time;
+      refresh();
+    });
+    project.querySelector('.reset').addEventListener('click',() => {
+      style.value = material.value = '';
+      if (room) room.selectedIndex = 0;
+      light = 'day';
+      refresh();
+      style.focus();
+    });
+    window.addEventListener('archive-language',refresh);
+    window.addEventListener('pageshow',refresh);
+    controls.hidden = false;
+    refresh();
+  }
+}
+
 const translations = {
   'dorm-606': {
     title: 'Dorm Room 606',
@@ -122,8 +369,10 @@ function entry(scene, index) {
 }
 
 export function renderCatalog(scenes) {
-  const list = scenes.length
-    ? `<ul class="archive">${scenes.map(entry).join('\n')}</ul>`
+  const rows = groupScenes(scenes);
+  const projects = rows.some(row => row.themes);
+  const list = rows.length
+    ? `<ul class="archive">${rows.map((row,i) => row.scene ? entry(row.scene, i) : projectRow(row, i)).join('\n')}</ul>`
     : '<p class="empty" data-en="No spaces have been published yet.">尚无已发布的空间。</p>';
   return `<!doctype html>
 <html lang="en">
@@ -135,8 +384,8 @@ export function renderCatalog(scenes) {
   <meta name="theme-color" content="#20374b">
   <meta name="description" data-en-content="Explore 3D models of real spaces and the field notes behind them." content="空间建模笔记的项目目录。按空间查看三维模型与建模记录。">
   <link rel="icon" href="data:,">
-  <title data-en="Spaces Archive · Field Notes">空间建模笔记 · 工程笔记</title>
-  <style>${styles}</style>
+  <title data-en="Spaces Archive · Field Notes">空间档案馆 · 工程笔记</title>
+  <style>${styles}${projects ? projectStyles : ''}</style>
 </head>
 <body>
   <a class="skip" href="#catalog" data-en="Skip to spaces">跳到空间目录</a>
@@ -147,11 +396,12 @@ export function renderCatalog(scenes) {
   </div></header>
   <main class="wrap" id="catalog">
     <header class="intro">
-      <div><h1 data-en="Spaces Archive">空间建模笔记</h1><p data-en="Select a space to explore its 3D model and field notes.">选择一个空间，查看三维模型与建模记录。</p></div>
-      <div class="count" aria-label="收录空间数" data-en-aria="Number of spaces"><span data-en="${scenes.length === 1 ? 'space' : 'spaces'}">收录空间</span><strong>${scenes.length}</strong></div>
+      <div><h1 data-en="Spaces Archive">空间档案馆</h1><p data-en="Choose a project and compare the same room across styles.">按项目查看装修方案，选择同一房间对比不同风格。</p></div>
+      <div class="count" aria-label="收录空间数" data-en-aria="Number of spaces"><span data-en="${rows.length === 1 ? 'space' : 'spaces'}">收录空间</span><strong>${rows.length}</strong></div>
     </header>
     ${list}
   </main>
+  ${projects ? `<script>(${enableProjects})();</script>` : ''}
 </body>
 </html>
 `;
