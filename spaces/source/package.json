@@ -5,7 +5,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "check:themes": "node scripts/check-themes.mjs",
+    "pack:residence": "node scripts/pack-residence.mjs"
   },
   "dependencies": {
     "three": "0.187.0"

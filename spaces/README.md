@@ -2,6 +2,12 @@
 
 依据现场照片或平面图制作的个人三维空间笔记。第一个空间是 **606 寝室**：从走廊入口、两侧书桌、床尾到阳台洗手台，依据 23 张现场照片整理，尺寸按照片比例估算。[打开空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/)
 
+## 四楼住宅的装修方案
+
+[查看两版对比](scenes/fourth-floor-milano/compare.html) · [意式极简模型](scenes/fourth-floor-milano/index.html) · [分区方案与建模说明](source/scenes/fourth-floor-milano/README.md)
+
+四楼住宅在目录中只计一个项目。A 版为包豪斯与黑胡桃，B 版为意式极简。可以按风格、房间、材料和时段筛选。先看正俯视比较家具与走道，再分区切换两套方案。B 版 1.1 包含 33 张效果图和 27 个室内漫游机位，32 组视图可对比，部分视角随家具调整。
+
 ## 收录空间
 
 | 空间 | 类别 | 记录日期 | 入口 |
