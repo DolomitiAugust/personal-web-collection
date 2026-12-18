@@ -159,7 +159,7 @@ export function bindLightField(THREE,root,lid,field){
   }
   #include <lights_fragment_end>
  `;
- const materials=new Set([lid.material]);
+ const materials=new Set(lid?[lid.material]:[]);
  root.traverse(o=>{if(o.isMesh)materials.add(o.material)});
  for(const mat of materials){
   if(!mat.isMeshStandardMaterial||mat.transparent)continue;

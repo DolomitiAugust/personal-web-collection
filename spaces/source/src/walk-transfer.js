@@ -111,7 +111,7 @@ async function original(url,pack,progress,modelReader){
   return bytes;
 }
 
-export async function readWalk({url,pack,cacheName,report=()=>{},modelReader=r=>r.body.getReader()}){
+export async function readWalk({url,pack,cacheName,onDownload,report=()=>{},modelReader=r=>r.body.getReader()}){
   if(globalThis.HOUSE_FILES)return (await fetch(url)).arrayBuffer();
   let cache;
   try{
@@ -126,6 +126,7 @@ export async function readWalk({url,pack,cacheName,report=()=>{},modelReader=r=>
     // A cached response may have come from a previous build of this edition.
     if(cache)await cache.delete(url).catch(()=>{});
   }
+  onDownload?.();
   let shown=-1,bytes;
   function progress(n,total){
     const percent=Math.min(99,Math.floor(n*100/total));
@@ -159,5 +160,68 @@ export function preloadLighting(asset) {
     link.crossOrigin = 'anonymous';
     link.href = asset(file);
     document.head.appendChild(link);
+  }
+}
+
+// Wait for the same verified model and lighting on every path. If the engine
+// and sky arrive first, put the GPU to work during the remaining download.
+export async function prepareResidence({engine,readModel,canvas,asset,pack,indoor,current=()=>true}){
+  let renderer,release,outlook,skyTexture,stopped=false,downloaded=false;
+  function dispose(){
+    stopped=true;
+    release?.();
+    skyTexture?.dispose();
+    renderer?.dispose();
+  }
+  // Give real network requests a head start. A cache hit or a fast transfer
+  // bypasses speculative work, including this timer, without waiting for it.
+  let allowWarm,timer;
+  const pending=new Promise(resolve=>{allowWarm=resolve});
+  const bytes=readModel(()=>{
+    timer=setTimeout(()=>allowWarm(true),150);
+  }).finally(()=>{
+    clearTimeout(timer);
+    downloaded=true;
+    allowWarm(false);
+  });
+  const parsed=Promise.all([engine,bytes]).then(async([lib,data])=>{
+    if(!current())throw Error('Superseded 3D load');
+    const loader=new lib.GLTFLoader().setMeshoptDecoder(lib.MeshoptDecoder);
+    return {lib,file:await loader.parseAsync(data,''),sourceSize:data.byteLength};
+  });
+  function context(T){
+    if(!renderer){
+      renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+      renderer.outputColorSpace=T.SRGBColorSpace;
+      renderer.toneMapping=T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure=.97;
+      renderer.shadowMap.enabled=true;
+      renderer.shadowMap.type=T.PCFShadowMap;
+      renderer.shadowMap.autoUpdate=false;
+    }
+    return renderer;
+  }
+  const lighting=engine.then(({THREE,readShade,compileFinishes,makeOutlook})=>{
+    const sky=new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null).then(async texture=>{
+      if(!texture||stopped||!current())return null;
+      skyTexture=texture;
+      texture.colorSpace=THREE.SRGBColorSpace;
+      texture.mapping=THREE.EquirectangularReflectionMapping;
+      const warm=pack?.finishes?.length && await pending;
+      if(warm&&!stopped&&!downloaded&&current()&&context(THREE).extensions.has('KHR_parallel_shader_compile')){
+        try{({release,outlook}=compileFinishes(THREE,renderer,texture,pack.finishes,indoor(),makeOutlook))}
+        catch(error){console.warn('Deferring material compilation',error)}
+      }
+      return texture;
+    });
+    return Promise.all([sky,readShade(THREE,asset)]);
+  });
+  try{
+    const [model,[environment,shade]]=await Promise.all([parsed,lighting]);
+    if(!current()||context(model.lib.THREE).getContext().isContextLost())throw Error('WebGL context lost');
+    return {...model,environment,shade,renderer,release,outlook,dispose};
+  }catch(error){
+    dispose();
+    throw error;
   }
 }

@@ -42,6 +42,10 @@
 
 构建时将 `walk.glb` 用 gzip 无损压缩，再按大小分成最多 6 个 `walk-<内容摘要>.bin` 静态文件。首次进入时并行请求各分片，连接中断时用 Range 补齐缺失的字节。服务器忽略 Range 时仅重取受影响的分片。支持 Web Crypto 的浏览器会校验分片和完整模型的 SHA-256，缓存命中时也会校验模型。分片重试或解压失败时回退到原始 GLB。访客离线包内嵌模型，无需额外下载分片。
 
+构建脚本从每套漫游模型提取实际使用的材质组合。浏览器确认需要下载，且 150 毫秒后仍在等待模型时，若支持并行编译，就利用这段时间准备环境光和材质着色器。正式场景接手后释放临时材质。缓存命中、离线打开或不支持并行编译时，直接由正式场景准备着色器。鸟瞰视角第一次进入室内时才生成窗外景物。
+
+室内视角下，被整面墙挡住的家具暂时移到图层 1。观察相机只看图层 0，太阳的阴影相机同时看图层 0 和 1。每帧结束后恢复原图层。运行 `node scripts/check-first-light.mjs` 验证材质组合、预编译与回退，再运行 `node scripts/check-visibility.mjs` 检查五套住宅的投影对象及图层恢复。
+
 在 `spaces/source` 下运行 `node scripts/check-walk-transfer.mjs` 验证分段、网络中断、文件完整性和回退。发布使用 `node --input-type=module -e "import {buildArchive} from './build.mjs'; await buildArchive({outDir:'..'})"`。
 
 ## 访客离线版
