@@ -14,15 +14,27 @@ const pack = {
 };
 const requests = [];
 const cut = 4096;
-const host = createServer((req, res) => {
+const host = createServer(async (req, res) => {
   const key = new URL(req.url, origin).searchParams.get('v');
   requests.push(req.headers.range);
   if (req.url === '/walk.glb') return res.end(model);
   if (key === 'full') return res.end(archive);
   const [, start, end] = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range).map(Number);
+  assert.equal(new URL(req.url, origin).searchParams.get('start'), String(start));
+  // Simulate a connection queue: one stream keeps progressing for longer
+  // than the idle limit before the other streams receive any headers.
+  if (key === 'queued' && start) await new Promise(resolve => setTimeout(resolve, 720));
   const from = key === 'shifted' ? start + 1 : start;
   if (key === 'encoded') res.setHeader('Content-Encoding', 'gzip');
   res.writeHead(206, {'Content-Range':`bytes ${from}-${end}/${archive.length}`});
+  if (key === 'queued' && !start) {
+    for (let i = 0; i < 5; i++) {
+      res.write(archive.subarray(i * cut, (i+1) * cut));
+      await new Promise(resolve => setTimeout(resolve, 125));
+    }
+    res.end(archive.subarray(5 * cut, end + 1));
+    return;
+  }
   if (!start && ['short','dropped','stalled'].includes(key)) {
     res.write(archive.subarray(0, cut));
     if (key === 'short') res.end();
@@ -57,6 +69,8 @@ try {
   await read('normal');
   const ranges = [...requests];
   assert(ranges.length > 1);
+  await read('queued');
+  assert.deepEqual(requests.sort(), [...ranges].sort());
   await read('full');
   assert.equal(requests.length, 1);
   for (const key of ['short','dropped','stalled']) {
