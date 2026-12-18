@@ -1,3 +1,4 @@
+import plan from './plan.json' with {type:'json'};
 // Run after rebuilding walk.glb. The packed file merges many fittings into
 // a single mesh, so checking the switch list alone cannot detect a dead LED.
 import layout from './layout.json' with {type:'json'};
@@ -21,7 +22,7 @@ root.traverse(o=>{
  if(!o.isMesh)return;
  materials.add(o.material);
 });
-const {items,style,pickMeshes,hit}=makeLamps({layout,THREE,root,eye,scene,px,materials});
+const {items,style,pickMeshes,hit}=makeLamps({plan,edition:'C',layout,THREE,root,eye,scene,px,materials});
 const seen=new Set();
 let faces=0;
 for(const object of pickMeshes){
@@ -69,7 +70,7 @@ for(const [i,item] of items.entries()){
   const expected=before.slice();
   expected.fill(night?0:255,(i+1)*4,(i+2)*4);
   assert.deepEqual(data,expected,item.en);
-  if(!night)assert(scene.children.some(o=>o.isPointLight&&o.intensity>0),'No light for '+item.en);
+  if(!night)assert(scene.children.some(o=>(o.isPointLight||o.isSpotLight)&&o.intensity>0),'No light for '+item.en);
   style(true,!night);
   assert.equal(item.on,!night);
   style(true,night);

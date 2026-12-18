@@ -168,6 +168,7 @@ def run():
     ground.data.materials.append(material("BackdropWarmWhite", (0.79, 0.77, 0.73), 0.82))
 
     if not model_view:
+        lighting = run_path(str(HERE.parents[2] / "src" / "cycles_lighting.py"))
         ground.hide_render = True
         sky = world.node_tree.nodes.new("ShaderNodeTexEnvironment")
         sky.image = bpy.data.images.load(str(HERE / "../../fourth-floor-milano/model/materials" / "lythwood_terrace_2k.hdr"),check_existing=True)
@@ -195,12 +196,8 @@ def run():
         background.inputs["Strength"].default_value = 1.9
         # Soft sunlight from the long glazed side of the plan.
         sun = bpy.data.lights.new("Afternoon sun","SUN")
-        sun.energy = 2.65
-        sun.angle = .115
-        sun.color = (1,.956,.88)
         sunlight = bpy.data.objects.new("Afternoon sun",sun)
         scene.collection.objects.link(sunlight)
-        sunlight.rotation_euler = Vector((.44,-1,-.55) if args.view in ("bedroom","nw","ne","easel") else (.39,1,-.53) if args.view in ("bay","east") else (-.37,1,-.57)).to_track_quat("-Z","Y").to_euler()
         scene.cycles.sample_clamp_indirect = 5.0
     camera_data = bpy.data.cameras.new("ArchitecturalCamera")
     camera = bpy.data.objects.new("ArchitecturalCamera", camera_data)
@@ -289,7 +286,6 @@ def run():
         if room in ('east','dining','living','entry','bay','bedroom'):
             area("Reflected light",pixel(pos[0],pos[1],2.4),target,11 if night else 53,2.1,(1.,.89,.76))
         if night:
-            sun.energy = .033
             background.inputs['Strength'].default_value=.09
             scene.view_settings.exposure=-.29
         if room=='east':
@@ -297,15 +293,8 @@ def run():
             area("Reading",pixel(653,437,1.23),pixel(684,460,.46),4.5 if night else 1.4,.38,(1,.73,.43))
         if room=='living':
             area("Earthen niche",pixel(281,346,2.02),pixel(269,346,.59),4.4,.6,(1,.755,.5))
-        for zh,en,x,z,h,strength,reach in spec['lamps']:
-            if h>2.6 or ((x-mx)**2+(z-mz)**2)**.5>188: continue
-            if not night and room not in ('entry','kitchen','bathroom','dining'): continue
-            offset=.28 if h>=1.5 else .135
-            area(en,pixel(x,z,h-offset),pixel(x,z,.04),strength*(28 if night else 8),.38,(1,.717,.434))
-        if night:
-            for key,x,z,h in [('West',295,390,.53),('East',847,638,.48),('Suite',950,641,.48)]:
-                if (x-mx)**2+(z-mz)**2<145**2:
-                    area(key+' paper bounce',pixel(x,z,h),pixel(x+8,z-9,.12),3.2,.32,(1,.66,.38))
+        lighting["fixtures"]("C", room, spec["lamps"], (mx,mz), night, pixel, area)
+        lighting["daylight"](scene, HERE, "C", args.view, night, sun, sunlight, aim, area)
         camera_data.dof.use_dof = True
         camera_data.dof.focus_distance = (target - camera.location).length * .94
         camera_data.dof.aperture_fstop = 2.2 if args.view == "detail" else 5.6
