@@ -30,6 +30,12 @@
 
 [法式复古的配置](scenes/fourth-floor-paris/scene.json) · [法式复古设计与建模说明](scenes/fourth-floor-paris/README.md)
 
+## 四楼住宅材质
+
+各版的 `model/palette.mjs` 分别描述木纹、石材、织物和金属表面。比如黑胡桃的光泽来自木皮扫描图，宋式青瓷的颜色、起伏和粗糙度来自同一组开片纹。修改某一版时先看它的配方和 `model/textures.mjs` 中的物件分配。共用的 [贴图生成器](scenes/fourth-floor-milano/model/surface-kit.mjs) 提供无缝采样和法线计算。
+
+[模型导出](src/residence-materials.mjs) 为两种 GLB 设置清漆和织物光泽，移除被替代的贴图。[离线渲染](src/cycles_finishes.py) 保留已连接的贴图。重新生成完整模型和漫游模型后，在 `spaces/source` 执行 `node scripts/check-materials.mjs`，也可以加上版本字母单独检查，例如 `node scripts/check-materials.mjs D E`。检查范围包括材质分配、纹理坐标、贴图像素和光泽参数。
+
 ## 住宅首次加载
 
 普通看图时只加载查看器和当前图片。进入 3D 后，引擎、光照资源和漫游模型并行加载。直达 `#living-3d` 等视角时，浏览器可以提前加载引擎。

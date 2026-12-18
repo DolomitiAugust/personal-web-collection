@@ -1,3 +1,4 @@
+import {finishResidence} from '../../../src/residence-materials.mjs';
 import {makeEdges} from '../../../src/edge-profiles.mjs';
 import {addCraft} from '../../../src/furniture-craft.mjs';
 import {craft} from './craft.mjs';
@@ -15,7 +16,7 @@ import {loungelife} from './loungelife.mjs';
 import {bedlife} from './bedlife.mjs';
 import {bathlife} from './bathlife.mjs';
 import {records} from './records.mjs';
-import {clothLabel} from './softfinish.mjs';
+import {milanoClothLabel as clothLabel} from './softfinish.mjs';
 import {textiles} from './textiles.mjs';
 import {joinery} from './joinery.mjs';
 import {millwork} from './millwork.mjs';
@@ -124,7 +125,7 @@ if(!o.matrixWorld.elements.every(Number.isFinite))throw Error(o.name);});
 console.log({objs,tris,dimensions:new THREE.Box3().setFromObject(scene,true).getSize(new THREE.Vector3())});
 globalThis.FileReader=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(r=>{this.result=r;this.onloadend()})}};
 const data=await new GLTFExporter().parseAsync(scene,{binary:true,trs:true,onlyVisible:false});
-writeFileSync(new URL('../model.glb',import.meta.url),finish(Buffer.from(data)));
+writeFileSync(new URL('../model.glb',import.meta.url),await finishResidence(finish(Buffer.from(data)),'B'));
 // Merge independent static meshes before encoding for the web. Each hinged
 // sash keeps its own parent so animation can use the original local axis.
 if(process.argv.includes('--web')){
@@ -134,7 +135,7 @@ if(process.argv.includes('--web')){
   const buckets=new Map();
   for(const o of parent.children){
    if(!o.isMesh||o.children.length||o.material.transparent||!o.geometry.index||o.name==='Porcelain')continue;
-   const cloth=/^(linen|oat|olive|pine|sage|taupe|fabric)$/.test(o.material.name)&&clothLabel.test(o.name);
+   const cloth=/^(linen|oat|olive|pine|sage|taupe|fabric|cushion|slate|honey)$/.test(o.material.name)&&clothLabel.test(o.name);
    const key=o.material.uuid+Object.keys(o.geometry.attributes).sort().join()+cloth;
    if(!buckets.has(key))buckets.set(key,[]);
    buckets.get(key).push(o);
@@ -151,5 +152,5 @@ if(process.argv.includes('--web')){
  }
  const web=await new GLTFExporter().parseAsync(scene,{binary:true,trs:true,onlyVisible:false});
  const {encode}=await import('./webmodel.mjs');
- await encode(finish(Buffer.from(web)));
+ await encode(await finishResidence(finish(Buffer.from(web)),'B',true));
 }

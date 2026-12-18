@@ -19,8 +19,8 @@
   "project": {"id": "fourth-floor", "zh": "四楼住宅", "en": "Fourth-floor residence"},
   "theme": {"id": "bauhaus-walnut", "zh": "包豪斯 · 黑胡桃", "en": "Bauhaus · Black walnut"},
   "edition": "A",
-  "version": "1.3",
-  "materials": [{"id": "black-walnut", "zh": "黑胡桃", "en": "Black walnut"}, {"id": "linen", "zh": "亚麻", "en": "Linen"}, {"id": "cane", "zh": "藤编", "en": "Cane"}],
+  "version": "1.4",
+  "materials": [{"id": "black-walnut", "zh": "黑胡桃", "en": "Black walnut"}, {"id": "linen", "zh": "亚麻", "en": "Linen"}, {"id": "cane", "zh": "藤编", "en": "Cane"}, {"id": "saddle-leather", "zh": "鞍皮", "en": "Saddle leather"}, {"id": "satin-nickel", "zh": "喷砂镍", "en": "Satin nickel"}],
   "offlinePage": "A-Walnut.html",
   "rooms": [
     {"id":"living","zh":"左厅","en":"Family room","day":"living.webp","evening":"evening.webp"},

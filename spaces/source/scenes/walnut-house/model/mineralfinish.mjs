@@ -25,13 +25,4 @@ export function mineralFinish(add,g){
    const u=x/s,v=y/s;
    return 245+3*noise(u,v,0)+2*noise(u,v,2)+noise(u,v,5)+1.2*(random()-.5);
  },['celadon']);
- // Subtle roughness variation across the oiled grain without changing its colour.
- const i=add('Open pore walnut finish',384,(x,y,s)=>{
-   const v=(y+Math.sin(2*Math.PI*x/s)*2.2)/s;
-   const z=noise(x/s,v,1)+noise(x/s,v,4)+noise(x/s,v,6);
-   return [255,Math.min(255,236+Math.round(z*9+random()*5)),255];
- },[]);
- for (const m of g.materials) if(['wood','woodDark','woodPanel','woodTop'].includes(m.name)){
-   m.pbrMetallicRoughness.metallicRoughnessTexture={index:i};
- }
 }

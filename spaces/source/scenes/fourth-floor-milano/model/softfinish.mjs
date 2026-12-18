@@ -1,9 +1,11 @@
 export const clothLabel = /cushion|pillow|linen(?! label)|welt|seam|throw(?!n)|knit|rug|fringe|hem|headboard|duvet|seat|upholstery|piping|lumbar|cotton|towel|dobby|selvedge|strap|lining|knotted edge|inlaid stripe|woven transverse|envelopingback|wovenbasket/i;
+export const milanoClothLabel = new RegExp(clothLabel.source+'|backrest|bolster|upholstered|woven border|mattress|whipstitched|sewn olive|cast pleat|wool perimeter|suede pad|drum stool|curving uphol','i');
 // The same palette is used on upholstery, books, glazed ceramics and plants.
 // Separate the GLTF bindings only. Reused position/index buffers stay shared.
-function isolateCloth(g) {
+export function isolateCloth(g,milano=false) {
   const shared = new Set(['linen','oat','olive','pine','sage','taupe','fabric']);
-  const fabric = clothLabel;
+  if(milano)for(const name of ['cushion','slate','honey'])shared.add(name);
+  const fabric = milano?milanoClothLabel:clothLabel;
   const solids = new Map(), clothMeshes = new Set(), clothMaterials = new Set();
   const hardNodes=[];
   for (const node of g.nodes) {
@@ -38,8 +40,8 @@ function isolateCloth(g) {
   }
 }
 
-export function softFinish(add,g) {
-  isolateCloth(g);
+export function softFinish(add,g,milano=false) {
+  isolateCloth(g,milano);
   let seed=32491;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648)-1;
   // Periodic fields stretch along individual yarns, with longer warp slubs.
@@ -66,7 +68,7 @@ export function softFinish(add,g) {
       return 241+(light ? .59 : 1)*value;
     },materials);
   }
-  linen('Oatmeal slub linen',512,['sofa','linen','oat','olive','pine','sage','taupe','fabric'],false);
+  linen('Oatmeal slub linen',512,milano?['linen','oat','olive','pine','sage']:['sofa','linen','oat','olive','pine','sage','taupe','fabric'],false);
   linen('Flax voile',320,['curtain'],true);
 
   // Half-metre swatch of short wool pile. The shallow rib changes direction

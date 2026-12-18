@@ -3,7 +3,8 @@
 import sharp from 'sharp';
 import {ink} from './west-textiles.mjs';
 import {readFileSync} from 'node:fs';
-import {softFinish} from '../../fourth-floor-milano/model/softfinish.mjs';
+import {isolateCloth} from '../../fourth-floor-milano/model/softfinish.mjs';
+import {songSurfaces} from './palette.mjs';
 const {abs,sin,cos,exp,PI,pow,sqrt,floor,min,max}=Math,tau=PI*2;
 const clamp=x=>min(255,max(0,Math.round(x)));
 const cache=new Map();
@@ -26,14 +27,14 @@ function surfaces(add,g){
   },[],768);
   for(const m of g.materials)if(targets.includes(m.name))m.normalTexture={index,scale};
  }
- function grain(n,boards){
+ function floorboards(n){
   const profile=new Float32Array(n*n);
-  const name=boards?'Staggered floor':'Quartered chestnut';
-  const keys=boards?['tiles']:['woodTop','wood','woodLight','woodDark','woodPanel','cedar','bamboo'];
+  const name='Staggered floor';
+  const keys=['tiles'];
   add(name,n,(x,y)=>{
    const u=x/n,v=y/n,row=floor(12*v),xEnd=u+.25*(row%4);
-   const joint=boards&&(abs(v*12-Math.round(v*12))<.013||abs(xEnd-Math.round(xEnd))<.0011);
-   const U=u+(boards?a[row]*.5:0),V=v+(boards?.5*a[80+row]:0);
+   const joint=(abs(v*12-Math.round(v*12))<.013||abs(xEnd-Math.round(xEnd))<.0011);
+   const U=u+a[row]*.5,V=v+.5*a[80+row];
    const arc=sin(tau*U+.45*sin(tau*V*2)),bend=field(U,V,4,6);
    const W=V+.028*bend+.005*arc+.0015*field(U,V,8,25);
    // Rays and dark latewood track the undulating annual rings.
@@ -42,14 +43,19 @@ function surfaces(add,g){
    const late=pow(.5+.5*sin(tau*r),5);
    const rays=field(U,W,32,235),streak=field(U,W,4,186);
    const pores=max(0,-rays-.16)*max(0,-field(U,W,78,225))*310;
-   const c=223+20*streak+22*rays-28*late+12*cos(tau*bands)+20*field(U,W,3,29)-pores+random()*10+(boards?21*a[row]-8:0);
+   const c=223+20*streak+22*rays-28*late+12*cos(tau*bands)+20*field(U,W,3,29)-pores+random()*10+21*a[row]-8;
    profile[x+n*y]=(joint?-.82:0)-.1*late-.006*pores+.2*streak+.21*rays;
    return joint?[137,125,113]:[c+6,c,c-7-(223-c)*.16];
   },keys,1024);
-  relief(name,n,profile,keys,boards?.48:.35);
+  relief(name,n,profile,keys,.48);
  }
- grain(1024,false);grain(1024,true);
- softFinish(add,g);
+ floorboards(1024);
+ isolateCloth(g);
+ songSurfaces(add,g);
+ add('Split bamboo',256,(x,y,n)=>{
+  const c=232+38*field(x/n,y/n,7,115)+22*field(x/n,y/n,4,18)+random()*18;
+  return [c+6,c,c-10];
+ },['bamboo']);
  add('Woven cane',384,(x,y)=>{
   const q=218+14*sin(tau*y/5.333)+random()*15+15*a[floor(y/5.333)]-((x%12)<1?32:0);
   return [q+4,q,q-7];
@@ -59,7 +65,7 @@ function surfaces(add,g){
   const c=241+field(u,v,4)*14+field(u,v,9)*7+field(u,v,32)*7+field(u,v,96)*12+14*random();
   return [c,c-1,c-2];
  },['wall','plaster','earth','clay','river']);
- add('Silk gauze',384,(x,y,n)=>242+field(x/n,y/n,22)*11+random()*13+6*sin(PI*y/2)+6*sin(PI*x/2),['shoji','silk','paper','light']);
+ add('Silk gauze',384,(x,y,n)=>242+field(x/n,y/n,22)*11+random()*13+6*sin(PI*y/2)+6*sin(PI*x/2),['light']);
  add('Woven lozenge',384,(x,y,n)=>{
   const k=abs((x%96)-48)+abs((y%96)-48);
   return 220+14*cos(tau*(x-y)/4)+12*random()+(k>42&&k<49||k<10?28:0);
@@ -78,13 +84,7 @@ function surfaces(add,g){
   const c=178+54*sin(v*PI)+run*105+random()*33+field(u,v,41)*28;
   return [c+max(0,run)*71,c,c-20];
  },['jian']);
- add('Pool glaze',384,(x,y,n)=>{
-  const u=x/n,v=y/n,bloom=field(u,v,16,5)*17+field(u,v,51,18)*7;
-  const c=234+16*cos(tau*v*2)+bloom+random()*9-(random()>.4995?61:0);
-  return [c-3,c+3,c+1];
- },['celadon']);
  add('Whisked foam',256,(x,y,n)=>231+random()*30+field(x/n,y/n,15)*18-(random()>.45?53:0),['matcha']);
- add('Burnished bronze',256,(x,y,n)=>226+32*field(x/n,y/n,22)+random()*20+field(x/n,y/n,10,120)*32,['brass','bronze']);
 }
 const le=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);return b};
 const pad=(b,p=0)=>Buffer.concat([b,Buffer.alloc((4-b.length%4)%4,p)]);
@@ -117,11 +117,6 @@ export async function finish(bin){
  const scroll=pending.length;
  pending.push(['Ink bamboo',sharp(ink()).jpeg({quality:95}).toBuffer(),768]);
  g.materials.find(m=>m.name==='bambooScroll').pbrMetallicRoughness.baseColorTexture={index:scroll};
- const normal=pending.length;
- pending.push(['Linen normal',readFileSync(new URL('../../fourth-floor-milano/model/materials/rough_linen_nor_gl_1k.jpg',import.meta.url)),512]);
- for(const m of g.materials)if(['sofa','linen','curtain','oat','pine','sage','taupe','fabric','olive','damask'].includes(m.name)){
-   m.normalTexture={index:normal,scale:.83};
- }
  for(const [name,task,tourSize] of pending){
   const raw=await task,chunk=pad(raw);
   g.textures.push({source:g.images.length,sampler:0});

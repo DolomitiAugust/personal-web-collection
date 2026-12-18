@@ -61,7 +61,7 @@
     "en": "Wabi-sabi"
   },
   "edition": "C",
-  "version": "1.4",
+  "version": "1.5",
   "materials": [
     {
       "id": "cedar",
@@ -77,6 +77,16 @@
       "id": "earthen-plaster",
       "zh": "土灰墙",
       "en": "Clay plaster"
+    },
+    {
+      "id": "linen",
+      "zh": "亚麻",
+      "en": "Linen"
+    },
+    {
+      "id": "ash-glaze",
+      "zh": "灰釉陶",
+      "en": "Ash-glazed stoneware"
     }
   ],
   "rooms": [

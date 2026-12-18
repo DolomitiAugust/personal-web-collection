@@ -56,6 +56,18 @@ function surfaces(add,g){
    return joint?[128,119,107]:[c+6,c,c-7-(223-c)*.16];
   },keys,1024);
   relief(name,n,profile,keys,boards?.48:.35);
+  // Shellac sits deeper in the open pores. Average several samples so the
+  // smaller response texture follows the chestnut rays without aliasing.
+  const index=add(name+' shellac',n/2,(x,y)=>{
+   const k=2*x+2*n*y;
+   const h=profile[k]+profile[k+1]+profile[k+n]+profile[k+n+1];
+   return [255,199-64*h,255];
+  },[]);
+  for(const m of g.materials)if(keys.includes(m.name)){
+   const p=m.pbrMetallicRoughness;
+   p.metallicRoughnessTexture={index};
+   p.roughnessFactor=boards?.57:m.name==='walnut'?.43:.53;
+  }
  }
  grain(1024,false);grain(1024,true);
  softFinish(add,g);
@@ -64,7 +76,7 @@ function surfaces(add,g){
   const u=x/n,v=y/n;
   const c=241+field(u,v,4)*14+field(u,v,9)*7+field(u,v,32)*7+field(u,v,96)*12+14*random();
   return [c,c-1,c-2];
- },['wall','plaster','earth','clay','river']);
+ },['plaster']);
  add('Silk gauze',384,(x,y,n)=>242+field(x/n,y/n,22)*11+random()*13+6*sin(PI*y/2)+6*sin(PI*x/2),['shoji','silk','paper','light']);
  add('Woven lozenge',384,(x,y,n)=>{
   const k=abs((x%96)-48)+abs((y%96)-48);

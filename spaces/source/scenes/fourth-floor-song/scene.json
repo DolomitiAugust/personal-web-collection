@@ -61,7 +61,7 @@
     "en": "Modern Song"
   },
   "edition": "D",
-  "version": "1.4",
+  "version": "1.5",
   "materials": [
     {
       "id": "chestnut",
@@ -77,6 +77,16 @@
       "id": "silk",
       "zh": "绢",
       "en": "Silk"
+    },
+    {
+      "id": "xuan-paper",
+      "zh": "宣纸",
+      "en": "Xuan paper"
+    },
+    {
+      "id": "bronze",
+      "zh": "青铜",
+      "en": "Bronze"
     }
   ],
   "rooms": [
