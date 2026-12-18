@@ -12,8 +12,9 @@ const plan=JSON.parse(readFileSync(new URL('plan.json',import.meta.url)));
 // E · Painted boiserie, velvet, French walnut, veined stone and gilt bronze. The keys are
 // shared by the shell, casements and fittings in all contemporary editions.
 const colors={
+ pastry:'bc6326',pastryLight:'eba858',pastryDark:'873a11',score:'ffffff',bookLeather:'68342a',clockface:'ffffff',
  gilt:'be9451',ivory:'f4ead8',wine:'763343',velvet:'812e41',powder:'91a9b7',rose:'be8180',
- cane:'c8a36d',walnut:'70402c',stripe:'f5e7ce',porcelain:'fffbee',floral:'fff9f0',
+ cane:'e3bd88',walnut:'734633',stripe:'f5e7ce',porcelain:'fffbee',floral:'fff9f0',
  ebony:'211d21',copper:'b16540',metro:'f6eee1',cast:'252527',oil:'ffffff',aubusson:'ffffff',
  garnet:'622536',hardcover:'44545b',wax:'ffefc6',moss:'4f664f',burgundy:'55262d',
  bambooScroll:'ffffff',landscape:'ffffff',jian:'594339',matcha:'b4bd79',lacquer:'38211d',bamboo:'d7ad6c',bronze:'927646',
@@ -45,15 +46,19 @@ function mat(k){
     if(k==='shoji'||k==='paper')m.side=THREE.DoubleSide;
     if(['gilt','copper'].includes(k)){m.metalness=.81;m.roughness=.34}
     if(['ebony','porcelain','metro'].includes(k))m.roughness=k==='ebony'?.18:.25;
-    if(k==='walnut')m.roughness=.39;
+    if(k==='walnut')m.roughness=.36;
+    if(k==='clockface')m.roughness=.27;
+    if(k==='bookLeather')m.roughness=.49;
+    if(k==='velvet'||k==='powder')m.roughness=.72;
+    if(k==='cane')m.roughness=.6;
     if(k==='cast'){m.roughness=.55;m.metalness=.41}
     if(k==='brass'){m.roughness=.41;m.metalness=.84;}
-    if(k==='marble')m.roughness=.51;
+    if(k==='marble')m.roughness=.315;
     if(k==='celadon'||k==='jian')m.roughness=.21;
     if(k==='blackStone'||k==='shellStone'||k==='lacquer')m.roughness=k==='shellStone'?.31:.24;
     if(k==='bronze'){m.roughness=.38;m.metalness=.76}
     if(k==='bamboo')m.roughness=.48;
-    if(k==='tiles')m.roughness=.60;
+    if(k==='tiles')m.roughness=.49;
     if(k==='wetTiles')m.roughness=.79;
     if(k==='smoke'){m.metalness=.43;m.roughness=.14;}
     if(k==='enamel'){m.metalness=.1;m.roughness=.29;}
@@ -78,7 +83,7 @@ function box(n,x,z,h,w,d,t,m,r=0,a=0){
  const o=mesh(n,g,m,x,z,h,a); if(!r)o.scale.set(w*u,t*u,d*u);
  // Project grain and weave at consistent world scales on boards and soft goods.
  if(['walnut','floral','cane','metro','stripe','velvet','powder','bamboo','damask','silk','cedar','tatami','sumi','earth','paper','shoji','wood','woodDark','woodLight','woodPanel','woodTop','marble','celadon','sofa','linen','rug','curtain','taupe','fabric'].includes(m) && Math.max(w,d,t)>5){
-   const grain=m.startsWith('wood')||m==='cedar'||m==='bamboo'||m==='walnut',sz=grain?69:m==='metro'?36:m==='tatami'?24:m==='marble'?P:m==='celadon'?P*.64:m==='rug'?24:32;
+   const grain=m.startsWith('wood')||m==='cedar'||m==='bamboo'||m==='walnut',sz=grain?69:m==='metro'?36:m==='tatami'?24:m==='marble'?P*1.26:m==='cane'?22:m==='celadon'?P*.64:m==='rug'?24:32;
    const panel=m==='woodPanel'||n==='Bookmatched walnut door';
    const seed=grain?Math.abs(Math.round(x*7+z*13+h))%23:n.length%5;
    const key=[w,d,t,r,sz,seed,panel,grain].join(':');
@@ -99,10 +104,10 @@ function box(n,x,z,h,w,d,t,m,r=0,a=0){
  }
  return o;
 }
-function ball(n,x,z,h,w,d,t,m,a=0){let o=mesh(n,Math.max(w,d,t)>8?geo('large orb',()=>new THREE.SphereGeometry(.5,48,30)):geo('ball',()=>new THREE.SphereGeometry(.5,20,12)),m,x,z,h,a);o.scale.set(w*u,t*u,d*u);return o}
+function ball(n,x,z,h,w,d,t,m,a=0){let o=mesh(n,Math.max(w,d,t)>8?geo('large orb',()=>new THREE.SphereGeometry(.5,48,30)):Math.max(w,d,t)>1.6?geo('ball',()=>new THREE.SphereGeometry(.5,20,12)):geo('bead',()=>new THREE.SphereGeometry(.5,12,7)),m,x,z,h,a);o.scale.set(w*u,t*u,d*u);return o}
 function cyl(n,x,z,h,r,t,m,top=r){
  // Run fibres lengthwise up a turned spindle. Caps keep their planar UVs.
- const count=r>13?96:r>4?56:r>1?24:12,q=top/r;
+ const count=r>13?96:r>4?64:r>1?28:r>.41?14:9,q=top/r;
  const grain=typeof m==='string'&&/^(wood|walnut|bamboo|cedar)/.test(m);
  const g=geo(['c',q,count,grain?r:0,grain?t:0].join(':'),()=>{
   const geo=new THREE.CylinderGeometry(q,1,1,count);
@@ -138,7 +143,20 @@ for(const [k,g] of groups)console.log(k,g.children.length);
 let objs=0,tris=0;
 scene.updateMatrixWorld();
 scene.traverse(o=>{if(!o.isMesh)return;objs++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;
-if(!o.matrixWorld.elements.every(Number.isFinite))throw Error(o.name);});
+if(!o.matrixWorld.elements.every(Number.isFinite))throw Error(o.name);
+ // A collapsed end of a sewn seam may have a zero-area fan of triangles.
+ // Borrow the direction of a neighbouring vertex only at these poles.
+ const normal=o.geometry.attributes.normal;
+ if(normal)for(let i=0;i<normal.count;i++){
+  const v=new THREE.Vector3().fromBufferAttribute(normal,i),length2=v.lengthSq();
+  if(!Number.isFinite(length2))throw Error(o.name+' invalid normal');
+  if(Math.abs(1-length2)<.0001)continue;
+  if(!length2){
+   for(let d=1;d<normal.count&&!v.lengthSq();d++)v.fromBufferAttribute(normal,(i+d)%normal.count);
+   if(!v.lengthSq())throw Error(o.name+' degenerate geometry');
+  }
+  v.normalize();normal.setXYZ(i,v.x,v.y,v.z);
+ }});
 console.log({objs,tris,dimensions:new THREE.Box3().setFromObject(scene,true).getSize(new THREE.Vector3())});
 globalThis.FileReader=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(r=>{this.result=r;this.onloadend()})}};
 const data=await new GLTFExporter().parseAsync(scene,{binary:true,trs:true,onlyVisible:false});

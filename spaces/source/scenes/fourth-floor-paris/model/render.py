@@ -152,9 +152,15 @@ def run():
             socket(node, "Metallic", 1.0)
             socket(node, "Roughness", 0.025)
         elif name in {"velvet", "wine", "powder", "stripe", "floral"}:
-            socket(node, "Sheen Weight", .34 if name == "velvet" else .19)
+            socket(node, "Sheen Weight", .43 if name == "velvet" else .23)
             socket(node, "Sheen Roughness", .6)
             socket(node, "Roughness", .79)
+        elif name == "cane":
+            socket(node, "Coat Weight", .12)
+            socket(node, "Coat Roughness", .38)
+        elif name == "bookleather":
+            socket(node, "Sheen Weight", .13)
+            socket(node, "Coat Weight", .12)
         elif name in {"ebony", "walnut", "porcelain"}:
             socket(node, "Coat Weight", .4 if name == "ebony" else .22)
             socket(node, "Coat Roughness", .14 if name=="ebony" else .26)
@@ -210,7 +216,9 @@ def run():
                 socket(pbr,"Coat Roughness",.4)
                 socket(pbr,"Roughness",.43 if name=="woodtop" else .54 if name=="woodpanel" else .48)
             if name=="marble":
-                socket(pbr,"Roughness",.41)
+                socket(pbr,"Roughness",.32)
+                socket(pbr,"Coat Weight",.21)
+                socket(pbr,"Coat Roughness",.28)
             if name=="wall":
                 socket(pbr,"Roughness",.91)
 
@@ -375,15 +383,18 @@ def run():
         w = 1.32 if room=='bathroom' else 2.23 if room in ('entry','kitchen','laundry') else 2.95
         area("Light through opening",pixel(*side),pixel(*middle),power*(.077 if night else .88),w,(.55,.69,1.) if night else (1,.947,.85))
         mx,mz,_=middle
-        area("Soft ceiling",pixel(mx,mz,2.67),pixel(mx,mz,.35), (21 if room=='bathroom' else 64 if night else 45)*(0.26 if night else 1),w,(1.,.786,.57) if night else (1,.968,.91))
+        area("Soft ceiling",pixel(mx,mz,2.67),pixel(mx,mz,.35), (21 if room=='bathroom' else 54 if night else 35)*(0.26 if night else 1),w,(1.,.786,.57) if night else (1,.968,.91))
         if room in ('east','dining','living','entry','bay','bedroom'):
-            area("Reflected light",pixel(pos[0],pos[1],2.4),target,11 if night else 38,2.1,(1.,.89,.76))
+            area("Reflected light",pixel(pos[0],pos[1],2.4),target,10 if night else 29,2.1,(1.,.89,.76))
         if night:
             sun.energy = .033
             background.inputs['Strength'].default_value=.09
             scene.view_settings.exposure=-.29
         if room=='living':
-            area("Marble mantel",pixel(313,356,2.29),pixel(267,337,1.38),12 if night else 7,1.3,(1,.86,.66))
+            area("Marble mantel",pixel(313,356,2.29),pixel(267,337,1.38),10 if night else 6,1.3,(1,.86,.66))
+            if night:
+                for z in (293.55, 387.15):
+                    area("Sconce wash", pixel(275,z,1.75),pixel(266,z,1.88),1.2,.29,(1,.68,.39))
         for zh,en,x,z,h,strength,reach,*source in spec['lamps']:
             if h>2.6 or ((x-mx)**2+(z-mz)**2)**.5>188: continue
             if not night and room not in ('entry','kitchen','bathroom','dining'): continue

@@ -32,6 +32,11 @@ for(const id of list(join(root,'scenes'))){
     copy(join(dir,'lighting.html'),join(dest,'四楼住宅-灯光前后对照.html'));
     copy(join(dir,'bedrooms.html'),join(dest,'四楼住宅-卧室前后对照.html'));
   }
+  // Offline viewers link back to the selected style in the local catalog.
+  const viewerPath=join(dest,file);
+  const viewer=read(viewerPath,'utf8').replace(/(id="archive" data-lang-link href=")(?:\.\/)?index\.html"/,
+    '$1./index.html?style='+encodeURIComponent(scene.edition)+'"');
+  write(viewerPath,viewer);
   if(id==='fourth-floor-milano'){
     execFileSync(process.execPath,['model/milano-compare.mjs',join(dest,'B-Compare.html')],{cwd:dir,stdio:'inherit'});
     scene.offlineComparison='B-Compare.html';

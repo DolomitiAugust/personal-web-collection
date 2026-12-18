@@ -76,7 +76,11 @@ export function fireplace(api){
    f.b('Jamb return',u,10,h,w,13.95,t,'marble',.31);
   for(let j=-2;j<=2;j++)f.b('Flute',u+j*1.79,16.45,24.12,.80,.57,26.2,'cream',.27);
   f.b('Slip',s*24.45,11.8,22,1.3,4.1,40.2,'cast',.23);
-  for(const h of [46.93,49.13])f.b('Fillet',0,10,h,74.45,13,1.35,'marble',.16);
+  for(const d of [-1,1]){
+   const arc=Array.from({length:19},(_,j)=>[u+2.99*cos(PI*j/18),17.05,44.48+d*1.76*sin(PI*j/18)]);
+   tube(f,'Ribbed cartouche',arc,.24,'cream',18);
+  }
+  for(let j=-1;j<=1;j++)ball('Stone leaf',...f.p(u+j*1.14,17.13,44.36),1.22,.52,2.44,'marble',f.a).rotateZ(-j*.63);
   const x=18.24*s;
   f.q('Andiron',x,17,2,'bronze',[[0,0],[1.83,0],[1.57,1],[.64,1.52],[.33,6],[1.21,6.32],[1.14,7.4],[.56,7.6],[0,8.6]]);
  }
@@ -87,6 +91,7 @@ export function fireplace(api){
  }
  for(const h of [4.27,6.5])f.r('Fender rail',-18.3,17,h,18.3,17,h,.33,'bronze');
  f.b('Carved lintel',0,10,44.87,74,13,9.1,'marble',.37);
+ for(const h of [46.93,49.13])f.b('Fillet',0,10,h,74.45,13,1.35,'marble',.16);
  panel(f,0,16.53,44.8,47.3,5.67,'cream',.68);
  f.b('Mantel edge',0,10,50.16,77,14,1.65,'cream',.48);
  f.b('Stone shelf',0,10,52.02,80,16,2.48,'marble',.43);
@@ -97,6 +102,14 @@ export function fireplace(api){
  for(const [r,w,k] of [[24,.48,'bronze'],[25.3,1.09,'gilt'],[26.7,.31,'bronze']]){
   const pts=path(r);pts[0][2]=pts.at(-1)[2]=pts.at(-2)[2]=81-r;
   for(let i=1;i<pts.length;i++)f.r('Water gilt arch',...pts[i-1],...pts[i],w,k);
+ }
+ for(const s of [-1,1]){
+  const sweep=[[8,5.46,115.38],[14,5.5,114],[17.9,5.39,111.1],[20.2,5.3,109.7],[21.5,5.3,110.8],[20.4,5.3,111.65]];
+  tube(f,'Crest scroll',sweep.map(([x,z,y])=>[x*s,z,y]),.48,'gilt');
+  for(let i=0;i<6;i++){
+   const a=i*.09+.35;
+   ball('Laurel',...f.p(s*27.72*sin(a),5.55,89+27.72*cos(a)),3,.84,1.18,'gilt',f.a).rotateZ(-s*(a-.33));
+  }
  }
  for(let j=-5;j<=5;j++){
   const a=j*.23;
@@ -116,19 +129,29 @@ export function fireplace(api){
  f.r('Clock case',0,8.8,61.29,0,13.5,61.29,6.1,'bronze');
  f.r('Dial',0,13.49,61.29,0,13.7,61.29,5.31,'porcelain');
  rim(f,'Bezel',0,13.79,61.29,5.46,.33,'gilt',true);
- for(let i=0;i<12;i++){
-  const a=i*PI/6;
-  f.r('Hour',4.1*sin(a),13.87,61.29+4.1*cos(a),4.79*sin(a),13.87,61.29+4.79*cos(a),.117,'cast');
- }
- f.r('Hour hand',0,13.96,61.29,-2.48,13.96,63.07,.167,'ink');
- f.r('Minute hand',0,14,61.29,3.75,14,63.34,.107,'ink');
- for(let j=0;j<60;j++){
-  if(j%5===0)continue;
-  const a=j*PI/30;
-  f.r('Minute',4.91*sin(a),13.76,61.29+4.91*cos(a),5.13*sin(a),13.76,61.29+5.13*cos(a),.038,'cast');
+ const dial=new T.CircleGeometry(5.31/P,80);
+ const uv=dial.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i));
+ mesh('Enamel chapter ring',dial,'clockface',...f.p(0,13.73,61.29),f.a);
+ for(const [z,r,w,finish] of [[8.93,6.11,.13,'gilt'],[12.95,6.12,.17,'gilt'],[13.43,5.98,.14,'bronze'],[13.86,5.18,.08,'bronze']])
+  rim(f,'Case bands',0,z,61.29,r,w,finish,true);
+ f.b('Plinth lower edge',0,11,53.52,15.31,6.31,.31,'bronze',.1);
+ f.b('Plinth key line',0,14.1,54.21,13.96,.13,.16,'gilt',.04);
+ for(const x of [-5.63,5.63])f.q('Ornamental scroll foot',x,11,55.24,'gilt',[[0,0],[1.24,0],[1.18,.35],[.66,.57],[.71,.78],[1.07,1.05],[.94,1.48],[.65,1.83],[.28,2.1],[0,2.21]]);
+ // Open Breguet eyes and tapered ends sit above the dial.
+ for(const [dx,dy,length,r] of [[-2.48,1.78,3.42,.12],[3.75,2.05,4.71,.084]]){
+  const m=Math.hypot(dx,dy),x=dx/m,y=dy/m,z=dx<0?13.96:14.12;
+  const e=length*.77;
+  f.r('Blued steel',-.4*x,z,61.29-.4*y,(e-.24)*x,z,61.29+(e-.24)*y,r,'ink');
+  rim(f,'Hand eye',x*e,z,61.29+y*e,.31,.077,'ink',true);
+  f.r('Pointer',(e+.24)*x,z,61.29+(e+.24)*y,length*x,z,61.29+length*y,.069,'ink');
  }
  f.r('Hour pin',0,13.89,61.29,0,14.33,61.29,.25,'gilt');
- for(const x of [-1.81,1.81])f.r('Winding key',x,13.75,59.11,x,13.82,59.11,.19,'bronze');
+ for(const x of [-1.81,1.81]){
+  f.r('Winding socket',x,13.75,59.11,x,13.82,59.11,.21,'cast');
+  rim(f,'Winding collar',x,13.84,59.11,.24,.065,'gilt',true);
+  f.b('Winding square',x,13.85,59.11,.19,.12,.19,'brass');
+ }
  for(const x of [-26,26])f.q('Garniture',x,11,53.26,'gilt',[[0,0],[3.3,0],[3.13,.6],[1.81,1.25],[.59,6.1],[1.3,7],[1.1,8.12],[.63,8.8],[.57,10.3],[2.25,11],[2.3,11.4],[1.16,11.69],[0,11.69]]);
  for(const x of [-26,26])f.c('Ivory taper',x,11,68.56,.73,7.49,'wax');
 }

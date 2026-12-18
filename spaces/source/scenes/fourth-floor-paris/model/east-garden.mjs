@@ -1,3 +1,4 @@
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {bouquet} from '../../fourth-floor-milano/model/botanical.mjs';
 const {PI,sin,cos}=Math;
 export const readingSeats=[[707,625,-PI/2-.45],[789,625,PI/2+.45]];
@@ -31,32 +32,73 @@ function coffee(f,u,v){
  f.tube('Porcelain loop',[[u+2.14,v,39.53],[u+3.22,v,39.68],[u+3.24,v,38.81],[u+1.87,v,37.96]],.203,'porcelain');
  f.c('Roast',u,v,39.71,2.11,.16,'coffee');
  f.ring('Crema',u,v,39.77,1.94,.17,'caramel').rotateX(PI/2);
+ f.ring('Crema whirl',u+.18,v-.11,39.789,1.53,.029,'caramel').rotateX(PI/2);
+ f.ring('Blue band',u,v,39.91,2.27,.038,'powder').rotateX(PI/2);
+ f.ring('Sleeve trim',u,v,37.35,1.46,.045,'gilt').rotateX(PI/2);
  f.line('Spoon handle',[u-3.04,v-.12,37.51],[u-1.43,v-3.72,37.57],.127,'steel');
  f.e('Demitasse spoon',u-3.21,v+.5,37.56,.74,1.37,.29,'steel',.38);
 }
-function breakfast(f){
+// A rolled sheet of dough. Each turn narrows towards the tips; ridges run
+// diagonally around the crust, exposing a fine, pale lamination at the seam.
+function croissant(f,{THREE:T,P}){
+ const rows=30,cols=10,span=2*PI,folds=[0,.201,.39,.56,.707,.835,.931,1];
+ const point=(s,t,rim)=>{
+  const a=s*(1.36+.056*s),arc=3.57+.06*sin(s*18),q=1-s*s;
+  const r=(1.68*Math.pow(Math.max(0,q),.71)+.002)*(1+.025*sin(5*t+s*11)+.024*sin(13*t+s*17)+rim);
+  const k=arc+r*cos(t);
+  return [(.41+k*sin(a))/P,(37.04+r*(.69+.84*sin(t)))/P,(-8.93+k*cos(a)+.15*sin(s*5))/P];
+ };
+ const bins=[[],[],[]],tex=[[],[],[]];
+ const emit=(id,v,s,t)=>{bins[id].push(...v);tex[id].push(s*2,t/span)};
+ // Profiles are shared across turns to keep the surface closed.
+ for(const side of [-1,1])for(let j=0;j<folds.length-1;j++){
+  const row=(i,k)=>{
+   const t=span*k/rows,b=i/cols;
+   const L=folds[j],R=folds[j+1],x=L+(R-L)*b;
+   const s=side*(x+.081*x*(1-x)*cos(t+.37)+.101*x*(1-x)*sin(t*2-.2)+.033*x*(1-x)*sin(5*t+side));
+   const rim=[-.045,.02,.035,.056,.075,.091,.109,.093,.116,.055,-.045][i];
+   return [point(s,t,rim),s,t];
+  };
+  let prev=Array.from({length:rows+1},(_,k)=>row(0,k));
+  for(let i=1;i<=cols;i++){
+   const next=prev.map((_,k)=>row(i,k));
+   for(let k=0;k<rows;k++){
+    const id=i===1||i===9&&k%5?1:i===10||i===8&&k%4===1?2:0;
+    const [a,b,c,d]=[prev[k],prev[k+1],next[k],next[k+1]];
+    for(const v of side>0?[a,c,b,c,d,b]:[a,b,c,c,b,d])emit(id,...v);
+   }
+   prev=next;
+  }
+ }
+ for(const [id,m] of ['pastry','pastryLight','pastryDark'].entries()){
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(bins[id],3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(tex[id],2));
+  const dough=mergeVertices(g,.000001);dough.computeVertexNormals();
+  f.place('Pâte feuilletée',dough,m,0,0,0);
+ }
+ for(let i=0;i<12;i++){
+  const a=i*2.39,r=2.57+.9*sin(i*7);
+  f.b('Flake',.5+r*cos(a),-6.55+r*sin(a),37.06,.09+.12*(1+sin(i)),.15,.082,i%3?'pastry':'pastryLight',0,a);
+ }
+}
+function breakfast(f,api){
  f.turn('Pedestal',0,0,0,'cast',[[0,0],[8.7,0],[8.97,.59],[8.84,1.06],[6.7,1.68],[3.72,2.73],[3,5.49],[1.7,6.31],[1.6,28.7],[3.27,30.6],[4.2,33.42],[8.29,34.27],[8.29,34.94],[0,34.94]]);
  for(const y of [6.65,9.02,27.67])f.c('Pedestal band',0,0,y,1.82,.51,'brass');
  f.c('Marble bistro top',0,0,35.75,16.67,1.87,'marble');
+ for(const h of [35.06,36.48])f.ring('Fine gallery line',0,0,h,16.64,.12,'brass').rotateX(PI/2);
  f.ring('Bound edge',0,0,35.97,16.61,.33,'gilt').rotateX(PI/2);
  coffee(f,-9,-2.8);coffee(f,9.04,.2);
  f.turn('Pastry plate',.5,-6.55,36.69,'porcelain',[[0,0],[3.6,0],[5.43,.41],[5.66,.56],[5.61,.7],[4.96,.58],[3.63,.31],[0,.31]]);
  f.ring('Dessert rim',.5,-6.55,37.37,5.52,.074,'powder').rotateX(PI/2);
- // Overlapping folds taper towards the two tips of a crescent.
- for(let i=-5;i<=5;i++){
-  const s=i/5,a=s*1.25,r=1.79-1.18*s*s;
-  const u=.53+3.68*sin(a),v=-5.3-3.65*(1-cos(a));
-  f.e('Butter pastry',u,v,37.04+r*.65,1.83-.61*s*s,2*r,1.63*r,i%3?'honey':'caramel',-a);
-  const cut=f.ring('Puff ridge',u,v,37.04+r*.65,r*.905,.124,'caramel');
-  cut.rotateY(PI/2+a);cut.scale.y=.8;
- }
+ croissant(f,api);
  f.b('Linen napkin',.46,4.72,37.06,9.87,6.13,.73,'linen',.28,-.13);
  f.b('Woven ribbon',-2.15,5.06,37.44,.27,6.12,.09,'rose',0,-.13);
  f.b('Woven ribbon',-2.61,5.14,37.44,.11,6.12,.09,'rose',0,-.13);
 }
 export function winterGarden(api,F,{soft,curtain}){
  const f=F(748,618);
- breakfast(f);
+ breakfast(f,api);
  bouquet(api,744,628.72,36.69,.59);
  for(const chair of readingSeats)armchair(F(...chair),soft);
  const window=F(746,665);
