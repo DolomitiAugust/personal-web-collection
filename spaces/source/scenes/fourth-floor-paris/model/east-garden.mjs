@@ -1,8 +1,9 @@
+import {tailor} from '../../fourth-floor-wabi/model/seating.mjs';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {bouquet} from '../../fourth-floor-milano/model/botanical.mjs';
 const {PI,sin,cos}=Math;
 export const readingSeats=[[707,625,-PI/2-.45],[789,625,PI/2+.45]];
-function armchair(f,soft){
+function armchair(f,sew){
  for(const s of [-1,1]){
   for(const v of [-1,1]){
    f.line('Splayed foot',[s*12,v*11.8,.48],[s*9.5,v*9.2,20.24],.87,'walnut');
@@ -22,7 +23,7 @@ function armchair(f,soft){
  for(const [r,w,v,m] of [[11.54,1.03,-12.5,'walnut'],[10.65,.33,-11.94,'gilt'],[10.65,.33,-13.06,'woodLight']]){
   f.ring('Medallion hoop',0,v,37.81,r,w,m);
  }
- soft(f,f.a,'Floral cushion',.46,-7.44,30.52,16.51,5.4,13.77,'floral',2.32,-.26,.078,.07,.83);
+ sew(f,'Floral cushion',.46,-7.44,30.52,16.51,5.4,13.77,'floral',2.32,-.26,.078,.07,.83);
 }
 function coffee(f,u,v){
  f.turn('Porcelain saucer',u,v,36.69,'porcelain',[[0,0],[2.1,0],[2.55,.12],[3.72,.37],[4.08,.66],[4.03,.81],[3.67,.7],[2.85,.49],[2.2,.29],[0,.29]]);
@@ -96,11 +97,12 @@ function breakfast(f,api){
  f.b('Woven ribbon',-2.15,5.06,37.44,.27,6.12,.09,'rose',0,-.13);
  f.b('Woven ribbon',-2.61,5.14,37.44,.11,6.12,.09,'rose',0,-.13);
 }
-export function winterGarden(api,F,{soft,curtain}){
+export function winterGarden(api,F,{curtain}){
+ const sew=tailor(api,'paris');
  const f=F(748,618);
  breakfast(f,api);
  bouquet(api,744,628.72,36.69,.59);
- for(const chair of readingSeats)armchair(F(...chair),soft);
+ for(const chair of readingSeats)armchair(F(...chair),sew);
  const window=F(746,665);
  window.line('Brass pole',[-110,0,128],[110,0,128],.54,'brass');
  for(const s of [-1,1]){

@@ -1,3 +1,4 @@
+import {shapePillow} from '../../fourth-floor-milano/model/bed-linen.mjs';
 // Coordinates are (across, away from the wall, height), in plan units.
 const {PI,sin,cos,abs,max,min,hypot,exp,sign}=Math;
 export function drapery({THREE:T,P,mesh},f){
@@ -54,20 +55,25 @@ export function drapery({THREE:T,P,mesh},f){
    const seam=sin(v*.5+u*.062)+.56*sin(v*.33+u*.49);
    const sag=sin(u*.27+sin(v*.14+w))+.47*sin(.41*v+.13*u)+.41*cos(.72*u+.032*v);
    const corner=hypot(hx,hz),puff=.16*cos(2*PI*(u+v)/10)+.16*cos(2*PI*(u-v)/10);
+   const bias=v-.31*u+6+.9*sin(.18*u+w);
+   const gathered=(.98*exp(-((bias/2.72)**2))-.33*exp(-(((bias+3.17)/2.14)**2)))*exp(-((u/29)**2));
    return [u+sign(u)*(sx-dx+min(1,dx/8)*(.57*seam+lift)),v+sz-dz+min(1,dz/8)*(.51*sag+lift),
-    26.21+lift*(1-.88*k)-corner+.46*sag+.29*seam+puff+.32*crease+.38*k*seam];
+    26.21+gathered+lift*(1-.88*k)-corner+.46*sag+.29*seam+puff+.32*crease+.38*k*seam];
   }
   panel('Draped linen counterpane',key,52,53,(x,t)=>sample((2*x-1)*(half+16.1+.36*cos(t*23)),-32+93*t+.7*sin(PI*4*x)));
   // The folded cuff, its embroidered braid and the throw share the same drape.
-  const cuff=(x,t)=>sample((2*x-1)*(half+9),-30+14*t+.8*cos(7*x+w),1.26+.64*sin(PI*t));
-  panel('Flax fold','linen',50,8,cuff);
+  const cuff=(x,t)=>sample((2*x-1)*(half+9),-30+14*t+.8*cos(7*x+w),1.26+.64*sin(PI*t)
+   +.92*exp(-(((t-.71-.046*sin(13*x+w))/.15)**2))+.32*exp(-(((t-.16)/.11)**2)));
+  panel('Flax fold','linen',50,12,cuff);
   for(const row of [.79,.91])panel('Embroidered selvedge',accent,50,1,(x,t)=>{
    const [a,b,h]=cuff(x,row+.033*t);return [a,b,h+.12];
   });
   const foot=(x,t,raise=0)=>{
    const u=(2*x-1)*(half+17),v=19+t*32+2*sin(x*5+w)+.65*cos(x*11);
    const diamond=sin((u+v)*PI/9)**2*sin((u-v)*PI/9)**2;
-   const loft=(main?.61:.26)*diamond+.24*sin(16*t+x*12);
+   const relief=(main?.94:.56)*diamond;
+   const lip=.78*exp(-(((t-.084-.021*cos(9*x+w))/.067)**2));
+   const loft=relief+lip+.24*sin(16*t+x*12)+.66*exp(-(((t-.38-.13*sin(7*x))/.094)**2));
    return sample(u,v,1.28+loft+raise);
   };
   const cols=main?91:54,rows=main?32:23;
@@ -87,8 +93,8 @@ export function drapery({THREE:T,P,mesh},f){
   const n=w>63?2:1;
   for(let i=0;i<n;i++){
    const x=(i-(n-1)/2)*w*.47;
-   f.s('Linen pillow',x,-39,31,n===1?36:w*.463,10.3,17,'linen',4.42,-.34,.03,0,1.27);
-   f.s('Piped cushion',x+(n===1?6:0),-28.8,31.04,n===1?23:w*.321,7.99,13.4,main?'floral':accent,3.58,-.29,0,.081*(i-.5),1.21);
+   shapePillow(f.s('Linen pillow',x,-39,31,n===1?36:w*.463,10.3,17,'linen',4.42,-.34,.03,0,1.27),P,w+2*i,1.23);
+   shapePillow(f.s('Piped cushion',x+(n===1?6:0),-28.8,31.04,n===1?23:w*.321,7.99,13.4,main?'floral':accent,3.58,-.29,0,.081*(i-.5),1.21),P,w-i,1.49);
   }
  }
  function tuft(w,top,finish,main){

@@ -87,8 +87,24 @@ export function commons(api){
  group('WindowsUpper');
  for(const [x,z,w,a] of [[149.5,37.8,74,0],[368,37.9,117,0],[984,38,73,0],[37.8,125,73,pi/2],[985,686,107,0],[185,454.4,73,.475]]){
   const b=frame(x,z,a);
-  b.b('Reed blind',0,0,108,w,.34,19,'tatami',.05);
+  // Split bamboo is backed by linen. Round the reeds on the room side
+  // and wrap the lift tapes over the roll at the foot of each shade.
+  b.b('Reed blind',0,0,108,w,.23,19,'tatami',.05);
+  const side=z<200&&x>100?1:-1;
+  for(let j=0;j<24;j++){
+   const y=99.75+.753*j;
+   b.r('Woven reed lip',-w*.5,side*.04,y,w*.5,side*.04,y,.252,j%5?'cedar':'woodLight');
+  }
   b.r('Rolled bamboo',-w/2,0,98.6,w/2,0,98.6,1.27,'woodPanel');
-  for(const u of [w*.32,-w*.32])b.b('Braid',u,0,107,.24,.66,20.5,'woodDark');
+  for(const u of [w*.32,-w*.32]){
+   b.b('Braid',u,side*.32,108.3,.48,.14,18.5,'woodDark',.045);
+   for(let j=0;j<16;j++){
+    const pt=k=>b.p(u,1.3*Math.cos(k*pi/8),98.6+1.3*Math.sin(k*pi/8));
+    rod('Braid on roll',pt(j),pt(j+1),.17,'woodDark');
+   }
+  }
+  const end=side*.445*w;
+  b.r('Braided pull',end,side*1.38,98.8,end,side*1.38,90,.082,'woodPanel');
+  b.c('Cedar toggle',end,side*1.38,89.5,.46,1.6,'cedar',.32);
  }
 }

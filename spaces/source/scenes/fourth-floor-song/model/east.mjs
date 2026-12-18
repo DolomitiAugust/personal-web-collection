@@ -1,3 +1,4 @@
+import {tailor} from '../../fourth-floor-wabi/model/seating.mjs';
 import {inkAndTea, guqin, brushwood} from './east-objects.mjs';
 const {cos,sin,PI}=Math;
 
@@ -28,12 +29,13 @@ export const eastLamps=[
 ];
 
 function studioTools(api){
+ const sew=tailor(api,'song');
  const {THREE:T,P,box,ball,mesh,cyl,rod}=api;
  return (x,z,a=0)=>{
   const p=(u,v,h)=>[x+cos(a)*u-sin(a)*v,z+sin(a)*u+cos(a)*v,h];
   const place=(n,g,m,u,v,h)=>mesh(n,g,m,...p(u,v,h),a);
   return {
-   p,place,
+   p,place,s:(...args)=>sew({p,a},...args),
    b:(n,u,v,h,w,d,t,m,r=0,offset=0)=>box(n,...p(u,v,h),w,d,t,m,r,a+offset),
    c:(n,u,v,h,r,t,m,rt=r)=>cyl(n,...p(u,v,h),r,t,m,rt),
    e:(n,u,v,h,w,d,t,m,ang=0)=>ball(n,...p(u,v,h),w,d,t,m,a+ang),
@@ -78,8 +80,7 @@ function chair(f){
   f.curve('Cranked arm',[[s*10,-10.5,33.2],[s*11,-6,32],[s*11.8,5,31.6],[s*11,10,30.7]],.94,'wood');
  }
  f.b('Seat rim',0,0,20.14,23,21.6,2.02,'wood',.6);
- f.b('Bound seat hem',0,.23,21.57,20.71,19.74,.81,'oat',.39);
- f.b('Seat cushion',0,.23,21.86,20.56,19.6,1.82,'linen',.85);
+ f.s('Seat cushion',0,.23,21.86,20.56,19.6,1.82,'linen',.85,0,0,0,.31);
  f.curve('Yoke rail',[[-13,-8.4,41.6],[-10,-10.5,41],[0,-12.8,42.1],[10,-10.5,41],[13,-8.4,41.6]],1.13,'woodDark');
  for(const u of [-2.4,-1.2,0,1.2,2.4])f.curve('S-curved splat',[[u,-9.6,21],[u,-8.5,27],[u,-11.15,35],[u,-12.6,42]],.67,'wood');
  f.e('Splat medallion',0,-10.65,35,3.31,.64,3.31,'lacquer');
@@ -159,8 +160,7 @@ function entry(F){
  for(const x of [-8,38])f.b('Black lacquer foot',x,12,9.5,2.51,18,19,'woodDark',.3);
  for(let i=0;i<5;i++)f.b('Shoe shelf slat',15,5.4+i*3.3,5,46,2.6,1.48,'woodTop',.32);
  f.b('Bronze bench bead',15,21.44,19.8,49.88,.23,.22,'bronze',.09);
- f.b('Cushion piping',16,12,22.34,43.09,16.98,.43,'oat',.21);
- f.b('Bolster seat',16,12,22.45,43,16.88,2.61,'linen',1.19);
+ f.s('Bolster seat',16,12,22.45,43,16.88,2.61,'linen',1.19,0,0,0,.31);
  f.c('Stone drift pedestal',-36,11,16,9.5,32,'slate',8);
  f.c('Plinth cap',-36,11,32.36,9,.76,'brass');
  brushwood(f,-36,11,32.74,.66);
@@ -195,7 +195,7 @@ export function east(api){
  for(const u of [-10.3,10.3])bench.b('Qin seat leg',u,0,10.6,2.51,15.8,21.2,'wood',.25);
  bench.b('Qin seat rail',0,0,7,23,1.3,2.11,'woodDark',.11);
  bench.b('Qin seat',0,0,21.5,29,18.7,2.3,'woodDark',.5);
- bench.b('Qin silk pad',0,0,23,25.3,16.5,1.42,'teal',.7);
+ bench.s('Qin silk pad',0,0,23,25.3,16.5,1.42,'teal',.7,0,0,0,.31);
  group('TeaRoom');
  desk(F(748,588),117,44,37.1);
  for(const x of [723,773]){

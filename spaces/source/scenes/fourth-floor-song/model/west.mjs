@@ -1,3 +1,4 @@
+import {tailor} from '../../fourth-floor-wabi/model/seating.mjs';
 // Drawing coordinates in plan units. Seats face the +v axis of their local frame.
 import {runner,scroll} from './west-textiles.mjs';
 import {workshop} from '../../fourth-floor-wabi/model/woodwork.mjs';
@@ -25,6 +26,7 @@ export const westLamps=[
  ['餐瓷柜灯','Dining · Display',546,322,1.62,.21,1.7]
 ];
 export function west(api){
+ const sew=tailor(api,'song');
  const {group,box,mesh,THREE:T,P,cyl,ball}=api;
  const {frame,vessel}=workshop(api);
  const {tube}=softGoods(api);
@@ -83,7 +85,7 @@ export function west(api){
    if(!dining)f.r('Elbow support',s*(w-1.4),d*.66,H,s*w,d*.63,H+10,.94,'wood');
   }
   f.b('Seat frame',0,0,H,2*w+1,2*d+1,1.72,'wood',.52);
-  f.s('Upholstered seat',0,0,H+2,2*w-.8,2*d-1,2.81,dining?'oat':'sage',1.18,0,0,0,.45);
+  sew(f,'Upholstered seat',0,0,H+2,2*w-.8,2*d-1,2.81,dining?'oat':'sage',1.18,0,0,0,.45);
   const arc=[[-w-1,-d+6,top-3],[-w*.61,-d+.23,top-1.2],[0,-d-1.7,top],[w*.61,-d+.23,top-1.2],[w+1,-d+6,top-3]];
   if(!dining){arc.unshift([-w+.77,d*.9,H+9.69],[-w-1,d*.56,H+10],[-w-2,-1,top-6]);arc.push([w+2,-1,top-6],[w+1,d*.56,H+10],[w-.77,d*.9,H+9.69])}
   curve(f,arc,dining?1.14:1.28);
@@ -131,9 +133,9 @@ export function west(api){
  f.b('Couch bed',0,0,16.5,108,39,2.67,'woodTop',.38);
  f.b('Couch back',0,-17,26.3,102,2.27,19.2,'woodPanel',.21);
  f.b('Back cap',0,-17,36,106,3,1.44,'wood',.25);
- f.s('Bench cushion',0,2,19.9,99,31.6,5.01,'sofa',1.95,0,0,0,.54);
- for(const i of [-1,0,1])f.s('Silk back cushion',i*32.83,-11,29.1,32.56,8.15,19,'sofa',3.55,-.18,0,0,.76);
- for(const i of [-1,1])f.s('Bolster cushion',i*39,-3.67,28.35,16,7.7,15,i===1?'teal':'damask',3,-.26,.13*i,i*-.58,1.33);
+ sew(f,'Bench cushion',0,2,19.9,99,31.6,5.01,'sofa',1.95,0,0,0,.54);
+ for(const i of [-1,0,1])sew(f,'Silk back cushion',i*32.83,-11,29.1,32.56,8.15,19,'sofa',3.55,-.18,0,0,.76);
+ for(const i of [-1,1])sew(f,'Bolster cushion',i*39,-3.67,28.35,16,7.7,15,i===1?'teal':'damask',3,-.26,.13*i,i*-.58,1.33);
  runner(api,f);
  const mat=frame(353,360);
  mat.b('Hemp rug',0,0,.25,132,149,.49,'rug',.21);

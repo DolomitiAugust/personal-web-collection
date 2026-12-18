@@ -1,3 +1,4 @@
+import {makeEdges} from '../../../src/edge-profiles.mjs';
 import {addCraft} from '../../../src/furniture-craft.mjs';
 import {craft} from './craft.mjs';
 import * as THREE from 'three';
@@ -76,8 +77,12 @@ function geo(k,create){if(!geos.has(k)){let g=create();g.clearGroups();geos.set(
 function mesh(n,g,m,x,z,h,a=0){
  const o=new THREE.Mesh(g,mat(m));o.name=n;o.position.set((x-24)*u,h*u,(z-23.5)*u);o.rotation.y=-a;current.add(o);return o;
 }
+const edition='E',edges=makeEdges(edition,P);
 function box(n,x,z,h,w,d,t,m,r=0,a=0){
  if(!(w>0&&d>0&&t>0))throw Error(n+' invalid dimensions');
+ const surface=edges.slab(n,w,d,t,r);
+ if(surface)return mesh(n,surface,m,x,z,h,a);
+ r=edges.ease(n,w,d,t,m,r);
  // Break exposed millwork edges, leaving wall returns and door pivots exact.
  if(!r&&typeof m==='string'&&/^(wood|cedar|marble|lacquer)/.test(m)&&Math.max(w,d,t)>9&&Math.min(w,d,t)>.64)r=.115;
  r=Math.min(r,w*.48,d*.48,t*.48);
@@ -108,6 +113,9 @@ function box(n,x,z,h,w,d,t,m,r=0,a=0){
 }
 function ball(n,x,z,h,w,d,t,m,a=0){let o=mesh(n,Math.max(w,d,t)>8?geo('large orb',()=>new THREE.SphereGeometry(.5,48,30)):Math.max(w,d,t)>1.6?geo('ball',()=>new THREE.SphereGeometry(.5,20,12)):geo('bead',()=>new THREE.SphereGeometry(.5,12,7)),m,x,z,h,a);o.scale.set(w*u,t*u,d*u);return o}
 function cyl(n,x,z,h,r,t,m,top=r){
+ const disk=top===r&&edges.slab(n,2*r,2*r,t,0,true);
+ if(disk)return mesh(n,disk,m,x,z,h);
+
  // Run fibres lengthwise up a turned spindle. Caps keep their planar UVs.
  const count=r>13?96:r>4?64:r>1?28:r>.41?14:9,q=top/r;
  const grain=typeof m==='string'&&/^(wood|walnut|bamboo|cedar)/.test(m);
@@ -133,7 +141,7 @@ function prism(n,points,bottom,top,m){
  const g=new THREE.ExtrudeGeometry(shape,{depth:top-bottom,bevelEnabled:false});g.rotateX(-Math.PI/2);g.clearGroups();
  const o=new THREE.Mesh(g,mat(m));o.name=n;o.position.y=bottom;current.add(o);return o;
 }
-const api={THREE,scene,plan,mat,group,box,ball,cyl,rod,prism,mesh,P};
+const api={edition,THREE,scene,plan,mat,group,box,ball,cyl,rod,prism,mesh,P};
 architecture(api);
 const parquet=groups.get('Floor').children.find(o=>o.name==='Porcelain');
 const {position,uv}=parquet.geometry.attributes;

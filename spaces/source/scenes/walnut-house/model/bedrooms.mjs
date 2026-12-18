@@ -140,8 +140,16 @@ export function bedrooms(api) {
       const tinyCreases = (Math.sin(X * 35 + Z * 8 + phase) * 0.22
         + Math.sin(Z * 31 - X * 9 + phase * 2) * 0.15) * pinch;
       const depression = Math.exp(-((X + 0.12) ** 2 / 0.19 + (Z - 0.04) ** 2 / 0.40));
-      const height = underside ? 0.08 + fill * 0.13 : 0.58 + loft * fill * (1 + X * 0.055 - Z * 0.035)
+      let height = underside ? 0.08 + fill * 0.13 : 0.58 + loft * fill * (1 + X * 0.055 - Z * 0.035)
         - depression * loft * 0.16 + tinyCreases;
+      if (/^(CottonPillow|LinenAccent)/.test(label)) {
+        // The sewn corners lift together, while short compression folds taper into the filling.
+        height += .54 * (X * Z) ** 4;
+        const fold = (a,b) => Math.exp(-((1-Math.abs(a)) * 4))
+          * Math.pow(.5+.5*Math.cos(19*b+phase+8*a), 5);
+        if (!underside) height -= loft * .19 * Math.sqrt(fill) * (fold(X,Z)+fold(Z,-X));
+        p[0] += .36 * X * Math.abs(Z) ** 5;
+      }
       p[0] += 0.22 * Math.sin(Z * 7 + phase) * Math.abs(X) ** 5;
       p[1] += 0.18 * Math.sin(X * 8 + phase) * Math.abs(Z) ** 5;
       return [p[0], p[1], height + (support ? support(p[0], p[1]) : 0)];
@@ -177,7 +185,13 @@ export function bedrooms(api) {
         * Math.exp(-(((u + width * 0.15) / (width * 0.46)) ** 2));
       const turnback = 1.9 * Math.exp(-(((v - head - 2.7) / 3.7) ** 2));
       const crease = (slope,a,b,k)=>Math.exp(-Math.pow((v-u*slope-a+.46*Math.sin(.29*u+phase))/b,2)-Math.pow((u-k)/12,2));
-      return 27.05 + soft*1.22 + pull + turnback
+      const roll = v-head-7.2-.62*Math.sin(.17*u+phase);
+      const lip = 1.14*Math.exp(-((roll/1.82)**2))-.32*Math.exp(-(((roll-2.42)/1.46)**2));
+      // Soft box quilting with shallow compressed seams.
+      const seam = x => Math.exp(-12*Math.sin(x*Math.PI/16)**2);
+      const loft = Math.min(1,Math.max(0,(roll-1)*.24)) *
+        (.62-.48*seam(u+.47*Math.sin(.16*v+phase))-.41*seam(roll-5+.31*Math.sin(.14*u)));
+      return 27.05 + soft*1.22 + pull + turnback + lip + loft
         + .75*crease(-.52,-18,1.35,-23) - .39*crease(-.52,-16,1.22,-22)
         + .69*crease(.66,-23,1.57,17) + .47*crease(.55,-16,1.55,23)
         + .57*crease(.24,6,1.16,-17) - .32*crease(.24,7.8,1.36,-20)
@@ -248,7 +262,9 @@ export function bedrooms(api) {
         + 0.09 * Math.sin(rawU * 0.77 - rawV * 0.32 + phase * 1.7);
       const looseEdge = 0.26 * Math.sin(rawV * 0.63 + phase) * Math.min(1, U.drop / 8);
       return [U.value + looseEdge + Math.sign(rawU)*Math.min(.4,U.drop*.22), rawV,
-        bodyHeight(boundedU, rawV) + 0.50 + diagonalFold + wrinkles - U.drop];
+        bodyHeight(boundedU, rawV) + .78 + diagonalFold + wrinkles - U.drop
+          + .53*Math.exp(-((Math.min(t,1-t)*span/1.04)**2))
+          + .71*Math.exp(-(((t-.23-.07*Math.sin(rawU*.16+phase))/.088)**2))];
     };
     const throwLower = (s, t) => { const p = throwAt(s, t); p[2] -= 0.24; return p; };
     f.m('LooseLinenThrow', fabricShell(88, 38, throwAt, throwLower, 'LooseLinenThrow', [width + 30, 25.8]), fabricFinish(throwMaterial));

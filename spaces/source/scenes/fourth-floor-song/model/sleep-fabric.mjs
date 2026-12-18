@@ -1,3 +1,4 @@
+import {shapePillow} from '../../fourth-floor-milano/model/bed-linen.mjs';
 // Tailor in flat cloth coordinates, then wrap each layer around the same
 // mattress. The stripe rows share the coverlet surface, including its drop.
 export function bedding({THREE:T,mesh,P},f,w,k,main){
@@ -22,7 +23,9 @@ export function bedding({THREE:T,mesh,P},f,w,k,main){
    +.76*ridge((u-.24*v+14+.68*sin(.31*v))/1.8)*ridge((v+4)/17);
   const edge=.15*sin(v*.52+u*.27)+.16*cos(u*.33+v*.34);
   const drop=hypot(hx,hz);
-  const y=26.72+wave*(1-.6*max(side,foot))-channel-drop
+  const slack=v+.34*u-3+.85*sin(.2*u+seed);
+  const ridgePair=(.86*ridge(slack/2.48)-.36*ridge((slack-3.1)/2))*ridge((u-9)/24);
+  const y=26.72+(wave+ridgePair)*(1-.6*max(side,foot))-channel-drop
    +lift*(1-.8*side)+edge*max(side,foot);
   return [sign(u)*x,z,y];
  }
@@ -72,9 +75,11 @@ export function bedding({THREE:T,mesh,P},f,w,k,main){
   const z=-26.7+t*(82.6+.64*sin(s*7+seed)+.59*cos(s*14));
   return [x,z,0];
  },3.92);
- const cuff=(s,t)=>[s*(half+7.63),-26.7+t*9.5+.59*sin(s*4.8)+.34*cos(s*8.3+seed),1.03+.23*sin(Math.PI*t)];
+ const cuff=(s,t)=>[s*(half+7.63),-26.7+t*9.5+.59*sin(s*4.8)+.34*cos(s*8.3+seed),1.03+.27*sin(Math.PI*t)
+   +.84*ridge((t-.73+.033*sin(9*s+seed))/.16)+.22*ridge((t-.21)/.12)];
  textile('Linen turnback',k,nx,7,cuff,1.29);
- const runner=(s,t)=>[s*(half+10.53+.8*sin(3*t+seed)),21.4+19*t+.46*cos(s*7+seed)+.92*s,1.25+.17*sin(t*16+s*2)];
+ const runner=(s,t)=>[s*(half+10.53+.8*sin(3*t+seed)),21.4+19*t+.46*cos(s*7+seed)+.92*s,1.25+.17*sin(t*16+s*2)
+   +.53*ridge((min(t,1-t)-.067)/.063)+.69*ridge((t-.36-.08*cos(4*s+seed))/.09)];
  textile('Woven coverlet',k,nx,18,runner,1.47);
  for(const row of [1,2,16,17]){
   // Interpolate the narrow bands about a matching row of cloth.
@@ -88,8 +93,8 @@ export function bedding({THREE:T,mesh,P},f,w,k,main){
  });
  for(const i of (w>=68?[-1,1]:[0])){
   const width=i?w*.444:36;
-  f.s('Piped pillow',i*w*.237,-38.3,30.06,width,11.2,16.31,'linen',4.11,-.39,i*.044,1.3);
+  shapePillow(f.s('Piped pillow',i*w*.237,-38.3,30.06,width,11.2,16.31,'linen',4.11,-.39,i*.044,1.3),P,seed+2*i,1.17);
   const color=main?(i===1?'teal':'sage'):k;
-  f.s('Silk lumbar cushion',i*w*.211,-28.9,main?30.23:29.34,width*.724,7.92,main?13.75:10.65,color,3.43,-.23,.081*(i||1),1.24);
+  shapePillow(f.s('Silk lumbar cushion',i*w*.211,-28.9,main?30.23:29.34,width*.724,7.92,main?13.75:10.65,color,3.43,-.23,.081*(i||1),1.24),P,seed-i,1.04);
  }
 }

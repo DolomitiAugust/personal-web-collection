@@ -1,3 +1,4 @@
+import {tailor} from '../../fourth-floor-wabi/model/seating.mjs';
 import {atelier,fireplace} from './salon-trim.mjs';
 import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
 import {greenery,bouquet} from '../../fourth-floor-milano/model/botanical.mjs';
@@ -27,6 +28,7 @@ export const westLamps=[
  ['餐柜壁灯','Buffet · Picture light',491,410,2.32,.22,1.82]
 ];
 export function west(api){
+ const sew=tailor(api,'paris');
  const {mesh,P,THREE:T,group,ball}=api;
  const {frame,tube,rim,chandelier,panel,dado}=atelier(api);
  const {curtain}=softGoods(api);
@@ -134,10 +136,10 @@ export function west(api){
    f.c('Ferrule',i*(w-2),j*15,1.28,1.03,1.12,'gilt');
   }
   f.b('Carved seat rail',0,0,8,2*w+1,37.3,4.19,'walnut',1.12);
-  f.s('Seat apron',0,.4,13,2*w+1.4,37.12,7.9,k,2.55);
+  sew(f,'Seat apron',0,.4,13,2*w+1.4,37.12,7.9,k,2.55);
   f.b('Brass fillet',0,18.64,8.31,w*2-1,.17,.36,'gilt');
   for(const s of [-1,1]){
-   f.s('Upholstered wing',s*(w-2),.45,21.11,6.86,37.8,19.5,k,3.1);
+   sew(f,'Upholstered wing',s*(w-2),.45,21.11,6.86,37.8,19.5,k,3.1);
    rolledArm(f,s,w,k);
   }
   const rise=wide?2.8:6.8;
@@ -152,7 +154,7 @@ export function west(api){
    g.computeVertexNormals();
   }
   function shapeBack(...args){
-   const pad=f.s(...args);
+   const pad=sew(f,...args);
    arch(pad,args[4]/2);
    arch(pad.parent.children.at(-1),args[4]/2);
    return pad;
@@ -161,9 +163,9 @@ export function west(api){
   const count=wide?3:1,dx=(2*w-11)/count;
   for(let i=0;i<count;i++){
    const u=(i-(count-1)*.5)*dx;
-   f.s('Squab cushion',u,5,18.1,dx-.37,28.6,7.64,k,3.23,0,0,0,.72);
+   sew(f,'Squab cushion',u,5,18.1,dx-.37,28.6,7.64,k,3.23,0,0,0,.72);
    if(wide){
-    const back=f.s('Back cushion',u,-8.48,31.2,dx,9.6,23.82,k,4.31,-.2,0,0,.73);
+    const back=sew(f,'Back cushion',u,-8.48,31.2,dx,9.6,23.82,k,4.31,-.2,0,0,.73);
     const pos=back.geometry.attributes.position;
     for(let j=0;j<pos.count;j++){
      const x=pos.getX(j)*P,y=pos.getY(j)*P,z=pos.getZ(j)*P;
@@ -187,7 +189,7 @@ export function west(api){
   tube(f,'Crest rail',trim,1.22,'walnut',62);
   tube(f,'Crest inlay',trim.map(([x,z,h])=>[x,z+1.05,h+.51]),.15,'gilt',62);
   tube(f,'Skirt piping',[[-w+.72,18.41,11.6],[-w*.86,19.13,11.4],[0,19.49,11.24],[w*.86,19.13,11.4],[w-.72,18.41,11.6]],.18,wide?'garnet':'oat',40);
-  if(wide)for(const s of [-1,1])f.s('Down pillow',s*36,1,30.82,18.94,7.87,19.91,s<0?'floral':'rose',3.44,-.26,-s*.15,.27*s,1.68);
+  if(wide)for(const s of [-1,1])sew(f,'Down pillow',s*36,1,30.82,18.94,7.87,19.91,s<0?'floral':'rose',3.44,-.26,-s*.15,.27*s,1.68);
  }
  bergere(...settee,true);for(const p of pair)bergere(...p);
  const t=frame(354,368,-.18);

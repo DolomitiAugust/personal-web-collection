@@ -44,11 +44,19 @@
    f.c('Swivel slip ring',0,0,4.34,12.44,.38,'oxide');
    f.c('Sculpted seat shell',0,0,7.12,13.45,5.25,fabric,18.75);
    const profile=[[0,9.74],[13.1,9.74],[15.44,9.88],[16.31,10.7],[16.46,12.39],
-     [16.48,15.9],[16.14,17.61],[15.54,18.6],[14.66,19.34],[12.23,19.92],[8.16,20.24],[3.4,20.4],[0,20.39]];
+     [16.48,15.9],[16.14,17.61],[15.54,18.6],[14.66,19.34],[13.5,19.7],[12.23,19.92],
+     [10.6,20.09],[8.16,20.24],[6,20.34],[3.4,20.4],[1.6,20.4],[0,20.39]];
    const cushion=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r/P,h/P)),68);
    const {position,uv:map}=cushion.attributes;
-   for(let i=0;i<position.count;i++)
+   for(let i=0;i<position.count;i++){
+     // Settle the wool just behind centre, leaving a full rolled front edge.
+     const x=position.getX(i)*P,z=position.getZ(i)*P,h=position.getY(i)*P;
+     const dip=Math.exp(-((x*x+(z+1.6)**2)/76));
+     const gathers=sin(13*Math.atan2(x,z)+.26*z)*Math.exp(-(((Math.hypot(x,z)-13.4)/2.3)**2));
+     if(h>17)position.setY(i,(h-1.21*dip+.13*gathers)/P);
      map.setXY(i,position.getX(i)*P/28,(position.getZ(i)+position.getY(i)*.31)*P/28);
+   }
+   cushion.computeVertexNormals();
    mesh('Circular upholstered seat',cushion,fabric,...f.p(0,1.04,0),a);
    const welt=new T.TorusGeometry(16.46/P,.122/P,6,76);welt.rotateX(pi/2);
    mesh('Seat piping',welt,trim,...f.p(0,1.04,15.12),a);

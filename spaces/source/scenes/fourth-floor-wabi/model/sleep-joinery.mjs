@@ -1,3 +1,4 @@
+import {shapePillow} from '../../fourth-floor-milano/model/bed-linen.mjs';
 import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
 
 // One local axis runs away from the bedhead or cabinet back toward the room.
@@ -48,8 +49,10 @@ export function sleepJoinery(api){
       const x=Math.sign(u)*(w*.5*Math.min(1,t/.77)+1.22*sin(1.57*bend));
       for(let j=0;j<=M;j++){
         const v=j/M;
-        const y=h-drop*bend*bend+.26*sin(12*u+v)+.15*sin(51*u+3*v)+.13*sin(21*v+6*u)+.56*(1-t*t);
-        points.push(x/P,y/P,(27.5+v*16+u*2+.41*cos(8*u+v))/P);
+        const selvedge=.52*Math.exp(-((Math.min(v,1-v)*12)**2));
+        const ripple=.74*Math.exp(-(((v-.32+.13*sin(4*u+w))/.12)**2));
+        const y=h+.36+selvedge+ripple-drop*bend*bend+.26*sin(12*u+v)+.15*sin(51*u+3*v)+.13*sin(21*v+6*u)+.56*(1-t*t);
+        points.push((x+bend*.51*sin(11*v+3*u))/P,y/P,(27.5+v*16+u*2+.41*cos(8*u+v)+.62*sin(6*u+w))/P);
         uv.push(u*1.5,v*.61);
         if(i&&j){
           const k=i*(M+1)+j;
@@ -95,6 +98,17 @@ export function sleepJoinery(api){
     const quilt=f.pad('Quilted cotton duvet',0,10,dy+1.66,w+1.74,74.2,4.24,'cream',2.05,0,turn,.92);
     // Compress the actual stuffed surface at each hand tie. Keep the foot clear for the throw.
     const pos=quilt.geometry.attributes.position;
+    // A shallow bowl around each tie, fading to the original outline.
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i)*P,z=pos.getZ(i)*P,y=pos.getY(i)*P;
+      if(y<=0)continue;
+      let dent=0;
+      for(const col of [-.28,0,.28])for(const row of [-20,-7,7]){
+        dent+=Math.exp(-((x-col*w)**2+(z-row)**2)/23);
+      }
+      const slack=.32*sin(.20*x+.11*z+w)+.18*cos(.34*z-.14*x);
+      pos.setY(i,(y+Math.min(1,y/2.9)*(slack-.92*dent))/P);
+    }
     for(const col of [-.28,0,.28])for(const row of [-20,-7,7]){
       let k=0,best=Infinity;
       for(let i=0;i<pos.count;i++){
@@ -102,16 +116,24 @@ export function sleepJoinery(api){
         const dist=(pos.getX(i)*P-col*w)**2+(pos.getZ(i)*P-row)**2;
         if(dist<best){k=i;best=dist;}
       }
-      const x=pos.getX(k)*P,z=pos.getZ(k)*P,y=pos.getY(k)*P-.59;
+      const x=pos.getX(k)*P,z=pos.getZ(k)*P,y=pos.getY(k)*P-.16;
       pos.setY(k,y/P);
       for(const s of [-1,1])f.b('Cotton tie',x*cos(turn)-z*sin(turn),10+x*sin(turn)+z*cos(turn),
         dy+1.76+y+s*.008,1.37,.15,.09,'oat',0,turn+s*.64);
     }
     quilt.geometry.computeVertexNormals();
-    f.pad('Soft quilt turnback',0,-22.3,dy+4.8,w+1.36,10.9,2.6,'linen',1.19,.036,-.014,.63);
+    const cuff=f.pad('Soft quilt turnback',0,-22.3,dy+4.8,w+1.36,10.9,2.6,'linen',1.19,.036,-.014,.63);
+    const face=cuff.geometry.attributes.position;
+    for(let i=0;i<face.count;i++){
+      const x=face.getX(i)*P,y=face.getY(i)*P,z=face.getZ(i)*P;
+      const roll=.77*Math.exp(-(((z-3.43+.68*sin(.2*x+w))/1.4)**2));
+      if(y>0)face.setY(i,(y+Math.min(1,y/1.8)*(roll+.23*sin(x*.29+z*.21)))/P);
+    }
+    cuff.geometry.computeVertexNormals();
     for(const i of (w>65?[-1,1]:[0])){
       const pw=w>65?w*.435:32;
-      f.pad('Buckwheat pillow',i*w*.237,-36.1,dy+3.12,pw,17.92,6.65,'linen',3.15,-.13,i*.06,1.22);
+      const pillow=f.pad('Buckwheat pillow',i*w*.237,-36.1,dy+3.12,pw,17.92,6.65,'linen',3.15,-.13,i*.06,1.22);
+      shapePillow(pillow,P,w+i*2,1.31,true);
     }
     if(type==='art'){
       f.pad('Folded blanket',-4,34,dy+7.3,42,19,5.14,accent,2.5,.02,.04,.68);
