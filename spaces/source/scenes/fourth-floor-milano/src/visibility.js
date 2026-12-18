@@ -10,7 +10,7 @@ export function indoorVisibility(THREE,root,walls){
    if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;
    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
    const bounds=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).expandByScalar(.003);
-   boxes.push({o,bounds});
+   boxes.push({o,bounds,mask:0});
   });
  }
  for(const key of ['interior','exterior','core','columns','tv']){
@@ -39,13 +39,18 @@ export function indoorVisibility(THREE,root,walls){
   hide(eye){
    eye.updateMatrixWorld();
    frustum.setFromProjectionMatrix(clip.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
-   for(const {o,bounds} of boxes){
-    if(!o.visible)continue;
+   for(const box of boxes){
+    const {o,bounds}=box;
+    if(!o.visible||!o.layers.test(eye.layers))continue;
     if(!frustum.intersectsBox(bounds)||blocked(bounds,eye.position)){
-     hidden.push(o);o.visible=false;
+     // The sun's shadow camera sees layers 0 and 1. The eye only sees 0.
+     // Setting visible=false would also remove the caster behind the wall.
+     box.mask=o.layers.mask;
+     hidden.push(box);
+     o.layers.set(1);
     }
    }
   },
-  restore(){for(const o of hidden)o.visible=true;hidden.length=0}
+  restore(){for(const {o,mask} of hidden)o.layers.mask=mask;hidden.length=0}
  };
 }

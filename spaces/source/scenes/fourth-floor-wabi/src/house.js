@@ -2,10 +2,10 @@ import {addDetailViews} from '../../../src/hardware-views.js';
 import {configureDaylight} from '../../../src/residence-daylight.js';
 import {roomMirrors} from '../../../src/room-mirrors.js';
 import {interiorCamera} from '../../../src/interior-camera.js';
-import {readWalk,preloadLighting} from '../../../src/walk-transfer.js';
+import {readWalk,preloadLighting,prepareResidence} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
 export function startHouse(design,layout,key,modelReader=response=>response.body.getReader()){
-let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls;
 const detailed=key==='song'||key==='paris';
 const revision=key+'-'+design.version;
 const pack=typeof __WALK_PACK__!=='undefined' && __WALK_PACK__ ? JSON.parse(__WALK_PACK__) : null;
@@ -199,7 +199,7 @@ function show(is3D){
   const restoreOrbit=returnMode==='orbit';
   returnMode=null;
   if(!restoreOrbit)viewer.fit(viewIndex);
-  updateStyle();
+  updateStyle(walk);
   if(walk)setInterior(true);
   else viewer.resize();
   canvas.focus({preventScroll:true});
@@ -242,7 +242,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')setImage(imageIndex+1);
  }
 });
-async function setup(renderer,root,background,associations,sourceSize,shade){
+async function setup(renderer,root,background,associations,sourceSize,shade,outlook){
  const scene=new THREE.Scene();
  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,180);
  const eye=new THREE.PerspectiveCamera(55,1,.025,240);
@@ -250,8 +250,6 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  const orbit=new OrbitControls(camera,canvas);
  scene.add(root);
  if(background){
-  background.colorSpace=THREE.SRGBColorSpace;
-  background.mapping=THREE.EquirectangularReflectionMapping;
   scene.environment=background;
   scene.environmentIntensity=.66;
   scene.environmentRotation.y=scene.backgroundRotation.y=1.42;
@@ -291,15 +289,11 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   slow=dt>27?slow+1:Math.max(0,slow-1);
   if(slow>=8){level++;slow=0}
  }
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=.97;
  const light=new THREE.DirectionalLight(0xfff4e5,2.2);
  light.position.set(3,18,11);light.target.position.set(11,0,7);
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFShadowMap;
- renderer.shadowMap.autoUpdate=false;
  light.castShadow=true;
+ // Keep occluded furniture in the sun pass even on the first frame.
+ light.shadow.camera.layers.enable(1);
  light.shadow.mapSize.set(2048,2048);
  Object.assign(light.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:48});
  light.shadow.camera.updateProjectionMatrix();
@@ -359,7 +353,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   composer.render();
  }
  root.updateMatrixWorld(true);
- const outlook=makeOutlook({THREE,scene,renderer});
+ if(outlook)scene.add(outlook.garden);
  const doors=makeDoors({THREE,root,plan,eye});
  const windows=makeCasements(THREE,sashes);
  const lamps=makeLamps({plan,edition:design.edition,layout,THREE,root,eye,scene,px,materials});
@@ -415,7 +409,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   sampleTime(now);resolution(false);
   if(inside){walk.paint();lamps.update()}
   // Retain all geometry whenever the sun's shadow map needs rebuilding.
-  const cull=inside&&!renderer.shadowMap.needsUpdate;
+  const cull=inside;
   if(cull)visibility.hide(eye);
   reduced=!!swapIndices&&quality.value!=='detail'&&!renderer.shadowMap.needsUpdate;
   if(reduced)swapIndices(true);
@@ -547,7 +541,8 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   scene.background=(interior&&background)||null;
   renderer.setClearColor(interior?0xfffdf7:0xedeae3);
   const period=evening?'evening':daylight;
-  outlook.style(interior,period);
+  if(interior&&!outlook)outlook=makeOutlook({THREE,scene,renderer});
+  outlook?.style(interior,period);
   daylightRig(period,interior);
   lamps.style(interior,evening);
   controls.refresh();
@@ -571,10 +566,10 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  }
  return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged};
 }
-function updateStyle(){
+function updateStyle(enteringRoom=false){
  $('period').value=evening?'evening':daylight;
  for(const [id,pressed] of Object.entries({cut:low,full:!low}))$(id).setAttribute('aria-pressed',String(pressed));
- viewer?.style();
+ if(!enteringRoom)viewer?.style();
 }
 $('cut').onclick=()=>{low=true;updateStyle()};
 $('full').onclick=()=>{low=false;updateStyle()};
@@ -592,51 +587,49 @@ $('interior').onclick=()=>setInterior(!inside);
 $('reset').onclick=()=>inside?setSeat(seat):setView(viewIndex);
 $('plus').onclick=()=>viewer?.zoom(1.25);
 $('minus').onclick=()=>viewer?.zoom(.8);
-async function readModel(){
+async function readModel(onDownload){
  const bytes=await readWalk({
-  url:asset('walk.glb'),pack,cacheName:key+'-house:walk',modelReader,
+  url:asset('walk.glb'),pack,onDownload,cacheName:key+'-house:walk',modelReader,
   report:n=>status(t('正在加载 3D · ','Loading 3D · ')+n+'%')
  });
  status(t('正在布置房间…','Preparing the rooms…'));
  return bytes;
 }
+let loadVersion=0;
 $('mode').onclick=async()=>{
  if(interactive){status();show(false);return}
  if(loading)return;
  if(!returnMode){viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex]);daylight='day'}
  if(viewer){show(true);return}
  loadError=false;loading=true;translate();
- let renderer;
+ const version=++loadVersion,isCurrent=()=>version===loadVersion;
+ let prepared,installed=false;
  try{
-  const request=readModel();
   const engine=import('./engine.js');
   if(pack)preloadLighting(asset);
-  const lighting=engine.then(({THREE,readShade})=>Promise.all([
-   new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),
-   readShade(THREE,asset)
-  ]));
-  const parsed=Promise.all([engine,request]).then(async([lib,bytes])=>{
-   ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
-   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-   const file=await loader.parseAsync(bytes,'');
-   return {file,sourceSize:bytes.byteLength};
-  });
-  const [{file,sourceSize},[environment,shade]]=await Promise.all([parsed,lighting]);
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
+  prepared=await prepareResidence({engine,readModel,canvas,asset,pack,current:isCurrent,indoor:()=>images[imageIndex][3]>=2});
+  if(!isCurrent())return;
+  const {lib,file,sourceSize,environment,shade,renderer}=prepared;
+  ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls}=lib);
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
   status(t('正在准备光照…','Preparing the lighting…'));
-  viewer=await setup(renderer,file.scene,environment,file.parser.associations,sourceSize,shade);
+  const ready=await setup(renderer,file.scene,environment,file.parser.associations,sourceSize,shade,prepared.outlook);
+  if(!isCurrent())return;
+  viewer=ready;
   viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex]);
-  loading=false;status();show(true);
+  loading=false;status();show(true);installed=true;
  }catch(error){
+  if(!isCurrent())return;
   console.warn('Model preview unavailable',error);
-  renderer?.dispose();loading=false;loadError=true;show(false);translate();
+  viewer=null;loading=false;loadError=true;show(false);translate();
+ }finally{
+  if(installed)prepared.release?.();
+  else prepared?.dispose();
  }
 };
 canvas.addEventListener('webglcontextlost',e=>{
- e.preventDefault();viewer=null;loading=false;loadError=true;show(false);translate();
+ e.preventDefault();loadVersion++;viewer=null;loading=false;loadError=true;show(false);translate();
 });
 plate.onerror=()=>status(t('图像未能打开，请切换视角或下载模型。','Image unavailable. Try another view or download the model.'));
 plate.onload=()=>{if(!loading&&!loadError)status()};

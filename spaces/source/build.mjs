@@ -4,6 +4,7 @@ import { copyFile, mkdir, readFile, readdir, realpath, rm, rmdir, stat, writeFil
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { initialFinishes } from './scripts/initial-finishes.mjs';
 import { firstPlate } from './scripts/first-plate.mjs';
 import { renderCatalog, preparePosters } from './src/catalog-page.mjs';
 import { buildVisitorPack } from './scripts/offline-project.mjs';
@@ -101,7 +102,8 @@ async function packWalk(dest) {
   for (const file of ['shade.bin', 'motion.bin', 'floor-shade.webp']) {
     assets[file] = hash(await readFile(path.join(dest, file))).slice(0, 16);
   }
-  return {parts, assets, size: packed.length, bytes: glb.length, sha: hash(glb)};
+  const finishes = initialFinishes(glb, await readFile(path.join(dest, 'shade.bin')));
+  return {parts, assets, finishes, size: packed.length, bytes: glb.length, sha: hash(glb)};
 }
 
 // Discover the viewer and its static imports before the blocking language

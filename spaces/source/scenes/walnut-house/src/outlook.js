@@ -221,5 +221,5 @@ export function makeOutlook({THREE:T,scene,renderer}){
   ground.material.color.setRGB(...light);
   windows.mat.visible=period==='evening';
  }
- return {style};
+ return {style,garden};
 }
