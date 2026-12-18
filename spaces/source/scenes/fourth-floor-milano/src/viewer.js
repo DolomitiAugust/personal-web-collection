@@ -1,3 +1,4 @@
+import {addDetailViews} from '../../../src/hardware-views.js';
 import {configureDaylight} from '../../../src/residence-daylight.js';
 import {roomMirrors} from '../../../src/room-mirrors.js';
 import {interiorCamera} from '../../../src/interior-camera.js';
@@ -133,10 +134,12 @@ function status(message=''){
  $('status').textContent=message;
  $('status').hidden=!message;
 }
+const details=addDetailViews(rooms,design.edition);
 const picker=$('options');
 function renderOptions(){
- const options=interactive?(inside?rooms.map(([id])=>views[id]):views):images;
+ const options=interactive?(inside?rooms.slice(0,details.start).map(([id])=>views[id]):views):images;
  picker.replaceChildren(...options.map((v,i)=>new Option(interactive?t(v[0],v[1]):t(v[1],v[2]),i)));
+ if(interactive&&inside)details.append(picker,t);
  current();
 }
 picker.onchange=()=>{
@@ -506,6 +509,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   fingers.clear();tap=null;lookX=lookY=0;walk.reset();controls.close();
  }
  function activeRoom(){
+  if(seat>=details.start)return details.camera(seat,doors,plan);
   const room=rooms[seat];
   return evening&&nightCameras.has(room[0])?nightCameras.get(room[0]):room;
  }

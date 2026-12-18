@@ -34,7 +34,14 @@ function cabinet(f,x,w,d){
    const u=x+sign*w/4;
    f.b('Sliding front',u,d*.5-.73,23.43,w/2-.18,1.17,36.43,'woodPanel',.13);
    for(const h of [7,39.96])f.b('Sliding rail',u,d*.5-.11,h,w/2-.19,.33,2.79,'woodTop',.04);
-   f.b('Recessed finger cup',u+sign*(w/4-3.4),d*.5-.04,30,1.7,.17,6,'woodDark',.08);
+   const grip=u+sign*(w/4-3.4),face=d*.5-.145;
+   f.b('Oxidised iron inset',grip,face+.07,30,1.67,.17,6.6,'sumi',.07);
+   for(const end of [-1,1]){
+    f.b('Cedar pocket cheek',grip+end*.91,face+.24,30,.24,.55,6.88,'woodTop',.08);
+    f.b('Dovetailed return',grip,face+.24,30+end*3.36,1.82,.55,.24,'woodTop',.08);
+    f.r('Cup pin',grip,face+.11,30+end*2.92,grip,face+.20,30+end*2.92,.12,'brass');
+   }
+   f.b('Finger ledge',grip+sign*.64,face+.46,30,.32,.14,6.45,'woodDark',.065);
  }
 }
 function jar(f,x,z,h,s,m){

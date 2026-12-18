@@ -1,3 +1,4 @@
+import {hardware} from '../../../src/bath-hardware.mjs';
 const pi=Math.PI;
 function mirror(f,u,v,W){
  // Twin recessed silvering panels used only over paired bowls.
@@ -23,7 +24,7 @@ function wallMixer(f,u,v){
  f.r('Valve seam',u+5,v+1.37,h,u+5,v+1.53,h,1.16,'bronze');
  f.c('Mixer pin',u+5,v+2.11,h+2.32,.19,2.53,'bronze');
 }
-function vanityCase(f,w,d,shade){
+function vanityCase(api,f,w,d,shade){
  const paired=w>60,back=-d/2,centres=paired?[-w*.242,w*.242]:[0];
  const W=Math.min(21,w-4.6),D=Math.min(14.25,d-4.85);
  f.inset(w,d,41.96,centres.map(x=>[x,.73]),W,D,7.57,'ceramic');
@@ -40,6 +41,13 @@ function vanityCase(f,w,d,shade){
   const width=w/centres.length;
   mirror(f,u,back+2.11,Math.min(26,width-5));
   wallMixer(f,u,back+1.03);
+  hardware(api,f,'Celadon valve insert',({face,stem,ring})=>{
+   face('bronze',u+5,back+3.68,51.64,.87,.16,.78);
+   face('celadon',u+5,back+3.82,51.64,.69,.14,.62);
+   stem('brass',u,1.22,50.17,.61,.14);
+   ring('steel',u,1.22,49.9,.38,.07,false);
+   stem('celadon',u,.73,34.85,.6,.094,.52);
+  });
  }
  const n=paired?4:2;
  for(let i=0;i<n;i++){
@@ -107,7 +115,12 @@ function shower(api,frame,room){
  f.c('Drop pipe',0,12,121,.49,30.55,'oxide');
  f.b('Rain rose',0,12,105.29,13.73,12.84,1.02,'brass',.39);
  f.b('Spray face',0,12,104.62,13,12.01,.4,'oxide',.15);
- for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)f.c('Nozzle',i*1.8,12+j*1.63,104.29,.16,.32,'steel');
+ hardware(api,f,'Recessed rose',({jet,stem,plate})=>{
+  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)jet('steel',i*1.8,12+j*1.63,104.42,.17,.28);
+  stem('brass',0,12,105.78,1.45,.76,.77);
+  stem('bronze',0,12,106.5,.71,.43,.59);
+  for(const i of [-1,1])plate('brass',drain[0],drain[1]+i*.72,.79,9.73,.13,.17);
+ });
  f.b('Mixing plate',0,1.74,49,12,.77,6.1,'oxide',.32);
  for(const i of [-3,3]){
   f.face('Thermostat',i,2,49,[[1.73,0],[1.73,.34],[1.41,.48],[1.41,2.25],[1.3,2.38],[.02,2.38]],'brass',24);
@@ -118,6 +131,19 @@ function shower(api,frame,room){
  f.r('Socket',s*9,1.13,50,s*9,4,50,.84,'oxide');
  f.c('Handpiece',s*9,4,53.7,.82,12.2,'brass');
  f.b('Hand spray',s*9,4.89,57,.89,.43,4.66,'oxide',.13);
+ hardware(api,f,'Hand spray and thermostats',({dot,stem,face,screw})=>{
+  for(let j=-3;j<=3;j++)for(const i of [-1,1])dot('steel',s*9+i*.184,5.114,57+j*.57,.101);
+  stem('bronze',s*9,4,49.36,1.04,1.3);
+  stem('bronze',s*9,4,47.13,.47,.69,.81);
+  face('brass',s*9,1.29,50,1.36,.43,1.02);
+  stem('brass',0,2.7,45.24,.53,1.06,.73);
+  face('bronze',0,2.07,46.37,.75,.72);
+  for(const i of [-3,3]){
+   face('celadon',i,4.36,49,.56,.14,.51);
+   for(let j=-2;j<=2;j++)dot('brass',i+2.15*Math.sin(.41*j),2.14,49+2.15*Math.cos(.41*j),.115);
+  }
+  for(const i of [-1,1])for(const j of [-1,1])screw('brass',i*5.26,2.12,49+j*2.34,.185);
+ });
  const ledge=s===-1?right-5.51:left+5.51;
  f.b('Wall shelf',ledge,4.44,42,10.71,6.4,.89,'oxide',.22);
  for(const i of [-1,1]){
@@ -134,6 +160,10 @@ function shower(api,frame,room){
   for(const h of [11,88]){
    g.b('Glass clamp',1.25,0,h,2.5,1.42,2.17,'bronze',.14);
    g.r('Clamp bolt',1.38,-.79,h,1.38,.79,h,.3,'brass');
+   hardware(api,g,'Clamp socket',({face,screw})=>{
+    face('oxide',1.38,.78,h,.24,.08);
+    screw('steel',1.38,.84,h,.17);
+   });
   }
  }
  const [u,v,w,d]=mat;
@@ -147,7 +177,7 @@ export function washrooms(api,frame,rooms,vanities){
  }
  vanities.forEach(([x,z,w,d,a],i)=>{
   api.group(i===4?'Bath05':'ExternalBasins');
-  vanityCase(frame(x,z,a),w,d,i===4?'celadon':'teal');
+  vanityCase(api,frame(x,z,a),w,d,i===4?'celadon':'teal');
  });
  const stool=frame(1078,361.5);
  for(let i=0;i<4;i++){

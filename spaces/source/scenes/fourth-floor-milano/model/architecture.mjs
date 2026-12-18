@@ -1,3 +1,5 @@
+import {wallFoot} from '../../../src/architectural-trim.mjs';
+import {fitDoors} from '../../../src/door-hardware.mjs';
 import {saucerPendant} from './vintage.mjs';
 import {ceiling} from './lighting.mjs';
 import {casements} from './windows.mjs';
@@ -28,15 +30,7 @@ export function architecture(api){
    }
    return yes;
  }
- function skirting(p){
-   group('WallsLow');
-   for(let i=0;i<p.length;i++){
-    const [x,z]=p[i],[u,v]=p[(i+1)%p.length];
-    const dx=u-x,dz=v-z,len=Math.hypot(dx,dz);
-    if(Math.max(z,v)>13860||len<420||![-1,1].every(k=>inside((x+u)*.5+20*k*dz/len,(z+v)*.5-20*k*dx/len)))continue;
-    box('Recessed gunmetal base reveal',X((x+u)*.5),Z((z+v)*.5),P*.019,(len-3)*P/1000,.010*P,.038*P,'oxide',.04,Math.atan2(dz,dx));
-   }
- }
+ const skirting=wallFoot(api,inside,damp);
  function wall(n,p){skirting(p);group('WallsLow');prism(n,p,0,low,'wall');group('WallsUpper');prism(n,p,low,ceil,'wall');}
  for(const key of ['exterior','interior','tv','core','columns'])for(const [x,z,x1,z1] of walls[key])wall(key,[[x,z],[x1,z],[x1,z1],[x,z1]]);
  for(const {group:k,points} of walls.polygons)wall(k,points);
@@ -61,44 +55,7 @@ export function architecture(api){
    prism('Sill',points,sill,sill+.021,'trim');
    casements(api,w,len,sill,top,wet,out,point,b);
  }
- for(const door of doors){
-   const [x,z,u,v]=door.span,along=door.axis==='x',rot=along?0:pi/2,depth=door.kind==='double'?.24:.12;
-   const n=door.opening/1000,xc=X((x+u)/2),zc=Z((z+v)/2);
-   const line=(label,dx,y,w,d,h,m,offset=0)=>box(label,xc+(along?dx:-offset)*P,zc+(along?offset:dx)*P,y*P,w*P,d*P,h*P,m,0,rot);
-   group('WallsUpper');line('Lintel',0,(ceil+rail)/2,n,depth,ceil-rail,'wall');
-   for(const s of [-1,1]){
-     group('DoorsLow');line('Plaster return',s*(n/2-.021),low/2,.042,depth+.002,low,'wall');
-     group('DoorsUpper');line('Plaster return',s*(n/2-.021),(low+rail)/2,.042,depth+.002,rail-low,'wall');
-   }
-   line('Door header',0,rail-.025,n,depth+.002,.05,'wall');
-   if(door.kind==='sliding'){
-    for(let i=0;i<2;i++){const dx=(i===1?.218:.252)*n,offset=(i-.5)*.049,w=n*.487;
-      for(const [g,lo,hi] of [['DoorsLow',.012,split],['DoorsUpper',split,rail-.055]]){
-       group(g);line('Reeded glass',dx,(lo+hi)/2,w-.05,.016,hi-lo,'frost',offset);
-       for(const j of [-1,1])line('Slider stile',dx+j*(w/2-.017),(lo+hi)/2,.034,.04,hi-lo,'ink',offset);
-      }
-      group('DoorsLow');line('Sliding shoe',dx,.036,w,.04,.062,'ink',offset);
-      group('DoorsUpper');line('Top rail',dx,rail-.082,w,.04,.046,'ink',offset);line('Sliding pull',dx-.37*w,1.10,.019,.07,.25,'ink',offset);
-    }continue;
-   }
-   const [l,t,r,b]=door.swingExtents;
-   const sign=along?(b-z>z-t?1:-1):(r-x>x-l?1:-1);
-   door.hinges.forEach(([hx,hz],i)=>{
-     const L=door.swingRadii[i]/1000-.014;
-     const alongSign=along?(hx<(x+u)/2?1:-1):(hz<(z+v)/2?1:-1);
-     const theta=(door.kind==='double'?66:door.opening<800?72:77)*pi/180;
-     const tx=along?alongSign*Math.cos(theta):sign*Math.sin(theta),tz=along?sign*Math.sin(theta):alongSign*Math.cos(theta);
-     const angle=Math.atan2(tz,tx);
-     const local=(name,dx,dy,z,w,d,h,k,rad=0)=>box(name,X(hx)+P*(dx*tx-dy*tz),Z(hz)+P*(dx*tz+dy*tx),z*P,w*P,d*P,h*P,k,rad*P,angle);
-     for(const [g,lo,hi] of [['DoorsLow',.012,split],['DoorsUpper',split,rail-.063]]){
-       group(g);local('Flush door',L/2,0,(lo+hi)/2,L,.042,hi-lo,door.kind==='double'?'woodDark':'enamel',.001);
-       local('Door edge',L-.015,0,(lo+hi)/2,.022,.044,hi-lo,'oxide');
-     }
-     for(const s of [-1,1]){local('Rosette',L-.074,.027*s,1.02,.045,.017,.06,'ink',.005);
-     local('Lever',L-.121,.053*s,1.02,.130,.019,.019,'ink',.006);
-     local('Lever stem',L-.074,.04*s,1.02,.021,.04,.021,'ink',.005);}
-   });
- }
+ fitDoors(api);
  // The exposed cornice and pendants can be toggled with the upper envelope.
  ceiling(api);
  saucerPendant(api,535.5,417);

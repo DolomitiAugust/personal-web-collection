@@ -1,3 +1,4 @@
+import {hardware} from '../../../src/bath-hardware.mjs';
 import {sinkDetail} from './sinkdetail.mjs';
 import {supper} from './supper.mjs';
 import {pantryLife} from './pantrylife.mjs';
@@ -102,6 +103,14 @@ export function service(api) {
     l.c('MixerAeratorOutlet',0,back+.15*unit,42.2+.20*unit,.24,.08,'ink');
     l.c('BasinMixerControl',2.8,back,44.6,.6,3.8,'chrome');
     l.r('BasinMixerControlLever',2.8,back,46.7,2.8,back+2.8,46.7,.20,'chrome');
+    hardware(api,l,'Mixer cartridge',({stem,face})=>{
+      stem('ink',0,back,42.23,1.11,.28);
+      stem('ink',2.8,back,42.23,.94,.29);
+      stem('chrome',2.8,back,42.51,.91,.43,.68);
+      stem('ink',2.8,back,45.92,.625,.11);
+      stem('chrome',2.8,back,46.42,.63,.38,.46);
+      face('ink',2.8,back+2.76,46.7,.15,.09);
+    });
     l.b('VanityBacksplash', 0, -depth / 2, 47, width + 1, 0.9, 10, accent ? 'celadon' : 'marble', 0.3);
     if (mirror) {
       l.b('MirrorBacking', 0, -depth / 2 - 0.1, 76.5, Math.max(12, width - 4), 1, 42, 'ink', 2.2);
@@ -146,19 +155,54 @@ export function service(api) {
     l.b('ShampooBottleLabel',-width/2+7,-depth/2+5.85,63,1.5,.06,2.0,'linen',.08);
     l.b('ConditionerBottleLabel',-width/2+12,-depth/2+5.65,62.7,1.4,.06,1.8,'gray',.08);
     for(let i=0;i<5;i++)l.b('LinearDrainSlot',width/2-12+i*2,depth/2-6,4.04,.16,1.3,.06,'ink',.03);
-    for(const u of [-3,0,3])for(const v of [-3,0,3])l.c('RainheadNozzle',u,-depth/2+15+v,97.38,.13,.16,'ink');
+    const base=-depth/2;
+    hardware(api,l,'Shower fittings',({rose,hand,stem,face,plate,screw})=>{
+      rose('oxide',base+15,97.475,[[1.13,5],[2.7,10],[4.33,16]]);
+      stem('chrome',0,base+15,99.24,1.15,.76,.73);
+      // Anchor the rail to the tiled return above and below the shower slide.
+      for(const h of [48.9,94]){
+        face('chrome',0,base+1,h,1.32,.5,1.1);
+        face('black',0,base+1.48,h,.5,2.25);
+        stem('chrome',0,base+3.7,h-.61,.86,1.22);
+      }
+      for(const u of [-3.7,3.7]){
+        face('chrome',u,base+1,46,1.27,.55,.96);
+        face('black',u,base+1.51,46,.7,1.54);
+      }
+      face('chrome',10,base+1,59,1.26,.5,1);
+      face('black',10,base+1.43,59,.52,3.2);
+      stem('chrome',10,hv,58.31,.78,1.39);
+      face('black',10,hv+.37,66,1.93,.47,1.8,24);
+      hand('chrome',10,hv+.83,66,1.79);
+      plate('chrome',-width/2+10,base+7.28,60.87,12.4,.25,.81);
+      for(const u of [-width/2+5,-width/2+15]){
+        plate('black',u,base+1.89,58.6,1.17,1.78,1.8);
+        screw('chrome',u,base+2.78,58.25,.24);
+      }
+    });
     if (screenSide === 'front') {
       const sw = width - 15, sx = -7.5, sz = depth / 2;
       l.b('ShowerGlass', sx, sz, 49, sw, 0.7, 91, 'glass', 0.2);
       l.r('ScreenBase', -width / 2, sz, 4, width / 2 - 15, sz, 4, 0.55, 'black');
       l.r('ScreenPost', width / 2 - 15, sz, 4, width / 2 - 15, sz, 95, 0.5, 'black');
       l.r('ScreenRail', -width / 2, sz, 95, width / 2 - 15, sz, 95, 0.5, 'black');
+      hardware(api,l,'Screen plates',({plate,screw})=>{
+        for(const h of [22,77]){
+          plate('black',sx+sw/2-.97,sz,h,2.34,1.22,2.06);
+          screw('chrome',sx+sw/2-1.21,sz+.61,h,.27);
+        }
+      });
     } else {
       const sx = -width / 2;
       l.b('ShowerGlass', sx, 3, 49, 0.7, depth - 9, 91, 'glass', 0.2);
       l.r('ScreenBase', sx, -depth / 2 + 7, 4, sx, depth / 2, 4, 0.55, 'black');
       l.r('ScreenPost', sx, depth / 2, 4, sx, depth / 2, 95, 0.5, 'black');
       l.r('ScreenRail', sx, -depth / 2 + 7, 95, sx, depth / 2, 95, 0.5, 'black');
+      const panel=local(...l.p(sx,3,0).slice(0,2),angle+PI/2);
+      hardware(api,panel,'Screen plates',({clamp})=>{
+        // The pane stops 1.5 units before the centre of the end post.
+        for(const h of [22,77])clamp('black',depth/2-3-1.18,h,.7);
+      });
     }
   }
 
@@ -228,8 +272,16 @@ export function service(api) {
     for (const [left,right,sign] of [[-width/2,-15.66,1],[13.66,width/2,-1]]) {
       const u=(left+right)/2, w=right-left-.36, grip=u+sign*(w/2-2.23);
       l.b('KitchenCabinetDoor', u, depth/2+.25, 23.4, w, .95, 33.5, color, .14);
-      l.r('KitchenCabinetPull',grip,depth/2+1.3,32,grip,depth/2+1.3,38,.22,'black');
-      for(const h of [32.4,37.6])l.r('PullMount',grip,depth/2+.7,h,grip,depth/2+1.3,h,.19,'black');
+      const front=depth/2+.725;
+      // 128 mm centres. Both relief washers sit proud of the lacquer.
+      l.r('Bakelite bar',grip,front+1.58,31.44,grip,front+1.58,38.56,.34,'ink');
+      for(const s of [-1,1]){
+        const h=35+3.12*s;
+        l.r('Pull washer',grip,front-.03,h,grip,front+.13,h,.58,'brass');
+        l.r('Pull boss',grip,front+.10,h,grip,front+.35,h,.42,'ink');
+        l.r('Pull bridge',grip,front+.27,h,grip,front+1.58,h,.26,'brass');
+        l.r('Bar ferrule',grip,front+1.58,h-s*.16,grip,front+1.58,h+s*.31,.384,'brass');
+      }
       l.b('CabinetDoorBottomEdging',u,depth/2+.77,6.8,w-.15,.06,.14,'woodDark');
     }
     for (const u of [-width / 2 + 4, width / 2 - 4]) {
