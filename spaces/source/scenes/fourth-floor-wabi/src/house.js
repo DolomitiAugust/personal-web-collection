@@ -260,11 +260,15 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  let width=0,height=0,lastFrame=0,slow=0,level=0;
  function resolution(still){
   const mode=quality.value;
+  // Leave the moving budget alone. D's fine weave and strings benefit from
+  // supersampling on 1x screens after the camera comes to rest.
+  const fine=still&&key==='song'&&mode!=='smooth';
   const target=mode==='smooth'?(still?900000:240000):
    mode==='detail'?(still?3800000:1000000):
-   still?1800000:[520000,360000,255000][level];
+   still?(fine?2400000:1800000):[520000,360000,255000][level];
   const cap=still?(mode==='detail'?1.8:1.6):1.15;
-  const ratio=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(target/(width*height)));
+  const density=window.devicePixelRatio||1;
+  const ratio=Math.min(fine?Math.max(density,mode==='detail'?1.6:1.3):density,cap,Math.sqrt(target/(width*height)));
   if(canvas.width===Math.floor(width*ratio)&&canvas.height===Math.floor(height*ratio))return false;
   renderer.setDrawingBufferSize(width,height,ratio);
   return true;
@@ -322,10 +326,16 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
    composer.setPixelRatio(1);
    beauty=new RenderPass(scene,cam);
    composer.addPass(beauty);
-   ao=new GTAOPass(scene,cam,canvas.width,canvas.height,{},{
-    radius:.46,thickness:.64,scale:1.38,samples:22,distanceFallOff:.85,distanceExponent:1.6
-   },{radius:5,samples:15,lumaPhi:12,depthPhi:1.5,normalPhi:2.6});
-   ao.blendIntensity=.78;
+   // D's baked shading handles broad contacts. Keep the screen-space pass
+   // close to the surface to avoid dark halos around lamp ribs and spindles.
+   const local=key==='song';
+   const contact=local?{radius:.25,thickness:.32,scale:1.18,samples:24}:
+    {radius:.46,thickness:.64,scale:1.38,samples:22};
+   const blur=local?{radius:6,samples:16,lumaPhi:10}:{radius:5,samples:15,lumaPhi:12};
+   ao=new GTAOPass(scene,cam,canvas.width,canvas.height,{},
+    {...contact,distanceFallOff:.85,distanceExponent:1.6},
+    {...blur,depthPhi:1.5,normalPhi:2.6});
+   ao.blendIntensity=local?.61:.78;
    composer.addPass(ao);
    composer.addPass(new OutputPass());
   }

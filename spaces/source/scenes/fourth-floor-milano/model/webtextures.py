@@ -16,6 +16,7 @@ for index, view in enumerate(scene['bufferViews']):
         image = Image.open(BytesIO(segment))
         name = images[index].get('name','').lower()
         limit = 1024 if 'oak' in name else 768 if 'limestone' in name else 512
+        limit = max(limit, min(1024, images[index].get('extras',{}).get('tourSize',0)))
         image.thumbnail((limit,limit), Image.Resampling.LANCZOS)
         encoded = BytesIO()
         image.convert('RGB').save(encoded,format='JPEG',quality=91 if 'nor' in name else 88,subsampling=0,optimize=True)

@@ -155,9 +155,10 @@ def run():
             socket(node, "Metallic", .84)
             socket(node, "Roughness", .4)
             socket(node, "Anisotropic IOR Level", .32)
-        elif name == "celadon":
-            socket(node, "Roughness", .33)
-            socket(node, "Coat Weight", .12)
+        elif name in {"celadon", "celadonrim", "jian", "shellstone", "blackstone", "lacquer"}:
+            socket(node, "Roughness", .3 if name=="shellstone" else .23)
+            socket(node, "Coat Weight", .38 if name in {"jian", "celadon"} else .22)
+            socket(node, "Coat Roughness", .18)
         elif any(k in name for k in ("chrome", "steel")):
             socket(node, "Metallic", 0.9)
             socket(node, "Roughness", 0.2)
@@ -177,10 +178,10 @@ def run():
         if not pbr:
             continue
         name = m.name.lower().split(".")[0]
-        if name in {"cedar","tatami","earth","shoji","paper","clay","river","wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "slate", "honey", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight", "woodpanel", "woodtop", "darkrug"}:
+        if name in {"damask","silk","cedar","tatami","earth","shoji","paper","clay","river","wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "slate", "honey", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight", "woodpanel", "woodtop", "darkrug"}:
             nodes, links = m.node_tree.nodes, m.node_tree.links
             uv = nodes.new("ShaderNodeTexCoord")
-            weave = name in {"darkrug","rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage","slate","honey"}
+            weave = name in {"damask","silk","darkrug","rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage","slate","honey"}
             fine = nodes.new("ShaderNodeTexNoise")
             fine.inputs["Scale"].default_value = 205 if name == "rug" else 395 if weave else 165 if name.startswith("wood") else 245
             fine.inputs["Detail"].default_value = 2.4
@@ -277,8 +278,8 @@ def run():
         background.inputs["Strength"].default_value = 1.9
         # Soft sunlight from the long glazed side of the plan.
         sun = bpy.data.lights.new("Afternoon sun","SUN")
-        sun.energy = 2.65
-        sun.angle = .115
+        sun.energy = 4.35
+        sun.angle = .061
         sun.color = (1,.956,.88)
         sunlight = bpy.data.objects.new("Afternoon sun",sun)
         scene.collection.objects.link(sunlight)
@@ -365,11 +366,11 @@ def run():
         }
         side, middle, power = windows[room]
         w = 1.32 if room=='bathroom' else 2.23 if room in ('entry','kitchen','laundry') else 2.95
-        area("Light through opening",pixel(*side),pixel(*middle),power*(.077 if night else .96),w,(.55,.69,1.) if night else (1,.947,.85))
+        area("Light through opening",pixel(*side),pixel(*middle),power*(.077 if night else .88),w,(.55,.69,1.) if night else (1,.947,.85))
         mx,mz,_=middle
-        area("Soft ceiling",pixel(mx,mz,2.67),pixel(mx,mz,.35), (21 if room=='bathroom' else 64)*(0.26 if night else 1),w,(1.,.786,.57) if night else (1,.968,.91))
+        area("Soft ceiling",pixel(mx,mz,2.67),pixel(mx,mz,.35), (21 if room=='bathroom' else 64 if night else 45)*(0.26 if night else 1),w,(1.,.786,.57) if night else (1,.968,.91))
         if room in ('east','dining','living','entry','bay','bedroom'):
-            area("Reflected light",pixel(pos[0],pos[1],2.4),target,11 if night else 53,2.1,(1.,.89,.76))
+            area("Reflected light",pixel(pos[0],pos[1],2.4),target,11 if night else 38,2.1,(1.,.89,.76))
         if night:
             sun.energy = .033
             background.inputs['Strength'].default_value=.09
@@ -387,8 +388,8 @@ def run():
                     area(key+' paper bounce',pixel(x,z,h),pixel(x+8,z-9,.12),3.2,.32,(1,.66,.38))
         camera_data.dof.use_dof = True
         camera_data.dof.focus_distance = (target - camera.location).length * .94
-        camera_data.dof.aperture_fstop = 2.2 if args.view == "detail" else 5.6
-        if args.view == "detail":
+        camera_data.dof.aperture_fstop = 6.3 if args.view in ("detail", "detailtea") else 5.6
+        if args.view in ("detail", "detailtea"):
             camera_data.dof.focus_distance = (target - camera.location).length
         camera_data.type = "PERSP"
         camera_data.sensor_width = 36

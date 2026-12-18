@@ -9,6 +9,20 @@ function mirror(f,u,v,W){
   f.b('Lintel',u,v,78+s*17.81,W+2.01,4.15,1.22,'woodTop',.16);
  }
 }
+function wallMixer(f,u,v){
+ const h=51.64;
+ for(const x of [u,u+5]){
+  f.face('Escutcheon',x,v,h,[[1.76,-.15],[1.76,.13],[1.62,.28],[1.32,.28],[1.28,.22],[.39,.22]],'bronze',28);
+ }
+ f.r('Wall spout',u,v+.13,h,u,.58,h,.5,'brass');
+ f.r('Spout cuff',u,v+.23,h,u,v+1.4,h,.76,'brass');
+ f.curve('Swept outlet',[[u,.45,h],[u,.85,h-.1],[u,1.15,h-.41],[u,1.22,h-1.09]],.5,'brass');
+ f.c('Aerator',u,1.22,h-1.28,.57,.67,'bronze');
+ f.c('Screen',u,1.22,h-1.65,.43,.16,'oxide');
+ f.face('Valve',u+5,v,h,[[1.18,.17],[1.18,1.3],[1.11,1.39],[1.11,1.51],[1.18,1.57],[1.18,2.56],[1.04,2.68],[0,2.68]],'brass',32);
+ f.r('Valve seam',u+5,v+1.37,h,u+5,v+1.53,h,1.16,'bronze');
+ f.c('Mixer pin',u+5,v+2.11,h+2.32,.19,2.53,'bronze');
+}
 function vanityCase(f,w,d,shade){
  const paired=w>60,back=-d/2,centres=paired?[-w*.242,w*.242]:[0];
  const W=Math.min(21,w-4.6),D=Math.min(14.25,d-4.85);
@@ -25,12 +39,7 @@ function vanityCase(f,w,d,shade){
  for(const u of centres){
   const width=w/centres.length;
   mirror(f,u,back+2.11,Math.min(26,width-5));
-  f.r('Wall spout',u,back+.83,51.64,u,1.12,51.64,.57,'brass');
-  f.r('Escutcheon',u,back+.92,51.64,u,back+1.26,51.64,1.52,'brass');
-  f.c('Aerator',u,1.12,50.91,.61,1.71,'brass');
-  f.c('Screen',u,1.12,49.97,.43,.21,'oxide');
-  f.r('Valve',u+5,back+1,51.64,u+5,back+3.47,51.64,1.17,'brass');
-  f.c('Mixer pin',u+5,back+3,53.48,.27,3.51,'brass');
+  wallMixer(f,u,back+1.03);
  }
  const n=paired?4:2;
  for(let i=0;i<n;i++){
@@ -41,16 +50,27 @@ function vanityCase(f,w,d,shade){
  }
  f.b('Shadow shelf',0,-.58,6.71,w-1.55,d-1.68,1.17,'woodTop',.12);
  if(paired){
-  f.b('Soap tray',0,.32,42.38,8.61,12,.82,'woodTop',.37);
-  f.clay('Lotion bottle',0,-2.5,42.79,[[0,0],[2.29,0],[2.35,5.47],[1.13,6.82],[1.13,7.41],[0,7.41]],shade);
-  f.c('Pump',0,-2.5,50.96,.63,1.62,'brass');
-  f.r('Pump lever',0,-2.5,51.76,0,.67,51.76,.29,'brass');
-  f.e('Soap',0,3.65,43.54,5.49,3.75,1.83,'cream');
+  f.b('Recessed soap tray',0,.32,42.27,8.61,12,.62,'bamboo',.28);
+  for(const s of [-1,1]){
+   f.b('Tray side',s*4.13,.32,42.65,.35,12,.58,'bamboo',.1);
+   f.b('Tray end',0,.32+s*5.83,42.65,7.92,.34,.58,'bamboo',.1);
+   f.b('Drip strip',0,3.65+s*.96,42.66,6.8,.23,.25,'bamboo',.1);
+  }
+  f.clay('Lotion bottle',0,-2.5,42.58,[[0,0],[1.85,0],[2.16,.33],[2.27,1.29],[2.29,4.58],[2.19,5.66],[1.93,6.16],[.94,6.73],[.93,7.42],[0,7.42]],shade);
+  f.c('Pump collar',0,-2.5,49.96,1.02,.77,'bronze');
+  f.c('Pump',0,-2.5,50.96,.47,1.62,'brass');
+  f.b('Pump lever',0,-1.15,51.76,1.17,4,.56,'bronze',.23);
+  f.c('Pump nozzle',0,.37,51.35,.31,.58,'brass');
+  f.e('Soap',0,3.65,43.42,5.49,3.75,1.53,'cream');
   for(const s of [-1,1]){
    const x=(shelf-3.72)*s;
-   f.c('Rinsing glass',x,-2.19,44.42,1.59,4.94,shade,1.83);
-   f.c('Glass interior',x,-2.19,46.91,1.59,.03,'slate');
-   for(let j=0;j<2;j++)f.b('Fresh face towel',s*18+j,2.86,8+j*1.38,13,9.63,1.37,j?'linen':'sage',.64);
+   f.clay('Glazed tumbler',x,-2.19,41.96,[[0,0],[1.32,0],[1.32,.18],[1.59,.32],[1.83,4.84],[1.75,4.96],[1.6,4.84],[1.36,.6],[0,.48]],shade);
+   f.c('Foot ring',x,-2.19,42.17,1.37,.12,'bronze');
+   for(let j=0;j<2;j++){
+    const h=8+j*1.38;
+    f.b('Fresh face towel',s*18+j,2.86,h,13,9.63,1.37,j?'linen':'sage',.64);
+    for(const dx of [-1,1])f.b('Towel selvage',s*18+j+dx*5.16,7.67,h,.25,.04,.65,j?'sage':'linen');
+   }
   }
  }
 }
@@ -89,7 +109,10 @@ function shower(api,frame,room){
  f.b('Spray face',0,12,104.62,13,12.01,.4,'oxide',.15);
  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)f.c('Nozzle',i*1.8,12+j*1.63,104.29,.16,.32,'steel');
  f.b('Mixing plate',0,1.74,49,12,.77,6.1,'oxide',.32);
- for(const i of [-3,3])f.r('Thermostat',i,2,49,i,4.38,49,1.41,'brass');
+ for(const i of [-3,3]){
+  f.face('Thermostat',i,2,49,[[1.73,0],[1.73,.34],[1.41,.48],[1.41,2.25],[1.3,2.38],[.02,2.38]],'brass',24);
+  f.b('Valve marker',i,4.39,49.94,.16,.06,.65,'oxide');
+ }
  const s=left<-12?-1:1;
  f.curve('Flexible hose',[[0,2.7,46],[0,5,26],[s*5,6,19],[s*9,5,23],[s*9,4,48]],.19,'steel');
  f.r('Socket',s*9,1.13,50,s*9,4,50,.84,'oxide');
@@ -104,10 +127,14 @@ function shower(api,frame,room){
  }
  for(const [x,z,u,v] of glass){
   const d=Math.hypot(u-x,v-z),g=frame(x,z,Math.atan2(v-z,u-x));
+  g.b('Screen edge',d-.09,0,51.26,.18,.51,100,'steel',.07);
   g.b('Frameless screen',d*.5,0,51.26,d,.47,101.21,'glass');
   for(let i=0;i<7;i++)g.b('Fritted bands',d*.5,.26,35+i*4.62,d,.06,2.55,'frost');
   for(const h of [1.23,101.51])g.b('Bronze channel',d*.5,0,h,d,.73,.94,'brass');
-  for(const h of [11,88])g.b('Glass clamp',1.25,0,h,2.5,1.42,2.17,'brass',.14);
+  for(const h of [11,88]){
+   g.b('Glass clamp',1.25,0,h,2.5,1.42,2.17,'bronze',.14);
+   g.r('Clamp bolt',1.38,-.79,h,1.38,.79,h,.3,'brass');
+  }
  }
  const [u,v,w,d]=mat;
  api.box('Hemp mat',u,v,.44,w,d,.54,'linen',.24);

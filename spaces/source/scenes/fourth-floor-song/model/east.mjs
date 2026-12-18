@@ -13,11 +13,11 @@ export const eastBlocks=[
 export const eastCameras={
  east:[[726,394,1.39],[758,592,1.17],25],
  tea:[[655,566,1.29],[759,596,.96],23],
- detailtea:[[797,558,1.36],[773,586,.847],36],
+ detailtea:[[797,558,1.36],[773,586,.871],34.5],
  listening:[[814,430,1.32],[683,546,1.01],21],
  studio:[[706,458,1.32],[656,486,.73],29],
  alcove:[[763,488,1.42],[866,511,1.12],25],
- entry:[[736,243,1.37],[813,295,1.04],22]
+ entry:[[728,242,1.33],[808,294,1.04],21]
 };
 export const eastLamps=[
  ['书茶绢灯','Tea · Silk pendant',748,588,1.83,.61,2.7,1.62],
@@ -38,7 +38,7 @@ function studioTools(api){
    c:(n,u,v,h,r,t,m,rt=r)=>cyl(n,...p(u,v,h),r,t,m,rt),
    e:(n,u,v,h,w,d,t,m,ang=0)=>ball(n,...p(u,v,h),w,d,t,m,a+ang),
    line:(n,A,B,r,m)=>rod(n,p(...A),p(...B),r,m),
-   turn:(n,u,v,h,path,m)=>place(n,new T.LatheGeometry(path.map(([r,y])=>new T.Vector2(r/P,y/P)),32),m,u,v,h),
+   turn:(n,u,v,h,path,m,segments=32)=>place(n,new T.LatheGeometry(path.map(([r,y])=>new T.Vector2(r/P,y/P)),segments),m,u,v,h),
    curve:(n,points,r,m,closed=false)=>place(n,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(([u,v,h])=>new T.Vector3(u/P,h/P,v/P)),closed),Math.max(points.length*3,16),r/P,7,closed),m,0,0,0),
    ring(n,u,v,h,r,t,m){place(n,new T.TorusGeometry(r/P,t/P,9,72),m,u,v,h)}
   };
@@ -73,13 +73,17 @@ function chair(f){
   f.line('Seat stretcher',[-9.65,s*9.15,s===1?7:9],[9.65,s*9.15,s===1?7:9],.69,'wood');
   f.line('Back post',[s*9,-8,20],[s*10,-10.5,40.8],.86,'wood');
   f.line('Arm support',[s*9,8,20],[s*11,7.5,31],.73,'wood');
+  f.e('Arm return',s*11,10,30.7,1.88,1.88,1.88,'wood');
+  f.e('Raised crest',s*13,-8.4,41.6,2.26,2.26,2.26,'woodDark');
   f.curve('Cranked arm',[[s*10,-10.5,33.2],[s*11,-6,32],[s*11.8,5,31.6],[s*11,10,30.7]],.94,'wood');
  }
  f.b('Seat rim',0,0,20.14,23,21.6,2.02,'wood',.6);
+ f.b('Bound seat hem',0,.23,21.57,20.71,19.74,.81,'oat',.39);
  f.b('Seat cushion',0,.23,21.86,20.56,19.6,1.82,'linen',.85);
  f.curve('Yoke rail',[[-13,-8.4,41.6],[-10,-10.5,41],[0,-12.8,42.1],[10,-10.5,41],[13,-8.4,41.6]],1.13,'woodDark');
  for(const u of [-2.4,-1.2,0,1.2,2.4])f.curve('S-curved splat',[[u,-9.6,21],[u,-8.5,27],[u,-11.15,35],[u,-12.6,42]],.67,'wood');
- f.ring('Brass inlay',0,-10,35,1.64,.12,'brass');
+ f.e('Splat medallion',0,-10.65,35,3.31,.64,3.31,'lacquer');
+ f.ring('Brass inlay',0,-10.42,35,1.53,.11,'brass');
 }
 
 function gallery(F){
@@ -108,20 +112,28 @@ function gallery(F){
   f.turn('Celadon pot',51*s,2,79.7,[[0,0],[2.5,0],[2.5,.8],[5,4],[5.25,6],[3.1,7],[2.3,7.7],[2.4,10],[2.8,10.3],[2.15,10.3],[1.9,9],[0,8]],'celadon');
  }
  // A shallow round display with real depth between front and rear fillets.
- f.ring('Circular lightwell',0,-7.6,66.8,35.56,1.17,'woodDark');
- f.ring('Inner bronze bead',0,-6.6,66.8,34.15,.27,'brass');
+ f.ring('Circular lightwell',0,-8.76,66.8,35.56,1.17,'woodDark');
+ f.ring('Inner bronze bead',0,-7.99,66.8,34.51,.27,'brass');
+ for(const u of [-12,12])f.b('Cornice return',u,-2.71,93.6,1.1,15.05,.94,'bronze',.16);
  f.b('Lit cornice',0,6,93.6,30,4,1.55,'woodTop',.28);
  f.b('Recessed glass',0,6.1,92.78,25.4,3.1,.49,'light',.23);
- f.b('Bridged shelf',0,1,45,75.2,16.4,1.43,'woodTop',.17);
+ for(const s of [-1,1])f.curve('Shelf bracket',[[37.9*s,4,36],[37*s,4,39],[34*s,4,42],[28*s,4,44.53]],.67,'woodDark');
+ f.b('Bridged shelf',0,1,45,75.45,16.4,1.43,'woodTop',.17);
  brushwood(f,-9,1,45.72,1.12);
  f.turn('Honed stone dish',16,3,45.72,[[0,0],[3,0],[7,2],[7,2.4],[3.3,.7],[0,.7]],'sumi');
 }
 function entry(F){
  const cabinet=F(865,241,PI/2);
+ cabinet.b('Set back plinth',0,-2.65,3.24,120,13.7,6.48,'lacquer',.24);
+ cabinet.b('Brass plinth bead',0,4.21,5.1,119.62,.33,.34,'bronze',.07);
  cabinet.b('Suspended shoe case',0,-.2,54.6,126,20,97.3,'wood',.18);
  for(const u of [-47.1,-15.7,15.7,47.1]){
   cabinet.b('Framed shoe door',u,10.03,54.6,31.17,1.25,96.8,'woodPanel',.13);
-  cabinet.b('Bronze tongue',u-Math.sign(u)*12.5,11,50,1.11,.88,12,'brass',.14);
+  const pull=u-Math.sign(u)*12.5;
+  cabinet.b('Lacquered escutcheon',pull,10.72,50,2.51,.27,14.16,'lacquer',.13);
+  for(const h of [45,55])cabinet.c('Handle pad',pull,11.45,h,.52,1.21,'bronze').rotateX(PI/2);
+  cabinet.b('Bronze tongue',pull,12.06,50,.87,.78,12,'brass',.24);
+  for(const s of [-1,1])cabinet.b('Door stile',u+14.8*s,10.69,54.6,.93,.39,96.6,'wood',.16);
  }
  const f=F(789,309,PI);
  f.b('Light lime panel',0,-2.62,56,91,1.15,111.98,'earth',.08);
@@ -139,16 +151,22 @@ function entry(F){
    }
   }
  }
+ f.line('Mirror backing',[0,-2.23,69],[0,-.79,69],22.91,'lacquer');
+ f.ring('Inner mirror bead',0,.25,69,21.48,.26,'bronze');
  f.ring('Mirror rim',0,0,69,22.6,1.04,'brass');
  f.line('Polished disc',[0,-1,69],[0,.25,69],22.35,'mirror');
  f.b('Bench rail',15,12,20,51,19,2.61,'wood',.47);
  for(const x of [-8,38])f.b('Black lacquer foot',x,12,9.5,2.51,18,19,'woodDark',.3);
- f.b('Shoe shelf',15,12,5,46,15,1.7,'woodTop',.32);
+ for(let i=0;i<5;i++)f.b('Shoe shelf slat',15,5.4+i*3.3,5,46,2.6,1.48,'woodTop',.32);
+ f.b('Bronze bench bead',15,21.44,19.8,49.88,.23,.22,'bronze',.09);
+ f.b('Cushion piping',16,12,22.34,43.09,16.98,.43,'oat',.21);
  f.b('Bolster seat',16,12,22.45,43,16.88,2.61,'linen',1.19);
  f.c('Stone drift pedestal',-36,11,16,9.5,32,'slate',8);
  f.c('Plinth cap',-36,11,32.36,9,.76,'brass');
  brushwood(f,-36,11,32.74,.66);
- f.b('Wall lamp arm',-35,4,81,1.38,10,1.07,'brass');
+ f.b('Lamp wall plate',-35,-1.72,81,5.24,.78,6.4,'bronze',.26);
+ for(const h of [62.37,78.95])f.c('Sconce binding',-35,8,h,3.144,.26,'bronze');
+ f.b('Wall lamp arm',-35,3.44,81,1.38,10.77,1.07,'brass');
  f.c('Warm glass column',-35,8,70.72,3.08,18.85,'light');
  for(const h of [61.06,80.39])f.c('Wall lamp cap',-35,8,h,3.33,.7,'brass');
 }

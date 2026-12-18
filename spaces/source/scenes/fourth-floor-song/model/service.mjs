@@ -45,6 +45,13 @@ export function service(api){
   function clay(n,u,v,h,points,k){
    return mesh(n,new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r/P,y/P)),32),k,...at(u,v,h),a);
   }
+  // Lathe around the local front axis. Profiles are [radius, depth] so
+  // adjacent seals, bevels and glass can share a precisely fitted edge.
+  function face(n,u,v,h,points,k,segments=40){
+   const g=new T.LatheGeometry(points.map(([r,q])=>new T.Vector2(r/P,q/P)),segments);
+   g.rotateX(pi/2);
+   return mesh(n,g,k,...at(u,v,h),a);
+  }
   // Cut through the stone at each basin. Rounded wells are open at the top
   // with a continuous curved transition from the rim to the waste.
   function inset(w,d,h,centres,W,D,depth,k){
@@ -77,20 +84,36 @@ export function service(api){
     g.computeVertexNormals();
     mesh('Undermounted well',g,k,...at(0,0,h),a);
     disc('Waste ferrule',X,Z,h-depth+.11,1.14,.22,'oxide');
-    disc('Drain cap',X,Z,h-depth+.32,.91,.24,'brass');
+    clay('Drain cap',X,Z,h-depth+.17,[[.72,0],[.91,.08],[.93,.22],[.76,.3],[0,.32]],k==='steel'?'steel':'brass');
    }
    const stone=new T.ExtrudeGeometry(slab,{depth:1.7/P,curveSegments:5,bevelEnabled:false});
    stone.clearGroups();stone.rotateX(-pi/2);
+   // Follow the same rounded rectangle as the cutout. Sampling the
+   // original curves keeps long horizontal edges straight at all widths.
+   for(const [X,Z] of centres){
+    const path=ring(new T.Path(),X,Z,W+.16,D+.16,2.08);
+    const lip=new T.Curve();
+    lip.getPoint=t=>{
+     const p=path.getPoint(t);
+     return new T.Vector3(p.x,0,-p.y);
+    };
+    mesh('Eased sink lip',new T.TubeGeometry(lip,84,.104/P,6,true),'marble',...at(0,0,h-.04),a);
+   }
+   b('Under-counter shadow',0,d/2-.88,h-1.87,w-.3,.79,.33,'bronze');
    mesh('Continuous honed deck',stone,'marble',...at(0,0,h-1.7),a);
   }
   function panel(X,V,H,w,t){
+   // Recess the field with a fine inner bead and solid rails. Grain
+   // follows the rails horizontally and the uprights vertically.
    b('Floating field',X,V,H,w-.14,.86,t-.16,'woodPanel',.09);
    for(const side of [-1,1]){
-    b('Outer stile',X+side*(w/2-.72),V+.47,H,1.25,.34,t-.17,'wood',.05);
+    b('Outer stile',X+side*(w/2-.72),V+.47,H,1.25,.34,t-.17,'woodPanel',.05);
+    b('Inner bead',X+side*(w/2-1.48),V+.43,H,.2,.18,t-2.86,'woodDark');
+    b('Rail bead',X,V+.43,H+side*(t/2-1.48),w-3.1,.18,.2,'woodDark');
     b('Tenoned rail',X,V+.47,H+side*(t/2-.72),w-2.8,.34,1.25,'wood',.05);
    }
   }
-  return {b,r,c:disc,e,curve,clay,at,panel,inset};
+  return {b,r,c:disc,e,curve,clay,face,at,panel,inset};
  }
  workrooms(api,frame,slope);
  washrooms(api,frame,wetRooms,vanity);

@@ -1,3 +1,4 @@
+import {bedding} from './sleep-fabric.mjs';
 import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
 
 // Each piece has a front direction: positive v faces the viewer.
@@ -13,7 +14,7 @@ export function chamber(api){
    c:(n,u,v,h,r,t,k,top=r)=>cyl(n,...p(u,v,h),r,t,k,top),
    e:(n,u,v,h,w,d,t,k,turn=0)=>ball(n,...p(u,v,h),w,d,t,k,a+turn),
    s:(n,u,v,h,w,d,t,k,r,tilt=0,turn=0,f=.6)=>soft({p},a,n,u,v,h,w,d,t,k,r,tilt,0,turn,f),
-   arc:(n,pts,r,k)=>mesh(n,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([u,v,h])=>new T.Vector3(u/P,h/P,v/P))),22,r/P,8),k,x,z,0,a)
+   arc:(n,pts,r,k)=>mesh(n,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([u,v,h])=>new T.Vector3(u/P,h/P,v/P))),28,r/P,r>=1?16:8),k,x,z,0,a)
   };
  }
  // Slip-tenon rails, out-curved end cleats and inset drawers.
@@ -30,14 +31,24 @@ export function chamber(api){
   }
   f.b('Worn chestnut top',0,0,H-.85,w,d,1.7,'woodTop',.29);
   f.b('Shallow drawer',0,d/2-1.61,H-3.93,w-10,.56,3.62,'woodPanel',.11);
-  f.e('Lentil pull',0,d/2-1.06,H-3.91,2.44,1.01,.81,'brass');
+  f.b('Drawer reveal',0,d/2-1.25,H-3.93,w-10.93,.29,2.93,'wood',.09);
+  f.e('Bronze backplate',0,d/2-1.08,H-3.91,2.86,.46,2.13,'brass');
+  f.r('Pivot',0,d/2-1,H-3.61,0,d/2-.34,H-3.61,.26,'woodDark');
+  f.r('Bail crossbar',-.61,d/2-.43,H-3.76,.61,d/2-.43,H-3.76,.18,'brass');
+  f.arc('Pendant pull',[[-.51,d/2-.43,H-3.76],[-1,d/2-.28,H-4.47],[0,d/2-.23,H-5.21],[1,d/2-.28,H-4.47],[.51,d/2-.43,H-3.76]],.15,'brass');
+  if(H<30){
+   f.b('Low shelf',0,0,7.54,w-6,d-4,1.12,'wood',.13);
+   f.b('Shelf edging',0,d/2-2,7.94,w-6,.52,1.42,'woodTop',.16);
+  }
  }
  function chair(f,k='sage',arms=false){
   for(const i of signs){
    for(const j of signs)f.r('Seat post',i*9,j*9,.07,i*8.5,j*8.5,20.6,.89,'wood');
    f.b('Stretcher',i*8.87,0,6,1.24,18,1.31,'wood');
    f.r('Continuous stile',i*8.45,-8.5,20,i*8,-10,41,1,'wood');
+   f.e('Bow crest return',i*12,-8,42,2.56,2.56,2.56,'wood');
    if(arms){
+    f.e('Arm return',i*9.7,10,31.72,2.26,2.26,2.26,'woodTop');
     f.r('Arm support',i*9.2,7,20,i*9.9,7,31,.82,'wood');
     f.arc('Arm rail',[[i*8.4,-9.4,33],[i*10,0,31.5],[i*9.7,10,31.72]],1.13,'woodTop');
    }
@@ -64,10 +75,15 @@ export function chamber(api){
  }
  // Lamp heights correspond to the centres of the silk prisms.
  function lamp(f,h,finish='celadon'){
-  for(const [z,r,t,k,top] of [[.5,4,1,'brass',4],[2.9,2.45,3.8,finish,3],[6.5,3,3.4,finish,1],[9,1,2,'brass',.55]])
-   f.c('Bottle lamp base',0,0,h+z,r,t,k,top);
+  const points=[[0,0],[3.32,0],[3.8,.21],[3.82,.58],[3.51,.87],[2.39,.95],[2.28,1.43],[2.48,1.78],[2.99,2.22],[3.39,2.92],[3.51,3.87],[3.23,4.94],[2.61,5.67],[1.87,6.08],[1.22,6.6],[.91,7.12],[.9,8.24],[1.22,8.38],[1.22,8.62],[0,8.62]];
+  const profile=points.map(([r,y])=>new T.Vector2(r/P,y/P));
+  mesh('Pear-shaped glazed lamp',new T.LatheGeometry(profile,32),finish,...f.p(0,0,h),f.a);
+  f.c('Beaded lamp foot',0,0,h+.29,3.88,.5,'brass');
+  f.c('Lamp collar',0,0,h+8.64,1.31,.29,'brass');
+  f.c('Lamp neck',0,0,h+9.48,.57,1.74,'brass');
   f.b('Silk lantern',0,0,h+15,10.8,10.8,10.4,'light',.8);
   for(const j of signs){
+   f.b('Shade binding',0,0,h+15+j*4.12,10.93,10.93,.19,'wood',.08);
    f.b('Lamp rim',0,0,h+15+j*5.23,11.43,11.43,.77,'woodDark',.27);
    for(const i of signs)f.r('Silk edge',j*5.28,i*5.28,h+9.88,j*5.28,i*5.28,h+20,.25,'wood');
   }
@@ -100,6 +116,14 @@ export function chamber(api){
     panel.b('Brass key',j*(W/2-2.52),1.54,h/2,.23,.22,h-5,'brass');
     for(const y of [3,h-3])panel.b('Key fret',j*(W/2-5.31),1.53,y,5.87,.21,.33,'brass');
    }
+   for(const s of signs){
+    panel.b('Silk edging',0,1.52,h/2+s*(h/2-1.93),W-2.78,.38,.51,'woodTop',.15);
+    panel.b('Fine inner rail',s*(W/2-1.48),1.5,h/2,.47,.32,h-3.62,'woodTop',.15);
+    if(i)for(const t of signs){
+     panel.b('Lattice shoulder',s*6,1.82,h/2+22*t,8.28,.76,.78,'wood',.08);
+     panel.b('Lattice key',s*8.56,1.82,h/2+25*t,.76,.78,6.53,'wood',.09);
+    }
+   }
    if(i){
     for(let j=0;j<5;j++)panel.b('Reeded wing',j*3-6,1.88,h*.5,.64,.72,h-5,'wood',.09);
    }else{
@@ -107,17 +131,7 @@ export function chamber(api){
    }
   }
   f.s('Quilted mattress',0,0,18.15,w-1,95.2,9.48,'linen',2.1,0,0,.42);
-  f.s('Silk duvet',0,10,24.3,w+2,74,4.2,'cream',2,0,-.01,.67);
-  f.s('Lined cuff',0,-22.76,26.5,w+1,9,2.41,k,1.1,-.06,0,.46);
-  for(const i of (w>=68?signs:[0])){
-   f.s('Piped pillow',i*w*.235,-35.7,25.98,i?w*.434:34,17.31,6.72,'linen',3.18,-.2,i*.055,1.18);
-   if(main)f.s('Embroidered bolster',i*17,-32,32.1,25,7.1,16,i===1?'teal':'sage',2.99,-.21,.08*i,1.1);
-  }
-  // Slightly unrolled folded silk coverlet with two narrow end borders.
-  f.s('Silk coverlet',-1,31.6,28,w-4,17.29,2.68,k,1.23,0,0,.23);
-  for(const j of signs){
-   for(let i=0;i<2;i++)f.arc('Woven line',[[-m+2,31.6+j*(6+i),29.03],[0,31.6+j*(6+i),29.7],[m-4,31.6+j*(6+i),29.03]],.118,'oat');
-  }
+  bedding(api,f,w,k,main);
  }
  return {at,table,bed,wardrobe,chair,lamp};
 }
