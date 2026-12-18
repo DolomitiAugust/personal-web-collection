@@ -110,13 +110,13 @@ const projectStyles = `
 .lighting button + button { border-left:0; }
 .lighting button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .lighting button:disabled { color:#747d81; cursor:default; text-decoration:line-through; }
-.styles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px clamp(20px,2.3vw,36px); }
+.styles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr)); gap:32px clamp(20px,2.3vw,36px); }
 .style { min-width:0; }
 .style-title { margin:0 0 12px; color:var(--ink); font:600 clamp(20px,2vw,29px)/1.25 var(--serif); overflow-wrap:anywhere; }
 .edition { font:500 1.26em/1 var(--serif); color:var(--accent); padding-right:12px; border-right:1px solid var(--rule); }
 .version + .version { margin-top:22px; }
 .version .preview { display:block; border-bottom:0; }
-.version .preview img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.version .preview img { width:100%; height:auto; aspect-ratio:3/2; object-fit:contain; }
 .version .preview:hover img { filter:brightness(1.045); }
 .version-footer { justify-content:space-between; gap:8px; margin-top:10px; }
 .version-footer .meta { gap:4px 10px; line-height:1.6; overflow-wrap:anywhere; }
@@ -217,14 +217,25 @@ function projectRow(project, index) {
   }
   const versions = themes.flat();
   const labels = key => [...new Map(versions.flatMap(v => (v[key] ?? []).map(item => [item.id,item]))).values()];
-  const rooms = labels('rooms'), materials = labels('materials');
-  const compare = project.comparisons.map(link => `<a class="compare" data-views="${escapeHtml(JSON.stringify(link.rooms.filter(r=>r.compare!==false).map(r=>r.id)))}" data-lang-link href="${escapeHtml(link.offlineComparison ?? ('./scenes/' + link.id + '/' + link.comparison))}">
+  // A room filter describes the shared space. Keep the edition's specific
+  // furniture and intended use in its card and viewer.
+  const sharedRooms = {
+    living:['左厅','Left lounge'],east:['右厅','Right lounge'],entry:['玄关','Entry'],
+    studio:['右厅阅读区','Reading area'],tea:['窗边茶席','Tea area'],reading:['折窗角落','Bay window'],
+    detail:['茶几细部','Coffee table'],lamp:['左厅灯具','Lounge lamps'],credenza:['餐边收纳','Dining storage'],
+    sw:['1 · 客房','1 · Guest room'],dining:['餐厅','Dining room']
+  };
+  const rooms = labels('rooms').map(item=>{
+    const label=sharedRooms[item.id];
+    return label ? {...item,zh:label[0],en:label[1]} : item;
+  }), materials = labels('materials');
+  const compare = [...project.comparisons].sort((a,b)=>a.edition.localeCompare(b.edition)).map(link => `<a class="compare" data-views="${escapeHtml(JSON.stringify(link.rooms.filter(r=>r.compare!==false).map(r=>r.id)))}" data-lang-link href="${escapeHtml(link.offlineComparison ?? ('./scenes/' + link.id + '/' + link.comparison))}">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 3H2v12h5m4-12h5v12h-5M9 0v18"/></svg>
     <span data-en="Compare ${escapeHtml(link.comparisonLabel ?? 'styles')}">对比 ${escapeHtml(link.comparisonLabel ?? '风格')}</span></a>`).join('');
   const cards = themes.map((revisions, i) => {
     const {theme, edition} = revisions[0];
     const badge = edition ? `<span class="edition">${escapeHtml(edition)}</span>` : '';
-    return `<article class="style" data-theme="${escapeHtml(theme.id)}">
+    return `<article class="style" data-theme="${escapeHtml(theme.id)}" data-edition="${escapeHtml(edition ?? '')}">
       <h3 class="style-title">${badge}${localized(theme)}</h3>
       ${revisions.map((v,j) => versionCard(v,rooms[0]?.id, index === 0 && i < 2 && !j)).join('\n')}
     </article>`;
@@ -263,7 +274,7 @@ function enableProjects() {
     const pairs = [...project.querySelectorAll('.compare')].map(link=>({link,ids:JSON.parse(link.dataset.views)}));
     const groups = [...project.querySelectorAll('[data-theme]')];
     const cards = [...project.querySelectorAll('[data-scene]')].map(node => ({
-      node, theme:node.closest('[data-theme]').dataset.theme,
+      node, theme:node.closest('[data-theme]').dataset.theme,edition:node.closest('[data-theme]').dataset.edition,
       materials:JSON.parse(node.dataset.materials),
       rooms:JSON.parse(node.dataset.rooms),
       link:node.querySelector('.preview'), image:node.querySelector('img'),
@@ -312,6 +323,16 @@ function enableProjects() {
         url.searchParams.set('room',room.value);
         url.searchParams.set('time',light);
         compare.href = localUrl(url.href);
+      }
+      // Keep the fullest available comparison, falling back for older details.
+      const applicable=pairs.filter(p=>!p.link.hidden);
+      for (const {link} of applicable.slice(0,-1)) link.hidden=true;
+      const current=applicable.at(-1)?.link;
+      if(current){
+        const editions=[...new Set(cards.filter(c=>c.view?.[light]).map(c=>c.edition))];
+        const caption=current.querySelector('span');
+        if(editions.length>1)caption.textContent=(en?'Compare ':'对比 ')+editions.join(' / ');
+        else current.hidden=true;
       }
       const n = visible.length;
       project.querySelector('.empty').hidden = n > 0;

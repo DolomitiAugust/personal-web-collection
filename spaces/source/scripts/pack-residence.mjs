@@ -20,9 +20,9 @@ for(const id of list(join(root,'scenes'))){
   for(const {day,evening} of scene.rooms){
     for(const name of [day,evening].filter(Boolean))copy(join(dir,name),join(folder,name));
   }
-  const milano=id==='fourth-floor-milano';
-  if(milano)copy(join(dir,scene.model),join(dest,'B-Milano.glb'));
-  execFileSync(process.execPath,['model/offline.mjs',join(dest,file),...(milano?['--archive']:[])],{cwd:dir,stdio:'inherit'});
+  const separate=id==='fourth-floor-milano'||id==='fourth-floor-wabi';
+  if(separate)copy(join(dir,scene.model),join(dest,file.replace(/\.html$/,'.glb')));
+  execFileSync(process.execPath,['model/offline.mjs',join(dest,file),...(separate?['--archive']:[])],{cwd:dir,stdio:'inherit'});
   if(id==='walnut-house'){
     // The original viewer hid its archive link for single-file downloads.
     const page=join(dest,file);
@@ -35,6 +35,10 @@ for(const id of list(join(root,'scenes'))){
   if(id==='fourth-floor-milano'){
     execFileSync(process.execPath,['model/milano-compare.mjs',join(dest,'B-Compare.html')],{cwd:dir,stdio:'inherit'});
     scene.offlineComparison='B-Compare.html';
+  }
+  if(id==='fourth-floor-wabi'){
+    execFileSync(process.execPath,['model/compare.mjs',join(dest,'C-Compare.html')],{cwd:dir,stdio:'inherit'});
+    scene.offlineComparison='C-Compare.html';
   }
   scenes.push({...scene,offlineViewer:'./'+file});
 }
