@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
-const root=fileURLToPath(new URL('../',import.meta.url));
+const root=process.argv[3]?resolve(process.argv[3]):fileURLToPath(new URL('../',import.meta.url));
 const input=resolve(process.argv[2]||join(root,'renders'));
 const {rooms}=JSON.parse(readFileSync(join(root,'scene.json'),'utf8'));
 for (const {day,evening} of rooms) {

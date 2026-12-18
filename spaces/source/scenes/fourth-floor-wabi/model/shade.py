@@ -5,6 +5,7 @@ import gzip
 import json
 import struct
 import subprocess
+import sys
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -12,7 +13,8 @@ from embreex.rtcore_scene import EmbreeScene
 from embreex.mesh_construction import TriangleMesh
 
 HERE=Path(__file__).resolve().parent
-stream=BytesIO(subprocess.check_output(['node',str(HERE/'shade.mjs')]))
+scene=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else HERE.parent
+stream=BytesIO(subprocess.check_output(['node',str(HERE/'shade.mjs'),str(scene/'walk.glb')]))
 info=json.loads(stream.readline())
 points, normals, faces, surfaces=[],[],[],[]
 offset=0
@@ -83,7 +85,7 @@ values=np.zeros(len(hit),np.float32)
 values[mask]=bake(ground[mask],directions[mask],32)
 atlas=Image.fromarray(np.uint8(np.clip(255-234*values.reshape(nz,nx),35,255)))
 atlas=atlas.filter(ImageFilter.GaussianBlur(1.16))
-atlas.save(HERE.parent/'floor-shade.webp',quality=90,method=6)
+atlas.save(scene/'floor-shade.webp',quality=90,method=6)
 pack=bytearray(struct.pack('<I',info['size']))
 start=0
 for part in info['parts']:
@@ -94,5 +96,5 @@ for part in info['parts']:
         pack.extend(struct.pack('<II',k,len(level)))
         pack.extend(level.tobytes())
     start=stop
-(HERE.parent/'shade.bin').write_bytes(gzip.compress(pack,compresslevel=7,mtime=0))
+(scene/'shade.bin').write_bytes(gzip.compress(pack,compresslevel=7,mtime=0))
 print('shaded',len(pack),mask.sum())

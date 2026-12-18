@@ -34,13 +34,13 @@ try{
  const catalog='http://127.0.0.1:'+host.address().port+'/'+root.split(sep).at(-1)+'/index.html?lang=zh';
  await page.goto(catalog);
  const [all]=await Promise.all([page.waitForEvent('download'),page.locator('.save-offline.bundle').click()]);
- assert.equal(all.suggestedFilename(),'Fourth-floor-ABC.zip');
+ assert.equal(all.suggestedFilename(),'Fourth-floor-ABCD.zip');
  const zip=unzipSync(await readFile(await all.path()));
  const index=strFromU8(zip['index.html']);
  assert(zip['Compare.html']&&!index.includes('save-offline bundle'));
  for(const src of index.matchAll(/<img src="\.\/([^"]+)"/g))assert(zip[src[1]],'Missing '+src[1]);
  const links=page.locator('a.save-offline:not(.bundle)');
- assert.equal(await links.count(),4);
+ assert.equal(await links.count(),5);
  for(const button of await links.all()){
   const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
   const name=download.suggestedFilename();

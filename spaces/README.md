@@ -4,9 +4,11 @@
 
 ## 四楼住宅的装修方案
 
+[四版正俯视对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/compare.html?lang=zh&room=plan&layout=grid) · [现代宋式「汀山」](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/?lang=zh#living) · [D 版设计说明](source/scenes/fourth-floor-song/README.md)
+
 [三版正俯视对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/compare.html?lang=zh&room=plan) · [进入六席茶间](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/?lang=zh#east-3d) · [日式侘寂建模说明](source/scenes/fourth-floor-wabi/README.md)
 
-四楼住宅按同一户型归档。A 版为包豪斯与黑胡桃，B 版为意式极简，C 版为日式侘寂。目录可按风格、房间、材料和时段筛选。正俯视用于比较家具位置和动线，各版室内机位按实际坐向调整。
+四楼住宅按同一户型归档。A 版为包豪斯与黑胡桃，B 版为意式极简，C 版为日式侘寂，D 版为现代宋式。目录可按风格、房间、材料和时段筛选。正俯视用于比较家具位置和动线，各版室内机位按实际坐向调整。
 
 C 版 1.1 有 28 张效果图和 22 个室内漫游机位。右厅为六席茶间与高座阅读角，左厅面向斜窗，主卧折窗下留静坐席。B 版 1.1 保留原有的 33 张效果图和 27 个室内机位。
 
@@ -16,7 +18,7 @@ C 版 1.1 有 28 张效果图和 22 个室内漫游机位。右厅为六席茶�
 
 从[空间档案馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/?lang=zh)选择「下载离线版」，双击保存的 HTML 文件即可查看单个空间。住宅默认进入流畅画质，可切换到高清。轻量版包含漫游模型和效果图，原始 GLB 仍可在在线模型页单独下载。
 
-[整套住宅下载](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor/offline.zip)包含 A、B、C 和对照页。完整解压后打开 `index.html`，保留同目录的文件与 `scenes` 文件夹。离线浏览需要启用 JavaScript，三维模式需要支持 WebGL 的浏览器。
+[整套住宅下载](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor/offline.zip)包含 A、B、C、D 和四版对照页。完整解压后打开 `index.html`，保留同目录的文件与 `scenes` 文件夹。离线浏览需要启用 JavaScript，三维模式需要支持 WebGL 的浏览器。
 
 ## 收录空间
 

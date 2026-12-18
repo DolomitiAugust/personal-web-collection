@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script src="../../../assets/language.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="四楼住宅 D 版，现代宋式「汀山」。长榻对弈，临窗点茶，另设琴案、六人圆桌和五间卧室。" data-en-content="Fourth floor, edition D. Go salon, guqin, tea desk, round dining table and five bedrooms.">
+  <title data-en="Modern Song · Fourth floor">四楼住宅 · D 现代宋式</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="mast wrap">
+    <a id="archive" data-lang-link href="../../"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Spaces Archive">空间档案馆</span></a>
+    <div class="utility">
+      <a id="download" download="D-Song.glb" href="./model.glb"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Download GLB">下载 GLB</span></a>
+      <select data-language aria-label="语言"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option></select>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="title-row">
+      <div>
+        <div class="kicker"><span class="seal" aria-hidden="true">汀</span>D &nbsp;/&nbsp; Modern Song &nbsp;·&nbsp; v1.0</div>
+        <h1><span class="subtitle" data-en="Shoals and Peaks · ">汀山 · </span><span data-en="Modern Song">现代宋式</span></h1>
+      </div>
+      <button id="mode"><svg viewBox="0 0 24 24" id="cube"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10L3 7m9 5 9-5m-9 5v10"/></svg><span id="modeText">进入 3D</span></button>
+    </section>
+    <figure id="sheet">
+      <div id="stage">
+        <img id="plate" alt="" fetchpriority="high" draggable="false">
+        <canvas id="model" tabindex="0" aria-label="住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。" data-en-aria="Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan." hidden></canvas>
+        <div id="roam" hidden>
+          <button id="floorMap" aria-pressed="false" aria-label="显示或收起平面图" data-en-aria="Toggle floor plan">
+            <svg viewBox="0 0 24 24"><path d="M3 20V4h18v16H3ZM3 11h7M15 4v7h6M10 16v4"/></svg>
+            <span data-en="Floor plan">平面图</span>
+            <canvas width="368" height="240" id="locator" hidden></canvas>
+          </button>
+          <button id="controlsToggle" aria-expanded="false" aria-controls="devices">
+            <svg viewBox="0 0 24 24"><path d="M5 3v6m0 4v8M12 3v11m0 4v3m7-18v3m0 4v11M2 9h6v4H2zM9 14h6v4H9zM16 6h6v4h-6z"/></svg>
+            <span data-en="Controls">门窗灯</span>
+          </button>
+          <section id="devices" aria-label="门窗与灯光" data-en-aria="Room controls" hidden>
+            <div class="deviceTypes" role="group" aria-label="类别" data-en-aria="Category">
+              <button data-kind="door" data-en="Doors">房门</button>
+              <button data-kind="window" data-en="Windows">窗扇</button>
+              <button data-kind="light" data-en="Lights">灯光</button>
+              <button id="dismiss" aria-label="关闭面板" data-en-aria="Close controls"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+            </div>
+            <div class="zone"><span data-en="Nearest first">由近到远</span><span id="deviceCount"></span></div>
+            <div id="switches"></div>
+          </section>
+          <div id="feedback" hidden role="status"></div>
+          <div id="movement">
+            <div id="stick" role="group" aria-label="行走摇杆" data-en-aria="Movement joystick">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 16l6-6 6 6M44 84l6 6 6-6M16 44l-6 6 6 6M84 44l6 6-6 6"/></svg>
+              <i></i>
+            </div>
+          </div>
+        </div>
+        <div id="tools">
+          <div id="modelTools" hidden>
+            <button id="reset" aria-label="复位视角" data-en-aria="Reset view" title="复位视角" data-en-title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+          <button id="expand" title="全屏查看" data-en-title="Fullscreen" aria-label="全屏查看" data-en-aria="Fullscreen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+        </div>
+        <button class="flip prev" aria-label="上一张" data-en-aria="Previous image"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button class="flip next" aria-label="下一张" data-en-aria="Next image"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <p id="status" role="status" hidden></p>
+      </div>
+      <figcaption>
+        <div class="selector">
+          <select id="options" aria-label="选择视角" data-en-aria="Choose a view"></select>
+          <span id="counter"></span>
+        </div>
+        <div id="settings" hidden>
+          <button id="interior" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="eyeLabel">自由行走</span></button>
+          <select id="period" aria-label="光线时段" data-en-aria="Time of day">
+            <option value="morning" data-en="Morning">清晨</option>
+            <option value="day" data-en="Daylight">日光</option>
+            <option value="afternoon" data-en="Afternoon">午后</option>
+            <option value="evening" data-en="Evening">晚灯</option>
+          </select>
+          <span class="gesture" id="hint"></span>
+          <details id="more">
+            <summary data-en="Settings">设置</summary>
+            <div class="moreBody">
+              <div class="group" id="wallHeight">
+                <button id="cut" aria-pressed="true" data-en="Cutaway">低墙</button><button id="full" aria-pressed="false" data-en="Full height">全高</button>
+              </div>
+              <div class="group magnify">
+                <button id="minus" aria-label="缩小" data-en-aria="Zoom out">−</button><span data-en="Zoom">缩放</span>
+                <button id="plus" aria-label="放大" data-en-aria="Zoom in">+</button>
+              </div>
+              <button id="slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 3l8 3v12l-8 3M21 3l-7 3v12l7 3M8 11v2M17 11v2"/></svg><span id="slideText">全屋开窗</span></button>
+              <label class="quality"><span data-en="Quality">画质</span>
+                <select id="quality">
+                  <option value="auto" data-en="Auto">自动</option>
+                  <option value="smooth" data-en="Smooth">流畅</option>
+                  <option value="detail" data-en="High">高清</option>
+                </select>
+              </label>
+            </div>
+          </details>
+        </div>
+      </figcaption>
+    </figure>
+    <nav class="bed-links" aria-label="方案对比" data-en-aria="Comparisons">
+      <a href="./compare.html" id="lightCompare" data-lang-link data-en="Compare A, B, C, D">分区对比 A / B / C / D</a>
+      <a href="../fourth-floor-wabi/" data-lang-link id="compare" data-en="C · Wabi-sabi">C 版 · 日式侘寂</a>
+    </nav>
+    <section class="notes">
+      <div><h2 data-en="A game of Go">左厅对弈</h2><p data-en="A silk landscape hangs above the daybed. Two round-backed chairs face it across a Go board. The silk floor lamp can be switched on independently.">长榻靠西墙，两把圈椅微微向内。棋罐搁在棋盘两端，斜窗边留出走道。夜里可以单独点亮榻边的纱灯。</p></div>
+      <div><h2 data-en="Tea, ink and music">一案两用</h2><p data-en="Four chairs flank the 2.4 m desk. Tea utensils occupy one end and paper the other. A separate bench faces the guqin, with its seven strings and thirteen markers.">右厅的长案约 2.4 米，能坐四人。一端摆茶筅和建盏，另一端留给纸墨。古琴另置窄案，沿琴面能看到七根弦和十三枚琴徽。</p></div>
+      <div><h2 data-en="The entry">格扇与换鞋凳</h2><p data-en="An openwork screen frames the bench. A full-height cabinet holds shoes along the side wall. The path to the main bedroom runs north of the tea table.">进门在格扇前换鞋，鞋履收在侧墙高柜。去主卧沿右厅北侧走，不用绕过茶案和座椅。</p></div>
+      <div><h2 data-en="A table for six">围桌六席</h2><p data-en="The round table has one central pedestal. The fitted oven and hob occupy opposite walls, leaving the diagonal window for washing and preparation.">圆桌采用中央独脚，六把椅子围坐。餐柜上层陈列青瓷，下层收餐具。厨房高柜与灶台分列两侧，备餐台顺斜窗展开。</p></div>
+      <div><h2 data-en="Five bedrooms">五间卧室</h2><p data-en="A folding screen frames the main bed. The bay seat has a shared book table. A guest bedroom, a painting room, a study and a dressing room each have a different arrangement.">主卧床头立三扇屏，折窗榻中央放书几。客房配常规高度的床和扶手椅，另外三间分别布置画台、通长书架和妆台。</p></div>
+      <div><h2 data-en="Drawing notes">图纸依据</h2>
+        <p data-en="The fourth-floor DWG spans 22.072 m by 13.881 m at the bay, with 13 doorways and 16 window segments. A 2.8 m ceiling and 0.9 m sills are design assumptions. The exterior is illustrative. Verify clearances and fittings on site.">四楼 DWG 图宽 22.072 米，含折窗最深 13.881 米，共 13 樘门、16 段窗。层高暂按 2.8 米、普通窗台按约 0.9 米建模。窗外景色为示意。柜体、通道及设备尺寸待现场复核。</p>
+      </div>
+    </section>
+  </main>
+  <noscript>请启用 JavaScript 浏览模型。 Please enable JavaScript to view the model.</noscript>
+  <script type="module" src="./viewer.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import {Matrix4,Quaternion,Vector3} from 'three';
 import {readFileSync} from 'node:fs';
 import {once} from 'node:events';
 await MeshoptDecoder.ready;
-const file=readFileSync(new URL('../walk.glb',import.meta.url)),end=20+file.readUInt32LE(12);
+const file=readFileSync(process.argv[2]||new URL('../walk.glb',import.meta.url)),end=20+file.readUInt32LE(12);
 const gltf=JSON.parse(file.subarray(20,end)),cache=new Map(),parts=[];
 function read(key){
  const a=gltf.accessors[key],v=gltf.bufferViews[a.bufferView];

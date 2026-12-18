@@ -19,7 +19,7 @@ const labels={
 
 // Match the original, fully open leaves in architecture.mjs. The point,
 // collision edge and rendered panel are all derived from the same pose.
-function panels(door){
+export function panels(door){
  const [x,z,u,v]=door.span,[l,t,r,b]=door.swingExtents;
  const along=door.axis==='x', width=door.opening;
  if(door.kind==='sliding'){
@@ -39,7 +39,7 @@ function panels(door){
   return {x:hx,z:hz,len:door.swingRadii[i]-14,dx:0,start:closed+angle,angle};
  });
 }
-function pose(panel,closed){
+export function pose(panel,closed){
  const a=panel.start-panel.angle*closed;
  return {x:panel.x-panel.dx*closed,z:panel.z,c:Math.cos(a),s:Math.sin(a)};
 }

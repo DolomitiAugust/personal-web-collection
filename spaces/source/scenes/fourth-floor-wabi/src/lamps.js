@@ -1,9 +1,8 @@
 import {switchLocations} from '../../fourth-floor-milano/model/joinery.mjs';
-import layout from '../model/layout.json' with {type:'json'};
 // The GLB batches shades by finish, often across several rooms. A second UV
 // selects the switch for each vertex. One tiny emission map serves every
 // finish without splitting meshes or invalidating their movement indices.
-export function makeLamps({THREE,root,eye,scene,px,materials}){
+export function makeLamps({layout,THREE,root,eye,scene,px,materials}){
  const items=[],sources=[],pickMeshes=[],targets=new Map();
  let interior=false,night=false;
  function lamp(zh,en,x,z,height,power,reach,sourceHeight=height,defaultOn=true){

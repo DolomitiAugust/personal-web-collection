@@ -7,9 +7,9 @@ import {zipSync,strToU8} from 'three/addons/libs/fflate.module.js';
 import {renderCatalog} from '../src/catalog-page.mjs';
 
 export async function buildVisitorPack(list,outDir,language,generated){
- const ids=['walnut-house','fourth-floor-milano','fourth-floor-wabi'];
- const designs=ids.map(id=>list.find(s=>s.id===id));
- if(designs.some(s=>!s?.visitor))return;
+ const designs=list.filter(s=>s.project?.id==='fourth-floor'&&s.visitor)
+  .sort((a,b)=>a.edition.localeCompare(b.edition));
+ if(designs.length<2)return;
  const {renderComparison}=await import('../scenes/fourth-floor-wabi/model/compare.mjs');
  const files=Object.create(null),pages=[];
  for(const scene of designs){

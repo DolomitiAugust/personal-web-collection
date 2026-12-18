@@ -1,0 +1,262 @@
+{
+  "type": "notebook",
+  "title": "四楼住宅 · 现代宋式",
+  "category": "住宅设计",
+  "date": "2026-12-18",
+  "startView": "#living",
+  "splitViewer": true,
+  "summary": "长榻与圈椅隔棋几对坐。右厅留给书画、点茶和古琴，餐厅六座围坐，主卧折窗下设双人坐榻。",
+  "cover": "cover.webp",
+  "model": "model.glb",
+  "assets": [
+    "walk.glb",
+    "motion.bin",
+    "shade.bin",
+    "floor-shade.webp",
+    "terrace.jpg",
+    "compare.html",
+    "east.webp",
+    "listening.webp",
+    "tea.webp",
+    "detailtea.webp",
+    "alcove.webp",
+    "studio.webp",
+    "plan.webp",
+    "entry.webp",
+    "living.webp",
+    "evening.webp",
+    "lamp.webp",
+    "detail.webp",
+    "dining.webp",
+    "credenza.webp",
+    "kitchen.webp",
+    "supper.webp",
+    "sink.webp",
+    "laundry.webp",
+    "sw.webp",
+    "nw.webp",
+    "bedroom.webp",
+    "ne.webp",
+    "bay.webp",
+    "nightbay.webp",
+    "reading.webp",
+    "bathroom.webp",
+    "easel.webp"
+  ],
+  "alt": "四楼现代宋式「汀山」剖切鸟瞰",
+  "en": {
+    "title": "Fourth floor · Modern Song",
+    "category": "Residential design",
+    "summary": "A daybed faces two curved chairs across a game of Go. A study with a guqin and tea desk, a six-seat dining room and five bedrooms complete the interior.",
+    "alt": "Modern Song residence, cutaway view"
+  },
+  "project": {
+    "id": "fourth-floor",
+    "zh": "四楼住宅",
+    "en": "Fourth-floor residence"
+  },
+  "theme": {
+    "id": "modern-song",
+    "zh": "现代宋式",
+    "en": "Modern Song"
+  },
+  "edition": "D",
+  "version": "1.0",
+  "materials": [
+    {
+      "id": "chestnut",
+      "zh": "栗木",
+      "en": "Chestnut"
+    },
+    {
+      "id": "celadon",
+      "zh": "青瓷",
+      "en": "Celadon"
+    },
+    {
+      "id": "silk",
+      "zh": "绢",
+      "en": "Silk"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "zh": "左厅 · 棋榻与山水",
+      "en": "Go salon",
+      "day": "living.webp",
+      "evening": "evening.webp",
+      "view": 2
+    },
+    {
+      "id": "east",
+      "zh": "右厅 · 书茶长案",
+      "en": "Tea and writing desk",
+      "day": "east.webp",
+      "evening": "listening.webp",
+      "view": 4
+    },
+    {
+      "id": "plan",
+      "zh": "正俯视",
+      "en": "Floor plan",
+      "day": "plan.webp",
+      "view": 1
+    },
+    {
+      "id": "overview",
+      "zh": "全屋鸟瞰",
+      "en": "Cutaway",
+      "day": "cover.webp",
+      "view": 0
+    },
+    {
+      "id": "entry",
+      "zh": "玄关 · 透空格扇",
+      "en": "Openwork entry screen",
+      "day": "entry.webp",
+      "view": 28,
+      "compareLabel": "B / C / D"
+    },
+    {
+      "id": "detail",
+      "zh": "棋局与棋罐",
+      "en": "Go board and bowls",
+      "day": "detail.webp",
+      "view": 13
+    },
+    {
+      "id": "lamp",
+      "zh": "纱灯与斜窗",
+      "en": "Silk shade and window",
+      "day": "lamp.webp",
+      "view": 23
+    },
+    {
+      "id": "tea",
+      "zh": "临窗茶席",
+      "en": "Window tea table",
+      "day": "tea.webp",
+      "view": 7
+    },
+    {
+      "id": "detailtea",
+      "zh": "点茶 · 建盏与茶筅",
+      "en": "Tea bowl and whisk",
+      "day": "detailtea.webp",
+      "view": 16,
+      "compareLabel": "C / D"
+    },
+    {
+      "id": "studio",
+      "zh": "七弦琴案",
+      "en": "Seven-string guqin",
+      "day": "studio.webp",
+      "view": 21
+    },
+    {
+      "id": "alcove",
+      "zh": "圆光博古架",
+      "en": "Circular display shelves",
+      "day": "alcove.webp",
+      "view": 17,
+      "compareLabel": "C / D"
+    },
+    {
+      "id": "dining",
+      "zh": "餐厅 · 六人圆桌",
+      "en": "Round table for six",
+      "day": "dining.webp",
+      "view": 3
+    },
+    {
+      "id": "credenza",
+      "zh": "青瓷餐柜",
+      "en": "Celadon display",
+      "day": "credenza.webp",
+      "view": 22
+    },
+    {
+      "id": "kitchen",
+      "zh": "厨房 · 嵌入高柜",
+      "en": "Fitted kitchen",
+      "day": "kitchen.webp",
+      "evening": "supper.webp",
+      "view": 6
+    },
+    {
+      "id": "sink",
+      "zh": "斜窗下的备餐台",
+      "en": "Preparation counter",
+      "day": "sink.webp",
+      "view": 25
+    },
+    {
+      "id": "laundry",
+      "zh": "洗烘高柜与洗衣池",
+      "en": "Laundry cabinet and basin",
+      "day": "laundry.webp",
+      "view": 15
+    },
+    {
+      "id": "sw",
+      "zh": "1 · 斜窗客房",
+      "en": "1 · Guest bedroom",
+      "day": "sw.webp",
+      "view": 10
+    },
+    {
+      "id": "nw",
+      "zh": "2 · 花鸟画室",
+      "en": "2 · Painting room",
+      "day": "nw.webp",
+      "view": 11
+    },
+    {
+      "id": "easel",
+      "view": 26,
+      "day": "easel.webp",
+      "zh": "竹枝翠鸟与颜彩",
+      "en": "Kingfisher and pigments"
+    },
+    {
+      "id": "bedroom",
+      "zh": "3 · 读写卧室",
+      "en": "3 · Reading and writing",
+      "day": "bedroom.webp",
+      "view": 8
+    },
+    {
+      "id": "ne",
+      "zh": "4 · 妆奁卧室",
+      "en": "4 · Dressing room",
+      "day": "ne.webp",
+      "view": 12
+    },
+    {
+      "id": "bay",
+      "zh": "主卧 · 三扇床屏",
+      "en": "Folding bed screen",
+      "day": "bay.webp",
+      "evening": "nightbay.webp",
+      "view": 5
+    },
+    {
+      "id": "reading",
+      "zh": "折窗坐榻",
+      "en": "Window daybed",
+      "day": "reading.webp",
+      "view": 18
+    },
+    {
+      "id": "bathroom",
+      "zh": "双镜与台下盆",
+      "en": "Double vanity",
+      "day": "bathroom.webp",
+      "view": 9
+    }
+  ],
+  "comparison": "compare.html",
+  "offlinePage": "D-Song.html",
+  "comparisonLabel": "A / B / C / D"
+}

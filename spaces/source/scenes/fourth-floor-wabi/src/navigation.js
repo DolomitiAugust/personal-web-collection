@@ -1,5 +1,4 @@
-import plan from '../model/plan.json';
-import layout from '../model/layout.json';
+import plan from '../model/plan.json' with {type:'json'};
 
 // The shell is in millimetres. Movable furniture in the scene uses drawing
 // pixels, with the drawing origin offset from the CAD origin.
@@ -22,7 +21,7 @@ export function doorEdge() {
   };
 }
 
-function barriers() {
+export function barriers(layout) {
   const edges = [];
   function segment(x, z, u, v, radius, furniture) {
     const dx = u - x, dz = v - z, length2 = dx*dx + dz*dz;
@@ -59,8 +58,8 @@ function barriers() {
   return edges;
 }
 
-export function createNavigation() {
-  const edges = barriers(), count = edges.length;
+export function createNavigation(layout) {
+  const edges = barriers(layout), count = edges.length;
   return function move(position, dx, dz) {
     const length = Math.hypot(dx,dz)*1000;
     if (!Number.isFinite(length) || !length) return;

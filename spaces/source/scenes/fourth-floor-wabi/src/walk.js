@@ -1,8 +1,8 @@
 import {makeMap} from './floormap.js';
 import {createNavigation} from './navigation.js';
 
-export function setupWalk({canvas,eye,active,draw,go}){
- const move=createNavigation(),stick=document.getElementById('stick'),thumb=stick.querySelector('i');
+export function setupWalk({layout,canvas,eye,active,draw,go}){
+ const move=createNavigation(layout),stick=document.getElementById('stick'),thumb=stick.querySelector('i');
  const held=new Set(),map=makeMap({eye,canvas,go});
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const keys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyE','ShiftLeft','ShiftRight']);

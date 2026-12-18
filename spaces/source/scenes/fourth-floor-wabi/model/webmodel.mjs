@@ -4,7 +4,7 @@ import {writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
-export async function encode(raw){
+export async function encode(raw,scene=new URL('../',import.meta.url)){
 const json=b=>JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));
 const model=json(raw);
 for(const n of model.nodes)if(n.mesh!=null&&!n.extras&&!n.children)delete n.name;
@@ -26,7 +26,8 @@ const data=json(packed);
 assert(data.nodes.filter(o=>Number.isFinite(o.extras?.openAngle)).length===18);
 for(const k of ['WallsUpper','HighLights','WindowsUpper','DoorsUpper','Bedroom05','Kitchen'])assert(data.nodes.some(n=>n.name===k),k);
 console.log('Encoded',raw.length,packed.length,data.meshes.length,data.nodes.length,data.extensionsRequired);
-writeFileSync(new URL('../walk.glb',import.meta.url),packed);
-await import('./motion.mjs');
+writeFileSync(new URL('walk.glb',scene),packed);
+const {writeMotion}=await import('./motion.mjs');
+await writeMotion(scene);
 
 }

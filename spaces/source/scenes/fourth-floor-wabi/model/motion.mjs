@@ -5,8 +5,10 @@ import {gzipSync} from 'node:zlib';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {MeshoptSimplifier} from 'three/addons/libs/meshopt_simplifier.module.js';
 import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+export async function writeMotion(scene){
 await Promise.all([MeshoptDecoder.ready,MeshoptSimplifier.ready]);
-const raw=readFileSync(new URL('../walk.glb',import.meta.url));
+const raw=readFileSync(new URL('walk.glb',scene));
 const end=20+raw.readUInt32LE(12),data=JSON.parse(raw.subarray(20,end));
 const views=new Map();
 function attribute(id){
@@ -58,4 +60,7 @@ for(const [id,m] of data.meshes.entries()){
 }
 const file=gzipSync(new Uint8Array(bytes),{level:9});
 console.log({before,after,changed,bytes:file.length});
-writeFileSync(new URL('../motion.bin',import.meta.url),file);
+writeFileSync(new URL('motion.bin',scene),file);
+
+}
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)await writeMotion(new URL('../',import.meta.url));
