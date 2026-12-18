@@ -20,7 +20,7 @@ for(const id of list(join(root,'scenes'))){
   for(const {day,evening} of scene.rooms){
     for(const name of [day,evening].filter(Boolean))copy(join(dir,name),join(folder,name));
   }
-  const separate=id==='fourth-floor-milano'||id==='fourth-floor-wabi';
+  const separate=id!=='walnut-house';
   if(separate)copy(join(dir,scene.model),join(dest,file.replace(/\.html$/,'.glb')));
   execFileSync(process.execPath,['model/offline.mjs',join(dest,file),...(separate?['--archive']:[])],{cwd:dir,stdio:'inherit'});
   if(id==='walnut-house'){
@@ -36,9 +36,10 @@ for(const id of list(join(root,'scenes'))){
     execFileSync(process.execPath,['model/milano-compare.mjs',join(dest,'B-Compare.html')],{cwd:dir,stdio:'inherit'});
     scene.offlineComparison='B-Compare.html';
   }
-  if(id==='fourth-floor-wabi'){
-    execFileSync(process.execPath,['model/compare.mjs',join(dest,'C-Compare.html')],{cwd:dir,stdio:'inherit'});
-    scene.offlineComparison='C-Compare.html';
+  if(id==='fourth-floor-wabi'||id==='fourth-floor-song'){
+    const comparison=scene.edition+'-Compare.html';
+    execFileSync(process.execPath,['model/compare.mjs',join(dest,comparison)],{cwd:dir,stdio:'inherit'});
+    scene.offlineComparison=comparison;
   }
   scenes.push({...scene,offlineViewer:'./'+file});
 }

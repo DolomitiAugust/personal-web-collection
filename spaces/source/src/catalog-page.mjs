@@ -109,6 +109,7 @@ const projectStyles = `
 @media(max-width:560px){.project-actions{width:100%;justify-content:space-between;gap:4px}.project-actions .bundle{padding:5px 8px}.bundle small{font-size:10px}}
 .project-head h2 { font-size:clamp(25px,2.45vw,36px); line-height:1.15; }
 .compare { font-size:14px; font-weight:620; color:var(--accent); padding:8px 0; gap:8px; }
+@media(max-width:414px){.project-actions .compare svg{display:none}.project-actions .bundle small{font-size:10px;padding-left:0}.project-actions .bundle{gap:4px}.project-actions .compare{font-size:12px}}
 .compare:hover,.version-footer a:hover { text-decoration:underline; text-underline-offset:4px; }
 .filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:12px 24px; margin:16px 0 22px; }
 .filters label,.lighting { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; color:var(--muted); font-size:12px; }
@@ -124,6 +125,14 @@ const projectStyles = `
 .style { min-width:0; }
 .style-title { margin:0 0 12px; color:var(--ink); font:600 clamp(20px,2vw,29px)/1.25 var(--serif); overflow-wrap:anywhere; }
 .edition { font:500 1.26em/1 var(--serif); color:var(--accent); padding-right:12px; border-right:1px solid var(--rule); }
+@media(min-width:761px) and (max-width:1239px){
+ .styles[data-editions="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1240px){
+ .styles[data-editions="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+ .styles[data-editions="4"] .style-title{font-size:clamp(20px,1.64vw,24px)}
+ .styles[data-editions="4"] .version-footer{min-height:54px}
+}
 .version + .version { margin-top:22px; }
 .version .preview { display:block; border-bottom:0; }
 .version .preview img { width:100%; height:auto; aspect-ratio:3/2; object-fit:contain; }
@@ -238,16 +247,16 @@ function projectRow(project, index) {
   }
   const versions = themes.flat();
   const pack = versions.find(v=>v.visitorPack)?.visitorPack;
-  const download = !pack?'':`<a class="save-offline bundle" href="./scenes/fourth-floor/offline.zip?v=${escapeHtml(pack.tag)}" download="Fourth-floor-ABC.zip">
-    <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save all three">整套下载</span><small>ZIP · ${escapeHtml(pack.size)} MB</small></a>`;
-  const guide = !pack?'':'<p class="download-help" data-en="Open a saved HTML file directly, or extract the ZIP and open index.html to compare all three designs offline.">单套下载后双击 HTML 即可漫游。整套解压后打开 index.html，可离线对照三版。</p>';
+  const download = !pack?'':`<a class="save-offline bundle" href="./scenes/fourth-floor/offline.zip?v=${escapeHtml(pack.tag)}" download="Fourth-floor-${themes.map(([s])=>escapeHtml(s.edition)).join('')}.zip">
+    <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save all designs">整套下载</span><small>ZIP · ${escapeHtml(pack.size)} MB</small></a>`;
+  const guide = !pack?'':'<p class="download-help" data-en="Open a saved HTML file directly, or extract the ZIP and open index.html to compare all designs offline.">单套下载后双击 HTML 即可漫游。整套解压后打开 index.html，可离线对照全部方案。</p>';
   const labels = key => [...new Map(versions.flatMap(v => (v[key] ?? []).map(item => [item.id,item]))).values()];
   // A room filter describes the shared space. Keep the edition's specific
   // furniture and intended use in its card and viewer.
   const sharedRooms = {
     living:['左厅','Left lounge'],east:['右厅','Right lounge'],entry:['玄关','Entry'],
-    studio:['右厅阅读区','Reading area'],tea:['窗边茶席','Tea area'],reading:['折窗角落','Bay window'],
-    detail:['茶几细部','Coffee table'],lamp:['左厅灯具','Lounge lamps'],credenza:['餐边收纳','Dining storage'],
+    studio:['右厅一角','East lounge corner'],detailtea:['茶器','Tea utensils'],alcove:['右厅陈设','Display'],kitchen:['厨房','Kitchen'],easel:['画桌','Art desk'],bathroom:['卫浴','Bathroom'],bay:['主卧','Main bedroom'],nw:['2 · 画室卧室','2 · Studio bedroom'],ne:['4 · 梳妆卧室','4 · Dressing room'],bedroom:['3 · 读写卧室','3 · Study bedroom'],sink:['窗下水槽','Window sink'],laundry:['洗衣区','Laundry'],tea:['窗边茶席','Tea area'],reading:['折窗角落','Bay window'],
+    detail:['左厅案几','Lounge table'],lamp:['左厅灯具','Lounge lamps'],credenza:['餐边收纳','Dining storage'],
     sw:['1 · 客房','1 · Guest room'],dining:['餐厅','Dining room']
   };
   const rooms = labels('rooms').map(item=>{
@@ -279,7 +288,7 @@ function projectRow(project, index) {
             <button type="button" data-time="evening" aria-pressed="false" data-en="Evening">晚灯</button></div>
         </div>`}
       </div>
-      <div class="styles">${cards.join('\n')}</div>
+      <div class="styles" data-editions="${themes.length}">${cards.join('\n')}</div>
       <p class="empty" hidden><span data-en="No versions match these filters.">没有符合条件的版本。</span>
         <button type="button" class="reset" data-en="Clear filters">清除筛选</button></p>
       <output class="sr-only" aria-live="polite"></output>

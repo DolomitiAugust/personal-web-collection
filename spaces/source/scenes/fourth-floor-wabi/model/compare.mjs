@@ -6,11 +6,11 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 export function renderComparison(web, records){
-const ids = ['walnut-house', 'fourth-floor-milano', 'fourth-floor-wabi'];
+const ids = records?.map(s=>s.id) ?? ['walnut-house', 'fourth-floor-milano', 'fourth-floor-wabi'];
 const scenes = ids.map(id => {
   const source = new URL('../../' + id + '/scene.json', import.meta.url);
   const {edition, theme, materials, rooms, offlinePage} = records?.find(scene=>scene.id===id) ?? JSON.parse(readFileSync(source, 'utf8'));
-  const folder = id === 'fourth-floor-wabi' ? './' : '../' + id + '/';
+  const folder = id === ids.at(-1) ? './' : '../' + id + '/';
   return {
     edition, theme, materials, rooms,
     images: web ? folder : './scenes/' + id + '/',
@@ -19,7 +19,7 @@ const scenes = ids.map(id => {
 });
 
 // An older scene's compare flag referred to the A/B pair only. Check each
-// time of day separately against all three manifests, including B/C-only rooms.
+// time of day separately against the available editions, including pairs.
 const order = new Set(scenes.slice().reverse().flatMap(scene => scene.rooms.map(room => room.id)));
 const rooms = [];
 for (const id of order) {
@@ -43,7 +43,7 @@ function mount({rooms, scenes, home}) {
   const night = 'evening';
   let time = params.get('time') === night ? night : 'day';
   let room = rooms.find(item => item.id === params.get('room')) || rooms[0];
-  let edition = params.get('edition') || 'C';
+  let edition = params.get('edition') || scenes.at(-1).edition;
   let grid = params.get('layout') === 'grid';
   let choices;
   document.documentElement.lang = t('zh-CN', 'en');
@@ -68,14 +68,14 @@ function mount({rooms, scenes, home}) {
   // A shared space may serve a different purpose in each interior.
   const names = {
     living: t('左厅', 'West lounge'), east: t('右厅', 'East lounge'),
-    studio: t('右厅 · 阅读区', 'East lounge · Reading'), tea: t('茶席', 'Tea table'),
+    studio: t('右厅 · 案边', 'East lounge · Desk'), detailtea:t('茶器','Tea utensils'), alcove:t('右厅陈设','Display'), detail:t('左厅 · 案几','Lounge table'), tea: t('茶席', 'Tea table'),
     lamp: t('左厅 · 灯具', 'West lounge · Lighting'), entry: t('玄关', 'Entry'),
     sw: t('1 · 斜窗客房', '1 · Guest room'), reading: t('折窗一角', 'Bay window'),
     credenza: t('餐边收纳', 'Dining storage')
   };
   for (const item of rooms) {
     const sample = view(scenes[(item.day || item.evening)[0]], item.id);
-    const suffix = item.day?.length === 2 ? '  ·  ' + item.day.map(i => scenes[i].edition).join('/') : '';
+    const suffix = item.day && item.day.length < scenes.length ? '  ·  ' + item.day.map(i => scenes[i].edition).join('/') : '';
     $('pick').add(new Option((names[item.id] || sample[lang]) + suffix, item.id));
   }
 
@@ -110,6 +110,7 @@ function mount({rooms, scenes, home}) {
     $('layout').setAttribute('aria-pressed', grid);
     $('gallery').classList.toggle('grid', grid);
     $('cards').style.setProperty('--count', choices.length);
+    $('cards').dataset.count = choices.length;
     const query = new URLSearchParams({lang, room: room.id, time});
     $('home').href = home + '?' + query;
     query.set('edition', edition);
@@ -244,6 +245,7 @@ small{display:block;font-size:12px}
 em,article a,.grid .picture,.grid small{display:none}
 #gallery.grid{display:block}
 .grid #cards{grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:18px}
+.grid #cards[data-count='4']{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid .choice{display:block;padding:0;border:0;background:none}
 .grid .choice img{margin-bottom:12px}
 .grid .choice:hover img{outline:1px solid var(--accent)}
@@ -278,7 +280,7 @@ body:has(dialog[open]){overflow:hidden}
  .choice{padding:4px}
  .choice strong{font-size:12px}
  small{display:none}
- .grid #cards{grid-template-columns:1fr}
+ #cards[data-count='4']{grid-template-columns:1fr 1fr}\n .grid #cards,.grid #cards[data-count='4']{grid-template-columns:1fr}
  .grid .choice img{margin-bottom:5px}
  .grid .choice strong{font-size:15px}
  .grid article{position:relative}
