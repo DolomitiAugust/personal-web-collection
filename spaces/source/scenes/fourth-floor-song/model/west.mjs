@@ -5,11 +5,13 @@ import {workshop} from '../../fourth-floor-wabi/model/woodwork.mjs';
 import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
 import {greenery} from '../../fourth-floor-milano/model/botanical.mjs';
 const {PI,cos,sin}=Math;
-const seats=Array.from({length:6},(_,i)=>{const a=PI*i/3;return [551+42*cos(a),407+42*sin(a),a+PI/2]});
+// Keep the table settings independent of how far the chairs tuck under the top.
+const chairRadius=35;
+const seats=Array.from({length:6},(_,i)=>{const a=PI*i/3;return [551+chairRadius*cos(a),407+chairRadius*sin(a),a+PI/2]});
 export const westBlocks=[
  [292,351,41,114],[350,360,36,49],[399,328,33,32,1.15],[399,392,33,32,2],
  [288,437,15,15],[469,402,15,102],[322,491,17,17],[551,407,61,61],
- ...seats.map(([x,z,a])=>[x,z,22,22,a]),[546,320,106,20]
+ ...seats.map(([x,z,a])=>[x+sin(a),z-cos(a),25.6,25,a]),[546,320,106,20]
 ];
 export const westCameras={
  living:[[444,451,1.53],[321,353,0.98],18.9],
@@ -235,7 +237,7 @@ export function west(api){
  d.c('Stone inset',0,0,36.94,13.2,.22,'marble');
  for(const [x,z,a] of seats){
   chair(x,z,a,true);
-  const g=frame(551+(x-551)*.55,407+(z-407)*.55,a);
+  const g=frame(551+(x-551)*23.1/chairRadius,407+(z-407)*23.1/chairRadius,a);
   g.c('Lacquer charger',0,0,37.14,6.43,.41,'lacquer');
   const [px,pz]=g.p(0,0,0);
   hoop(px,pz,37.34,6.29,'bronze',.059);

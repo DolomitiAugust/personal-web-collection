@@ -1,3 +1,5 @@
+import {panels, pose} from '../../../src/door-geometry.mjs';
+export {panels, pose};
 import {doorEdge, resetDoorEdges} from './navigation.js';
 
 // Keys are stable opening IDs from the CAD plan. Units below are millimetres.
@@ -16,33 +18,6 @@ const labels={
  '28D8':['右厅双扇门','Music room double doors'],
  '2906':['走廊双扇门','Hall double doors']
 };
-
-// Match the original, fully open leaves in architecture.mjs. The point,
-// collision edge and rendered panel are all derived from the same pose.
-function panels(door){
- const [x,z,u,v]=door.span,[l,t,r,b]=door.swingExtents;
- const along=door.axis==='x', width=door.opening;
- if(door.kind==='sliding'){
-  const len=width*.487;
-  return [1,0].map(i=>({
-   slider:true,len,dx:i?width*(.218-.252+.487):0,
-   x:(x+u)/2+(i?.218:.252)*width-len/2,z:z+(i-.5)*49,
-   start:0,angle:0
-  }));
- }
- const side=along?(b-z>z-t?1:-1):(r-x>x-l?1:-1);
- return door.hinges.map(([hx,hz],i)=>{
-  const dir=(along?hx<(x+u)/2:hz<(z+v)/2)?1:-1;
-  const theta=(door.kind==='double'?66:width<800?72:77)*Math.PI/180;
-  const closed=along?Math.atan2(0,dir):Math.atan2(dir,0);
-  const angle=(along?1:-1)*side*dir*theta;
-  return {x:hx,z:hz,len:door.swingRadii[i]-14,dx:0,start:closed+angle,angle};
- });
-}
-function pose(panel,closed){
- const a=panel.start-panel.angle*closed;
- return {x:panel.x-panel.dx*closed,z:panel.z,c:Math.cos(a),s:Math.sin(a)};
-}
 
 // Do not allow a door to sweep through a visitor, including instant changes
 // when reduced motion is preferred. Nearby visitors can always step back.

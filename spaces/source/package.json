@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "check:scale": "node scripts/check-shell.mjs && node scripts/check-scale.mjs",
     "check:themes": "node scripts/check-themes.mjs",
     "pack:residence": "node scripts/pack-residence.mjs"
   },

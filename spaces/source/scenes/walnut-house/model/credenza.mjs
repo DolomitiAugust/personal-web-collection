@@ -3,7 +3,7 @@
 export function credenza(api) {
   const {THREE:T,P,box,rod,mesh,mat,group,cyl}=api;
   group('Dining');
-  const pt=(u,v,h)=>[548+u,321+v,h];
+  const pt=(u,v,h)=>[547+u,321+v,h];
   const b=(n,u,v,h,w,d,t,k='wood',r=.1)=>box('Credenza '+n,...pt(u,v,h),w,d,t,k,r);
   const bar=(n,p,q,r,k)=>rod('Credenza '+n,pt(...p),pt(...q),r,k);
   const obj=(n,g,k,u,v,h)=>mesh('Credenza '+n,g,k,...pt(u,v,h));

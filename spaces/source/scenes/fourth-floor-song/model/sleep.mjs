@@ -15,7 +15,7 @@ export const sleepCameras={
 export const sleepBlocks=[
  [171,344,104,66],[131,300,22,20],[228,449,46,28],[167,424,26,26,.48],
  [81,149,65,104],[150,60,92,34],[151,95,23,23],[221,51,47,28],[128,187,21,21],
- [320,150,104,72],[286,73,28,68],[374,55,80,28],[384,86,23,23],[462,103,19,105],
+ [320,150,104,72],[286,73,28,68],[374,55,80,28],[384,86,23,23],[462,89,20,70],
  [941,137,104,78],[1029,223,109,28],[1072,102,26,82],[1040,102,23,23],
  [1033,519,104,92],[1080,519,14,132],[1060,457,23,26],[1060,581,23,26],[900,525,28,118],
  [986,664,99,36],[1049,652,21,20]
@@ -75,16 +75,17 @@ export function sleep(api){
   for(let j=0;j<9;j++)desk.b('Column',i*(1+j),.67,38.27,.17,11-(j===8?4:0),.078,'slate');
  }
  desk.b('Ribbon marker',0,4,38.32,.57,15,.11,'clay');
- const bookcase=at(462,103,west);
- bookcase.b('Back',0,-8.56,52,104,1.32,101,'woodPanel');
- for(const u of [-51,-17,17,51])bookcase.b('Bookcase side',u,0,52,1.8,18,104,'wood',.26);
- for(let j=0;j<6;j++)bookcase.b('Shelf',0,0,4+j*20,104,18,1.43,'woodTop',.19);
- for(const u of [-34,0,34]){
+ // Two bays leave a turning space behind the open bedroom door.
+ const bookcase=at(462,89,west);
+ bookcase.b('Back',0,-8.56,52,70,1.32,101,'woodPanel');
+ for(const u of [-34,0,34])bookcase.b('Bookcase side',u,0,52,1.8,18,104,'wood',.26);
+ for(let j=0;j<6;j++)bookcase.b('Shelf',0,0,4+j*20,70,18,1.43,'woodTop',.19);
+ for(const u of [-17,17]){
   bookcase.b('Folio cupboard',u,8,14,31.5,1.55,18.15,'woodPanel',.23);
   bookcase.e('Brass knob',u+11,9,14,1.21,1.21,1.21,'brass');
   for(let j=0;j<4;j++){
    const base=24.72+j*20;
-   if((u/34+j+3)%3===0){
+   if(((u+17)/34+j+3)%3===0){
     books(bookcase,u+5,0,base,4,j%2?'sage':'taupe');continue;
    }
    for(let k=0;k<7;k++){

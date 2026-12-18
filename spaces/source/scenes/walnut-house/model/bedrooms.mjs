@@ -537,12 +537,12 @@ export function bedrooms(api) {
   chair(62.5, 177.5, PI, 'linen');
   atelier();
   // Compact shelves sit above the desk, clear of the west window and chair.
-  const shelf02 = local(58, 203.5, PI);
+  const shelf02 = local(58, 200.35, PI);
   shelf02.b('DeskWallShelf', 0, 0, 72, 39, 7.5, 1.6, 'wood', 0.4);
   shelf02.b('ShelfBookOchre', -11, 0, 77.6, 3.0, 4.8, 10, 'ochre', 0.15);
   shelf02.b('ShelfBookPine', -7.3, 0, 76.7, 2.6, 5.0, 8.5, 'pine', 0.15);
   shelf02.b('ShelfBookCream', -3.7, 0, 77.3, 3.0, 4.8, 9.7, 'cream', 0.15);
-  plant(45.7, 202.9, 73, 'ceramic', true);
+  plant(45.7, 199.75, 73, 'ceramic', true);
 
   // Bedroom 03: upper middle-left room; headboard west, wardrobe south.
   group('Bedroom03'); prefix = 'Bedroom03';
@@ -556,7 +556,7 @@ export function bedrooms(api) {
   // Bedroom 01: southwest angled room; bedhead east, lower diagonal glazing clear.
   group('Bedroom01'); prefix = 'Bedroom01';
   bed({ x: 206.9, z: 365, a: PI / 2, width: 70.5, length: 96, accent: 'oat' });
-  wardrobe(231.1, 293.0, 60.5, 26, 0, 2, 0);
+  wardrobe(228.55, 293.0, 60.5, 26, 0, 2, 0);
   chair(210.6, 434.2, 0.18, 'pine', true);
   roundSideTable(243.2, 440.2, 'wood');
   guestWall(api,kit);

@@ -6,7 +6,9 @@ export const wetRooms = [
     // The south edge follows the diagonal parapet, not the tray's bounding box.
     floor:[[71.8,354],[108.8,354],[108.8,402],[83,402],[71.8,396.2]],
     back:[106,378,Math.PI/2,-24,24,2.83], drain:[16,28],
-    glass:[[104.96,354.4,72.2,354.4]]
+    // The short screen across the north side used to meet the WC.
+    // Run the pane along the tray so it can be entered from the north.
+    glass:[[72.2,394.5,72.2,364.5]]
   },
   {
     name:'Bath02', wc:[522,117,Math.PI/2,543.05], mat:[498,91,22,14],
@@ -15,13 +17,14 @@ export const wetRooms = [
     glass:[[543,80.6,516,80.6]]
   },
   {
-    name:'Bath03', wc:[590,117,Math.PI/2,609.87], mat:[568,89,22,14],
+    name:'Bath03', wc:[590,106,Math.PI/2,609.87], mat:[568,89,22,14],
     floor:[[549.95,35.7],[609.8,35.7],[609.8,79],[549.95,79]],
     back:[583,41,0,-33,26.8,5.32], low:true, drain:[16,32],
     glass:[[609.8,78.6,585.6,78.6]]
   },
   {
-    name:'Bath04', wc:[1026,299,Math.PI,321.69], mat:[1034,269,16,18],
+    // Leave the A47 door sweep clear of the mat's northwest corner.
+    name:'Bath04', wc:[1026,299,Math.PI,321.69], mat:[1035,269,16,18],
     floor:[[1044.9,244.75],[1088.8,244.75],[1088.8,308.4],[1044.9,308.4]],
     back:[1064,256,0,-8.5,24.8,11.32], drain:[15.5,46],
     glass:[[1088.8,308,1045.3,308],[1045.3,307.68,1045.3,280.7]]
