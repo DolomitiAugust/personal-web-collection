@@ -3,15 +3,17 @@
 async function download(url, size, count, onProgress, idleMs) {
   const data = new Uint8Array(size);
   const active = new Set();
-  let total = 0, cancelled = false;
+  let total = 0, cancelled = false, lastProgress = performance.now();
 
-  // Time out a stalled read, never a transfer that is still making progress.
+  // Some HTTP/2 connections deliver otherwise parallel ranges in sequence.
+  // A queued part is not stalled if another part is still arriving.
   async function open(start, end) {
     const ctrl = new AbortController();
     let timer;
-    const watch = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => ctrl.abort(), idleMs);
+    const checkIdle = () => {
+      const left = idleMs - (performance.now() - lastProgress);
+      if (left > 0) timer = setTimeout(checkIdle, left);
+      else ctrl.abort();
     };
     const stop = () => {
       clearTimeout(timer);
@@ -19,13 +21,17 @@ async function download(url, size, count, onProgress, idleMs) {
       ctrl.abort();
     };
     active.add(stop);
-    watch();
+    timer = setTimeout(checkIdle, idleMs);
     try {
-      const response = await fetch(url, {
+      // A distinct cache key prevents intermediate caches and browsers
+      // from serializing simultaneous reads of the exact same URL.
+      const partUrl = url + (url.includes('?') ? '&' : '?') + 'start=' + start;
+      const response = await fetch(partUrl, {
         headers: { Range: 'bytes=' + start + '-' + end },
         cache: 'no-store', signal: ctrl.signal
       });
-      return { response, watch, stop };
+      lastProgress = performance.now();
+      return { response, stop };
     } catch (error) {
       stop();
       throw error;
@@ -38,7 +44,7 @@ async function download(url, size, count, onProgress, idleMs) {
       let invalidRange = false;
       try {
         request = first || await open(start, end);
-        const {response, watch} = request;
+        const {response} = request;
         const full = first && response.status === 200;
         if (!full && (response.status !== 206 || response.headers.has('content-encoding') ||
             response.headers.get('content-range') !== 'bytes ' + start + '-' + end + '/' + size)) {
@@ -47,11 +53,11 @@ async function download(url, size, count, onProgress, idleMs) {
         }
         const reader = response.body.getReader();
         for (;;) {
-          watch();
           const {value, done} = await reader.read();
           if (done && start === end + 1) return;
           if (done || start + value.length > end + 1) throw Error('Incomplete model range');
           data.set(value, start);
+          lastProgress = performance.now();
           start += value.length;
           total += value.length;
           onProgress(total, size);
@@ -81,7 +87,7 @@ async function download(url, size, count, onProgress, idleMs) {
   }
 }
 
-export async function packedWalk(url, pack, onProgress, idleMs = 15000) {
+export async function packedWalk(url, pack, onProgress, idleMs = 25000) {
   const count = Math.min(6, Math.ceil(pack.size / 950000));
   const data = await download(url, pack.size, count, onProgress, idleMs);
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
