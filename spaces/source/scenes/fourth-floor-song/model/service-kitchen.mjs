@@ -44,7 +44,13 @@ function pull(f,x,v,y,w){
   f.r('Pull socket',x+s*w/2,v-.21,y,x+s*w/2,v+.17,y,.44,'bronze');
   f.r('Pull foot',x+s*w/2,v,y,x+s*w/2,v+1.14,y,.23,'brass');
  }
- f.r('Dowel pull',x-w/2-.49,v+1.14,y,x+w/2+.49,v+1.14,y,.26,'brass');
+ f.r('Lacquered dowel',x-w/2-.49,v+1.14,y,x+w/2+.49,v+1.14,y,.30,'lacquer');
+ for(const s of [-1,1]){
+  const u=x+s*w/2;
+  f.r('Cast socket step',u,v+.14,y,u,v+.35,y,.32,'brass');
+  f.r('Bronze ferrule',u-s*.36,v+1.14,y,u+s*.52,v+1.14,y,.365,'bronze');
+  f.r('Gilt end pin',u+s*.52,v+1.14,y,u+s*.65,v+1.14,y,.245,'brass');
+ }
 }
 function mixer(f,x,v,h){
  f.clay('Deck mixer',x,v,h,[[0,0],[1.35,0],[1.35,.33],[1.15,.47],[.92,.47],[.92,5.21],[.84,5.6],[.58,5.73],[.49,6.62]],'steel');

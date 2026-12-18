@@ -1,3 +1,4 @@
+import {hardware} from '../../../src/bath-hardware.mjs';
 import {bathLinen,soapDish} from './service-objects.mjs';
 const pi=Math.PI;
 export const basins=[
@@ -8,7 +9,7 @@ export const stool=[1077,366,16,11];
 
 // Above-counter stoneware basins. The lip has a slight hand-thrown wobble.
 // The central pipe and wall tap keep the old plumbing centre lines.
-function washstand(l,w,d,shade,P){
+function washstand(api,l,w,d,shade,P){
  const r=Math.min(9.6,d*.409),small=w<31, v=1,b=-d/2, wide=w>48;
  l.b('Shadow undercase',0,-.75,20.2,w-1,d-2.2,26.9,'woodDark',.18);
  l.b('Oiled timber slab',0,0,34.89,w,d,2.58,'woodTop',.29);
@@ -35,6 +36,15 @@ function washstand(l,w,d,shade,P){
  l.c('Mixer aerator',0,.17,50.18,.5,1.65,'oxide');
  l.r('Valve',5.3,b+.54,50.91,5.3,b+2.63,50.91,1.03,'brass');
  l.r('Tap paddle',5.3,b+2.38,50.91,5.3,b+2.38,53.72,.29,'woodDark');
+ hardware(api,l,'Patinated mixer',({stem,face,ring})=>{
+  face('oxide',5.3,b+.66,50.91,1.61,.31,1.4);
+  face('woodDark',5.3,b+2.61,50.91,.79,.1,.64);
+  face('brass',5.3,b+2.7,50.91,.33,.12);
+  face('oxide',0,b+1.11,50.9,.81,.26,.7);
+  stem('brass',0,.17,49.43,.593,.58,.54);
+  ring('steel',0,.17,49.34,.45,.12,false);
+  stem('oxide',0,v,37.4,.88,.07,.82);
+ });
  const R=wide?18.6:w*.316, x=-w*.109;
  l.r('Round mirror frame',x,b,80.1,x,b+1.43,80.1,R+.64,'woodDark');
  l.r('Reflector',x,b+1.44,80.1,x,b+1.53,80.1,R,'mirror');
@@ -98,16 +108,27 @@ function shower(api,frame,{wc,back,drain,glass,floor,low,mat}){
  f.c('Illuminated trim',0,16.5,103.64,6.87,.33,'light');
  f.c('Shower head',0,16.5,103.17,6.61,.79,'brass');
  f.c('Shower face',0,16.5,102.77,6.1,.15,'steel');
- for(const n of [8,14,22])for(let j=0;j<n;j++){
-   const a=j*2*pi/n;
-   f.c('Rain jet',n*.24*Math.sin(a),16.5+n*.24*Math.cos(a),102.64,.14,.21,'oxide');
- }
+ hardware(api,f,'Spun brass rose',({rose,ring,stem,plate})=>{
+  rose('oxide',16.5,102.695,[[1.92,8],[3.36,14],[5.28,22]]);
+  ring('brass',0,16.5,102.682,4.39,.139,false);
+  stem('brass',0,16.5,135.38,.78,.96,1.55);
+  for(let i=-3;i<=3;i++)plate('steel',drain[0]+1.16*i,drain[1],.858,.22,.57,.034);
+ });
  f.r('Mixer',0,1,43,0,3.7,43,2.59,'brass');
  f.r('Bath lever',0,3.92,43,4.7,3.92,43,.47,'woodDark');
  f.tube('Hand shower hose',[[0,3.4,41],[0,5,24],[6,5,19],[9,4.6,29],[7,4,51]],.21,'oxide');
  f.r('Socket',7,.84,53,7,4.1,53,.84,'brass');
  f.c('Hand shower',7,4,55.62,.6,10.15,'brass');
  f.r('Hand nozzle',7,3.33,61.16,7,5,61.16,1.81,'brass');
+ hardware(api,f,'Cedar mixer knob',({hand,face,stem})=>{
+  hand('steel',7,5,61.16,1.61);
+  face('oxide',7,1.14,53,1.35,.36,1.09);
+  stem('brass',7,4,50.36,.76,.84,.64);
+  face('oxide',0,1.13,43,3.19,.52,2.96);
+  face('woodDark',0,3.66,43,1.66,.69,1.42);
+  face('brass',0,4.33,43,.63,.19,.44);
+  stem('brass',0,3.4,39.57,.5,1.43,.79);
+ });
  const s=left> -13?right-6.48:left+6.48;
  f.b('Shampoo shelf',s,4.2,49.3,12.76,6.68,1.28,'woodTop',.23);
  for(const sign of [-1,1]){
@@ -121,6 +142,9 @@ function shower(api,frame,{wc,back,drain,glass,floor,low,mat}){
      panel.b('Graduated privacy glass',len/2,0,(lo+hi)/2,len,.47,hi-lo,k);
    for(const y of [1.02,21,72,101.84])panel.b('Screen trim',len/2,0,y,len,.63,.52,'brass',.05);
    for(const t of [.34,len-.34])panel.b('Screen stile',t,0,51.53,.66,.64,101.61,'brass',.04);
+   hardware(api,panel,'Screen corner shoes',({clamp})=>{
+     for(const u of [1.34,len-1.34])for(const h of [21,72])clamp('brass',u,h,.66);
+   });
  }
  const [u,v,w,d]=mat;
  api.box('Bath linen',u,v,.52,w,d,.73,'oat',.31);
@@ -133,7 +157,7 @@ export function wetAreas(api,frame,rooms){
  }
  basins.forEach(([x,z,w,d,a],i)=>{
    api.group(i===4?'Bath05':'ExternalBasins');
-   washstand(frame(x,z,a),w,d,['cream','celadon','clay','soap','sumi'][i],api.P);
+   washstand(api,frame(x,z,a),w,d,['cream','celadon','clay','soap','sumi'][i],api.P);
  });
  bathLinen(api,frame(1033.59,327.65));
  const f=frame(...stool.slice(0,2));

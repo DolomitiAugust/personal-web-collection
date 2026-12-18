@@ -1,3 +1,4 @@
+import {hardware} from '../../../src/bath-hardware.mjs';
 const {PI,sin,cos}=Math;
 function arch(api,f,u,v,width){
  const {THREE:T,P}=api;
@@ -36,6 +37,15 @@ function washstand(api,f,w,d){
   f.c('Trap tube',x,1.25,28.56,.78,11.99,'brass');
   f.c('Bottle trap',x,1.25,22.63,1.51,5.36,'gilt');
   f.r('Return pipe',x,1.25,23,x,-d/2,23,.68,'brass');
+  hardware(api,f,'Bottle trap unions',({stem,face})=>{
+   stem('bronze',x,1.25,33.36,1.01,.91,1.57);
+   stem('brass',x,1.25,24.84,1.61,.44,1.44);
+   stem('bronze',x,1.25,25.26,1.14,.82,.91);
+   stem('bronze',x,1.25,19.83,1.14,.37,1.6);
+   stem('brass',x,1.25,19.47,.69,.44);
+   face('gilt',x,-d/2+1,23,1.47,.47,1.22);
+   face('bronze',x,-d/2+1.44,23,.91,.74,.74);
+  });
   arch(api,f,x,-d/2+1.18,Math.min(27,w/centres.length-4.2));
  }
  const slab=new T.ExtrudeGeometry(plate,{depth:1.73/P,bevelEnabled:false,curveSegments:18});
@@ -105,6 +115,12 @@ function bath(api,frame,room){
  f.c('Riser',0,10,120,.52,32,'brass');
  f.lathe('Rain bell',0,10,103.35,[[0,0],[6.87,0],[6.97,.77],[6.57,1.42],[4.84,1.63],[2.26,2.32],[1.34,3.8],[.52,3.8]],'brass',32);
  f.c('Rose',0,10,103.29,6.55,.14,'ivory');
+ hardware(api,f,'Bell spray face',({rose,ring,stem})=>{
+  rose('bronze',10,103.22,[[1.36,6],[3.43,14],[5.54,22]]);
+  for(const r of [2.45,4.58,6.35])ring('gilt',0,10,103.207,r,.16,false);
+  stem('gilt',0,10,107.02,.9,.61,.73);
+  stem('bronze',0,10,135.63,.66,.77,1.71);
+ });
  f.r('Tub filler',-5.75,3.62,48.9,5.75,3.62,48.9,.85,'brass');
  for(const j of [-1,1]){
   f.r('Valve seat',j*4.81,1.16,48.9,j*4.81,5.27,48.9,1.04,'brass');
@@ -115,12 +131,33 @@ function bath(api,frame,room){
  f.r('Bracket',s*9.6,1.16,51,s*9.6,4.1,51,.61,'brass');
  f.c('Shower handle',s*9.6,4.1,53.38,.61,10.1,'porcelain');
  f.front('Hand rose',s*9.6,4.1,58.28,[[0,-.62],[2,.46],[2.38,1.18],[0,1.18]],'gilt',18);
+ hardware(api,f,'Porcelain crossheads',({face,hand,stem,plate})=>{
+  hand('porcelain',s*9.6,5.28,58.28,2.19);
+  stem('gilt',s*9.6,4.1,50.55,.79,.91);
+  stem('brass',s*9.6,4.1,47.94,.41,.78,.68);
+  face('gilt',s*9.6,1.28,51,1.19,.58,.87);
+  stem('gilt',0,3.62,47.03,.48,1.28,.83);
+  for(const j of [-1,1]){
+   const x=j*4.81;
+   face('gilt',x,1.29,48.9,1.83,.67,1.26);
+   face('bronze',x,4.86,48.9,1.21,.36,1.1);
+   for(const [w,t] of [[3.47,.39],[.39,3.47]])plate('brass',x,5.45,48.9,w,.37,t);
+   face(j<0?'wine':'blue',x,5.86,48.9,.26,.09);
+  }
+ });
  for(const [x,z,j,k] of glass){
   const d=Math.hypot(j-x,k-z),g=frame(x,z,Math.atan2(k-z,j-x));
   g.b('Fixed glass',d/2,0,51,d,.39,100,'glass');
   for(const h of [1,81,101])g.b('Gallery rail',d/2,0,h,d,.85,1.16,'brass',.12);
   for(const u of [.43,d/2,d-.43])g.b('Stile',u,0,51,.86,.85,100,'brass',.12);
   for(let i=0;i<6;i++)g.b('Etched glass',d/2,.22,15+9.5*i,d,.08,8.5,'frost');
+  hardware(api,g,'Medallion and ferrules',({face,plate})=>{
+   for(const u of [.63,d/2,d-.63]){
+    face('gilt',u,.4,81,1.11,.32,.85);
+    face('bronze',u,.7,81,.63,.17,.46);
+    plate('bronze',u,0,1.46,1.25,1.17,1.31);
+   }
+  });
  }
  const [mx,mz,mw,md]=mat;
  api.box('Washable mat',mx,mz,.42,mw,md,.5,'stripe',.21);

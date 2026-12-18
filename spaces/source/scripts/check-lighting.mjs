@@ -50,6 +50,17 @@ for(const [i,id] of homes.entries()){
  });
  const lamps=makeLamps({THREE,scene,eye,root,px,materials,wash,edition,
   plan:await json('model/plan'),layout:i>=2?await json('model/layout'):undefined});
+ // A switch behind an open door might still be pickable from the side.
+ // Cast from its actual room-facing normal and inspect the first opaque face.
+ const {switchLocations}=await import(new URL(i?'../fourth-floor-milano/model/joinery.mjs':'model/joinery.mjs',base));
+ for(const [x,z,h,name,a] of switchLocations){
+  const face=new THREE.Vector3(x/1000,h/1000,z/1000);
+  const towardWall=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));
+  const ray=new THREE.Raycaster(face.addScaledVector(towardWall,-.45),towardWall,0,.47);
+  const first=ray.intersectObject(root,true).find(h=>!h.object.material.transparent);
+  const expected=i<2?name:name.replace(/^卫浴 (\d+) 镜前灯$/,'洗漱灯 $1');
+  assert.equal(first&&lamps.hit(first)?.zh,expected,id+' '+name);
+ }
  const lid=new THREE.Mesh(undefined,new THREE.MeshStandardMaterial()),light=new THREE.DirectionalLight();
  const rig=configureDaylight({THREE,edition,root,scene,lid,light,lamps,fill:new THREE.HemisphereLight(),
   bounce:new THREE.HemisphereLight(),diffuse:new THREE.AmbientLight()});

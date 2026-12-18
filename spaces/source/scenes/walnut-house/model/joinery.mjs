@@ -1,9 +1,10 @@
+import {thresholds,wallControls} from '../../../src/architectural-trim.mjs';
 // Fixed millwork in millimetres, measured from the same origin as the shell.
 // Each face normal points into the room. The door leaves and window sashes
 // stay in their own moving groups, independent of these fixed profiles.
 const south=0,north=Math.PI,east=-Math.PI/2,west=Math.PI/2;
 const rockers=[
- [3570,3824,south,'画室吸顶灯'],[8050,3824,south,'写作间吸顶灯'],
+ [4880,3824,south,'画室吸顶灯'],[8050,3824,south,'写作间吸顶灯'],
  [3721,5006,east,'客房吸顶灯'],[18934,4534,south,'梳妆间吸顶灯'],
  [18850,8034,south,'主卧吸顶灯'],[10020,9740,north,'厨房吸顶灯'],
  [14742,6198,south,'右厅吸顶灯'],[9076,6230,west,'左厅吸顶灯'],
@@ -11,25 +12,16 @@ const rockers=[
  [775,5364,north,'卫浴 1 镜前灯'],[11740,2958,south,'卫浴 3 镜前灯'],
  [19852,5490,west,'卫浴 4 镜前灯'],[20160,8034,south,'卫浴 5 镜前灯']
 ];
-export const switchLocations=rockers.map(([x,z,a,id])=>[x-11*Math.sin(a),z+11*Math.cos(a),1250,id]);
+export const switchLocations=rockers.map(([x,z,a,id])=>[x-11*Math.sin(a),z+11*Math.cos(a),1250,id,a]);
 
-export function joinery({plan,P,box,group,mat}){
+export function joinery(api){
+ const {plan,P,box,group}=api;
  const k=P/1000;
  function face(x,z,a){
   const c=Math.cos(a),s=Math.sin(a);
   return (name,u,v,y,w,d,h,m,r=0)=>box(name,24+k*(x+c*u-s*v),23.5+k*(z+s*u+c*v),y*k,w*k,d*k,h*k,m,r*k,a);
  }
- const ivory=mat('enamel').clone();
- ivory.name='Ivory rocker';
- ivory.color.set('#e5dfd2');ivory.roughness=.46;
- group('WallsUpper');
- for(const [x,z,a] of rockers){
-  const b=face(x,z,a);
-  b('Switch mounting shadow',0,1.6,1250,83,3.2,83,'slate');
-  b('Ivory surround',0,5,1250,86,6,86,ivory,2.3);
-  b('Rocker reveal',0,8.2,1250,72,1.2,71,ivory);
-  b('Piano rocker',0,10,1250,68,5.5,67,ivory,1.9).rotateX(.048);
- }
+ wallControls(api,face,rockers);
  group('WallsLow');
  for(const [x,z,a] of [[4880,3824,south],[7810,3708,north],[1120,240,south],
     [9287,9840,west],[16450,6198,south],[17526,8250,west],[19032,6590,west]]){
@@ -45,25 +37,7 @@ export function joinery({plan,P,box,group,mat}){
   b('Upper aperture',0,11,329,2.7,1.2,9.2,'oxide');
  }
 
- // The existing door lining projects 10.5 mm beyond the plaster. A thin
- // stepped architrave wraps its outer edge, outside the leaf sweep.
- for(const door of plan.doors){
-  const [x,z]=door.center,a=door.axis==='x'?south:west,half=door.opening/2;
-  const depth=door.kind==='double'?120:60;
-  for(const side of [a,a+Math.PI]){
-   const b=face(x,z,side);
-   for(const [low,high] of [[0,930],[930,2120]]){
-    group(low?'WallsUpper':'WallsLow');
-    for(const sign of [-1,1]){
-     b('Walnut door casing',sign*(half+7),depth+8,(low+high)/2,37,14,high-low,'woodPanel');
-     b('Casing outer fillet',sign*(half+25),depth+8,(low+high)/2,3,9,high-low,'woodDark');
-    }
-   }
-   b('Walnut casing head',0,depth+8,2132,door.opening+51,14,24,'wood');
-   b('Casing head shadow',0,depth+8,2145,door.opening+53,9,2,'woodDark');
-  }
- }
-
+ thresholds(api,face);
  // The stone nose extends the original sill by just 20 mm. Leave the
  // kitchen worktop and the short angled bay returns as drawn.
  group('WindowsLow');

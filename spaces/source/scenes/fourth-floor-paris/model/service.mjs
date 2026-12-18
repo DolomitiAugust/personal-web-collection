@@ -63,7 +63,11 @@ export function service(api){
   function grip(u,v,h,w){
    for(const j of [-1,1]){
     r('Rail bracket',u+j*w/2,v,h,u+j*w/2,v+1.51,h,.33,'bronze');
-    r('Socket',u+j*w/2,v-.06,h,u+j*w/2,v+.18,h,.66,'gilt');
+    const end=u+j*w/2;
+    front('Reeded pull rose',end,v-.08,h,[[.83,0],[.83,.13],[.74,.21],[.6,.21],[.59,.29],[.37,.41],[0,.41]],'gilt',16);
+    r('Bronze sleeve',end-j*.41,v+1.51,h,end+j*.52,v+1.51,h,.45,'bronze');
+    r('Rail end bead',end+j*.62,v+1.51,h,end+j*.84,v+1.51,h,.46,'gilt');
+    e('Porcelain finial',end+j*.97,v+1.51,h,.5,.66,.66,'porcelain');
    }
    r('Gallery pull',u-w/2-.85,v+1.51,h,u+w/2+.85,v+1.51,h,.37,'brass');
   }

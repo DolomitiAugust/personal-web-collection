@@ -1,3 +1,4 @@
+import {hardware} from '../../../src/bath-hardware.mjs';
 import {sinkDetail} from './sinkdetail.mjs';
 import {supper} from './supper.mjs';
 import {kitchenLife} from './kitchenlife.mjs';
@@ -107,6 +108,15 @@ export function service(api) {
     l.c('Recessed aerator',0,0,49.73,.36,.09,'steel');
     l.r('Mixer knob',5.35,wall+.7,51,5.35,wall+2.3,51,1.21,'oxide');
     l.r('Mixer index',5.35,wall+2.36,51,5.35,wall+2.36,52,.075,'brass');
+    hardware(api,l,'Recessed tap trim',({face,stem,ring})=>{
+      face('brass',5.35,wall+.71,51,1.59,.31,1.45);
+      face('steel',5.35,wall+1.86,51,1.23,.1);
+      face('oxide',0,wall+1.09,51,.83,.73,.69);
+      stem('brass',0,0,49.85,.589,.21);
+      ring('ink',0,0,49.68,.29,.11,false);
+      stem('ink',0,center,36.36,.79,.06);
+      stem('steel',0,center,36.41,.72,.08,.65);
+    });
     const deep=compact?4.64:6.48, offset=width>45?10:0;
     const faces=width>45?2:1, span=(width-.52-offset)/faces;
     l.b('Mirror cabinet back',0,wall+.36,84.42,width-.41,.77,51.85,'woodPanel',.12);
@@ -148,6 +158,11 @@ export function service(api) {
       l.c('Glass ceiling tie',span-2.3,0,116.1,.28,40.66,'oxide');
       l.c('Tie ferrule',span-2.3,0,96.1,.58,.72,'brass');
       l.c('Tie ceiling plate',span-2.3,0,136.13,1.1,.68,'oxide');
+      hardware(api,l,'Screen tie bush',({stem,plate,screw})=>{
+        plate('oxide',span-2.3,0,94.74,2.12,.78,1.97);
+        screw('brass',span-2.3,.39,94.64,.31);
+        stem('brass',span-2.3,0,135.11,.43,.86,.73);
+      });
     }
   }
 
@@ -175,7 +190,12 @@ export function service(api) {
     l.c('Escutcheon',0,rain,136.1,1.93,.76,'oxide');
     l.b('Square rainfall head',0,rain,103.15,13.8,13.8,.87,'oxide',.24);
     l.b('Rainfall plate',0,rain,102.67,12.94,12.94,.11,'steel',.05);
-    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)l.c('Rain nozzle',i*1.76,rain+j*1.76,102.56,.124,.16,'oxide');
+    hardware(api,l,'Machined spray plate',({jet,stem,plate})=>{
+      for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)jet('oxide',i*1.76,rain+j*1.76,102.615);
+      stem('brass',0,rain,103.55,1.48,.54,.9);
+      stem('oxide',0,rain,104.06,.88,.88,.68);
+      for(const s of [-1,1])plate('brass',du+s*4.58,dv,.793,.21,.72,.048);
+    });
     for(const u of [-3.66,3.66]){
       l.r('Mixer rosette',u,.99,46,u,1.72,46,1.42,'brass');
       l.r('Mixer feed',u,1.68,46,u,3.11,46,.76,'oxide');
@@ -194,6 +214,15 @@ export function service(api) {
     l.c('Hand shower handle',arm,4.6,h-5.89,.48,10.28,'oxide');
     l.e('Hand shower head',arm,4.6,h,4.2,1.7,5.3,'oxide');
     l.r('Hand shower face',arm,5.3,h,arm,5.52,h,1.84,'steel');
+    hardware(api,l,'Handset and diverter',({face,stem,hand,plate})=>{
+      hand('steel',arm,5.52,h,1.65);
+      stem('oxide',arm,4.6,h-7.62,.81,1.24);
+      face('oxide',arm,1,h-7,1.29,.72,.99);
+      face('brass',-3.8,5.16,46,1.29,.28,1.13);
+      face('oxide',-3.8,5.4,46,1.07,1.12,.93);
+      plate('brass',-3.8,6.53,46.44,.13,.08,.61);
+      for(const u of [-1,1])stem('steel',0,rain,105.18+u*.2,.71,.12);
+    });
     const shelf=left+7.2, y=low?55.7:60;
     l.b('Shower shelf',shelf,4,y,13,6,1.1,'oxide',.22);
     l.b('Retaining lip',shelf,6.87,y+.8,13,.31,.73,'brass',.07);
@@ -250,7 +279,12 @@ export function service(api) {
     for(const sign of [-1,1])for(const [height,t] of [[14.13,16.27],[28.26,10.18],[37.64,6.97]]){
       const u=sign*width*.25;
       l.b('Pan drawer',u,depth/2+.73,height,width/2-.27,1.05,t,'woodPanel',.15);
-      l.b('Rebated finger pull',u,depth/2+.5,height+t/2+.12,width/2-.32,.59,.28,'brass',.09);
+      // Folded J-section. The return bridges the drawer to the shadow line.
+      const lip=height+t/2,span=width/2-.36;
+      l.b('Anodised channel back',u,depth/2+.34,lip+.27,span,.19,.63,'oxide');
+      l.b('Finger channel bed',u,depth/2+.81,lip+.065,span,1.02,.14,'aluminium',.04);
+      l.b('Rolled metal lip',u,depth/2+1.32,lip-.08,span,.18,.42,'brass',.07);
+      for(const end of [-1,1])l.b('Channel end',u+end*(span-.12)/2,depth/2+.77,lip+.26,.12,.97,.51,'oxide');
     }
     for (const u of [-width / 2 + 4, width / 2 - 4]) {
       l.c('CabinetFrontFoot', u, depth / 2 - 4, 3, 1, 6, 'black');
