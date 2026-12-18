@@ -61,7 +61,7 @@
     "en": "French Vintage"
   },
   "edition": "E",
-  "version": "1.4",
+  "version": "1.5",
   "materials": [
     {
       "id": "oak",
@@ -82,6 +82,11 @@
       "id": "marble",
       "zh": "大理石",
       "en": "Marble"
+    },
+    {
+      "id": "gesso",
+      "zh": "石膏",
+      "en": "Gesso"
     }
   ],
   "rooms": [

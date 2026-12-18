@@ -118,93 +118,11 @@ def run():
             material.use_nodes = True
         return next((n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
 
-    def socket(node, name, value):
-        if name in node.inputs:
-            node.inputs[name].default_value = value
-
-    for material in bpy.data.materials:
-        node = principled(material)
-        if not node:
-            continue
-        name = material.name.lower().split(".")[0]
-        if name == "reeded":
-            socket(node, "Transmission Weight", .94)
-            socket(node, "Roughness", .099)
-            socket(node, "IOR", 1.46)
-            socket(node, "Alpha", .72)
-        elif name == "saddle":
-            socket(node, "Roughness", .49)
-            socket(node, "Coat Weight", .075)
-            socket(node, "Coat Roughness", .38)
-        elif name == "milk glass":
-            socket(node, "Emission Color", (1.0, .66, .35, 1))
-            socket(node, "Emission Strength", .42 if night else .045)
-        elif name == "buffet concealed glow":
-            socket(node, "Emission Strength", 1.4 if night else .08)
-        elif name == "warm flax pleats" or (name == "linen" and node.inputs["Emission Strength"].default_value > 0):
-            socket(node, "Emission Strength", .22 if night else .025)
-        elif "glass" in name:
-            socket(node, "Transmission Weight", 0.0)
-            socket(node, "Roughness", 0.09)
-            socket(node, "IOR", 1.45)
-            socket(node, "Alpha", 0.14)
-        elif "mirror" in name:
-            socket(node, "Metallic", 1.0)
-            socket(node, "Roughness", 0.025)
-        elif "brass" in name or "bronze" in name:
-            socket(node, "Metallic", .84)
-            socket(node, "Roughness", .4)
-            socket(node, "Anisotropic IOR Level", .32)
-        elif name == "celadon":
-            socket(node, "Roughness", .33)
-            socket(node, "Coat Weight", .12)
-        elif any(k in name for k in ("chrome", "steel")):
-            socket(node, "Metallic", 0.9)
-            socket(node, "Roughness", 0.2)
-        elif name == "cove":
-            socket(node, "Emission Color", (1.0, .72, .42, 1))
-            socket(node, "Emission Strength", 2.05 if night else 0.0)
-        elif name == "light":
-            socket(node, "Emission Color", (1.0, 0.82, 0.6, 1))
-            socket(node, "Emission Strength", 2.34 if night else .14)
-        elif any(k in name for k in ("wall", "linen", "rug", "cream")):
-            socket(node, "Roughness", 0.72)
-        elif any(k in name for k in ("wood", "tile", "ceramic")):
-            socket(node, "Roughness", .78 if name=="wettiles" else .50 if name=="tiles" else .32 if name=="ceramic" else .48)
-
-    for m in bpy.data.materials:
-        pbr = principled(m)
-        if not pbr:
-            continue
-        name = m.name.lower().split(".")[0]
-        if name in {"cedar","tatami","earth","shoji","paper","clay","river","wall", "marble", "tiles", "wettiles", "ceramic", "rug", "sofa", "taupe", "fabric", "pine", "olive", "oat", "linen", "slate", "honey", "white", "cream", "curtain", "sage", "wood", "wooddark", "woodlight", "woodpanel", "woodtop", "darkrug"}:
-            nodes, links = m.node_tree.nodes, m.node_tree.links
-            uv = nodes.new("ShaderNodeTexCoord")
-            weave = name in {"darkrug","rug","sofa","taupe","fabric","pine","olive","oat","linen","curtain","sage","slate","honey"}
-            fine = nodes.new("ShaderNodeTexNoise")
-            fine.inputs["Scale"].default_value = 205 if name == "rug" else 395 if weave else 165 if name.startswith("wood") else 245
-            fine.inputs["Detail"].default_value = 2.4
-            fine.inputs["Roughness"].default_value = .65
-            links.new(uv.outputs["Object"], fine.inputs["Vector"])
-            bump = nodes.new("ShaderNodeBump")
-            bump.inputs["Strength"].default_value = .38 if weave else .18
-            bump.inputs["Distance"].default_value = .0028 if name == "rug" else .0014 if weave else .00048
-            links.new(fine.outputs["Fac"], bump.inputs["Height"])
-            if pbr.inputs["Normal"].is_linked:
-                links.new(pbr.inputs["Normal"].links[0].from_socket,bump.inputs["Normal"])
-            links.new(bump.outputs[0],pbr.inputs["Normal"])
-            if weave:
-                socket(pbr,"Sheen Weight",.17 if name in ("olive","sage","pine") else .22)
-                socket(pbr,"Sheen Roughness",.75)
-                socket(pbr,"Roughness",.84)
-            if name.startswith("wood"):
-                socket(pbr,"Coat Weight",.095 if name=="woodpanel" else .17 if name=="woodtop" else .125)
-                socket(pbr,"Coat Roughness",.4)
-                socket(pbr,"Roughness",.43 if name=="woodtop" else .54 if name=="woodpanel" else .48)
-            if name=="marble":
-                socket(pbr,"Roughness",.41)
-            if name=="wall":
-                socket(pbr,"Roughness",.91)
+    # Resolve relative to the scene, even when launched from Blender's console.
+    from runpy import run_path
+    finishes = run_path(str(HERE.parents[2] / "src" / "cycles_finishes.py"))
+    socket = finishes["socket"]
+    finishes["apply_finishes"](bpy.data.materials, principled, "C", night)
 
     points = [obj.matrix_world @ Vector(v) for obj in imported if obj.type == "MESH" and not obj.hide_render for v in obj.bound_box]
     if not points:

@@ -1,3 +1,4 @@
+import {leftBank} from './palette.mjs';
 // These are tiled at furniture scale in build.mjs. Height and colour share the
 // same pattern; the generated normals work both in Cycles and in the GLB viewer.
 export function atelierFinishes({add,field,random,relief,g}){
@@ -27,22 +28,7 @@ export function atelierFinishes({add,field,random,relief,g}){
   const tone=169+side*67+n+twist+12*field(u,v,i===0?96:6,i===0?6:99);
   return [[tone+9,tone,tone-11],.59*side+.15*(i>=2)+twist*.002];
  },512);
- // A folded grey vein, thin satellite streaks and cloudy calcite deposits.
- embossed('Breccia',1024,['marble'],.14,(u,v)=>{
-  const cloud=field(u,v,4)+.38*field(u,v,11)+.15*field(u,v,28)+.07*field(u,v,65);
-  const main=u+v*2+.61*cloud+.14*sin(tau*v)+.011*field(u,v,97);
-  const hair=dist(main+.028+.04*field(u,v,10));
-  const vein=dist(main),vein2=dist(3*v+u-.53*cloud);
-  const s=exp(-vein*26)*(22+21*field(u,v,13))+exp(-vein*152)*52+exp(-hair*177)*31+exp(-vein2*129)*17;
-  const k=245+cloud*16+6*field(u,v,83)+8*random()-s;
-  return [[k-s*.085,k,k+min(7,s*.2)],.07*cloud-.0019*s+random()*.013];
- },768);
- embossed('Cut velvet',384,['velvet','wine','powder','rose'],.27,(u,v)=>{
-  const nap=field(u,v,12,5)+.37*field(u,v,41,18)+.2*field(u,v,115,66);
-  const glint=field(u,v,188,77),tuft=random();
-  const c=233+nap*18+glint*19+tuft*14;
-  return [[c+3,c,c+2],.17*glint+.093*tuft+.31*nap];
- });
+ leftBank(add,g);
  embossed('Hand beaten copper',384,['copper'],.36,(u,v)=>{
   const t=v*23,x=u*47+.48*floor(t),y=t+.079*field(u,v,19);
   const hammer=exp(-10*(dist(x)**2+dist(y)**2));
@@ -61,18 +47,7 @@ export function atelierFinishes({add,field,random,relief,g}){
   const c=222+bake*42+pores*40+random()*24;
   return [[c+18,c+5,c-6],pores*.31+bake*.28+random()*.17];
  });
- const metals=['brass','bronze','gilt','copper'];
- add('Aged gold',384,(x,y,n)=>{
-  const u=x/n,v=y/n;
-  const shade=field(u,v,9)*18+field(u,v,39)*13+field(u,v,14,142)*21+random()*18;
-  return [235+shade,232+shade,228+shade];
- },metals.slice(0,3));
- // The green channel scales roughness, blue holds the metal fraction.
- const index=add('Brushed metal response',256,(x,y,n)=>{
-  const s=field(x/n,y/n,7)*53+field(x/n,y/n,11,165)*37+random()*15;
-  return [255,208+s,252+s*.16];
- },[]);
- for(const m of g.materials)if(metals.includes(m.name))m.pbrMetallicRoughness.metallicRoughnessTexture={index};
+
 }
 
 // Draw the enamel dial as paths so numerals do not depend on system fonts.

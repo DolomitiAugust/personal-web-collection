@@ -1,3 +1,4 @@
+import {milanoPalette} from './palette.mjs';
 import {rovere} from './milano.mjs';
 import {stoneFinish} from './stonefinish.mjs';
 import {softFinish} from './softfinish.mjs';
@@ -29,6 +30,7 @@ function grain(x,y,s){
 function le(n){const v=Buffer.alloc(4);v.writeUInt32LE(n);return v}
 function pad(b,p=0){return Buffer.concat([b,Buffer.alloc((4-b.length%4)%4,p)])}
 export function finish(bin){
+ seed=397;
  const jlen=bin.readUInt32LE(12),g=JSON.parse(bin.toString('utf8',20,20+jlen));
  let data=bin.subarray(28+jlen);
  g.samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}];g.textures=[];g.images=[];
@@ -52,25 +54,13 @@ export function finish(bin){
   }
  }
  rovere(add,g);
- // Fine variation in the satin finish, following the long grain. The
- // green channel modulates roughness; the metal channel stays neutral.
- const satin=add('Oak satin',384,(x,y,n)=>{
-   const u=tau*x/n,v=tau*y/n;
-   const r=215+9*Math.sin(19*v+Math.sin(2*u))+
-    7*Math.sin(54*v+.69*Math.cos(3*u-2*v))+4*Math.sin(112*v+.43*Math.cos(5*u))+rand()*18;
-   return [255,r,255];
- },[]);
- for(const m of g.materials)if(/^wood(Dark|Panel|Top)?$/.test(m.name)){
-  const p=m.pbrMetallicRoughness;
-  p.metallicRoughnessTexture={index:satin};
-  p.roughnessFactor=m.name==='woodTop'?.46:m.name==='woodPanel'?.66:.575;
- }
  add('Light oak',512,grain,['woodLight']);
- photo('rough_linen_nor_gl_1k','normal',['sofa','linen','curtain','oat','pine','sage', 'taupe','fabric','olive','slate','honey'],1.03);
+ photo('rough_linen_nor_gl_1k','normal',['linen','curtain','oat','pine','sage','olive'],1.03);
  stoneFinish(add,g);
- softFinish(add,g);
+ softFinish(add,g,true);
  mineralFinish(add,g);
  for(const [index,key] of ['arcPrint','bauPrint','midPrint'].entries()){
+  if(!g.materials.some(m=>m.name===key))continue;
   add(key,512,(x,y,n)=>{
    const u=(x/n-.5)*55,v=(y/n-.5)*35;
    const d=index*4.5;
@@ -87,24 +77,7 @@ export function finish(bin){
    return col.map(q=>q+grain);
   },[key]);
  }
- // Periodic cellular grain for the leather seats, with a matching normal map.
- const size=512,pores=92,height=new Float32Array(size*size);
- const dots=Array.from({length:pores*pores},()=>[.5+rand()*.91,.5+rand()*.91]);
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const a=x*pores/size,b=y*pores/size;
-   let first=9,next=9;
-   for(let i=Math.floor(a)-1;i<=Math.floor(a)+1;i++)for(let j=Math.floor(b)-1;j<=Math.floor(b)+1;j++){
-    const [du,dv]=dots[((i+pores)%pores)+pores*((j+pores)%pores)];
-    const r=(i+du-a)**2+(j+dv-b)**2;
-    if(r<first){next=first;first=r}else if(r<next)next=r;
-   }
-   height[y*size+x]=1-Math.exp(-3.8*(next-first))+.13*rand();
- }
- const h=(x,y)=>height[(x&511)+size*(y&511)];
- add('Aniline hide',size,(x,y)=>231+12*h(x,y)+3*Math.sin(tau*(x+y)/128)+3*Math.cos(tau*(x-y)/256)+rand()*5,['saddle']);
- const normalIndex=g.images.length;
- add('Fine leather grain',size,(x,y)=>[128+41*(h(x-1,y)-h(x+1,y)),128+41*(h(x,y+1)-h(x,y-1)),252],[]);
- for(const m of g.materials)if(m.name==='saddle')m.normalTexture={index:normalIndex,scale:.48};
+ milanoPalette(add,g);
  g.buffers[0].byteLength=data.length;
  g.asset.generator='Milano B / Spatial Notes';
  const j=pad(Buffer.from(JSON.stringify(g)),32);

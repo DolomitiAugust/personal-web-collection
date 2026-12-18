@@ -25,23 +25,16 @@ export function rovere(add,g){
     const a=(point(x-1,y)-point(x+1,y))*13,b=(point(x,y+1)-point(x,y-1))*26;
     return [128+a,128+b,255-(a*a+b*b)/254];
   },[]);
-  for(const m of g.materials)if(wood.includes(m.name))m.normalTexture={index:normal,scale:.56};
-}
-
-// Quiet horizontal bedding and sparse pinholes of filled, vein-cut travertine.
-export function travertino(add,g,noise,random){
- const S=768,h=new Float32Array(S*S);
- add('Travertino chiaro · vein cut',S,(x,y,n)=>{
-   const u=x/n,v=y/n;
-   const f=noise(u,v,1),w=v+.017*f+.005*noise(u,v,2)+.0018*noise(u,v,4);
-   const bed=.65*noise(u,w*8,1)+.32*noise(u,w*12,2)+.16*noise(u,w*9,4);
-   const stripe=Math.max(0,.48+bed)*Math.pow(.5+.5*Math.sin(2*Math.PI*(w*39+f*.62)),4);
-   const pit=noise(u,w*2,5)>.42 && random()<.23+.6*stripe;
-   const a=239+16*bed-15*stripe+2.6*f+noise(u,w*2,6)*4+(random()-.5)*5-(pit?21+random()*25:0);
-   h[x+y*n]=pit?-.45:.04*bed;
-   return [a+2,a,a-1.6];
- },['marble']);
- const at=(x,y)=>h[(y+S)%S*S+(x+S)%S];
- const norm=add('Travertine honed normal',S,(x,y)=>[128+33*(at(x-1,y)-at(x+1,y)),128+33*(at(x,y+1)-at(x,y-1)),254],[]);
- for(const m of g.materials)if(m.name==='marble')m.normalTexture={index:norm,scale:.35};
+  // Oil settles in the existing quarter-cut pores. Average neighbouring
+  // fibres so the grazing response survives web texture downsampling.
+  const sheen=add('Rovere · satin oil',S/2,(x,y)=>{
+    const a=2*x,b=2*y;
+    const pore=point(a,b)+point(a+1,b)+point(a,b+1)+point(a+1,b+1);
+    return [255,211-24*pore,255];
+  },[]);
+  for(const m of g.materials)if(wood.includes(m.name)){
+    m.normalTexture={index:normal,scale:.56};
+    m.pbrMetallicRoughness.metallicRoughnessTexture={index:sheen};
+    m.pbrMetallicRoughness.roughnessFactor=m.name==='woodTop'?.49:m.name==='woodPanel'?.68:.61;
+  }
 }
