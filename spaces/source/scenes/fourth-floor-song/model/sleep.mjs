@@ -111,14 +111,21 @@ export function sleep(api){
  for(const i of signs){
   vanity.r('Hinge upright',i*15.07,-6,38,i*15.07,-6,64,.83,'wood');
   vanity.r('Hinge',i*13,-6,62,i*16.7,-6,62,.72,'brass');
+  vanity.e('Hinge nut',i*16.8,-6,62,.87,2.15,2.15,'brass');
+  vanity.c('Mirror post shoe',i*15.07,-6,39.7,1.69,1.41,'wood',1.23);
+  vanity.c('Inlaid collar',i*15.07,-6,40.47,1.22,.22,'brass');
  }
  for(let j=0;j<3;j++){
   vanity.c('Round trousseau',25,-3,38.36+2.71*j,6.1,2.68,'clay');
   vanity.c('Trousseau rim',25,-3,39.68+2.71*j,6.13,.23,'brass');
  }
- vanity.e('Pearl knob',25,-3,45.5,1.7,1.7,1.02,'ceramic');
+ vanity.c('Lacquer lid',25,-3,45.38,5.87,.47,'clay',5.39);
+ vanity.c('Lotus mount',25,-3,45.73,1.66,.36,'brass',.91);
+ vanity.e('Pearl knob',25,-3,46.31,1.7,1.7,1.18,'ceramic');
  vanity.b('Hairpin tray',0,6,37.48,18,7,.93,'woodDark',.39);
  for(const j of [-1,1]){
+  vanity.b('Tray lip',0,6+j*3.18,38.02,17.7,.57,.79,'woodTop',.22);
+  vanity.b('Tray end',j*8.6,6,38.02,.57,6.63,.79,'woodTop',.22);
   vanity.r('Hairpin',-6.2,j*1.08+6,38.21,6.1,j*1.08+6,38.21,.21,'brass');
   vanity.e('Jade finial',j*6.2,j*1.08+6,38.38,2.65,1.31,.88,'celadon');
  }

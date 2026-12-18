@@ -66,13 +66,21 @@ export function studio(api){
   }
   f.b('Inkstone',33,7,h+.72,8,9,1.44,'sumi',.66);
   f.e('Ink pool',33,8,h+1.41,6.6,5.1,.26,'black');
+  for(const i of [-1,1]){
+   f.b('Inkstone rail',33+3.27*i,7,h+1.55,.44,7.43,.38,'slate',.17);
+   f.b('Inkstone rail',33,7+3.64*i,h+1.55,6.66,.47,.38,'slate',.17);
+  }
+  for(let i=0;i<4;i++)f.b('Grinding ridge',33,4.26+i*.32,h+1.45,4.65,.14,.12,'black',.05);
   f.c('Ru brush washer',35,-6,h+1.88,3.81,3.76,'celadon',5.16);
   f.c('Pool in brush washer',35,-6,h+3.81,4.76,.16,'sage');
+  const lip=new T.TorusGeometry(5.04/P,.24/P,8,48);
+  mesh('Rolled porcelain lip',lip,'celadon',...f.p(35,-6,h+3.79)).rotateX(-PI/2);
   for(const i of [0,1]){
    const x=24+i*2.7;
    f.e('Rest',x,-3,h+1.02,3.25,1.94,2.01,'celadon');
    f.r('Bamboo brush',x,9,h+.35,x,-6.2,h+2.83,.34,i?'woodTop':'woodDark');
    f.r('Binding',x,-5,h+2.67,x,-7,h+3,.45,'sumi');
+   for(const z of [-5.15,-6.73])f.r('Brush ferrule',x,z,h+1.85-z*.164,x,z-.21,h+1.88-z*.164,.477,'brass');
    f.c('Tapered bristles',x,-8.82,h+3.29,.47,3.67,i?'linen':'pine',.043).rotateX(-1.411);
   }
  }

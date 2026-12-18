@@ -2,7 +2,7 @@
 
 [左厅看棋局](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/?lang=zh#living-3d) · [临窗书茶案](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/?lang=zh#tea) · [四版对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/compare.html?lang=zh&room=plan&layout=grid)
 
-## 现代宋式 1.0
+## 现代宋式 1.1
 
 这套方案围绕两种相处方式展开。左厅适合围坐交谈、下棋，右厅可以安静写字、点茶、抚琴。两边都采用正常坐高，主通道从座位外侧经过。深栗木构件有意做细，青瓷色只在椅面、靠枕与少量器皿上重复。墙面大块留白，由一幅横向山水确定左厅的视线高度。
 
@@ -16,6 +16,12 @@
 | 主卧及四间次卧 | 主卧三扇床屏配翠鸟竹枝图，折窗榻中间放书几。其余四间分别用扶手椅、颜彩画案、书架和妆台区分 | 主卧榻前保留活动面。次卧有床和家具，调整用途时应一起核对过道 |
 | 卫浴 | 五处台下盆，主卫双镜，镜前灯和淋浴灯单独控制 | 防潮、上下水、通风及干湿分区待现场核实 |
 
+## 1.1 的近景
+
+从左厅的棋局开始看。木面顺着构件长边走纹，桌边嵌细线，棋罐的漆盖翻出弧面。圈椅扶手磨圆收口，长榻一端的菱纹织毯顺着坐垫垂到前沿。餐桌上插一枝白梅，墙上挂窄幅墨竹。
+
+右厅茶案上，青瓷壶和深色建盏的反光不同。靠近能看到釉色深浅、茶面细沫、竹筅的细丝和漆托沿口。移到主卧看床尾，铺巾顺着被褥起伏，边缘织带随之弯折。厨房、洗衣区和卫浴补了电器旋钮、门圈、盆沿和龙头连接处。
+
 ## 浏览与尺度
 
 28 张图包含正俯视、剖切鸟瞰、22 个室内视角和 4 个晚灯场景。进入 3D 可用平面图跳转，用方向键行走，按 Q/E 转头，也可以用屏幕摇杆。支持 13 樘门、18 扇活动窗与 39 路灯光。柜门、格扇、琴弦和棋子为固定模型。离线轻量网页使用压缩网格，网页实时光照与渲染图略有差别。
@@ -24,9 +30,9 @@
 
 ### 重建与检查
 
-保留独立家具模型、材质、灯位、机位和碰撞配置。D 与 C 共用建筑外壳、漫游程序和网页模型压缩工具。门窗、织物、环境素材及贴图来源见 [B 版说明](../fourth-floor-milano/README.md)。横幅山水由本目录的 `landscape.mjs` 绘制。
+保留独立家具模型、材质、灯位、机位和碰撞配置。D 与 C 共用建筑外壳、漫游程序和网页模型压缩工具。门窗、织物、环境素材及贴图来源见 [B 版说明](../fourth-floor-milano/README.md)。横幅山水由 `model/landscape.mjs` 绘制，墨竹由 `model/west-textiles.mjs` 绘制。
 
 1. 在 `spaces/source` 下安装锁定的依赖和 sharp。从本场景目录运行下述命令，PYTHON 和 python 指向装有 bpy 4.4、NumPy、Pillow、embreex 的环境。
 2. 可选运行 `node model/landscape.mjs` 重绘横幅。依次运行 `node model/build.mjs --web`、`python -B ../fourth-floor-wabi/model/shade.py .`、`node model/check-paths.mjs` 和 `node model/check-lamps.mjs`。
-3. 以 `python -B model/render.py --view living --width 1188 --samples 8 --output renders/living.png` 为例。机位名见 layout.json，另有 plan 与 overview，宽 1692。鸟瞰可加 `--save-blend D-Song.blend`。批量渲染可给 SONG_IMPORT_CACHE 设置临时 .blend 文件路径。
+3. 以 `python -B model/render.py --view living --width 1320 --samples 10 --output renders/living.png` 为例。机位名见 layout.json，棋局与茶具特写宽 1536，采样 13 次。plan 和 overview 宽 1734。鸟瞰可加 `--save-blend D-Song.blend`。批量渲染可给 SONG_IMPORT_CACHE 设置临时 .blend 文件路径。
 4. 运行 `node ../fourth-floor-wabi/model/plates.mjs renders .` 和 `node model/compare.mjs --web`。回到 spaces/source 校验主题和构建网站。离线档案与下载检查见上层 README。

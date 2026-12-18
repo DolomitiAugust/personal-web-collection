@@ -1,4 +1,5 @@
 // Drawing coordinates in plan units. Seats face the +v axis of their local frame.
+import {runner,scroll} from './west-textiles.mjs';
 import {workshop} from '../../fourth-floor-wabi/model/woodwork.mjs';
 import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
 import {greenery} from '../../fourth-floor-milano/model/botanical.mjs';
@@ -27,7 +28,10 @@ export function west(api){
  const {group,box,mesh,THREE:T,P,cyl,ball}=api;
  const {frame,vessel}=workshop(api);
  const {tube}=softGoods(api);
- function curve(f,points,r,m='wood',label='Curved rail'){tube(f,f.a,points,r,m,label)}
+ function curve(f,points,r,m='wood',label='Curved rail'){
+  tube(f,f.a,points,r,m,label);
+  for(const p of [points[0],points.at(-1)])ball('Rounded rail end',...f.p(...p),2*r,2*r,2*r,m);
+ }
  function hoop(x,z,h,r,m='brass',k=.22){
   mesh('Turned bead',new T.TorusGeometry(r/P,k/P,7,64),m,x,z,h).rotation.x=PI/2;
  }
@@ -53,7 +57,15 @@ export function west(api){
    hoop(x,z,h+s*(H/2-1.42),r+.05,'brass',.16);
   }
   f.c('Suspension plate',0,0,h+H/2,2,1,'brass');
-  f.c('Pendant stud',0,0,h-H/2-.33,1.7,1,'brass');
+  const low=h-H/2;
+  hoop(x,z,low-.09,R*.89,'bronze',.15);
+  hoop(x,z,low-.13,R*.86,'wood',.082);
+  for(let i=0;i<8;i++){
+   const a=i*PI/4;
+   f.r('Spoke',0,0,low-.16,cos(a)*R*.89,sin(a)*R*.89,low-.11,.072,'bronze');
+  }
+  f.q('Lotus knop',0,0,low,'bronze',[[0,-1.73],[.64,-1.56],[.96,-1.22],[1.04,-.91],[.83,-.52],[2.12,-.33],[2.4,-.1],[2.4,.1],[0,.1]]);
+  hoop(x,z,low-.18,2.25,'woodDark',.16);
  }
  function chair(x,z,a,dining=false){
   const f=frame(x,z,a),w=dining?10.6:14.7,d=dining?10.5:13.4,H=dining?20.6:17.8,top=H+(dining?18:20);
@@ -62,6 +74,8 @@ export function west(api){
     f.r('Tapered leg',s*w,v*d,0,s*(w-1.55),v*(d-1.25),H,.92,'wood');
     f.c('Foot cap',s*w,v*d,.52,.95,1,'brass');
    }
+   f.r('Tenoned rail',-w+.68,s*(d-.63),7.8,w-.68,s*(d-.63),7.8,.56,'wood');
+   for(const v of [-1,1])f.c('Foot binding',s*w,v*d,1.31,.96,.19,'bronze');
    f.r('Side apron',s*(w-1),-d+1,H-2,s*(w-1),d-1,H-2,.85,'woodDark');
    f.r('Stretcher',s*(w-.42),-d+.42,6,s*(w-.42),d-.42,6,.67,'woodPanel');
    f.r('Back stile',s*(w-2),-d+2,H,s*(w-2),-d+1,top-2,.87,'wood');
@@ -73,6 +87,16 @@ export function west(api){
   const arc=[[-w-1,-d+6,top-3],[-w*.61,-d+.23,top-1.2],[0,-d-1.7,top],[w*.61,-d+.23,top-1.2],[w+1,-d+6,top-3]];
   if(!dining){arc.unshift([-w+.77,d*.9,H+9.69],[-w-1,d*.56,H+10],[-w-2,-1,top-6]);arc.push([w+2,-1,top-6],[w+1,d*.56,H+10],[w-.77,d*.9,H+9.69])}
   curve(f,arc,dining?1.14:1.28);
+  for(const sign of [-1,1]){
+   const u=sign*(w-1.7);
+   f.r('Apron peg',u,d-.49,H-2,u,d+.02,H-2,.29,'bronze');
+   if(!dining){
+    f.r('Rest collar',sign*(w-.028),d*.63,H+8.28,sign*w,d*.63,H+8.92,1,'bronze');
+    f.r('Elbow bracket',sign*(w-1.3),d*.66,H+5.1,sign*(w-1),d*.22,H,.56,'wood');
+   }
+  }
+  f.r('Splat roundel',0,-d-.8,top-8,0,-d-.17,top-8,1.76,'bronze');
+  f.r('Splat inlay',0,-d-.18,top-8,0,-d-.04,top-8,1.37,'lacquer');
   for(let j=-2;j<=2;j++)curve(f,[[j*1.42,-d+1.2,H],[j*1.15,-d+.1,H+7],[j*1.14,-d-2,top-3],[j*1.44,-d-1.5,top]],.76,'woodPanel','Curved back splat');
  }
  function vase(f,u,v,h,k=1,m='celadon'){
@@ -80,8 +104,10 @@ export function west(api){
  }
  group('WestLounge');
  const wall=frame(266.15,345,-PI/2);
- wall.b('Silk surround',0,0,72,107,.98,41,'oat',.13);
+ wall.b('Silk surround',0,0,72,107,.98,41,'silk',.13);
  for(const s of [-1,1]){
+  wall.b('Inner fillet',0,.54,72+s*17.42,99.23,.14,.28,'bronze');
+  wall.b('Inner fillet',s*49.46,.54,72,.26,.14,35.08,'bronze');
   wall.b('Chestnut frame',0,.27,72+s*20.65,108,.85,1.13,'woodDark',.11);
   wall.b('Chestnut frame',s*53.5,.27,72,1.12,.85,41.4,'woodDark',.11);
  }
@@ -94,6 +120,8 @@ export function west(api){
    f.b('Raised couch post',s*51,v*16.85,14.9,2.78,2.77,29.8,'wood',.32);
    f.b('Bronze shoe',s*51,v*16.85,.81,2.84,2.83,1.62,'brass',.12);
   }
+  f.b('Inset tenon',s*51,18.22,26.4,1.54,.15,1.52,'woodDark',.075);
+  f.b('Lower binding',s*51,0,28.74,3.45,36,.33,'bronze',.082);
   f.b('Mortised apron',0,s*16.8,13.15,102,2.37,4.8,'woodPanel',.29);
   f.b('Fine bronze line',0,s*18.04,14.37,100,.16,.31,'brass');
   f.b('Side rail',s*51,0,30,3.64,37,2.43,'wood',.52);
@@ -105,7 +133,8 @@ export function west(api){
  f.b('Back cap',0,-17,36,106,3,1.44,'wood',.25);
  f.s('Bench cushion',0,2,19.9,99,31.6,5.01,'sofa',1.95,0,0,0,.54);
  for(const i of [-1,0,1])f.s('Silk back cushion',i*32.83,-11,29.1,32.56,8.15,19,'sofa',3.55,-.18,0,0,.76);
- for(const i of [-1,1])f.s('Bolster cushion',i*39,-3.67,28.35,16,7.7,15,i===1?'teal':'fabric',3,-.26,.13*i,i*-.58,1.33);
+ for(const i of [-1,1])f.s('Bolster cushion',i*39,-3.67,28.35,16,7.7,15,i===1?'teal':'damask',3,-.26,.13*i,i*-.58,1.33);
+ runner(api,f);
  const mat=frame(353,360);
  mat.b('Hemp rug',0,0,.25,132,149,.49,'rug',.21);
  for(const i of [-1,1])for(const j of [1.6,3.1]){
@@ -124,6 +153,16 @@ export function west(api){
  }
  t.b('Waist',0,0,18.67,33,46,1.56,'woodDark',.14);
  t.b('Tabletop',0,0,20.23,36,49,1.86,'woodTop',.33);
+ for(const sign of [-1,1]){
+  t.b('Inlaid stringing',sign*16.45,0,21.18,.159,45.95,.061,'woodDark');
+  t.b('Inlaid stringing',0,sign*22.92,21.18,32.98,.158,.061,'woodDark');
+  t.b('Bronze edge',sign*17.94,0,20.4,.18,47.79,.18,'bronze');
+  t.b('Bronze edge',0,sign*24.42,20.4,34.94,.21,.18,'bronze');
+  for(const end of [-1,1]){
+   t.b('Inlaid corner',sign*15.7,end*22.15,21.19,1.64,1.64,.051,'woodDark');
+   t.b('Centre key',sign*15.7,end*22.15,21.23,1.05,1.05,.04,'woodLight');
+  }
+ }
  t.b('Game board',0,0,22.06,23.8,25,1.8,'woodLight',.19);
  for(let i=-9;i<=9;i++){
   t.b('Vertical file',1.17*i,0,22.98,.064,22.22,.031,'sumi');
@@ -131,12 +170,24 @@ export function west(api){
  }
  for(const u of [-6,0,6])for(const v of [-6,0,6])t.c('Star point',u*1.17,v*1.23,23.01,.139,.037,'sumi');
  for(const [i,stones] of [[[6,6],[7,4],[4,5],[3,6],[-6,-6],[-6,5],[-5,4],[-4,6],[6,-7],[4,-4],[3,-6]],[[5,6],[5,5],[3,5],[2,6],[-7,6],[-5,5],[-4,5],[5,-6],[6,-5],[3,-3],[2,-5]]].entries()){
-  const m=i?'ceramic':'sumi';
+  const m=i?'shellStone':'blackStone';
   for(const [u,v] of stones)ball('Go stone',350+1.17*u,360+1.23*v,23.28,1.12,1.12,.63,m);
   const s=i?-1:1;
-  t.q('Go bowl',s*8,s*17.6,21.17,'woodDark',[[0,0],[2,0],[3.28,.96],[3.62,2.56],[3.25,3.9],[2.94,4],[2.86,3.6],[3,3.16],[0,2.81]]);
-  for(let j=0;j<18;j++)ball('Stone',350+s*8+Math.sqrt(j)*.6*cos(j*2.4),360+s*17.6+Math.sqrt(j)*.6*sin(j*2.4),24.75-j*.022,1.12,1.12,.64,m);
-  t.c('Bowl lid',s*-.72,s*17.6,21.62,3.47,.94,'woodPanel',2.87);
+  const x=s*8,z=s*17.6;
+  t.q('Go bowl',x,z,21.17,'woodDark',[[0,0],[1.96,0],[2.13,.15],[2.14,.37],[2.91,.74],[3.32,1.21],[3.6,1.86],[3.66,2.54],[3.6,2.94],[3.44,3.42],[3.19,3.86],[3.05,4],[2.89,3.98],[2.86,3.84],[3,3.16],[2.83,2.5],[0,2.5]]);
+  hoop(350+x,360+z,25.13,3.04,'bronze',.057);
+  hoop(350+x,360+z,21.56,2.15,'lacquer',.1);
+  for(const [r,n,h,angle] of [[0,1,24,0],[1.14,6,24,0],[2.29,12,24,.03],[.71,3,24.56,.51],[1.88,9,24.55,.24],[1.09,5,25.05,.31]]){
+   for(let j=0;j<n;j++){
+    const a=angle+j*PI*2/n;
+    const o=ball('Stone',350+x+r*cos(a),360+z+r*sin(a),h+.043*sin(j*6.61),1.1,1.1,.63,m);
+    o.rotation.x=.18*sin(a*5);o.rotation.z=.22*cos(a*3);
+   }
+  }
+  t.q('Turned lacquer lid',s*-.72,z,21.17,'lacquer',[[0,.87],[1.42,.78],[2.56,.47],[2.89,.25],[2.97,.05],[3.2,0],[3.36,.034],[3.39,.27],[3.21,.47],[2.96,.66],[2.46,.87],[1.97,1],[1.23,1.14],[.74,1.18],[0,1.19]]);
+  hoop(350-s*.72,360+z,21.56,3.28,'bronze',.056);
+  hoop(350-s*.72,360+z,22.29,1.36,'woodDark',.08);
+  t.c('Lid inlay',s*-.72,z,22.38,.31,.048,'shellStone');
  }
  const side=frame(468.4,402,PI/2);
  for(const u of [-46,46])for(const v of [-5.3,5.3])side.b('Console upright',u,v,17.9,2.14,2.13,35.8,'woodDark',.22);
@@ -183,16 +234,36 @@ export function west(api){
  for(const [x,z,a] of seats){
   chair(x,z,a,true);
   const g=frame(551+(x-551)*.55,407+(z-407)*.55,a);
-  g.c('Lacquer charger',0,0,37.14,6.43,.41,'sumi');
+  g.c('Lacquer charger',0,0,37.14,6.43,.41,'lacquer');
+  const [px,pz]=g.p(0,0,0);
+  hoop(px,pz,37.34,6.29,'bronze',.059);
   vessel(g,0,0,37.36,4.09,'ceramic');vessel(g,-5.44,4.74,36.97,1.96,'celadon');
   g.b('Chopstick rest',7,2,37.32,2,.92,.76,'ceramic',.21);
   for(const u of [6.6,7.32])g.r('Chopstick',u,-5,37.1,u,5.4,38.14,.16,'woodDark');
  }
  vase(d,0,0,37.06,.68);
- for(const u of [-1,1]){
-  d.r('Plum twig',0,0,46,u*5,2,58,.14,'woodDark');
-  d.r('Plum twig',u*4,1.56,55.6,u*7,0,56.8,.12,'woodDark');
-  for(const j of [2,3,5,6,7])ball('Buds',551+u*j,407+2*cos(j),55+j*.43,1.38,1.42,1.74,'clay');
+ const spray=[
+  [[0,0,46],[.21,.15,49],[-1.4,.95,52.6],[-1.1,1.37,55.9],[-4,1,60],[-4.8,1.5,65.5]],
+  [[-1.4,.95,52.6],[-4.2,2.1,54],[-8.1,1.2,56.6],[-10.7,1,56.97]],
+  [[-4,1,60],[-7,-.29,62.23],[-7.8,-.6,64.4]],
+  [[.21,.15,49],[2.57,.45,52.4],[6.18,-.11,54.1],[8,-.69,57.8],[11,-.48,60]],
+  [[2.57,.45,52.4],[3.6,2,55.4],[3.58,2.2,57.12]]
+ ];
+ for(const [k,points] of spray.entries()){
+  for(let i=1;i<points.length;i++){
+   const [u,v,h]=points[i];
+   d.r('Plum twig',...points[i-1],u,v,h,(k===0?.26:.16)-i*.018,'woodDark');
+   if(i===1&&k===0)continue;
+   if(i===points.length-1||i%2===0){
+    ball('Calyx',...d.p(u,v,h),.48,.48,.59,'clay');
+    for(let j=0;j<5;j++){
+     const a=2*PI*j/5+k;
+     ball('Plum petal',...d.p(u+.18*cos(a)+.12,v+.53*cos(a),h+.53*sin(a)),.42,.81,.85,'ceramic');
+    }
+    ball('Stamen',...d.p(u+.34,v,h),.37,.37,.41,'ochre');
+   }else ball('Bud',...d.p(u,v,h),.68,.68,.87,'clay');
+  }
  }
+ scroll(api,frame(482.945,410,-PI/2));
  pendant(551,407,90.72,18,9.13);
 }
