@@ -1,3 +1,4 @@
+import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {enableCatalog} from './catalog-view.mjs';
 
@@ -70,9 +71,33 @@ const back = icon('M21 12H4m7-7-7 7 7 7');
 const download = icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',18);
 const mark = icon('M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 9.5l9-5M16.5 9.5v10',30);
 
+// Five style buttons must not trigger five full photo transfers. Keep a small
+// constant reference angle per design, independent of the room being viewed.
+export async function preparePosters(scenes,outDir) {
+  const projects=groupScenes(scenes).filter(row=>row.themes);
+  if(!projects.length)return;
+  const sharp=(await import('sharp')).default;
+  async function preview(scene,file,width,quality){
+    const input=join(outDir,'scenes',scene.id,file);
+    const buffer=await sharp(input).resize({width,withoutEnlargement:true}).webp({quality,effort:5}).toBuffer();
+    return 'data:image/webp;base64,'+buffer.toString('base64');
+  }
+  for(const project of projects){
+    const featured=coverScene(project.themes);
+    featured.poster=await preview(featured,featured.cover,828,76);
+    for(const scene of [...project.themes.values()].flat()){
+      const living=scene.rooms?.find(r=>r.id==='living')?.day;
+      scene.thumb=await preview(scene,living??scene.cover,170,62);
+    }
+  }
+}
+function coverScene(themes) {
+  return [...themes.values()].flat().sort((a,b)=>b.date.localeCompare(a.date)||b.edition.localeCompare(a.edition))[0];
+}
+
 function poster(scene, label, index, href, subtitle) {
   const en = scene.en ?? translations[scene.id] ?? scene;
-  const image = './scenes/' + scene.id + '/' + scene.cover;
+  const image = scene.poster ?? './scenes/' + scene.id + '/' + scene.cover;
   return `<li><a class="entry" data-lang-link href="${escapeHtml(href)}" aria-labelledby="scene-${index}">
     <div class="cover"><img src="${escapeHtml(image)}" alt="${escapeHtml(scene.alt ?? label.zh)}" data-en-alt="${escapeHtml(en.alt ?? label.en ?? label.zh)}" decoding="async" ${index<2?'fetchpriority="high"':'loading="lazy"'}></div>
     <div class="entry-label"><div><h2 id="scene-${index}">${localized(label)}</h2>
@@ -85,8 +110,15 @@ function entry({scene,themes,label},i) {
     const en = scene.en ?? translations[scene.id] ?? scene;
     return poster(scene,{zh:scene.title,en:en.title},i,'./scenes/'+scene.id+'/'+(scene.startView||''),{zh:'进入 3D 漫游',en:'Open 3D tour'});
   }
-  const latest = [...themes.values()].flat().sort((a,b)=>b.date.localeCompare(a.date)||b.edition.localeCompare(a.edition))[0];
+  const latest = coverScene(themes);
   return poster(latest,label,i,'#'+label.id,{zh:'查看 '+themes.size+' 套设计',en:'Explore '+themes.size+(themes.size===1?' design':' designs')});
+}
+
+// Use the viewer's version key so the browser can reuse the photo on entry.
+export function photoRevision(scene){
+  if(scene.id==='walnut-house')return '?v=materials-10';
+  if(scene.id.startsWith('fourth-floor-'))return '?v='+scene.id.slice('fourth-floor-'.length)+'-'+scene.version;
+  return '';
 }
 
 function versionCard(scene,roomId) {
@@ -94,10 +126,10 @@ function versionCard(scene,roomId) {
   const rooms=scene.rooms ?? [], room=rooms.find(r=>r.id===roomId) ?? rooms[0];
   const file=room?.day ?? scene.cover;
   const fragment=room ? '#'+file.replace(/\.[^.]+$/, '') : '';
-  return `<article class="version" data-root="${e(root)}" data-viewer="${e(viewer)}" data-rooms="${e(JSON.stringify(rooms))}"
+  return `<article class="version" data-root="${e(root)}" data-cover="${e(scene.cover)}" data-revision="${e(scene.offlineViewer?'':photoRevision(scene))}" data-viewer="${e(viewer)}" data-rooms="${e(JSON.stringify(rooms))}"
       data-materials="${e(JSON.stringify((scene.materials??[]).map(m=>m.id)))}" data-scene="${e(scene.id)}">
     <a class="preview" data-lang-link href="${e(viewer+fragment)}">
-      <img src="${e(root+file)}" alt="${e(scene.title)}" loading="lazy" decoding="async">
+      <img alt="${e(scene.title)}" decoding="async" fetchpriority="high">
     </a>
     <div class="caption">
       <div><h3>${localized(scene.theme)}</h3><span class="view-name"></span></div>
@@ -140,7 +172,7 @@ function projectRow(project, index, single) {
     const thumb = v.rooms?.find(r=>r.id===rooms[0]?.id)?.day ?? v.cover;
     return `<li class="style" data-theme="${escapeHtml(v.theme.id)}" data-edition="${escapeHtml(v.edition)}">
       <button class="pick" data-pick="${escapeHtml(v.id)}" aria-pressed="false">
-        <img src="./scenes/${escapeHtml(v.id)}/${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async">
+        <img src="${escapeHtml(v.thumb??'./scenes/'+v.id+'/'+thumb)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="style-title">${localized(v.theme)}${revisions.length>1?' · v'+escapeHtml(v.version):''}</span>
         <span class="edition">${escapeHtml(v.edition)}</span>
       </button></li>`;

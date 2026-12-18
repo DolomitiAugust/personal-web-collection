@@ -63,17 +63,25 @@ export function enableCatalog() {
         item.hidden=!available.includes(card);
         pick.setAttribute('aria-pressed',String(active===card));
         node.hidden=active!==card;
-        if(item.hidden||!view)continue;
-        const file=view[light], src=node.dataset.root+file;
-        const thumb=pick.querySelector('img');
-        if(thumb.getAttribute('src')!==src)thumb.src=src;
-        if(node.hidden)continue;
+        if(item.hidden||node.hidden)continue;
+        if(!view){
+          image.src=node.dataset.root+node.dataset.cover;
+          continue;
+        }
+        const file=view[light], src=node.dataset.root+file+node.dataset.revision;
         const name=node.querySelector('h3').textContent;
         const description=en?view.en:view.zh;
         const lighting=light==='evening'?(en?'Evening':'晚灯'):'';
         image.alt=[name,description,lighting].filter(Boolean).join(' · ');
         node.querySelector('.view-name').textContent=[description,lighting].filter(Boolean).join(' · ');
-        if(image.getAttribute('src')!==src)image.src=src;
+        if(image.getAttribute('src')!==src){
+          // Show the selected style immediately on a slow connection.
+          const frame=image.parentElement;
+          frame.style.backgroundImage=view.id==='living'&&light==='day'?'url("'+pick.querySelector('img').src+'")':'';
+          image.onload=image.onerror=()=>{frame.style.backgroundImage='';image.classList.remove('loading')};
+          image.classList.add('loading');
+          image.src=src;
+        }
         const target=node.dataset.viewer+'#'+file.replace(/\.[^.]+$/,'');
         node.querySelector('.preview').href=node.querySelector('.album').href=url(target);
         node.querySelector('.open').href=url(target+'-3d');

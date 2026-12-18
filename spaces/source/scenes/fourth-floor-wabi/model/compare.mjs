@@ -3,16 +3,18 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
+import {photoRevision} from '../../../src/catalog-page.mjs';
 import {pathToFileURL} from 'node:url';
 
 export function renderComparison(web, records){
 const ids = records?.map(s=>s.id) ?? ['walnut-house', 'fourth-floor-milano', 'fourth-floor-wabi'];
 const scenes = ids.map(id => {
   const source = new URL('../../' + id + '/scene.json', import.meta.url);
-  const {edition, theme, materials, rooms, offlinePage} = records?.find(scene=>scene.id===id) ?? JSON.parse(readFileSync(source, 'utf8'));
+  const {edition, theme, materials, rooms, offlinePage, version} = records?.find(scene=>scene.id===id) ?? JSON.parse(readFileSync(source, 'utf8'));
   const folder = id === ids.at(-1) ? './' : '../' + id + '/';
   return {
     edition, theme, materials, rooms,
+    revision: web ? photoRevision({id,version}) : '',
     images: web ? folder : './scenes/' + id + '/',
     viewer: web ? folder : offlinePage
   };
@@ -137,7 +139,7 @@ function mount({rooms, scenes, home}) {
       const file = frame[time];
       const title = scene.edition + '  ·  ' + scene.theme[lang];
       const caption = title + '  /  ' + frame[lang];
-      const src = scene.images + file;
+      const src = scene.images + file + scene.revision;
       card.button.setAttribute('aria-pressed', i === current);
       card.button.ariaLabel = caption;
       card.link.href = scene.viewer + '?lang=' + lang + '#' + file.replace(/\.webp$/, '') + '-3d';

@@ -43,7 +43,6 @@ spaces/
   preview.webp                馆封面
   dorm-room.glb               606 寝室模型（可下载）
   study-*.webp                局部近景配图
-  model-viewer.js / model.css 通用模型查看器
   scenes/walnut-house/         四楼住宅的效果图与三维模型
   scenes/dorm-606/            606 寝室公开页面与建模笔记
   source/                     完整构建源码（可独立运行）
@@ -56,7 +55,7 @@ spaces/
     .github/workflows/        原项目的构建发布工作流
 ```
 
-`spaces/` 根目录是 GitHub Pages 直接发布的内容，浏览目录只加载封面，打开详情才加载模型。`source/` 是源码归档，不影响线上浏览；需要改空间内容时在源码里改，再重新构建。
+`spaces/` 根目录是 GitHub Pages 直接发布的内容，首页只显示两张空间封面。住宅目录用小图标示各个风格，仅为当前选择加载一张大图。通用查看器仅在存在独立 GLB 场景时生成。`source/` 是源码归档，不影响线上浏览；需要改空间内容时在源码里改，再重新构建。
 
 ## 更新空间
 

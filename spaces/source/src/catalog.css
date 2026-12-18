@@ -63,6 +63,8 @@ main:has(.project:not([hidden])){padding-top:clamp(18px,3.8vh,46px)}
 .workspace{display:grid;grid-template-columns:minmax(0,2.32fr) minmax(285px,1fr);gap:clamp(30px,4.4vw,74px)}
 .preview{aspect-ratio:1.5;scroll-margin:12px}
 .preview img{object-fit:contain;background:#eceae5}
+.preview{background-position:center;background-size:cover}
+.preview img.loading{opacity:0}
 .caption{justify-content:space-between;gap:12px;margin-top:20px;min-height:60px}
 .caption h3{font-size:clamp(24px,2.12vw,34px);margin-bottom:5px}
 .caption nav{gap:22px}

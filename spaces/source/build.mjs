@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyFile, mkdir, readFile, readdir, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
-import { renderCatalog } from './src/catalog-page.mjs';
+import { renderCatalog, preparePosters } from './src/catalog-page.mjs';
 import { buildVisitorPack } from './scripts/offline-project.mjs';
 import { visitorPage, addVisitorButton } from './scripts/offline-visitor.mjs';
 import { renderModelPage } from './src/model-page.mjs';
@@ -163,10 +163,15 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
     generated.add(relative + 'index.html');
   }
   // Ordinary catalog and notebook pages do not load the shared GLB viewer.
-  await bundle(path.join(root,'src/model-viewer.js'), path.join(outDir,'model-viewer.js'));
-  await copyFile(path.join(root,'src/model.css'), path.join(outDir,'model.css'));
+  if(list.some(scene=>scene.type==='glb')){
+    await bundle(path.join(root,'src/model-viewer.js'), path.join(outDir,'model-viewer.js'));
+    await copyFile(path.join(root,'src/model.css'), path.join(outDir,'model.css'));
+  }
   await copyFile(path.join(root,'src/viewer-language.js'), path.join(outDir,'viewer-language.js'));
   await buildVisitorPack(list,outDir,language,generated);
+  // Only the public catalog needs small network previews. Local folders and
+  // the ZIP continue to point at the original images they already include.
+  await preparePosters(list,outDir);
   const home = renderCatalog(list).replace('<!-- legacy-routes -->',
     list.some(scene=>scene.id === dormId) ? legacyRoutes() : '');
   await writeFile(path.join(outDir, 'index.html'), localizePaths(home));
