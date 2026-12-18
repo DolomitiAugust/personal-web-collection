@@ -19,7 +19,7 @@
   "project": {"id": "fourth-floor", "zh": "四楼住宅", "en": "Fourth-floor residence"},
   "theme": {"id": "bauhaus-walnut", "zh": "包豪斯 · 黑胡桃", "en": "Bauhaus · Black walnut"},
   "edition": "A",
-  "version": "1.1",
+  "version": "1.2",
   "materials": [{"id": "black-walnut", "zh": "黑胡桃", "en": "Black walnut"}, {"id": "linen", "zh": "亚麻", "en": "Linen"}, {"id": "cane", "zh": "藤编", "en": "Cane"}],
   "offlinePage": "A-Walnut.html",
   "rooms": [

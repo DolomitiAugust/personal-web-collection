@@ -21,7 +21,7 @@ export async function readShade(THREE,asset){
   root.traverse(o=>{
    if(!o.isMesh||o.material.transparent)return;
    const m=o.material,g=o.geometry,p=g.attributes.position;
-   if(/^tiles$|^wetTiles$|^rug$|^darkRug$/.test(m.name)){
+   if(/^tiles$|^wetTiles$|^rug$|^darkRug$|^aubusson$/.test(m.name)){
     if(!floor)return;
     const uv=new Float32Array(2*p.count);
     for(let i=0;i<p.count;i++){
@@ -29,7 +29,7 @@ export async function readShade(THREE,asset){
      uv[2*i]=point.x/22.4;uv[2*i+1]=point.z/14;
     }
     g.setAttribute('uv2',new THREE.BufferAttribute(uv,2));
-    m.aoMap=floor;m.aoMapIntensity=.95;
+    m.aoMap=floor;m.aoMapIntensity=1.12;
     return;
    }
    if(shade?.size!==sourceSize||g.attributes.color||m.emissiveMap)return;

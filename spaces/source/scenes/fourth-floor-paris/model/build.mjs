@@ -1,3 +1,5 @@
+import {addCraft} from '../../../src/furniture-craft.mjs';
+import {craft} from './craft.mjs';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -139,6 +141,7 @@ for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/2.12,position.getZ(
 parquet.name='Herringbone parquet';
 joinery(api);rooms(api);
 writeFileSync(new URL('layout.json',import.meta.url),JSON.stringify(coordinates,null,2)+'\n');
+addCraft(api,craft);
 for(const [k,g] of groups)console.log(k,g.children.length);
 let objs=0,tris=0;
 scene.updateMatrixWorld();

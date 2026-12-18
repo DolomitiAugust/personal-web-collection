@@ -155,19 +155,26 @@ body:has(.expanded){overflow:hidden}
 #mapDock #floorMap[aria-pressed=true] span{display:block}
 #mapDock #floorMap[aria-pressed=true] svg{display:none}
 #mapDock #floorMap[aria-pressed=true]:before{content:"×";font:20px/1 Arial}
-#roomMap{position:absolute;left:16px;top:60px;width:min(356px,100% - 82px);background:#fcfbf5fa;border:1px solid #29292335;box-shadow:0 3px 17px #25201412;container-type:inline-size}
+#roomMap{position:absolute;left:16px;top:60px;width:min(428px,100% - 82px,calc(153cqh - 108px));background:#fcfbf5fa;border:1px solid #29292335;box-shadow:0 3px 17px #25201412;container-type:inline-size}
 #roomMap #locator{display:block;width:100%;height:auto;cursor:pointer}
 #roomMap button{position:absolute;transform:translate(-50%,-50%);min-width:14%;min-height:16%;color:#303427;white-space:nowrap;line-height:1.25;font-size:clamp(10px,3.8cqw,13px);font-weight:500}
-#roomMap button span{padding:2px 3px;background:#faf8f0e8;box-shadow:0 1px 3px #26251921;pointer-events:none}
-#roomMap button[aria-current] span{color:white;background:#4c6345}
+#roomMap button span{padding:2px 4px;background:#fffdf4ef;color:var(--ink);border-radius:3px;box-shadow:0 1px 4px #26251936;pointer-events:none}
+#roomMap button[aria-current] span{color:white;background:var(--accent)}
 #roomMap button:is(:hover,:focus-visible) span{color:white;background:var(--ink)}
-#roomMap button[data-near]:not(:focus-visible) span{opacity:0}
+#roomMap button[data-near]:not(:focus-visible) span,#roomMap[data-unlabelled] button:not(:focus-visible) span{opacity:0}
+#roomMap[data-unlabelled] button{pointer-events:none}
 #roomMap button:focus-visible{outline-offset:-2px}
+.mapNames,.mapScale{position:absolute;left:3%;display:flex;align-items:center;gap:4px;font-size:clamp(10px,3.45cqw,12px);color:var(--ink)}
+.mapNames{bottom:10%;min-height:14%;cursor:pointer}
+.mapNames input{accent-color:var(--accent);margin:0;cursor:pointer}
+.mapScale{bottom:2%;pointer-events:none}
+.mapScale:before{content:"";width:calc(200cqw / 23);height:4px;background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);box-shadow:inset 0 0 0 1px var(--ink)}
+@container (max-width:270px){.mapNames{bottom:2%;min-height:16%}.mapScale{display:none}}
 #mapLocation{position:absolute;left:129px;top:16px;min-height:36px;padding:7px 10px;display:flex;align-items:center;gap:6px;background:#fffef6ed;color:#354630;border:1px solid #29292335;font-size:13px}
 :lang(en) #mapLocation{left:140px}
-#mapLocation:before{content:"";width:7px;height:7px;background:#a04b30;border-radius:50%}
+#mapLocation:before{content:"";width:7px;height:7px;background:var(--accent);border-radius:50%}
 @media(pointer:coarse),(max-width:670px){
- #roomMap{left:9px;top:50px;width:min(330px,100% - 61px)}
+ #roomMap{left:9px;top:50px;width:min(390px,100% - 61px,calc(153cqh - 90px))}
  #mapLocation{left:118px;top:8px;font-size:12px}
  :lang(en) #mapLocation{left:127px}
 }
@@ -176,16 +183,20 @@ body:has(.expanded){overflow:hidden}
 @container (max-height:335px){
  #roomMap{top:50px;max-width:calc(153cqh - 90px)}
 }
-@container (max-height:335px) and (min-width:380px){
+@container (max-height:335px) and (min-width:330px){
  #mapDock #roomMap{
   --gap:clamp(1px,15cqh - 16px,8px);
   top:var(--gap);left:134px;max-width:none;
-  width:min(330px,calc((100cqh - 2 * var(--gap) - 1px) * 1.53),calc(100cqw - 186px));
+  width:min(390px,calc((100cqh - 2 * var(--gap) - 1px) * 1.53),calc(100cqw - 182px));
  }
  #mapDock #mapLocation{top:60px;left:12px}
 }
-@container (max-width:220px){
- #roomMap button span{padding:1px;font-size:clamp(9px,5cqw,10px)}
+@container (max-width:270px){
+ #roomMap button span{padding:1px 2px;font-size:clamp(9px,4.4cqw,10px)}
+}
+@container (max-width:190px){
+ #roomMap button[data-place="15"]{transform:translate(-50%,-72%)}
+ #roomMap button span{padding:0 1px;font-size:8px}
 }
 
 

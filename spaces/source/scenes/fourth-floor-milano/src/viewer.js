@@ -1,3 +1,4 @@
+import {roomMirrors} from '../../../src/room-mirrors.js';
 import {interiorCamera} from '../../../src/interior-camera.js';
 import {walkResponse,preloadLighting} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
@@ -302,9 +303,10 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   const mode=quality.value;
   const target=mode==='smooth'?(still?900000:240000):
    mode==='detail'?(still?3800000:1000000):
-   still?1800000:[520000,360000,255000][level];
+   still?2400000:[520000,360000,255000][level];
   const cap=still?(mode==='detail'?1.8:1.6):1.15;
-  const ratio=Math.min(window.devicePixelRatio||1,cap,Math.sqrt(target/(width*height)));
+  const sample=still&&mode!=='smooth'?(mode==='detail'?1.6:1.3):1;
+  const ratio=Math.min(Math.max(window.devicePixelRatio||1,sample),cap,Math.sqrt(target/(width*height)));
   if(canvas.width===Math.floor(width*ratio)&&canvas.height===Math.floor(height*ratio))return false;
   renderer.setDrawingBufferSize(width,height,ratio);
   return true;
@@ -413,15 +415,18 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   }
   draw();
  }
+ const mirrors=roomMirrors(THREE,root,scene,renderer,eye);
  function rest(){
   if(!interactive||raf||walk.inMotion||document.hidden||!width||!height)return;
   lastFrame=slow=0;
   const resized=resolution(true);
+  const reflected=mirrors.refresh(inside,quality.value);
   if(quality.value==='detail'&&highQuality)refine();
-  else if(resized||reduced)renderer.render(scene,inside?eye:camera);
+  else if(resized||reduced||reflected)renderer.render(scene,inside?eye:camera);
   reduced=false;
  }
  function paint(now){
+  mirrors.reset();
   if(!interactive||!width||!height){raf=0;return}
   const dt=Math.min(.07,Math.max(.001,(now-(lastFrame||now-16))/1000));
   const animating=controls.advance(dt);
@@ -598,7 +603,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
 // Illustrative directions only. No site orientation is assumed.
 const periods={
  morning:{from:[14,8,17],color:0xffe4bc,tint:0xffefd9,strength:3.35,sky:.51,fill:.52,ambient:.91},
- day:{from:[-6,19,13],color:0xfff4e5,tint:0xfff9ef,strength:2.85,sky:.69,fill:.74,ambient:1.16},
+ day:{from:[-4,13,17],color:0xfff4e5,tint:0xfff9ef,strength:3.04,sky:.64,fill:.52,ambient:1.04},
  afternoon:{from:[-13,8,18],color:0xffcd96,tint:0xffe3c4,strength:3.65,sky:.44,fill:.43,ambient:.85},
  evening:{from:[-9,16,14],color:0xffe6c8,tint:0xffdbb1}
 };

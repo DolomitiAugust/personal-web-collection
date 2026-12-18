@@ -29,7 +29,7 @@ function visit(index,parent){
   const p=gltf.meshes[n.mesh].primitives[0],m=gltf.materials[p.material];
   if(m.alphaMode==='BLEND'||m.name==='glow')return;
   const pos=read(p.attributes.POSITION),norm=read(p.attributes.NORMAL),idx=read(p.indices);
-  const grid=['tiles','wetTiles','rug','darkRug'].includes(m.name);
+  const grid=['tiles','wetTiles','rug','darkRug','aubusson'].includes(m.name);
   parts.push({mesh:counts.get(n.mesh)>1?-1:n.mesh,grid,vertices:pos.length/4,indices:idx.length,world:world.elements,pos,norm,idx});
  }
  for(const child of n.children||[])visit(child,world);
