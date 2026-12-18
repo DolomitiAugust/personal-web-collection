@@ -26,6 +26,8 @@
 
 28 张图包含正俯视、剖切鸟瞰、22 个室内视角和 4 个晚灯场景。进入 3D 可用平面图跳转，用方向键行走，按 Q/E 转头，也可以用屏幕摇杆。支持 13 樘门、18 扇活动窗与 39 路灯光。柜门、格扇、琴弦和棋子为固定模型。离线轻量网页使用压缩网格，网页实时光照与渲染图略有差别。
 
+在线漫游首次打开时下载约 6.4 MB 的模型。若服务器支持字节范围且能确认文件版本，下载中断或连续 12 秒没有进度时，会从已收到的位置续传，最多三次。离线网页直接读取内嵌模型。
+
 外墙、柱子、门洞及 16 段窗沿用四楼户型图。中部未定区域保持留空。外轮廓最大约 22.072 × 13.881 米，层高暂定 2.8 米，普通窗台按 0.9 米。尺寸供方案比较，实际落地需复测。动线测试使用网页中的碰撞范围，不能替代现场通行或无障碍验收。
 
 ### 重建与检查
@@ -33,6 +35,6 @@
 保留独立家具模型、材质、灯位、机位和碰撞配置。D 与 C 共用建筑外壳、漫游程序和网页模型压缩工具。门窗、织物、环境素材及贴图来源见 [B 版说明](../fourth-floor-milano/README.md)。横幅山水由 `model/landscape.mjs` 绘制，墨竹由 `model/west-textiles.mjs` 绘制。
 
 1. 在 `spaces/source` 下安装锁定的依赖和 sharp。从本场景目录运行下述命令，PYTHON 和 python 指向装有 bpy 4.4、NumPy、Pillow、embreex 的环境。
-2. 可选运行 `node model/landscape.mjs` 重绘横幅。依次运行 `node model/build.mjs --web`、`python -B ../fourth-floor-wabi/model/shade.py .`、`node model/check-paths.mjs` 和 `node model/check-lamps.mjs`。
+2. 可选运行 `node model/landscape.mjs` 重绘横幅。依次运行 `node model/build.mjs --web`、`python -B ../fourth-floor-wabi/model/shade.py .`、`node model/check-paths.mjs`、`node model/check-lamps.mjs` 和 `node model/check-reader.mjs`。
 3. 以 `python -B model/render.py --view living --width 1320 --samples 10 --output renders/living.png` 为例。机位名见 layout.json，棋局与茶具特写宽 1536，采样 13 次。plan 和 overview 宽 1734。鸟瞰可加 `--save-blend D-Song.blend`。批量渲染可给 SONG_IMPORT_CACHE 设置临时 .blend 文件路径。
 4. 运行 `node ../fourth-floor-wabi/model/plates.mjs renders .` 和 `node model/compare.mjs --web`。回到 spaces/source 校验主题和构建网站。离线档案与下载检查见上层 README。
