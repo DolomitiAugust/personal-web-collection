@@ -3,12 +3,13 @@ import {addDetailViews} from '../../../src/hardware-views.js';
 import {configureDaylight} from '../../../src/residence-daylight.js';
 import {roomMirrors} from '../../../src/room-mirrors.js';
 import {interiorCamera} from '../../../src/interior-camera.js';
-import {walkResponse,preloadLighting} from '../../../src/walk-transfer.js';
+import {readWalk,preloadLighting} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
 let plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
 import design from '../scene.json';
 const revision='milano-'+design.version;
-function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
+const pack=typeof __WALK_PACK__!=='undefined' && __WALK_PACK__ ? JSON.parse(__WALK_PACK__) : null;
+function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+(pack?.assets[file]||revision))}
 const $ = id => document.getElementById(id);
 const t = (zh,en) => window.ArchiveLang?.t(zh,en) ?? zh;
 const quality=$('quality'),preference='milano-house:quality';
@@ -190,7 +191,9 @@ function show(is3D){
  }
  interactive=is3D;
  $('settings').hidden=$('modelTools').hidden=canvas.hidden=!is3D;
- plate.hidden=is3D;
+ // Leave the current plate in place until WebGL has painted its first frame.
+ plate.style.position=is3D?'absolute':'';
+ if(!is3D)plate.hidden=false;
  sheet.classList.toggle('is-model',is3D);
  $('more').open=false;
  labelMode();renderOptions();
@@ -411,6 +414,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(reduced)swapIndices(true);
   try{renderer.render(scene,inside?eye:camera)}
   finally{if(reduced)swapIndices(false);if(cull)visibility.restore();raf=0}
+  if(!plate.hidden)plate.hidden=true;
   if(animating||(inside&&(walk.inMotion||framing.changing||pendingLook())))draw();
   else settle=setTimeout(rest,quality.value==='detail'?650:460);
  }
@@ -582,36 +586,10 @@ $('reset').onclick=()=>inside?setSeat(seat):setView(viewIndex);
 $('plus').onclick=()=>viewer?.zoom(1.25);
 $('minus').onclick=()=>viewer?.zoom(.8);
 async function readModel(){
- const url=asset('walk.glb');
- if(window.HOUSE_FILES)return (await fetch(url)).arrayBuffer();
- // Keep one verified model version; never store the source or unrelated assets.
- let cache;
- try{
-  cache=await caches.open('milano-house:walk');
-  const hit=await cache.match(url);
-  if(hit)return await hit.arrayBuffer();
- }catch{}
- const r=typeof __WALK_PACK__!=='undefined' && __WALK_PACK__
-   ? await walkResponse(url,JSON.parse(__WALK_PACK__),n=>status(t('正在加载 3D · ','Loading 3D · ')+n+'%'))
-   : await fetch(url,{cache:'force-cache'});
- if(!r.ok)throw Error('3D '+r.status);
- const length=Number(r.headers.get('content-length'));
- const reader=r.body.getReader(),parts=[];
- let total=0;
- for(;;){
-  const {value,done}=await reader.read();if(done)break;
-  total+=value.length;parts.push(value);
-  const amount=length>0&&length>=total?Math.round(100*total/length)+'%':(total/1e6).toFixed(1)+' MB';
-  status(t('正在加载 3D · ','Loading 3D · ')+amount);
- }
- const bytes=await new Blob(parts).arrayBuffer(),header=new DataView(bytes);
- if(header.getUint32(0,true)!==0x46546c67||header.getUint32(8,true)!==bytes.byteLength)throw Error('Incomplete GLB');
- if(cache)cache.put(url,new Response(bytes,{headers:{'Content-Type':'model/gltf-binary'}})).then(async()=>{
-  const key=new URL(url,location.href);
-  for(const req of await cache.keys()){
-   if(new URL(req.url).pathname===key.pathname&&req.url!==key.href)await cache.delete(req);
-  }
- }).catch(()=>{});
+ const bytes=await readWalk({
+  url:asset('walk.glb'),pack,cacheName:'milano-house:walk',
+  report:n=>status(t('正在加载 3D · ','Loading 3D · ')+n+'%')
+ });
  status(t('正在布置房间…','Preparing the rooms…'));
  return bytes;
 }
@@ -625,21 +603,24 @@ $('mode').onclick=async()=>{
  try{
   const request=readModel();
   const engine=import('./engine.js');
-  if(typeof __WALK_PACK__!=='undefined' && __WALK_PACK__)preloadLighting(asset);
+  if(pack)preloadLighting(asset);
   const lighting=engine.then(({THREE,readShade})=>Promise.all([
    new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),
    readShade(THREE,asset)
   ]));
-  const [lib,bytes,[environment,shade]]=await Promise.all([engine,request,lighting]);
-  ({plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
+  const parsed=Promise.all([engine,request]).then(async([lib,bytes])=>{
+   ({plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
+   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+   const file=await loader.parseAsync(bytes,'');
+   return {file,sourceSize:bytes.byteLength};
+  });
+  const [{file,sourceSize},[environment,shade]]=await Promise.all([parsed,lighting]);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const file=await loader.parseAsync(bytes,'');
   if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
   status(t('正在准备光照…','Preparing the lighting…'));
-  viewer=await setup(renderer,file.scene,environment,file.parser.associations,bytes.byteLength,shade);
+  viewer=await setup(renderer,file.scene,environment,file.parser.associations,sourceSize,shade);
   viewIndex=images[imageIndex][3];evening=isEvening(images[imageIndex]);
   loading=false;status();show(true);
  }catch(error){
