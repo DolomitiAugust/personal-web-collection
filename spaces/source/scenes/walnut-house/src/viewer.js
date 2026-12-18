@@ -677,11 +677,15 @@ $('mode').onclick=async()=>{
  try{
   const request=readModel();
   const engine=import('./engine.js');
-  const [lib,bytes]=await Promise.all([engine,request]);
+  const lighting=engine.then(({THREE,readShade})=>Promise.all([
+   new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),
+   readShade(THREE,asset)
+  ]));
+  const [lib,bytes,[environment,shade]]=await Promise.all([engine,request,lighting]);
   ({plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [file,environment,shade]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),readShade(THREE,asset)]);
+  const file=await loader.parseAsync(bytes,'');
   if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);

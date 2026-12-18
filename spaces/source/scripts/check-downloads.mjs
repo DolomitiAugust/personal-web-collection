@@ -32,11 +32,19 @@ try{
  const context=await browser.newContext({acceptDownloads:true,viewport:{width:900,height:680}});
  const page=await context.newPage();
  const catalog='http://127.0.0.1:'+host.address().port+'/'+root.split(sep).at(-1)+'/index.html?lang=zh';
+ const heavy=[];
+ page.on('request',request=>{
+   if(/\.(?:glb|webp|zip)(?:\?|$)/.test(request.url())&&!request.url().endsWith('/preview.webp'))heavy.push(request.url());
+ });
  await page.goto(catalog);
+ assert.deepEqual(heavy,[],'Gallery must not load full-size house assets');
  assert.equal(await page.locator('.archive .entry:visible').count(),2);
  assert.equal(await page.locator('.project:visible').count(),0);
  await page.locator('.archive .entry[href*="#fourth-floor"]').click();
  const home=page.locator('[data-project="fourth-floor"]');
+ await home.locator('.version:visible img').evaluate(img=>img.decode());
+ assert.equal(heavy.length,1,'Load only the selected room');
+ assert.match(heavy[0],/\/fourth-floor-paris\/living\.webp/);
  const editions=await home.locator('.style').evaluateAll(nodes=>nodes.map(el=>el.dataset.edition));
  assert.deepEqual(editions.slice(0,5),['A','B','C','D','E']);
  const compare=new URL(await home.locator('.compare:visible').getAttribute('href'),page.url());
