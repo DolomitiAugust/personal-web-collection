@@ -1,3 +1,4 @@
+import {bathLinen,soapDish} from './service-objects.mjs';
 const pi=Math.PI;
 export const basins=[
  [73,221.52,69,23,0],[534.08,174,25,18,pi/2],[601.35,197,23,17,pi/2],
@@ -46,6 +47,10 @@ function washstand(l,w,d,shade,P){
    for(let i=0;i<2;i++){
      l.r('Rolled cotton',-w*.31+i*5.88-2.94,-4,39.88,-w*.31+i*5.88-2.94,5.66,39.88,2.82,'linen');
      l.r('Towel wrap',-w*.31+i*5.88-2.94,-.2,39.88,-w*.31+i*5.88-2.94,1.5,39.88,2.88,'oat');
+     l.tube('Rolled selvedge',Array.from({length:22},(_,j)=>{
+       const a=j*.62,r=.37+j*.109;
+       return [-w*.31+i*5.88-2.94+r*Math.cos(a),5.669,39.88+r*Math.sin(a)];
+     }),.061,'oat');
    }
    l.turn('Birch twig vase',w*.335,-3.4,36.18,[[0,0],[2.27,0],[3.4,3.5],[3.11,5.69],[1.38,8.71],[1.38,9.61],[1.09,9.61],[1,8.6]],'clay');
    for(let i=0;i<3;i++){
@@ -56,8 +61,7 @@ function washstand(l,w,d,shade,P){
        l.e('Leaf',x+du*(.65+j*.105)+s*1.23,-3.18,44+(hh-44)*(.65+j*.105)+.61,3,.97,.65,'olive').rotateZ(.41*s);
      }
    }
-   l.c('Soap cup',w*.302,4.55,36.58,3.22,.8,'celadon');
-   l.e('Soap',w*.302,4.55,37.51,4.29,3.14,1.46,'white');
+   soapDish(l,w*.302,4.55,36.18);
  }
 }
 
@@ -104,7 +108,7 @@ function shower(api,frame,{wc,back,drain,glass,floor,low,mat}){
  f.r('Socket',7,.84,53,7,4.1,53,.84,'brass');
  f.c('Hand shower',7,4,55.62,.6,10.15,'brass');
  f.r('Hand nozzle',7,3.33,61.16,7,5,61.16,1.81,'brass');
- const s=left+6.48;
+ const s=left> -13?right-6.48:left+6.48;
  f.b('Shampoo shelf',s,4.2,49.3,12.76,6.68,1.28,'woodTop',.23);
  for(const sign of [-1,1]){
    f.c('Pottery soap bottle',s+sign*2.33,4.44,53.33,1.77,6.8,sign>0?'clay':'ceramic',1.26);
@@ -131,6 +135,7 @@ export function wetAreas(api,frame,rooms){
    api.group(i===4?'Bath05':'ExternalBasins');
    washstand(frame(x,z,a),w,d,['cream','celadon','clay','soap','sumi'][i],api.P);
  });
+ bathLinen(api,frame(1033.59,327.65));
  const f=frame(...stool.slice(0,2));
  for(const s of [-1,1]){
    f.b('Bath seat leg',s*5.92,0,6,1.14,9.53,10.56,'woodTop',.14);

@@ -1,7 +1,9 @@
+import {loungeTextiles} from './household.mjs';
 import {workshop} from './woodwork.mjs';
 import {greenery} from '../../fourth-floor-milano/model/botanical.mjs';
 
 export const westBlocks=[
+ [302.4,505.6,46.7,4.12,Math.atan2(87.3,171.2)],
  [365,327,112,41,.31],[346,390,62,30,.31],[402,450,38,38,2.48],
  [275,351,18,89],[467,423,18,104],[287,395,16,16],[296,476,18,18],
  [545,407,41,86],[514,407,19.5,80],[542,319,97,18],
@@ -13,7 +15,7 @@ export const westCameras={
  evening:[[442,423,1.25],[323,352,.98],22.4],
  detail:[[379,434,1.16],[346,388,.39],36],
  lamp:[[426,288,1.38],[306,439,1.07],24],
- dining:[[665,372,1.39],[536,409,.97],24.5],
+ dining:[[665,351,1.39],[536,409,.97],24.5],
  credenza:[[598,361,1.39],[528,321,1.05],24],
  entry:[[759,193,1.36],[812,287,1.08],20]
 };
@@ -69,6 +71,7 @@ export function west(api){
   ball('Small citrus',...table.p(u,v,20.33),4.23,4.46,4.12,'ochre');
   table.c('Stem',u,v,22.35,.26,.53,'woodDark');
  }
+ loungeTextiles(api,f,table);
  const chair=frame(402,450,2.48);
  for(const s of [-1,1]){
   chair.r('Raked front leg',s*16,15,0,s*16,7,24,1.24,'woodDark');
@@ -111,15 +114,17 @@ export function west(api){
  vessel(c,-21,11,24.24,7.92,'sumi');
  for(let j=0;j<3;j++)c.b('Sketchbook',25,10,24.89+1.35*j,16.9,12.4,1.32,j===0?'sage':'oat',.16,j*.06);
  greenery(api,296,476,0,1.04);
- // The paper screens stack at each end. The centre remains open to daylight.
- const win=frame(364.8,539.5,Math.atan2(87.3,171.2));
+ // Park the overlapping shoji at the lounge end of two parallel tracks.
+ // A panel at the opposite end would obstruct the washer door.
+ const angle=Math.atan2(87.3,171.2),rail=frame(364.8,539.5,angle);
  group('WindowsUpper');
- for(const side of [-1,1]){
-  const x=side*75.1;
+ for(const i of [0,1]){
+  const [u,v]=rail.p(0,-i*2.13,0),win=frame(u,v,angle);
+  const x=-72.9+i*6.15;
   win.b('Paper panel',x,0,65,40,.56,121,'shoji',.1);
   for(let j=-2;j<=2;j++)win.b('Shoji stile',x+j*9.83,-.48,65,Math.abs(j)===2?1.15:.46,.69,122,'woodPanel');
   for(let j=-6;j<=6;j++)win.b('Shoji crosspiece',x,-.5,65+j*9.98,40,.67,j%6?.41:1.28,'woodPanel');
   win.b('Koshi panel',x,-.55,10.8,39.92,.91,12.6,'woodPanel',.17);
  }
- win.b('Recessed head track',0,0,126.7,198,3,1.9,'woodDark',.12);
+ rail.b('Recessed head track',-3,-1.1,126.7,191,4.72,1.9,'woodDark',.12);
 }

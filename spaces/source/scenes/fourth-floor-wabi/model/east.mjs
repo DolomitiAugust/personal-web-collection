@@ -1,5 +1,6 @@
 import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
 import {teaThings,alcove} from './east-craft.mjs';
+import {readingDetails,tuftSeat} from './east-details.mjs';
 
 // North of z=422 the hall stays open all the way from the kitchen to suite 5.
 // Thin mats, the flush strip of boards and the four zabuton are walkable.
@@ -66,16 +67,17 @@ export function east(api){
  soft({p},a,'Weighted linen back',0,-11.9,30.6,27.7,5.1,22,'fabric',2.31,-.30,0,0,.84);
  cyl('Round elm table',708,447,22.56,9.5,1.26,'woodTop');
  cyl('Turned side table',708,447,11.5,6.5,22, 'wood',3.18);
- box('Book cover',708,447,23.57,8.7,12,.77,'pine',.12,.29);
- box('Book block',708,447,24.15,8.24,11.65,.52,'book',.05,.29);
- box('Book cover',708,447,24.52,8.7,12,.22,'pine',.05,.29);
+ readingDetails(api);
  group('TeaRoom');
  // Six 1:2 mats. Running joints avoid four mat corners coming together.
  const layout=[[0,0,1,2],[1,0,2,1],[3,0,1,2],[1,1,2,1],[0,2,2,1],[2,2,2,1]];
  for(const [i,j,w,d] of layout){
    const x=662+(i+w/2)*44,z=487+(j+d/2)*44,turned=d>w;
    box('Igusa mat',x,z,.37,87.94,43.94,.74,'tatami',.12,turned?PI/2:0);
-   for(const s of [-1,1])box('Woven heri',x+(turned?21.39*s:0),z+(turned?0:21.39*s),.755,87.9,1.08,.075,'olive',.03,turned?PI/2:0);
+   for(const s of [-1,1]){
+     box('Woven heri',x+(turned?21.39*s:0),z+(turned?0:21.39*s),.755,87.9,1.08,.075,'olive',.03,turned?PI/2:0);
+     box('Heri selvedge',x+(turned?21.08*s:0),z+(turned?0:21.08*s),.799,87.81,.091,.018,'straw',0,turned?PI/2:0);
+   }
  }
  for(const s of [-1,1]){
    box('Mat perimeter',750+88.76*s,553,.35,1.46,135,.69,'woodDark',.22);
@@ -100,7 +102,8 @@ export function east(api){
  for(const s of [-1,1])for(const t of [-1,1]){
    const x=750+18.2*s,z=553+t*35.5,ang=(s+t)*.036;
    const at=(u,v,y)=>[x+u*cos(ang)-v*sin(ang),z+u*sin(ang)+v*cos(ang),y];
-   soft({p:at},ang,'Zabuton',0,0,2.36,26.9,25.8,2.68,s*t<0?'taupe':'olive',1.19,0,0,0,.55);
+   const seat=soft({p:at},ang,'Zabuton',0,0,2.36,26.9,25.8,2.68,s*t<0?'taupe':'olive',1.19,0,0,0,.55);
+   tuftSeat(api,seat,at);
    for(const i of [-1,1])for(const j of [-1,1])
      rod('Corner tassel',at(i*12.35,j*11.94,2.24),at(i*13.55,j*13.25,.99),.16,'cushion');
  }

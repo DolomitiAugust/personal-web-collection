@@ -282,7 +282,7 @@ def run():
         sun.color = (1,.956,.88)
         sunlight = bpy.data.objects.new("Afternoon sun",sun)
         scene.collection.objects.link(sunlight)
-        sunlight.rotation_euler = Vector((.44,-1,-.55) if args.view in ("bedroom","nw","ne") else (.39,1,-.53) if args.view in ("bay","east") else (-.37,1,-.57)).to_track_quat("-Z","Y").to_euler()
+        sunlight.rotation_euler = Vector((.44,-1,-.55) if args.view in ("bedroom","nw","ne","easel") else (.39,1,-.53) if args.view in ("bay","east") else (-.37,1,-.57)).to_track_quat("-Z","Y").to_euler()
         scene.cycles.sample_clamp_indirect = 5.0
     camera_data = bpy.data.cameras.new("ArchitecturalCamera")
     camera = bpy.data.objects.new("ArchitecturalCamera", camera_data)
@@ -346,7 +346,7 @@ def run():
             'evening':'living','lamp':'living','detail':'living','listening':'east',
             'tea':'east','studio':'east','detailtea':'east','alcove':'east',
             'supper':'kitchen','sink':'kitchen','credenza':'dining',
-            'reading':'bay','nightbay':'bay'
+            'reading':'bay','nightbay':'bay','easel':'nw'
         }.get(args.view,args.view)
         # Window side, room centre, bounce power. Each side uses its existing reveal.
         windows = {

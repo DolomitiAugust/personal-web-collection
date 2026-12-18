@@ -2,7 +2,9 @@
 
 [六席茶间](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/?lang=zh#east-3d) · [夜间灯光](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/?lang=zh#listening) · [俯视对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/compare.html?lang=zh&room=plan&layout=grid)
 
-## 日式侘寂 1.0
+## 日式侘寂 1.1
+
+本次修订补上玄关帆布袋和室内鞋、编织竹筛、线装书与扶手盖毯。茶席放置茶则、茶巾和和果子，画室新增笔墨近景。障子在起居室一端重叠收起，给洗衣机留出开门空间。
 
 从玄关走到右厅，先看到窗前的茶席，再看到壁龛里的挂轴和枝瓶。茶席以外保留木地板，家人去主卧无需穿过坐垫。左厅留给看窗景和聊天。两间厅都能坐在椅子上休息。
 
@@ -20,9 +22,9 @@
 ### 怎么看
 
 - 先看正俯视，比对三版的走道与坐向。室内机位随家具调整，透视图不能直接用来量尺寸。
-- 27 张效果图包含正俯视、剖切鸟瞰、21 个室内视角和 4 个晚灯视角。点击「进入 3D」，可从平面图选房间，用方向键或摇杆走动，拖动查看四周。
+- 28 张效果图包含正俯视、剖切鸟瞰、22 个室内视角和 4 个晚灯视角。点击「进入 3D」，可从平面图选房间，用方向键或摇杆走动，拖动查看四周。
 - 门窗灯面板有 13 樘门、18 扇可动窗和 38 路灯，日间和夜间分别记录本次浏览中的开灯状态。障子、柜门和软装为固定模型。
-- 对照页按空间和时段配对。24 组视图可在三版间切换，另外 9 组只有两版。侧把壶、挂轴壁龛等 C 版独有细节，可在本版的视角菜单里查看。
+- 对照页按空间和时段配对。25 组视图可在三版间切换，另外 8 组只有两版。侧把壶、挂轴壁龛等 C 版独有细节，可在本版的视角菜单里查看。
 
 ### 模型依据
 
