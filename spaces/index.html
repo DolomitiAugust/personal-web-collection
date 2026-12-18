@@ -136,6 +136,18 @@ html[lang=en] .count { flex-direction: row-reverse; }
  .styles[data-editions="4"] .style-title{font-size:clamp(20px,1.64vw,24px)}
  .styles[data-editions="4"] .version-footer{min-height:54px}
 }
+@media(min-width:681px) {
+ .styles[data-editions="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .styles[data-editions="5"] .version-footer{min-height:58px}
+}
+@media(min-width:1050px) {
+ .styles[data-editions="5"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}
+}
+@media(min-width:1320px) {
+ .styles[data-editions="5"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 18px}
+ .styles[data-editions="5"] .style-title{font-size:clamp(18px,1.35vw,20px)}
+ .styles[data-editions="5"] .version-footer{min-height:68px}
+}
 .version + .version { margin-top:22px; }
 .version .preview { display:block; border-bottom:0; }
 .version .preview img { width:100%; height:auto; aspect-ratio:3/2; object-fit:contain; }
@@ -179,24 +191,20 @@ html[lang=en] .count { flex-direction: row-reverse; }
     </header>
     <ul class="archive"><li class="project" data-project="fourth-floor">
     <section aria-labelledby="project-0">
-      <header class="project-head"><h2 id="project-0"><span data-en="Fourth-floor residence">四楼住宅</span></h2><div class="project-actions"><a class="compare" data-views="[&quot;living&quot;,&quot;east&quot;,&quot;plan&quot;,&quot;overview&quot;,&quot;cinema&quot;,&quot;detail&quot;,&quot;lamp&quot;,&quot;stereo&quot;,&quot;studio&quot;,&quot;chair&quot;,&quot;records&quot;,&quot;tea&quot;,&quot;dining&quot;,&quot;credenza&quot;,&quot;kitchen&quot;,&quot;prep&quot;,&quot;sink&quot;,&quot;pantry&quot;,&quot;laundry&quot;,&quot;sw&quot;,&quot;nw&quot;,&quot;easel&quot;,&quot;bedroom&quot;,&quot;ne&quot;,&quot;vanity&quot;,&quot;bay&quot;,&quot;reading&quot;,&quot;bathroom&quot;]" data-lang-link href="./scenes/fourth-floor-milano/compare.html">
+      <header class="project-head"><h2 id="project-0"><span data-en="Fourth-floor residence">四楼住宅</span></h2><div class="project-actions"><a class="compare" data-lang-link href="./scenes/fourth-floor-paris/compare.html">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 3H2v12h5m4-12h5v12h-5M9 0v18"/></svg>
-    <span data-en="Compare A / B">对比 A / B</span></a><a class="compare" data-views="[&quot;east&quot;,&quot;tea&quot;,&quot;studio&quot;,&quot;plan&quot;,&quot;overview&quot;,&quot;entry&quot;,&quot;living&quot;,&quot;lamp&quot;,&quot;detail&quot;,&quot;dining&quot;,&quot;credenza&quot;,&quot;kitchen&quot;,&quot;sink&quot;,&quot;laundry&quot;,&quot;sw&quot;,&quot;nw&quot;,&quot;easel&quot;,&quot;bedroom&quot;,&quot;ne&quot;,&quot;bay&quot;,&quot;reading&quot;,&quot;bathroom&quot;]" data-lang-link href="./scenes/fourth-floor-wabi/compare.html">
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 3H2v12h5m4-12h5v12h-5M9 0v18"/></svg>
-    <span data-en="Compare A / B / C">对比 A / B / C</span></a><a class="compare" data-views="[&quot;living&quot;,&quot;east&quot;,&quot;plan&quot;,&quot;overview&quot;,&quot;entry&quot;,&quot;detail&quot;,&quot;lamp&quot;,&quot;tea&quot;,&quot;detailtea&quot;,&quot;studio&quot;,&quot;alcove&quot;,&quot;dining&quot;,&quot;credenza&quot;,&quot;kitchen&quot;,&quot;sink&quot;,&quot;laundry&quot;,&quot;sw&quot;,&quot;nw&quot;,&quot;easel&quot;,&quot;bedroom&quot;,&quot;ne&quot;,&quot;bay&quot;,&quot;reading&quot;,&quot;bathroom&quot;]" data-lang-link href="./scenes/fourth-floor-song/compare.html">
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 3H2v12h5m4-12h5v12h-5M9 0v18"/></svg>
-    <span data-en="Compare A / B / C / D">对比 A / B / C / D</span></a><a class="save-offline bundle" href="./scenes/fourth-floor/offline.zip?v=2e2af0f7bd54" download="Fourth-floor-ABCD.zip">
-    <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save all designs">整套下载</span><small>ZIP · 45.6 MB</small></a></div></header>
+    <span data-en="Compare A / B / C / D / E">对比 A / B / C / D / E</span></a><a class="save-offline bundle" href="./scenes/fourth-floor/offline.zip?v=a2bbea4a18c1" download="Fourth-floor-ABCDE.zip">
+    <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save all designs">整套下载</span><small>ZIP · 58.5 MB</small></a></div></header>
       <p class="download-help" data-en="Open a saved HTML file directly, or extract the ZIP and open index.html to compare all designs offline.">单套下载后双击 HTML 即可漫游。整套解压后打开 index.html，可离线对照全部方案。</p>
       <div class="filters" hidden>
         <label><span data-en="Style">风格</span>
-    <select data-filter="theme"><option value="" data-en="All styles">全部风格</option><option value="bauhaus-walnut" data-en="Bauhaus · Black walnut">包豪斯 · 黑胡桃</option><option value="italian-minimal" data-en="Italian minimalism">意式极简</option><option value="wabi-sabi" data-en="Wabi-sabi">日式侘寂</option><option value="modern-song" data-en="Modern Song">现代宋式</option></select>
+    <select data-filter="theme"><option value="" data-en="All styles">全部风格</option><option value="bauhaus-walnut" data-en="Bauhaus · Black walnut">包豪斯 · 黑胡桃</option><option value="italian-minimal" data-en="Italian minimalism">意式极简</option><option value="wabi-sabi" data-en="Wabi-sabi">日式侘寂</option><option value="modern-song" data-en="Modern Song">现代宋式</option><option value="french-vintage" data-en="French Vintage">法式复古</option></select>
   </label>
         <label><span data-en="Room">房间</span>
-    <select data-filter="room"><option value="living" data-en="Left lounge">左厅</option><option value="east" data-en="Right lounge">右厅</option><option value="plan" data-en="Floor plan">正俯视</option><option value="overview" data-en="Cutaway">全屋鸟瞰</option><option value="cinema" data-en="Media wall">电视墙</option><option value="detail" data-en="Lounge table">左厅案几</option><option value="lamp" data-en="Lounge lamps">左厅灯具</option><option value="stereo" data-en="Music and tea">唱机与茶席</option><option value="studio" data-en="East lounge corner">右厅一角</option><option value="chair" data-en="Reading seat">阅读座椅</option><option value="records" data-en="Turntable">唱机细部</option><option value="tea" data-en="Tea area">窗边茶席</option><option value="dining" data-en="Dining room">餐厅</option><option value="credenza" data-en="Dining storage">餐边收纳</option><option value="kitchen" data-en="Kitchen">厨房</option><option value="prep" data-en="Hob and prep">灶台备菜</option><option value="sink" data-en="Window sink">窗下水槽</option><option value="pantry" data-en="Pantry">冰箱与高柜</option><option value="laundry" data-en="Laundry">洗衣区</option><option value="sw" data-en="1 · Guest room">1 · 客房</option><option value="nw" data-en="2 · Studio bedroom">2 · 画室卧室</option><option value="easel" data-en="Art desk">画桌</option><option value="bedroom" data-en="3 · Study bedroom">3 · 读写卧室</option><option value="ne" data-en="4 · Dressing room">4 · 梳妆卧室</option><option value="vanity" data-en="Vanity table">梳妆台</option><option value="bay" data-en="Main bedroom">主卧</option><option value="reading" data-en="Bay window">折窗角落</option><option value="bathroom" data-en="Bathroom">卫浴</option><option value="entry" data-en="Entry">玄关</option><option value="detailtea" data-en="Tea utensils">茶器</option><option value="alcove" data-en="Display">右厅陈设</option></select>
+    <select data-filter="room"><option value="living" data-en="Left lounge">左厅</option><option value="east" data-en="Right lounge">右厅</option><option value="plan" data-en="Floor plan">正俯视</option><option value="overview" data-en="Cutaway">全屋鸟瞰</option><option value="cinema" data-en="Media wall">电视墙</option><option value="detail" data-en="Lounge detail">左厅细部</option><option value="lamp" data-en="Lounge window">左厅窗边</option><option value="stereo" data-en="Music and tea">唱机与茶席</option><option value="studio" data-en="East lounge corner">右厅一角</option><option value="chair" data-en="Reading seat">阅读座椅</option><option value="records" data-en="Turntable">唱机细部</option><option value="tea" data-en="Window seating">窗边小坐</option><option value="dining" data-en="Dining room">餐厅</option><option value="credenza" data-en="Dining storage">餐边收纳</option><option value="kitchen" data-en="Kitchen">厨房</option><option value="prep" data-en="Hob and prep">灶台备菜</option><option value="sink" data-en="Window sink">窗下水槽</option><option value="pantry" data-en="Pantry">冰箱与高柜</option><option value="laundry" data-en="Laundry">洗衣区</option><option value="sw" data-en="1 · Guest room">1 · 客房</option><option value="nw" data-en="2 · Studio bedroom">2 · 创作卧室</option><option value="easel" data-en="Studio table">创作台</option><option value="bedroom" data-en="3 · Study bedroom">3 · 读写卧室</option><option value="ne" data-en="4 · Dressing room">4 · 梳妆卧室</option><option value="vanity" data-en="Vanity table">梳妆台</option><option value="bay" data-en="Main bedroom">主卧</option><option value="reading" data-en="Bay window">折窗角落</option><option value="bathroom" data-en="Bathroom">卫浴</option><option value="entry" data-en="Entry">玄关</option><option value="detailtea" data-en="Tea and coffee">茶与咖啡</option><option value="alcove" data-en="Display">右厅陈设</option></select>
   </label>
         <label><span data-en="Material">材料</span>
-    <select data-filter="material"><option value="" data-en="All materials">全部材料</option><option value="black-walnut" data-en="Black walnut">黑胡桃</option><option value="linen" data-en="Linen">亚麻</option><option value="cane" data-en="Cane">藤编</option><option value="chevron-oak" data-en="Chevron oak">斜拼橡木</option><option value="smoked-oak" data-en="Smoked oak">烟熏橡木</option><option value="travertine" data-en="Travertine">浅洞石</option><option value="cedar" data-en="Cedar">杉木</option><option value="tatami" data-en="Tatami">榻榻米</option><option value="earthen-plaster" data-en="Clay plaster">土灰墙</option><option value="chestnut" data-en="Chestnut">栗木</option><option value="celadon" data-en="Celadon">青瓷</option><option value="silk" data-en="Silk">绢</option></select>
+    <select data-filter="material"><option value="" data-en="All materials">全部材料</option><option value="black-walnut" data-en="Black walnut">黑胡桃</option><option value="linen" data-en="Linen">亚麻</option><option value="cane" data-en="Cane">藤编</option><option value="chevron-oak" data-en="Chevron oak">斜拼橡木</option><option value="smoked-oak" data-en="Smoked oak">烟熏橡木</option><option value="travertine" data-en="Travertine">浅洞石</option><option value="cedar" data-en="Cedar">杉木</option><option value="tatami" data-en="Tatami">榻榻米</option><option value="earthen-plaster" data-en="Clay plaster">土灰墙</option><option value="chestnut" data-en="Chestnut">栗木</option><option value="celadon" data-en="Celadon">青瓷</option><option value="silk" data-en="Silk">绢</option><option value="oak" data-en="Oak">橡木</option><option value="velvet" data-en="Velvet">丝绒</option><option value="brass" data-en="Brass">黄铜</option><option value="marble" data-en="Marble">大理石</option></select>
   </label>
         <div class="lighting" role="group" aria-label="时段" data-en-aria="Lighting">
           <span data-en="Lighting">时段</span>
@@ -204,7 +212,7 @@ html[lang=en] .count { flex-direction: row-reverse; }
             <button type="button" data-time="evening" aria-pressed="false" data-en="Evening">晚灯</button></div>
         </div>
       </div>
-      <div class="styles" data-editions="4"><article class="style" data-theme="bauhaus-walnut" data-edition="A">
+      <div class="styles" data-editions="5"><article class="style" data-theme="bauhaus-walnut" data-edition="A">
       <h3 class="style-title"><span class="edition">A</span><span data-en="Bauhaus · Black walnut">包豪斯 · 黑胡桃</span></h3>
       <div class="version" data-root="./scenes/walnut-house/" data-viewer="./scenes/walnut-house/" data-rooms="[{&quot;id&quot;:&quot;living&quot;,&quot;zh&quot;:&quot;左厅&quot;,&quot;en&quot;:&quot;Family room&quot;,&quot;day&quot;:&quot;living.webp&quot;,&quot;evening&quot;:&quot;evening.webp&quot;},{&quot;id&quot;:&quot;east&quot;,&quot;zh&quot;:&quot;右厅&quot;,&quot;en&quot;:&quot;Music room&quot;,&quot;day&quot;:&quot;east.webp&quot;,&quot;evening&quot;:&quot;listening.webp&quot;},{&quot;id&quot;:&quot;plan&quot;,&quot;zh&quot;:&quot;正俯视&quot;,&quot;en&quot;:&quot;Floor plan&quot;,&quot;day&quot;:&quot;plan.webp&quot;},{&quot;id&quot;:&quot;overview&quot;,&quot;zh&quot;:&quot;全屋鸟瞰&quot;,&quot;en&quot;:&quot;Overview&quot;,&quot;day&quot;:&quot;cover.webp&quot;},{&quot;id&quot;:&quot;cinema&quot;,&quot;zh&quot;:&quot;电视墙&quot;,&quot;en&quot;:&quot;Media wall&quot;,&quot;day&quot;:&quot;cinema.webp&quot;},{&quot;id&quot;:&quot;detail&quot;,&quot;zh&quot;:&quot;茶几细部&quot;,&quot;en&quot;:&quot;Coffee table&quot;,&quot;day&quot;:&quot;detail.webp&quot;},{&quot;id&quot;:&quot;lamp&quot;,&quot;zh&quot;:&quot;沙发旁的灯&quot;,&quot;en&quot;:&quot;Sofa lighting&quot;,&quot;day&quot;:&quot;lamp.webp&quot;},{&quot;id&quot;:&quot;stereo&quot;,&quot;zh&quot;:&quot;唱机与茶席&quot;,&quot;en&quot;:&quot;Music and tea&quot;,&quot;day&quot;:&quot;stereo.webp&quot;},{&quot;id&quot;:&quot;studio&quot;,&quot;zh&quot;:&quot;右厅全景&quot;,&quot;en&quot;:&quot;Reading area&quot;,&quot;day&quot;:&quot;studio.webp&quot;},{&quot;id&quot;:&quot;chair&quot;,&quot;zh&quot;:&quot;阅读座椅&quot;,&quot;en&quot;:&quot;Reading seat&quot;,&quot;day&quot;:&quot;chair.webp&quot;},{&quot;id&quot;:&quot;records&quot;,&quot;zh&quot;:&quot;唱机细部&quot;,&quot;en&quot;:&quot;Turntable&quot;,&quot;day&quot;:&quot;records.webp&quot;},{&quot;id&quot;:&quot;tea&quot;,&quot;zh&quot;:&quot;窗边茶席&quot;,&quot;en&quot;:&quot;Tea nook&quot;,&quot;day&quot;:&quot;tea.webp&quot;},{&quot;id&quot;:&quot;dining&quot;,&quot;zh&quot;:&quot;餐厅&quot;,&quot;en&quot;:&quot;Dining&quot;,&quot;day&quot;:&quot;dining.webp&quot;},{&quot;id&quot;:&quot;credenza&quot;,&quot;zh&quot;:&quot;餐边柜&quot;,&quot;en&quot;:&quot;Sideboard&quot;,&quot;day&quot;:&quot;credenza.webp&quot;},{&quot;id&quot;:&quot;kitchen&quot;,&quot;zh&quot;:&quot;厨房&quot;,&quot;en&quot;:&quot;Kitchen&quot;,&quot;day&quot;:&quot;kitchen.webp&quot;,&quot;evening&quot;:&quot;supper.webp&quot;},{&quot;id&quot;:&quot;prep&quot;,&quot;zh&quot;:&quot;灶台备菜&quot;,&quot;en&quot;:&quot;Hob and prep&quot;,&quot;day&quot;:&quot;prep.webp&quot;},{&quot;id&quot;:&quot;sink&quot;,&quot;zh&quot;:&quot;窗边水槽&quot;,&quot;en&quot;:&quot;Window sink&quot;,&quot;day&quot;:&quot;sink.webp&quot;},{&quot;id&quot;:&quot;pantry&quot;,&quot;zh&quot;:&quot;冰箱与高柜&quot;,&quot;en&quot;:&quot;Pantry&quot;,&quot;day&quot;:&quot;pantry.webp&quot;},{&quot;id&quot;:&quot;laundry&quot;,&quot;zh&quot;:&quot;洗衣区&quot;,&quot;en&quot;:&quot;Laundry&quot;,&quot;day&quot;:&quot;laundry.webp&quot;},{&quot;id&quot;:&quot;sw&quot;,&quot;zh&quot;:&quot;1 · 斜窗客房&quot;,&quot;en&quot;:&quot;1 · Guest room&quot;,&quot;day&quot;:&quot;sw.webp&quot;},{&quot;id&quot;:&quot;nw&quot;,&quot;zh&quot;:&quot;2 · 画室卧室&quot;,&quot;en&quot;:&quot;2 · Art room&quot;,&quot;day&quot;:&quot;nw.webp&quot;},{&quot;id&quot;:&quot;easel&quot;,&quot;zh&quot;:&quot;画台&quot;,&quot;en&quot;:&quot;Painting desk&quot;,&quot;day&quot;:&quot;easel.webp&quot;},{&quot;id&quot;:&quot;bedroom&quot;,&quot;zh&quot;:&quot;3 · 写作卧室&quot;,&quot;en&quot;:&quot;3 · Writing room&quot;,&quot;day&quot;:&quot;bedroom.webp&quot;},{&quot;id&quot;:&quot;ne&quot;,&quot;zh&quot;:&quot;4 · 梳妆卧室&quot;,&quot;en&quot;:&quot;4 · Vanity bedroom&quot;,&quot;day&quot;:&quot;ne.webp&quot;},{&quot;id&quot;:&quot;vanity&quot;,&quot;zh&quot;:&quot;梳妆台&quot;,&quot;en&quot;:&quot;Vanity table&quot;,&quot;day&quot;:&quot;vanity.webp&quot;},{&quot;id&quot;:&quot;bay&quot;,&quot;zh&quot;:&quot;折窗主卧&quot;,&quot;en&quot;:&quot;Bay suite&quot;,&quot;day&quot;:&quot;bay.webp&quot;,&quot;evening&quot;:&quot;nightbay.webp&quot;},{&quot;id&quot;:&quot;reading&quot;,&quot;zh&quot;:&quot;折窗阅读角&quot;,&quot;en&quot;:&quot;Reading nook&quot;,&quot;day&quot;:&quot;reading.webp&quot;},{&quot;id&quot;:&quot;bathroom&quot;,&quot;zh&quot;:&quot;卫浴&quot;,&quot;en&quot;:&quot;Bathroom&quot;,&quot;day&quot;:&quot;bathroom.webp&quot;}]"
         data-materials="[&quot;black-walnut&quot;,&quot;linen&quot;,&quot;cane&quot;]" data-scene="walnut-house">
@@ -267,7 +275,7 @@ html[lang=en] .count { flex-direction: row-reverse; }
           <span class="sr-only" data-en="C · Wabi-sabi · 1.1">C · 日式侘寂 · 1.1</span><span aria-hidden="true">→</span>
         </a>
       </div>
-      <a class="save-offline" href="./scenes/fourth-floor-wabi/offline.html?v=7548a17d92c2" download="C-Wabi.html" title="保存 HTML 后双击即可离线浏览" data-en-title="Save and open the HTML file offline">
+      <a class="save-offline" href="./scenes/fourth-floor-wabi/offline.html?v=60608b6fc72c" download="C-Wabi.html" title="保存 HTML 后双击即可离线浏览" data-en-title="Save and open the HTML file offline">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
     <span data-en="Save offline">下载离线版</span><span class="sr-only" data-en="Fourth floor · Wabi-sabi">四楼住宅 · 日式侘寂</span>
     <small>HTML · 11.4 MB</small></a>
@@ -290,10 +298,33 @@ html[lang=en] .count { flex-direction: row-reverse; }
           <span class="sr-only" data-en="D · Modern Song · 1.1">D · 现代宋式 · 1.1</span><span aria-hidden="true">→</span>
         </a>
       </div>
-      <a class="save-offline" href="./scenes/fourth-floor-song/offline.html?v=0996a124170a" download="D-Song.html" title="保存 HTML 后双击即可离线浏览" data-en-title="Save and open the HTML file offline">
+      <a class="save-offline" href="./scenes/fourth-floor-song/offline.html?v=6d3f333773e0" download="D-Song.html" title="保存 HTML 后双击即可离线浏览" data-en-title="Save and open the HTML file offline">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
     <span data-en="Save offline">下载离线版</span><span class="sr-only" data-en="Fourth floor · Modern Song">四楼住宅 · 现代宋式</span>
     <small>HTML · 14.7 MB</small></a>
+    </div>
+    </article>
+<article class="style" data-theme="french-vintage" data-edition="E">
+      <h3 class="style-title"><span class="edition">E</span><span data-en="French Vintage">法式复古</span></h3>
+      <div class="version" data-root="./scenes/fourth-floor-paris/" data-viewer="./scenes/fourth-floor-paris/" data-rooms="[{&quot;id&quot;:&quot;living&quot;,&quot;zh&quot;:&quot;左厅 · 壁炉沙龙&quot;,&quot;en&quot;:&quot;Fireside salon&quot;,&quot;day&quot;:&quot;living.webp&quot;,&quot;evening&quot;:&quot;evening.webp&quot;,&quot;view&quot;:2},{&quot;id&quot;:&quot;east&quot;,&quot;zh&quot;:&quot;右厅 · 三角钢琴与冬园&quot;,&quot;en&quot;:&quot;Grand piano and conservatory&quot;,&quot;day&quot;:&quot;east.webp&quot;,&quot;evening&quot;:&quot;listening.webp&quot;,&quot;view&quot;:4},{&quot;id&quot;:&quot;plan&quot;,&quot;zh&quot;:&quot;正俯视&quot;,&quot;en&quot;:&quot;Floor plan&quot;,&quot;day&quot;:&quot;plan.webp&quot;,&quot;view&quot;:1},{&quot;id&quot;:&quot;overview&quot;,&quot;zh&quot;:&quot;全屋鸟瞰&quot;,&quot;en&quot;:&quot;Cutaway&quot;,&quot;day&quot;:&quot;cover.webp&quot;,&quot;view&quot;:0},{&quot;id&quot;:&quot;entry&quot;,&quot;zh&quot;:&quot;玄关 · 半月桌与金框镜&quot;,&quot;en&quot;:&quot;Demi-lune console&quot;,&quot;day&quot;:&quot;entry.webp&quot;,&quot;view&quot;:28,&quot;compareLabel&quot;:&quot;B / C / D / E&quot;},{&quot;id&quot;:&quot;detail&quot;,&quot;zh&quot;:&quot;壁炉与座钟&quot;,&quot;en&quot;:&quot;Mantel clock&quot;,&quot;day&quot;:&quot;detail.webp&quot;,&quot;view&quot;:13},{&quot;id&quot;:&quot;lamp&quot;,&quot;zh&quot;:&quot;斜窗与绒面沙发&quot;,&quot;en&quot;:&quot;Velvet sofa by the window&quot;,&quot;day&quot;:&quot;lamp.webp&quot;,&quot;view&quot;:23},{&quot;id&quot;:&quot;tea&quot;,&quot;zh&quot;:&quot;窗边冬园&quot;,&quot;en&quot;:&quot;Conservatory&quot;,&quot;day&quot;:&quot;tea.webp&quot;,&quot;view&quot;:7},{&quot;id&quot;:&quot;detailtea&quot;,&quot;zh&quot;:&quot;咖啡与羊角面包&quot;,&quot;en&quot;:&quot;Coffee and croissant&quot;,&quot;day&quot;:&quot;detailtea.webp&quot;,&quot;view&quot;:16,&quot;compareLabel&quot;:&quot;C / D / E&quot;},{&quot;id&quot;:&quot;studio&quot;,&quot;zh&quot;:&quot;琴键与谱架&quot;,&quot;en&quot;:&quot;Keys and music desk&quot;,&quot;day&quot;:&quot;studio.webp&quot;,&quot;view&quot;:21},{&quot;id&quot;:&quot;alcove&quot;,&quot;zh&quot;:&quot;拱顶藏书柜&quot;,&quot;en&quot;:&quot;Arched bookcase&quot;,&quot;day&quot;:&quot;alcove.webp&quot;,&quot;view&quot;:17,&quot;compareLabel&quot;:&quot;C / D / E&quot;},{&quot;id&quot;:&quot;dining&quot;,&quot;zh&quot;:&quot;椭圆餐桌与枝形灯&quot;,&quot;en&quot;:&quot;Dining room&quot;,&quot;day&quot;:&quot;dining.webp&quot;,&quot;view&quot;:3},{&quot;id&quot;:&quot;credenza&quot;,&quot;zh&quot;:&quot;花卉静物与餐柜&quot;,&quot;en&quot;:&quot;Still life and buffet&quot;,&quot;day&quot;:&quot;credenza.webp&quot;,&quot;view&quot;:22},{&quot;id&quot;:&quot;kitchen&quot;,&quot;zh&quot;:&quot;厨房 · 复古炉与铜锅&quot;,&quot;en&quot;:&quot;Range and copperware&quot;,&quot;day&quot;:&quot;kitchen.webp&quot;,&quot;evening&quot;:&quot;supper.webp&quot;,&quot;view&quot;:6},{&quot;id&quot;:&quot;sink&quot;,&quot;zh&quot;:&quot;斜窗与农舍瓷盆&quot;,&quot;en&quot;:&quot;Farmhouse sink&quot;,&quot;day&quot;:&quot;sink.webp&quot;,&quot;view&quot;:25},{&quot;id&quot;:&quot;laundry&quot;,&quot;zh&quot;:&quot;洗烘与叠衣台&quot;,&quot;en&quot;:&quot;Laundry and folding station&quot;,&quot;day&quot;:&quot;laundry.webp&quot;,&quot;view&quot;:15},{&quot;id&quot;:&quot;sw&quot;,&quot;zh&quot;:&quot;1 · 藤编客房&quot;,&quot;en&quot;:&quot;Cane guest room&quot;,&quot;day&quot;:&quot;sw.webp&quot;,&quot;view&quot;:10},{&quot;id&quot;:&quot;nw&quot;,&quot;zh&quot;:&quot;2 · 花艺卧室&quot;,&quot;en&quot;:&quot;Florist’s bedroom&quot;,&quot;day&quot;:&quot;nw.webp&quot;,&quot;view&quot;:11},{&quot;id&quot;:&quot;easel&quot;,&quot;view&quot;:26,&quot;day&quot;:&quot;easel.webp&quot;,&quot;zh&quot;:&quot;临窗插花台&quot;,&quot;en&quot;:&quot;Florist’s table&quot;},{&quot;id&quot;:&quot;bedroom&quot;,&quot;zh&quot;:&quot;3 · 秘书桌卧室&quot;,&quot;en&quot;:&quot;Secrétaire bedroom&quot;,&quot;day&quot;:&quot;bedroom.webp&quot;,&quot;view&quot;:8},{&quot;id&quot;:&quot;ne&quot;,&quot;zh&quot;:&quot;4 · 玫瑰梳妆房&quot;,&quot;en&quot;:&quot;Rose dressing room&quot;,&quot;day&quot;:&quot;ne.webp&quot;,&quot;view&quot;:12},{&quot;id&quot;:&quot;bay&quot;,&quot;zh&quot;:&quot;主卧 · 雾蓝软包床&quot;,&quot;en&quot;:&quot;Powder-blue suite&quot;,&quot;day&quot;:&quot;bay.webp&quot;,&quot;evening&quot;:&quot;nightbay.webp&quot;,&quot;view&quot;:5},{&quot;id&quot;:&quot;reading&quot;,&quot;zh&quot;:&quot;折窗贵妃榻&quot;,&quot;en&quot;:&quot;Bay-window chaise&quot;,&quot;day&quot;:&quot;reading.webp&quot;,&quot;view&quot;:18},{&quot;id&quot;:&quot;bathroom&quot;,&quot;zh&quot;:&quot;拱镜与铜架台盆&quot;,&quot;en&quot;:&quot;Arched mirrors and brass washstands&quot;,&quot;day&quot;:&quot;bathroom.webp&quot;,&quot;view&quot;:9}]"
+        data-materials="[&quot;oak&quot;,&quot;velvet&quot;,&quot;brass&quot;,&quot;marble&quot;]" data-scene="fourth-floor-paris">
+      <a class="preview" data-lang-link href="./scenes/fourth-floor-paris/#living">
+        <img src="./scenes/fourth-floor-paris/living.webp" alt="E · 法式复古 · 1.0 · 左厅 · 壁炉沙龙"
+          width="1152" height="648" decoding="async" loading="lazy">
+      </a>
+      <div class="version-footer">
+        <div class="meta"><span class="version-number">v1.0</span><time datetime="2026-12-18">2026.12.18</time>
+          <span class="materials"><span data-en="Oak">橡木</span> · <span data-en="Velvet">丝绒</span> · <span data-en="Brass">黄铜</span> · <span data-en="Marble">大理石</span></span>
+        </div>
+        <a class="open" data-lang-link href="./scenes/fourth-floor-paris/#living-3d">
+          <span data-en="Open 3D">进入 3D</span>
+          <span class="sr-only" data-en="E · French Vintage · 1.0">E · 法式复古 · 1.0</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <a class="save-offline" href="./scenes/fourth-floor-paris/offline.html?v=9318f6665506" download="E-Paris.html" title="保存 HTML 后双击即可离线浏览" data-en-title="Save and open the HTML file offline">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    <span data-en="Save offline">下载离线版</span><span class="sr-only" data-en="Fourth floor · French Vintage">四楼住宅 · 法式复古</span>
+    <small>HTML · 16.3 MB</small></a>
     </div>
     </article></div>
       <p class="empty" hidden><span data-en="No versions match these filters.">没有符合条件的版本。</span>
@@ -326,7 +357,7 @@ html[lang=en] .count { flex-direction: row-reverse; }
     const select = key => project.querySelector('[data-filter="' + key + '"]');
     const style = select('theme'), room = select('room'), material = select('material');
     const times = [...project.querySelectorAll('[data-time]')];
-    const pairs = [...project.querySelectorAll('.compare')].map(link=>({link,ids:JSON.parse(link.dataset.views)}));
+    const compare = project.querySelector('.compare');
     const groups = [...project.querySelectorAll('[data-theme]')];
     const cards = [...project.querySelectorAll('[data-scene]')].map(node => ({
       node, theme:node.closest('[data-theme]').dataset.theme,edition:node.closest('[data-theme]').dataset.edition,
@@ -372,22 +403,14 @@ html[lang=en] .count { flex-direction: row-reverse; }
         launch.href = localUrl(target + '-3d');
       }
       for (const group of groups) group.hidden = !group.querySelector('.version:not([hidden])');
-      if (room) for (const {link:compare,ids} of pairs) {
-        compare.hidden = !ids.includes(room.value);
+      if (room && compare) {
+        const editions=[...new Set(cards.filter(c=>c.view?.[light]).map(c=>c.edition))];
+        compare.hidden = editions.length < 2;
+        compare.querySelector('span').textContent = (en?'Compare ':'对比 ')+editions.join(' / ');
         const url = new URL(compare.href);
         url.searchParams.set('room',room.value);
         url.searchParams.set('time',light);
         compare.href = localUrl(url.href);
-      }
-      // Keep the fullest available comparison, falling back for older details.
-      const applicable=pairs.filter(p=>!p.link.hidden);
-      for (const {link} of applicable.slice(0,-1)) link.hidden=true;
-      const current=applicable.at(-1)?.link;
-      if(current){
-        const editions=[...new Set(cards.filter(c=>c.view?.[light]).map(c=>c.edition))];
-        const caption=current.querySelector('span');
-        if(editions.length>1)caption.textContent=(en?'Compare ':'对比 ')+editions.join(' / ');
-        else current.hidden=true;
       }
       const n = visible.length;
       project.querySelector('.empty').hidden = n > 0;

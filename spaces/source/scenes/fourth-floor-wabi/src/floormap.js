@@ -51,7 +51,7 @@ function drawPlan(base){
  }
 }
 
-export function makeMap({eye,go,canvas}){
+export function makeMap({eye,go,canvas,labels={}}){
  const toggle=document.getElementById('floorMap'),locator=document.getElementById('locator');
  const dock=document.createElement('div'),panel=document.createElement('nav'),label=document.createElement('span');
  dock.id='mapDock';panel.id='roomMap';label.id='mapLocation';
@@ -71,7 +71,7 @@ export function makeMap({eye,go,canvas}){
  let previous,covered;
  function translate(){
   panel.setAttribute('aria-label',t('选择要前往的房间','Go to a room'));
-  rooms.forEach(([, , ,zh,en],i)=>{buttons[i].firstChild.textContent=t(zh,en)});
+  rooms.forEach(([id, , ,zh,en],i)=>{buttons[i].firstChild.textContent=t(...(labels[id]||[zh,en]))});
   previous=undefined;paint();
  }
  function paint(){
@@ -83,7 +83,7 @@ export function makeMap({eye,go,canvas}){
    buttons.forEach((b,i)=>{
     if(i===current)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');
    });
-   label.textContent=id===7?t('茶席','Tea nook'):id===15?t('洗衣区','Laundry'):
+   label.textContent=id===7?t(...(labels[7]||['茶席','Tea nook'])):id===15?t('洗衣区','Laundry'):
     current<0?t('当前位置','You are here'):buttons[current].textContent;
    previous=id;
   }

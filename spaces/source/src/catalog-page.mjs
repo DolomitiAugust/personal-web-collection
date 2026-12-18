@@ -133,6 +133,18 @@ const projectStyles = `
  .styles[data-editions="4"] .style-title{font-size:clamp(20px,1.64vw,24px)}
  .styles[data-editions="4"] .version-footer{min-height:54px}
 }
+@media(min-width:681px) {
+ .styles[data-editions="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .styles[data-editions="5"] .version-footer{min-height:58px}
+}
+@media(min-width:1050px) {
+ .styles[data-editions="5"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}
+}
+@media(min-width:1320px) {
+ .styles[data-editions="5"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 18px}
+ .styles[data-editions="5"] .style-title{font-size:clamp(18px,1.35vw,20px)}
+ .styles[data-editions="5"] .version-footer{min-height:68px}
+}
 .version + .version { margin-top:22px; }
 .version .preview { display:block; border-bottom:0; }
 .version .preview img { width:100%; height:auto; aspect-ratio:3/2; object-fit:contain; }
@@ -255,17 +267,19 @@ function projectRow(project, index) {
   // furniture and intended use in its card and viewer.
   const sharedRooms = {
     living:['左厅','Left lounge'],east:['右厅','Right lounge'],entry:['玄关','Entry'],
-    studio:['右厅一角','East lounge corner'],detailtea:['茶器','Tea utensils'],alcove:['右厅陈设','Display'],kitchen:['厨房','Kitchen'],easel:['画桌','Art desk'],bathroom:['卫浴','Bathroom'],bay:['主卧','Main bedroom'],nw:['2 · 画室卧室','2 · Studio bedroom'],ne:['4 · 梳妆卧室','4 · Dressing room'],bedroom:['3 · 读写卧室','3 · Study bedroom'],sink:['窗下水槽','Window sink'],laundry:['洗衣区','Laundry'],tea:['窗边茶席','Tea area'],reading:['折窗角落','Bay window'],
-    detail:['左厅案几','Lounge table'],lamp:['左厅灯具','Lounge lamps'],credenza:['餐边收纳','Dining storage'],
+    studio:['右厅一角','East lounge corner'],detailtea:['茶与咖啡','Tea and coffee'],alcove:['右厅陈设','Display'],kitchen:['厨房','Kitchen'],easel:['创作台','Studio table'],bathroom:['卫浴','Bathroom'],bay:['主卧','Main bedroom'],nw:['2 · 创作卧室','2 · Studio bedroom'],ne:['4 · 梳妆卧室','4 · Dressing room'],bedroom:['3 · 读写卧室','3 · Study bedroom'],sink:['窗下水槽','Window sink'],laundry:['洗衣区','Laundry'],tea:['窗边小坐','Window seating'],reading:['折窗角落','Bay window'],
+    detail:['左厅细部','Lounge detail'],lamp:['左厅窗边','Lounge window'],credenza:['餐边收纳','Dining storage'],
     sw:['1 · 客房','1 · Guest room'],dining:['餐厅','Dining room']
   };
   const rooms = labels('rooms').map(item=>{
     const label=sharedRooms[item.id];
     return label ? {...item,zh:label[0],en:label[1]} : item;
   }), materials = labels('materials');
-  const compare = [...project.comparisons].sort((a,b)=>a.edition.localeCompare(b.edition)).map(link => `<a class="compare" data-views="${escapeHtml(JSON.stringify(link.rooms.filter(r=>r.compare!==false).map(r=>r.id)))}" data-lang-link href="${escapeHtml(link.offlineComparison ?? ('./scenes/' + link.id + '/' + link.comparison))}">
+  // The newest comparison also includes views shared only by older editions.
+  const link = [...project.comparisons].sort((a,b)=>a.edition.localeCompare(b.edition)).at(-1);
+  const compare = !link ? '' : `<a class="compare" data-lang-link href="${escapeHtml(link.offlineComparison ?? ('./scenes/' + link.id + '/' + link.comparison))}">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 3H2v12h5m4-12h5v12h-5M9 0v18"/></svg>
-    <span data-en="Compare ${escapeHtml(link.comparisonLabel ?? 'styles')}">对比 ${escapeHtml(link.comparisonLabel ?? '风格')}</span></a>`).join('');
+    <span data-en="Compare ${escapeHtml(link.comparisonLabel ?? 'styles')}">对比 ${escapeHtml(link.comparisonLabel ?? '风格')}</span></a>`;
   const cards = themes.map((revisions, i) => {
     const {theme, edition} = revisions[0];
     const badge = edition ? `<span class="edition">${escapeHtml(edition)}</span>` : '';
@@ -306,7 +320,7 @@ function enableProjects() {
     const select = key => project.querySelector('[data-filter="' + key + '"]');
     const style = select('theme'), room = select('room'), material = select('material');
     const times = [...project.querySelectorAll('[data-time]')];
-    const pairs = [...project.querySelectorAll('.compare')].map(link=>({link,ids:JSON.parse(link.dataset.views)}));
+    const compare = project.querySelector('.compare');
     const groups = [...project.querySelectorAll('[data-theme]')];
     const cards = [...project.querySelectorAll('[data-scene]')].map(node => ({
       node, theme:node.closest('[data-theme]').dataset.theme,edition:node.closest('[data-theme]').dataset.edition,
@@ -352,22 +366,14 @@ function enableProjects() {
         launch.href = localUrl(target + '-3d');
       }
       for (const group of groups) group.hidden = !group.querySelector('.version:not([hidden])');
-      if (room) for (const {link:compare,ids} of pairs) {
-        compare.hidden = !ids.includes(room.value);
+      if (room && compare) {
+        const editions=[...new Set(cards.filter(c=>c.view?.[light]).map(c=>c.edition))];
+        compare.hidden = editions.length < 2;
+        compare.querySelector('span').textContent = (en?'Compare ':'对比 ')+editions.join(' / ');
         const url = new URL(compare.href);
         url.searchParams.set('room',room.value);
         url.searchParams.set('time',light);
         compare.href = localUrl(url.href);
-      }
-      // Keep the fullest available comparison, falling back for older details.
-      const applicable=pairs.filter(p=>!p.link.hidden);
-      for (const {link} of applicable.slice(0,-1)) link.hidden=true;
-      const current=applicable.at(-1)?.link;
-      if(current){
-        const editions=[...new Set(cards.filter(c=>c.view?.[light]).map(c=>c.edition))];
-        const caption=current.querySelector('span');
-        if(editions.length>1)caption.textContent=(en?'Compare ':'对比 ')+editions.join(' / ');
-        else current.hidden=true;
       }
       const n = visible.length;
       project.querySelector('.empty').hidden = n > 0;

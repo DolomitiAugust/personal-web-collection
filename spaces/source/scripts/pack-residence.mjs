@@ -36,7 +36,7 @@ for(const id of list(join(root,'scenes'))){
     execFileSync(process.execPath,['model/milano-compare.mjs',join(dest,'B-Compare.html')],{cwd:dir,stdio:'inherit'});
     scene.offlineComparison='B-Compare.html';
   }
-  if(id==='fourth-floor-wabi'||id==='fourth-floor-song'){
+  if(scene.comparison && id!=='fourth-floor-milano'){
     const comparison=scene.edition+'-Compare.html';
     execFileSync(process.execPath,['model/compare.mjs',join(dest,comparison)],{cwd:dir,stdio:'inherit'});
     scene.offlineComparison=comparison;

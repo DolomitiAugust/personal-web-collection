@@ -48,7 +48,9 @@ function mount({rooms, scenes, home}) {
   let choices;
   document.documentElement.lang = t('zh-CN', 'en');
   $('home').textContent = t('← 住宅档案', '← House archive');
-  $('title').textContent = t('四楼住宅 · 方案对照', 'Fourth floor · Compare designs');
+  $('title').textContent = scenes.length===5
+    ? t('四楼住宅 · 五版对照', 'Fourth floor · Five designs')
+    : t('四楼住宅 · 方案对照', 'Fourth floor · Compare designs');
   $('language').textContent = t('English', '中文');
   $('language').lang = t('en', 'zh-CN');
   $('day').textContent = t('日景', 'Day');
@@ -60,7 +62,7 @@ function mount({rooms, scenes, home}) {
   $('close').ariaLabel = t('关闭大图', 'Close image');
   $('back').ariaLabel = t('上一个方案', 'Previous design');
   $('forward').ariaLabel = t('下一个方案', 'Next design');
-  $('note').textContent = t('各方案取景角度略有不同。', 'Camera angles vary between designs.');
+  $('note').textContent = t('按户型位置对照。房间用途、家具和取景角度随方案变化。', 'Views are grouped by location. Room use, furniture and camera angles vary between designs.');
   const enter = t('进入 3D ↗', 'Explore in 3D ↗');
   $('walk').textContent = enter;
 
@@ -68,11 +70,19 @@ function mount({rooms, scenes, home}) {
   // A shared space may serve a different purpose in each interior.
   const names = {
     living: t('左厅', 'West lounge'), east: t('右厅', 'East lounge'),
-    studio: t('右厅 · 案边', 'East lounge · Desk'), detailtea:t('茶器','Tea utensils'), alcove:t('右厅陈设','Display'), detail:t('左厅 · 案几','Lounge table'), tea: t('茶席', 'Tea table'),
+    studio: t('右厅一角', 'East lounge corner'), alcove:t('右厅陈设','Display'),
+    detailtea: t('茶器','Tea utensils'), detail:t('左厅细部','Lounge details'), tea: t('茶席', 'Tea table'),
     lamp: t('左厅 · 灯具', 'West lounge · Lighting'), entry: t('玄关', 'Entry'),
     sw: t('1 · 斜窗客房', '1 · Guest room'), reading: t('折窗一角', 'Bay window'),
     credenza: t('餐边收纳', 'Dining storage')
   };
+  if (scenes.some(scene => scene.theme.id === 'french-vintage')) {
+    Object.assign(names, {
+      tea:t('窗边小坐','Window seating'), detailtea:t('茶与咖啡','Tea and coffee'),
+      lamp:t('左厅窗边','Lounge window'), nw:t('2 · 创作卧室','2 · Studio bedroom'),
+      easel:t('创作台','Worktable')
+    });
+  }
   for (const item of rooms) {
     const sample = view(scenes[(item.day || item.evening)[0]], item.id);
     const suffix = item.day && item.day.length < scenes.length ? '  ·  ' + item.day.map(i => scenes[i].edition).join('/') : '';
@@ -280,13 +290,27 @@ body:has(dialog[open]){overflow:hidden}
  .choice{padding:4px}
  .choice strong{font-size:12px}
  small{display:none}
- #cards[data-count='4']{grid-template-columns:1fr 1fr}\n .grid #cards,.grid #cards[data-count='4']{grid-template-columns:1fr}
+ #cards[data-count='4']{grid-template-columns:1fr 1fr}
+ .grid #cards,.grid #cards[data-count='4']{grid-template-columns:1fr}
  .grid .choice img{margin-bottom:5px}
  .grid .choice strong{font-size:15px}
  .grid article{position:relative}
  .grid article a{position:absolute;right:0;bottom:0;font-size:13px}
  .grid .choice span{display:block;margin-right:95px}
  .zoomBar{font-size:12px;gap:4px}
+}
+/* Keep all five thumbnails at the same scale. The lower pair shares
+   the centreline of the top row without enlarging a particular edition. */
+@media(min-width:661px){
+ .grid #cards[data-count='5']{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .grid #cards[data-count='5'] article{grid-column:span 2}
+ .grid #cards[data-count='5'] article:nth-child(4){grid-column:2 / span 2}
+}
+@media(max-width:660px){
+ #gallery:not(.grid) #cards[data-count='5']{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #gallery:not(.grid) #cards[data-count='5'] article{grid-column:span 2}
+ #gallery:not(.grid) #cards[data-count='5'] article:nth-child(4){grid-column:2 / span 2}
+ #cards[data-count='5'] .choice span{overflow-wrap:anywhere}
 }
 @media(orientation:landscape) and (max-height:520px){
  header{padding:5px 0}
@@ -296,6 +320,9 @@ body:has(dialog[open]){overflow:hidden}
  .seg button,#layout,select{height:34px;padding-inline:9px}
  #gallery:not(.grid){display:grid;grid-template-columns:minmax(0,1fr) 195px;gap:10px}
  #gallery:not(.grid) #cards{grid-template-columns:1fr;gap:4px}
+ #gallery:not(.grid) #cards[data-count='5']{grid-template-columns:1fr;gap:3px}
+ #gallery:not(.grid) #cards[data-count='5'] article:nth-child(n){grid-column:auto}
+ #gallery:not(.grid) #cards[data-count='5'] .choice{grid-template-columns:29% 1fr;padding:2px}
  #gallery:not(.grid) .choice{display:grid;grid-template-columns:38% 1fr;gap:6px;padding:3px}
  .choice img{margin-bottom:0}
  small{display:none}

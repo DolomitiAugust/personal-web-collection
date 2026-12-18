@@ -3,7 +3,7 @@ import {createNavigation} from './navigation.js';
 
 export function setupWalk({layout,canvas,eye,active,draw,go}){
  const move=createNavigation(layout),stick=document.getElementById('stick'),thumb=stick.querySelector('i');
- const held=new Set(),map=makeMap({eye,canvas,go});
+ const held=new Set(),map=makeMap({eye,canvas,go,labels:layout.mapLabels});
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const keys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyE','ShiftLeft','ShiftRight']);
  let pointer=null,sx=0,sy=0,moving=false,last=0;
