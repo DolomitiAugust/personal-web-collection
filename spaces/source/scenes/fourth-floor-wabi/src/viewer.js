@@ -1,5 +1,5 @@
 // The photo gallery stays independent of Three.js on the network.
-let plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
 import layout from '../model/layout.json';
 import design from '../scene.json';
 const revision='wabi-'+design.version;
@@ -587,11 +587,18 @@ async function readModel(){
  }catch{}
  const r=await fetch(url,{cache:'force-cache'});
  if(!r.ok)throw Error('3D '+r.status);
- const length=Number(r.headers.get('content-length'));
+ // Fetch returns decoded bytes, but Pages may report the smaller transfer
+ // size in Content-Length. Read the file length from the GLB header instead.
+ const headerBytes=new Uint8Array(12);
+ let length=0;
  const reader=r.body.getReader(),parts=[];
  let total=0;
  for(;;){
   const {value,done}=await reader.read();if(done)break;
+  if(total<12){
+   headerBytes.set(value.subarray(0,12-total),total);
+   if(total+value.length>=12)length=new DataView(headerBytes.buffer).getUint32(8,true);
+  }
   total+=value.length;parts.push(value);
   const amount=length>0&&length>=total?Math.round(100*total/length)+'%':(total/1e6).toFixed(1)+' MB';
   status(t('正在加载 3D · ','Loading 3D · ')+amount);
@@ -617,11 +624,15 @@ $('mode').onclick=async()=>{
  try{
   const request=readModel();
   const engine=import('./engine.js');
-  const [lib,bytes]=await Promise.all([engine,request]);
-  ({plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
+  const lighting=engine.then(({THREE,readShade})=>Promise.all([
+   new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),
+   readShade(THREE,asset)
+  ]));
+  const [lib,bytes,[environment,shade]]=await Promise.all([engine,request,lighting]);
+  ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder}=lib);
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [file,environment,shade]=await Promise.all([loader.parseAsync(bytes,''),new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),readShade(THREE,asset)]);
+  const file=await loader.parseAsync(bytes,'');
   if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
