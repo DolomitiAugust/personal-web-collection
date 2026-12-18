@@ -147,6 +147,12 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
         await writeFile(path.join(dest,'offline.html'),visitor.html);
         generated.add(relative+'offline.html');
       }
+      // Keep single-file tours self-contained. Published house tours return
+      // to their own edition in the gallery, including the current room.
+      if(scene.project?.id==='fourth-floor'){
+        html=html.replace('id="archive" data-lang-link href="../../"',
+          'id="archive" data-lang-link href="../../?style='+encodeURIComponent(scene.edition)+'#fourth-floor"');
+      }
       await writeFile(path.join(dest,'index.html'),localizePaths(html));
       await copyFile(path.join(dir,'src/style.css'), path.join(dest,'style.css'));
       generated.add(relative + 'viewer.js');

@@ -33,6 +33,7 @@ function range(api,f){
   const x=i*5.76;
   f.front('Bezel',x,14.77,37.99,[[2,0],[2,.38],[1.69,.55],[0,.55]],'bronze');
   f.front('Knob',x,15.32,37.99,[[1.37,-.04],[1.51,.45],[1.39,1.43],[1.19,1.62],[0,1.62]],'brass');
+  f.front('Ivory knob centre',x,16.93,37.99,[[0,0],[.69,0],[.61,.099],[0,.12]],'porcelain',24);
   f.b('Knob mark',x,16.96,38.87,.16,.055,.7,'oxide');
   for(let j=-2;j<=2;j++)f.b('Tick',x+2.33*sin(j*.59),14.81,37.99+2.33*cos(j*.59),.13,.09,.16,'oxide');
  }
@@ -40,6 +41,11 @@ function range(api,f){
  for(const x of [-13.2,13.2])for(const v of [-6,7.38]){
   f.c('Gas ring',x,v,43.06,4,.53,'steel');
   f.c('Flame crown',x,v,43.43,3.55,.37,'oxide');
+  f.lathe('Enamel burner cap',x,v,43.6,[[0,0],[2.53,0],[2.52,.15],[2.32,.26],[0,.27]],'cast',36);
+  for(let i=0;i<24;i++){
+   const a=i*PI/12;
+   f.r('Gas port',x+2.72*sin(a),v+2.72*cos(a),43.613,x+3.49*sin(a),v+3.49*cos(a),43.613,.074,'black');
+  }
   for(const j of [-1,1]){
    f.b('Cast iron trivet',x+j*5.81,v,43.49,.52,12.1,1.39,'oxide',.15);
    f.b('Cast iron trivet',x,v+j*5.81,43.49,11.29,.52,1.39,'oxide',.15);
@@ -59,8 +65,21 @@ function range(api,f){
  for(const [x,R] of [[-29,4.8],[-16,5.7],[-3,4.66],[9,4],[23,6.68]]){
   f.curve('Hook',[[x,-12.65,75],[x,-12.93,76.87],[x,-12.46,77.47],[x,-11.7,77.09],[x,-11.33,74.17]],.17,'gilt');
   f.r('Pan stem',x,-11.47,74.62,x,-11.47,64.12,.38,'brass');
-  f.front('Copper saute pan',x,-12.12,60.8,[[0,0],[R,0],[R,1.67],[R-.43,2.38],[0,2.38]],'copper',32);
-  f.front('Hammered foot',x,-9.74,60.8,[[R*.78,0],[R*.78,.1],[R*.68,.12],[R*.67,0]],'bronze',32);
+  // A rolled lip, a radiused shoulder and a recessed base, spun in one piece.
+  const pan=f.front('Copper saute pan',x,-12.12,60.8,[
+   [0,0],[R-.1,0],[R+.03,.11],[R+.04,.25],[R-.1,.38],[R-.18,1.61],
+   [R-.32,1.97],[R-.59,2.24],[R-1,2.38],[R-1.32,2.38],[R-1.44,2.31],[0,2.31]
+  ],'copper',48);
+  const {position,uv}=pan.geometry.attributes;
+  for(let i=0;i<position.count;i++)
+   uv.setXY(i,position.getX(i)*api.P/14+.5,position.getY(i)*api.P/14+.5);
+  for(const radius of [R-1.57,R-1.87])f.front('Turned foot',x,-9.81,60.8,
+   [[radius-.09,0],[radius,.068],[radius+.09,0]],'bronze',48);
+  f.front('Silvered lip',x,-11.99,60.8,[[R,.04],[R+.082,.05],[R+.06,.17],[R-.02,.21]],'steel',48);
+  const y=60.8+R;
+  f.b('Handle shoe',x,-11.21,y+.26,1.28,.61,1.74,'bronze',.22);
+  for(const j of [-1,1])f.front('Peened rivet',x+j*.32,-10.91,y+.47,[[.125,0],[.1,.099],[0,.137]],'gilt',12);
+  f.front('Suspension eye',x,-11.74,74.57,[[.39,0],[.69,0],[.71,.43],[.42,.43],[.39,0]],'bronze',24);
  }
  // Bell hood tiers follow the same half-section on both returns.
  const {THREE:T,P}=api,shape=new T.Shape();

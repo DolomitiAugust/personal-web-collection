@@ -45,6 +45,8 @@ export function furniture(api){
    const u=x+(j%2?-1:1)*(panel/2-3.3);
    f.b('Escutcheon',u,14.27,51,1.58,.64,5.09,'gilt',.26);
    f.r('Round pull',u,14,51,u,15.96,51,.69,'gilt');
+   const drop=mesh('Drop handle',new T.TorusGeometry(1.03/P,.17/P,6,20),'bronze',...f.p(u,15.63,50.05),f.a);
+   drop.scale.y=1.29;
   }
  }
  function mattress(f,w,kind,key){
@@ -89,12 +91,17 @@ export function furniture(api){
   f.c('Gilded foot',u,v,h+.42,4.59,.83,'gilt',4.16);
   f.q('Baluster',u,v,h+.81,key,[[0,0],[2.82,0],[2.3,1],[2.03,1.78],[3.92,4.7],[3.84,5.81],[1.2,8.7],[.99,10.2],[0,10.2]]);
   f.c('Socket',u,v,h+12,.8,3,'gilt');
-  f.c('Pleated shade',u,v,h+16.5,6.95,9.27,'light',4.76);
-  for(const s of signs)f.c('Silk binding',u,v,h+16.5+s*4.55,s>0?4.83:7.09,.28,'gilt');
-  for(let i=0;i<14;i++){
-   const a=i*PI/7;
-   f.r('Pleat',u+6.95*cos(a),v+6.95*sin(a),h+12,u+4.77*cos(a),v+4.77*sin(a),h+21,.074,'ivory');
+  // Each alternate ridge faces the room. The cap and rings close both ends.
+  const shade=f.c('Pleated shade',u,v,h+16.5,6.95,9.27,'light',4.76);
+  const scallop=shade.geometry.clone(),pos=scallop.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),z=pos.getZ(i),ratio=1+.036*cos(28*Math.atan2(x,z));
+   pos.setXYZ(i,x*ratio,pos.getY(i),z*ratio);
   }
+  scallop.computeVertexNormals();shade.geometry=scallop;
+  f.c('Base trim',u,v,h+1.99,2.32,.23,'gilt');
+  f.c('Neck band',u,v,h+10.56,1.19,.49,'gilt');
+  for(const s of signs)f.c('Silk binding',u,v,h+16.5+s*4.55,s>0?4.97:7.23,.28,'gilt');
   f.c('Lamp finial',u,v,h+21.52,.57,1.04,'gilt');
  }
  function stool(f,k,back=true){
@@ -118,12 +125,64 @@ export function furniture(api){
   for(const s of signs)for(const t of signs)leg(f,s*37,t*12.51,14,'walnut');
   f.b('Recamier rail',0,0,14.31,86,32.69,5.1,'walnut',1.42);
   f.b('Gold apron',0,16.29,15,84,.33,.6,'gilt');
-  f.s('Velour cushion',0,0,19.13,81,31.42,6.33,'powder',3,0,0,0,.54);
-  const {cord}=drapery(api,f);
+  const cushion=f.s('Velour cushion',0,0,19.13,81,31.42,6.33,'powder',3,0,0,0,.54);
+  // Draw the upholstery into two rows of shallow tufts.
+  const pos=cushion.geometry.attributes.position;
+  function dent(x,z){
+   const dx=x-12*Math.round(x/12),dz=Math.abs(z)-6.14;
+   return .93*Math.exp(-.26*(dx*dx+dz*dz));
+  }
+  for(let i=0;i<pos.count;i++){
+   const x=P*pos.getX(i),z=P*pos.getZ(i),y=P*pos.getY(i);
+   if(y>2)pos.setY(i,(y-dent(x,z))/P);
+  }
+  cushion.geometry.computeVertexNormals();
+  const {cord,panel}=drapery(api,f);
+  for(const j of signs){
+   const points=Array.from({length:24},(_,i)=>{
+    const x=72*(i/23-.5);
+    return [x,j*(15.15-.16*(1-(x/36)**2)),21.27];
+   });
+   cord('Seat piping','ivory',points,.21,42);
+   for(const y of [12.82,16.08])f.b('Moulded rail',0,j*16.11,y,83,.89,.59,'woodDark',.18);
+  }
+  for(let k=-3;k<=3;k++){
+   const x=k*12;
+   f.r('Ormolu boss',x,16.43,14.44,x,16.81,14.44,.58,'gilt');
+   for(const s of signs)f.r('Laurel chase',x+s*.93,16.39,14.48,x+s*3.57,16.4,15.02,.13,'gilt');
+  }
+  // A calf-bound volume resting across the seat, with arched page blocks.
+  const spread=(s,u,t)=>{
+   const x=8.17*u,z=(t-.5)*11.6;
+   return [-9+s*x*.977-.21*z,-1+.21*s*x+.977*z,23.48+.99*sin(PI*u)-.26*u+.19*t];
+  };
+  for(const s of signs){
+   f.b('Book board',-9+s*4.09,-1+s*.88,23.05,8.7,12.12,.38,'wine',.14,.211);
+   panel('Open page','paper',20,4,(u,t)=>spread(s,u,t));
+   for(const edge of [0,1]){
+    panel('Gilt page edge','book',20,1,(u,t)=>{
+     const [a,b,h]=spread(s,u,edge);return [a,b,23.18+t*(h-23.18)];
+    });
+   }
+   panel('Fore edge','book',1,5,(u,t)=>{
+    const [a,b,h]=spread(s,1,t);return [a,b,23.18+u*(h-23.18)];
+   });
+   for(let j=0;j<15;j++){
+    const width=j%5===4?.4:.72;
+    panel('Printing','taupe',16,1,(u,t)=>{
+     const [a,b,h]=spread(s,.13+width*u,.13+.051*j+.013*t);
+     return [a,b,h+.037];
+    });
+   }
+  }
+  cord('Silk bookmark','wine',[[-9,-1,23.58],[-10.13,4.43,23.69],[-10.33,5.49,22.95],[-10.76,7.44,22.81]],.17,12);
   for(const i of signs){
    const top=i>0?37.1:29.41;
    const curve=[[37*i,15.56,14],[42*i,15.56,18],[45*i,15.56,top-3],[48*i,15.56,top],[50*i,15.56,top-3],[48*i,15.56,top-4]];
    for(const j of signs)cord('Raked end','walnut',curve.map(([a,v,h])=>[a,v*j,h]),1.4,29);
+   for(const j of signs){
+    cord('Gilt volute','gilt',curve.map(([a,v,h])=>[a,(v+1.34)*j,h]),.21,29);
+   }
    f.r('Rolled end',i*48,-15.48,top-2.45,i*48,15.48,top-2.45,3.18,'powder');
    f.b('Upholstered sweep',i*43,0,(top+14)/2,4.91,30,top-15,'powder',2.44).rotateZ(-.27*i);
    f.r('End button',i*48,15.46,top-2.5,i*48,16.92,top-2.5,.83,'gilt');

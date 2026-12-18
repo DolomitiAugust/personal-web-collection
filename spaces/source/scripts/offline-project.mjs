@@ -18,7 +18,7 @@ export async function buildVisitorPack(list,outDir,language,generated){
   const player=await readFile(join(folder,'offline.html'),'utf8');
   // The ZIP contains the catalog and comparison. Restore the relevant
   // navigation on each page without making the single-file copies depend on it.
-  const home='<a data-lang-link href="./index.html" data-en="← Archive">← 住宅档案</a>';
+  const home='<a data-lang-link href="./index.html?style='+encodeURIComponent(scene.edition)+'" data-en="← Archive">← 住宅档案</a>';
   files[visitor.name]=strToU8(player.replace('<header class="mast wrap">','<header class="mast wrap" style="gap:14px">'+home));
   for(const room of data.rooms)for(const file of [room.day,room.evening].filter(Boolean)){
    files['scenes/'+scene.id+'/'+file]=[new Uint8Array(await readFile(join(folder,file))),{level:0}];

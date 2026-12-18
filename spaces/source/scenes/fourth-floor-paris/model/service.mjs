@@ -57,7 +57,8 @@ export function service(api){
    }
   }
   function knob(x,v,h){
-   front('Button pull',x,v,h,[[1,0],[1,.17],[.51,.27],[.39,.73],[.78,1],[.84,1.34],[.57,1.57],[0,1.66]],'brass',14);
+   front('Turned escutcheon',x,v,h,[[1.07,0],[1.07,.11],[.94,.22],[.83,.22],[.69,.15],[.51,.27],[.39,.73],[.78,1],[.84,1.34],[.57,1.57],[0,1.66]],'brass',24);
+   front('Button inset',x,v+1.55,h,[[.54,0],[.46,.12],[0,.18]],'porcelain',20);
   }
   function grip(u,v,h,w){
    for(const j of [-1,1]){
@@ -74,6 +75,12 @@ export function service(api){
     disc('Hot and cold',...p(x,0,2.7),.76*k,4.85*k,'brass');
     r('Crosshead',...p(x-1.64,0,5.2),...p(x+1.64,0,5.2),.28*k,'brass');
     r('Crosshead',...p(x,-1.64,5.2),...p(x,1.64,5.2),.28*k,'brass');
+    for(const j of [-1,1]){
+     e('Olive terminal',...p(x+1.66*j,0,5.2),.84*k,.67*k,.67*k,'brass');
+     e('Olive terminal',...p(x,1.66*j,5.2),.67*k,.84*k,.67*k,'brass');
+    }
+    lathe('Valve escutcheon',...p(x,0,.41),[[1.22,0],[1.2,.22],[.92,.39],[.88,.57],[.7,.72]],'gilt',20);
+    disc('Enamel dot',...p(x,0,5.652),.205*k,.033*k,s<0?'wine':'blue');
     disc('Porcelain insert',...p(x,0,5.48),.54*k,.3*k,'porcelain');
    }
    r('Bridge',...p(-5,0,2.9),...p(5,0,2.9),.41*k,'brass');

@@ -77,7 +77,11 @@ function library(F){
   const arch=Array.from({length:17},(_,i)=>[u+22.35*cos(i*PI/16),9.42,89.1+18.23*sin(i*PI/16)]);
   f.tube('Arched header',arch,1.64,'walnut');
   f.tube('Gilt arch bead',arch.map(([u,v,h])=>[u,v+1.56,h]),.26,'brass');
-  for(const h of [51.8,71,90])f.b('Shelf',u,-.64,h,44.99,18.94,1.18,'woodTop',.16);
+  for(const h of [51.8,71,90]){
+   f.b('Shelf',u,-.64,h,44.99,18.94,1.18,'woodTop',.16);
+   f.b('Shelf nosing',u,8.97,h,44.08,.41,.81,'walnut',.12);
+   f.b('Shelf inlay',u,9.19,h+.19,44.08,.09,.095,'brass');
+  }
   for(const h of [33.04,52.39,71.59]){
    if((!u&&h===52.39)||(u<0&&h===71.59)||(u>0&&h===33.04)){
     f.turn('Porcelain urn',u,0,h,'porcelain',[[0,0],[4.5,0],[4.7,.8],[2.1,1.88],[2.13,3.04],[4.9,5.4],[5.54,7.82],[5.04,9.91],[2.21,11.85],[2.05,13.69],[3.2,14.2],[3.02,14.78],[2.01,14.6],[1.74,13.51],[0,9.1]]);
@@ -85,13 +89,36 @@ function library(F){
     for(const s of sides)f.tube('Urn handle',[[u+s*4.8,0,h+7.6],[u+s*6.3,0,h+11],[u+s*4.5,0,h+12.6],[u+s*2.21,0,h+12.1]],.29,'brass');
     continue;
    }
-   const stop=u+(h===52.39?16:20.8);
-   let x=u-21.3;
-   while(x<stop-3.1){
-    const w=1.29+rand()*2.11,T=11.93+rand()*4.91,b=x+w/2,z=rand()-.2;
-    f.b('Clothbound folio',b,z,h+T/2,w,10.22,T,['burgundy','hardcover','walnut','moss','wine','taupe','slate'][Math.floor(rand()*7)],.12);
-    for(const y of [2.16,T-2.5])f.b('Spine gilding',b,z+5.14,h+y,w*.89,.079,.21,'gilt');
-    x+=w+.13;
+   // A few flat volumes break up the upright spines and bookend a row.
+   const pile=h===52.39||u===0&&h===71.59;
+   if(pile){
+    let y=h;
+    for(let k=0;k<4;k++){
+     const w=15.7-k*.83,thick=2.61-.14*k,A=k%2?.053:-.022;
+     const X=u+12.38+(rand()-.5)*.82,V=rand()-.33;
+     f.b('Deckled text block',X,V,y+thick/2,w-.45,9,thick-.29,'paper',0,A);
+     const cloth=['bookLeather','hardcover','burgundy','moss'][k];
+     for(const H of [y+.096,y+thick-.096])f.b('Folio board',X,V,H,w,9.44,.192,cloth,0,A);
+     f.b('Bound edge',X+w*.488,V+w*A/2,y+thick/2,.33,9.2,thick,cloth,0,A);
+     y+=thick;
+    }
+   }
+   const stop=u+(pile?3.35:21.26);
+   let x=u-21.34,series=0;
+   while(x<stop-1.7){
+    const w=Math.min(stop-x,1.29+rand()*2.11),T=11.42+rand()*5.47,b=x+w/2,z=rand()*1.58-.63;
+    const style=Math.floor(rand()*5),cloth=['burgundy','hardcover','bookLeather','moss','wine','taupe','slate'][Math.floor(rand()*7)];
+    f.b('Clothbound folio',b,z,h+T/2,w,10.22,T,cloth,.12);
+    const bands=style===0?[1.14,1.48,T-1.15,T-1.5]:style===1?[2.01,T-2.35]:style===2?[.84,T-1,T-6.9]:style===3?[T-2,T-2.31]:[];
+    for(const y of bands)f.b('Spine gilding',b,z+5.14,h+y,w*.9,.082,.13,'gilt');
+    const title=h+T*.65;
+    if(style===1||style===2)f.b('Contrasting label',b,z+5.135,title,w*.93,.07,2.9,cloth==='bookLeather'?'hardcover':'bookLeather');
+    for(let j=0;j<2+series%2;j++){
+     f.b('Gold tooling',b,z+5.186,title+.66-j*.51,w*(.31+rand()*.44),.042,.142,'gilt');
+    }
+    if(style!==4)f.b('Printer mark',b,z+5.139,h+3.49,.47,.084,.47,'gilt').rotateZ(Math.PI*.25);
+    if(style===0||style===3)f.b('Bookmark',b,z+4.07,h+T+.041,.34,2.54,.09,'wine');
+    x+=w+.13;series++;
    }
   }
  }
@@ -169,11 +196,21 @@ function vestibule(api,F){
  }
 }
 
-function floorLight(F,x,z,h){
+function floorLight(F,x,z,h,{THREE:T,P}){
  const f=F(x,z);
  f.turn('Foot',0,0,0,'brass',[[0,0],[6.27,0],[6.37,.52],[5.88,1.15],[2.1,2],[1.67,3.32],[1.45,4],[0,4]]);
  f.c('Reading light post',0,0,h/2,.57,h,'brass');
- f.c('Pleated shade',0,0,h,8.48,12.6,'light',5.71);
+ // Model the folds so that the shade still reads as fabric with lights off.
+ const folds=72,shade=new T.CylinderGeometry(5.71/P,8.48/P,12.6/P,folds*2,1);
+ const pos=shade.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i),k=1+.019*cos(folds*Math.atan2(x,z));
+  pos.setXYZ(i,x*k,pos.getY(i),z*k);
+ }
+ shade.computeVertexNormals();shade.clearGroups();
+ f.place('Pleated shade',shade,'light',0,0,h);
+ f.turn('Turned lamp neck',0,0,h-13.21,'bronze',[[.57,0],[.95,.37],[.91,.71],[.64,1.29],[.87,2.31],[1.26,3.42],[1.19,4.05],[.93,5.04],[1.11,6.1],[.81,7.03]],24);
+ for(const y of [4.11,h-9.22,h-7.26])f.c('Gilt collar',0,0,y,1.29,.33,'gilt');
  for(const [y,r] of [[-6.27,8.49],[6.27,5.78]])f.ring('Trim',0,0,h+y,r,.17,'gilt').rotateX(PI/2);
  f.e('Shade finial',0,0,h+6.67,2.23,2.23,2.1,'brass');
 }
@@ -190,10 +227,10 @@ export function east(api){
  wall.b('Dado rail',0,1,39.86,131,1.67,2.56,'ivory',.22);
  library(F);
  piano(api,F);
- floorLight(F,692,470,63.9);
+ floorLight(F,692,470,63.9,api);
  api.group('TeaRoom');
  winterGarden(api,F,softGoods(api));
  greenery(api,654,609,0,.91);
  greenery(api,843,625,0,.73);
- floorLight(F,831,591,69.75);
+ floorLight(F,831,591,69.75,api);
 }

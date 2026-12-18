@@ -1,6 +1,8 @@
 // Periodic finishes projected in real units by the house builder. Author the
 // height and diffuse colour together so reflections follow the grain.
 import sharp from 'sharp';
+import {atelierFinishes,clockDial} from './finishes.mjs';
+import {scoreSVG} from './east-piano.mjs';
 import {pattern} from './ornament.mjs';
 import {readFileSync} from 'node:fs';
 import {softFinish} from '../../fourth-floor-milano/model/softfinish.mjs';
@@ -23,7 +25,7 @@ function surfaces(add,g){
    const dx=h(x-1,y)-h(x+1,y),dy=h(x,y+1)-h(x,y-1);
    const k=127/sqrt(1+dx*dx+dy*dy);
    return [128+dx*k,128+dy*k,128+k];
-  },[],768);
+  },[],name==='Cannage'?512:640);
   for(const m of g.materials)if(targets.includes(m.name))m.normalTexture={index,scale};
  }
  function grain(n,boards){
@@ -57,10 +59,7 @@ function surfaces(add,g){
  }
  grain(1024,false);grain(1024,true);
  softFinish(add,g);
- add('Woven cane',384,(x,y)=>{
-  const q=218+14*sin(tau*y/5.333)+random()*15+15*a[floor(y/5.333)]-((x%12)<1?32:0);
-  return [q+4,q,q-7];
- },['tatami','straw','cane']);
+ atelierFinishes({add,field,random,relief,g});
  add('Lime and silt',512,(x,y,n)=>{
   const u=x/n,v=y/n;
   const c=241+field(u,v,4)*14+field(u,v,9)*7+field(u,v,32)*7+field(u,v,96)*12+14*random();
@@ -78,17 +77,8 @@ function surfaces(add,g){
   if(a<.009||b<.009||a+b<.206)return 166+c;
   return [237+c,231+c,216+c];
  },['wetTiles'],768);
- add('Glazed brick',512,(x,y,n)=>{
-  const u=x*4/n+floor(y*8/n)*.5,v=y*8/n,e=min(abs(u-Math.round(u))*2,abs(v-Math.round(v)));
-  return 245+random()*9+7*field(u/4,v/8,17)-(e<.021?69:e<.073?19:0);
- },['metro']);
  add('Ticking',384,(x,y)=>{const k=x%48;return k<12||k===16||k===43?[133,149,148]:239+random()*12},['stripe']);
- add('Mineral clouds',768,(x,y,n)=>{
-  const u=x/n,v=y/n,swirl=field(u,v,5)+.37*field(u,v,11)+.19*field(u,v,29)+.075*field(u,v,61);
-  const key=exp(-abs(swirl-.066)*82);
-  return 241+swirl*27+field(u,v,77)*9+random()*10-key*67;
- },['marble'],768);
- add('Burnished bronze',256,(x,y,n)=>226+32*field(x/n,y/n,22)+random()*20+field(x/n,y/n,10,120)*32,['brass','bronze','gilt','copper']);
+ add('Grained binding',256,(x,y,n)=>224+field(x/n,y/n,18)*25+field(x/n,y/n,94)*28+random()*14,['bookLeather']);
 }
 const le=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);return b};
 const pad=(b,p=0)=>Buffer.concat([b,Buffer.alloc((4-b.length%4)%4,p)]);
@@ -115,15 +105,16 @@ export async function finish(bin){
   return index;
  }
  surfaces(add,g);
- for(const key of ['oil','aubusson','floral']){
+ for(const key of ['oil','aubusson','floral','clockface','score']){
   const material=g.materials.find(m=>m.name===key);
   if(!material)continue;
   material.pbrMetallicRoughness.baseColorTexture={index:pending.length};
-  pending.push([key,sharp(pattern(key)).jpeg({quality:96}).toBuffer(),key==='floral'?512:1024]);
+  const input=key==='score'?scoreSVG():key==='clockface'?clockDial():pattern(key);
+  pending.push([key,sharp(input).jpeg({quality:96}).toBuffer(),key==='floral'?512:1024]);
  }
  const normal=pending.length;
  pending.push(['Linen normal',readFileSync(new URL('../../fourth-floor-milano/model/materials/rough_linen_nor_gl_1k.jpg',import.meta.url)),512]);
- for(const m of g.materials)if(['sofa','linen','curtain','oat','pine','sage','taupe','fabric','olive','damask','velvet','rose','powder','stripe','floral','aubusson'].includes(m.name)){
+ for(const m of g.materials)if(!m.normalTexture&&['sofa','linen','curtain','oat','pine','sage','taupe','fabric','olive','damask','stripe','floral','aubusson'].includes(m.name)){
    m.normalTexture={index:normal,scale:.83};
  }
  for(const [name,task,tourSize] of pending){
@@ -134,7 +125,7 @@ export async function finish(bin){
   parts.push(chunk);bytes+=chunk.length;
  }
  g.buffers[0].byteLength=bytes;
- g.asset.generator='Shoals and Peaks / Fourth floor D';
+ g.asset.generator='Left Bank Garden / Fourth floor E 1.1';
  const j=pad(Buffer.from(JSON.stringify(g)),32);
  return Buffer.concat([bin.subarray(0,8),le(j.length+bytes+28),le(j.length),Buffer.from('JSON'),j,le(bytes),Buffer.from('BIN\0'),...parts]);
 }

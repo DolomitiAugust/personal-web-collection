@@ -33,11 +33,39 @@ try{
  const page=await context.newPage();
  const catalog='http://127.0.0.1:'+host.address().port+'/'+root.split(sep).at(-1)+'/index.html?lang=zh';
  await page.goto(catalog);
+ assert.equal(await page.locator('.archive .entry:visible').count(),2);
+ assert.equal(await page.locator('.project:visible').count(),0);
+ await page.locator('.archive .entry[href*="#fourth-floor"]').click();
  const home=page.locator('[data-project="fourth-floor"]');
  const editions=await home.locator('.style').evaluateAll(nodes=>nodes.map(el=>el.dataset.edition));
  assert.deepEqual(editions.slice(0,5),['A','B','C','D','E']);
  const compare=new URL(await home.locator('.compare:visible').getAttribute('href'),page.url());
  assert(compare.pathname.endsWith('/fourth-floor-paris/compare.html'));
+ const pick=edition=>home.locator('[data-edition="'+edition+'"] .pick');
+ const selected=()=>home.locator('.version:visible').getAttribute('data-scene');
+ for(const edition of editions){
+   await pick(edition).click();
+   assert.equal(await pick(edition).getAttribute('aria-pressed'),'true');
+   assert.equal(await home.locator('.version:visible').count(),1);
+   await home.locator('.version:visible img').evaluate(img=>img.decode());
+ }
+ assert.equal(await selected(),'fourth-floor-paris');
+ await home.locator('.filter-toggle').click();
+ await home.locator('[data-filter="room"]').selectOption('east');
+ await home.locator('[data-time="evening"]').click();
+ assert.match(await home.locator('.version:visible .open').getAttribute('href'),/#listening-3d$/);
+ await page.reload();
+ assert.equal(await selected(),'fourth-floor-paris');
+ assert.equal(await home.locator('[data-time=evening]').getAttribute('aria-pressed'),'true');
+ await home.locator('.back').click();
+ assert.equal(await page.locator('.archive .entry:visible').count(),2);
+ await page.goBack();
+ await pick('E').waitFor();
+ assert.equal(await selected(),'fourth-floor-paris');
+ await page.goto(catalog+'&room=plan');
+ assert.equal(await home.locator('[data-filter=room]').inputValue(),'plan');
+ assert.equal(await home.locator('[data-time=evening]').isDisabled(),true);
+ await page.locator('.download-menu').click();
  const [all]=await Promise.all([page.waitForEvent('download'),page.locator('.save-offline.bundle').click()]);
  assert.equal(all.suggestedFilename(),'Fourth-floor-'+editions.join('')+'.zip');
  const zip=unzipSync(await readFile(await all.path()));
@@ -48,6 +76,7 @@ try{
  const links=page.locator('a.save-offline:not(.bundle)');
  assert.equal(await links.count(),editions.length+1);
  for(const button of await links.all()){
+  if(!await button.isVisible())await page.locator('.download-menu').click();
   const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
   const name=download.suggestedFilename();
   console.log('Testing',name);
