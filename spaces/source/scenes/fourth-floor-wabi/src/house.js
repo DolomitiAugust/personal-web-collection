@@ -1,6 +1,7 @@
 // The photo gallery stays independent of Three.js on the network.
 export function startHouse(design,layout,key,modelReader=response=>response.body.getReader()){
 let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
+const detailed=key==='song'||key==='paris';
 const revision=key+'-'+design.version;
 function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
 const $ = id => document.getElementById(id);
@@ -260,9 +261,9 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  let width=0,height=0,lastFrame=0,slow=0,level=0;
  function resolution(still){
   const mode=quality.value;
-  // Leave the moving budget alone. D's fine weave and strings benefit from
+  // Leave the moving budget alone. Fine weave and strings benefit from
   // supersampling on 1x screens after the camera comes to rest.
-  const fine=still&&key==='song'&&mode!=='smooth';
+  const fine=still&&detailed&&mode!=='smooth';
   const target=mode==='smooth'?(still?900000:240000):
    mode==='detail'?(still?3800000:1000000):
    still?(fine?2400000:1800000):[520000,360000,255000][level];
@@ -326,9 +327,9 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
    composer.setPixelRatio(1);
    beauty=new RenderPass(scene,cam);
    composer.addPass(beauty);
-   // D's baked shading handles broad contacts. Keep the screen-space pass
+   // Baked shading handles broad contacts. Keep the screen-space pass
    // close to the surface to avoid dark halos around lamp ribs and spindles.
-   const local=key==='song';
+   const local=detailed;
    const contact=local?{radius:.25,thickness:.32,scale:1.18,samples:24}:
     {radius:.46,thickness:.64,scale:1.38,samples:22};
    const blur=local?{radius:6,samples:16,lumaPhi:10}:{radius:5,samples:15,lumaPhi:12};
@@ -352,6 +353,15 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  const doors=makeDoors({THREE,root,plan,eye});
  const windows=makeCasements(THREE,sashes);
  const lamps=makeLamps({layout,THREE,root,eye,scene,px,materials});
+ // Apply room names only after the wall switches have found their circuits.
+ if(layout.controlLabels)for(const item of [...doors.items,...windows.items,...lamps.items]){
+  const base=item.zh.replace(/ · [左右]扇$/,'');
+  const label=layout.controlLabels[base];
+  if(label){
+   item.zh=label[0]+item.zh.slice(base.length);
+   item.en=label[1]+(item.en.match(/ · (Left|Right)$/)?.[0]||'');
+  }
+ }
  shade(root,associations,sourceSize);
  const controls=makeControls({THREE,root,eye,doors,windows,lamps,draw,windowText,
   shadow:()=>{renderer.shadowMap.needsUpdate=true}});

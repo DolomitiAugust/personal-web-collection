@@ -12,7 +12,7 @@
 
 一个实际户型对应一个 `project.id`。四楼住宅统一用 `fourth-floor`，其他住宅另建项目。没有 project 的场景（例如 606 寝室）沿用旧目录方式。
 
-- 风格用 `theme.id` 与项目内固定的 `edition` 区分。A 是 `bauhaus-walnut`，B 是 `italian-minimal`，C 是 `wabi-sabi`，D 是 `modern-song`。新风格使用独立场景目录、新标识与新字母。
+- 风格用 `theme.id` 与项目内固定的 `edition` 区分。A 是 `bauhaus-walnut`，B 是 `italian-minimal`，C 是 `wabi-sabi`，D 是 `modern-song`，E 是 `french-vintage`。新风格使用独立场景目录、新标识与新字母。
 - 同一风格的小改动沿用主题和字母，递增 `version`。保留多个修订时给每个修订单独的场景目录和离线文件名。目录在各风格下按版本号从新到旧排列。
 - `materials` 与 `rooms` 用稳定标识和中英文名。相同房间复用同一个标识。日光图填入 `day`，晚灯图存在时再填 `evening`。封面列入 `cover`，其余文件列入 `assets`。可选的 `comparison` 与 `comparisonLabel` 指向对应方案的对照页。
 - 新主题先画平面布局，说明坐向、活动分区和通道，再设计独立的主家具、固定收纳、照明和材质。保留原户型及同机位对照。仅改变配色、面材或装饰时归入原风格修订。
@@ -22,9 +22,11 @@
 
 [现代宋式的配置](scenes/fourth-floor-song/scene.json) · [现代宋式设计与建模说明](scenes/fourth-floor-song/README.md)
 
+[法式复古的配置](scenes/fourth-floor-paris/scene.json) · [法式复古设计与建模说明](scenes/fourth-floor-paris/README.md)
+
 ## 访客离线版
 
-构建时由 `scripts/offline-visitor.mjs` 生成每个住宅方案的 `offline.html`。文件内嵌漫游模型、灯光、碰撞、效果图、语言脚本和 Three.js，按需解码，不包含原尺寸 GLB。606 寝室由 `scripts/offline-dorm.mjs` 打包程序化建模代码和七幅插图。`scripts/offline-project.mjs` 还会生成住宅整套 ZIP，包含独立播放器、目录、四版对照和对应图片。
+构建时由 `scripts/offline-visitor.mjs` 生成每个住宅方案的 `offline.html`。文件内嵌漫游模型、灯光、碰撞、效果图、语言脚本和 Three.js，按需解码，不包含原尺寸 GLB。606 寝室由 `scripts/offline-dorm.mjs` 打包程序化建模代码和七幅插图。`scripts/offline-project.mjs` 还会生成住宅整套 ZIP，包含独立播放器、目录、五版对照和对应图片。
 
 在 `spaces/source` 执行 `node scripts/check-downloads.mjs ..` 可验证发布目录，默认参数验证 docs。测试与 check-catalog 共用 playwright-core 和可选的 CHROME_EXECUTABLE，会点击目录下载并在禁用网络的独立浏览器环境里打开文件。
 

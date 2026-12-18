@@ -1,0 +1,267 @@
+{
+  "type": "notebook",
+  "title": "四楼住宅 · 法式复古",
+  "category": "住宅设计",
+  "date": "2026-12-18",
+  "startView": "#living",
+  "splitViewer": true,
+  "summary": "拱镜下的石材壁炉与酒红绒面沙发围成会客区。右厅有小三角钢琴，斜窗和折窗旁分别留出休息位置。",
+  "cover": "cover.webp",
+  "model": "model.glb",
+  "assets": [
+    "walk.glb",
+    "motion.bin",
+    "shade.bin",
+    "floor-shade.webp",
+    "terrace.jpg",
+    "compare.html",
+    "east.webp",
+    "listening.webp",
+    "tea.webp",
+    "detailtea.webp",
+    "alcove.webp",
+    "studio.webp",
+    "plan.webp",
+    "entry.webp",
+    "living.webp",
+    "evening.webp",
+    "lamp.webp",
+    "detail.webp",
+    "dining.webp",
+    "credenza.webp",
+    "kitchen.webp",
+    "supper.webp",
+    "sink.webp",
+    "laundry.webp",
+    "sw.webp",
+    "nw.webp",
+    "bedroom.webp",
+    "ne.webp",
+    "bay.webp",
+    "nightbay.webp",
+    "reading.webp",
+    "bathroom.webp",
+    "easel.webp"
+  ],
+  "alt": "法式复古「左岸花园」剖切鸟瞰",
+  "en": {
+    "title": "Fourth floor · French Vintage",
+    "category": "Residential design",
+    "summary": "A velvet sofa, gilt mirror and marble mantel in the salon. A baby grand and a window garden share the other living room.",
+    "alt": "Left Bank Garden, cutaway view"
+  },
+  "project": {
+    "id": "fourth-floor",
+    "zh": "四楼住宅",
+    "en": "Fourth-floor residence"
+  },
+  "theme": {
+    "id": "french-vintage",
+    "zh": "法式复古",
+    "en": "French Vintage"
+  },
+  "edition": "E",
+  "version": "1.0",
+  "materials": [
+    {
+      "id": "oak",
+      "zh": "橡木",
+      "en": "Oak"
+    },
+    {
+      "id": "velvet",
+      "zh": "丝绒",
+      "en": "Velvet"
+    },
+    {
+      "id": "brass",
+      "zh": "黄铜",
+      "en": "Brass"
+    },
+    {
+      "id": "marble",
+      "zh": "大理石",
+      "en": "Marble"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living",
+      "zh": "左厅 · 壁炉沙龙",
+      "en": "Fireside salon",
+      "day": "living.webp",
+      "evening": "evening.webp",
+      "view": 2
+    },
+    {
+      "id": "east",
+      "zh": "右厅 · 三角钢琴与冬园",
+      "en": "Grand piano and conservatory",
+      "day": "east.webp",
+      "evening": "listening.webp",
+      "view": 4
+    },
+    {
+      "id": "plan",
+      "zh": "正俯视",
+      "en": "Floor plan",
+      "day": "plan.webp",
+      "view": 1
+    },
+    {
+      "id": "overview",
+      "zh": "全屋鸟瞰",
+      "en": "Cutaway",
+      "day": "cover.webp",
+      "view": 0
+    },
+    {
+      "id": "entry",
+      "zh": "玄关 · 半月桌与金框镜",
+      "en": "Demi-lune console",
+      "day": "entry.webp",
+      "view": 28,
+      "compareLabel": "B / C / D / E"
+    },
+    {
+      "id": "detail",
+      "zh": "壁炉与座钟",
+      "en": "Mantel clock",
+      "day": "detail.webp",
+      "view": 13
+    },
+    {
+      "id": "lamp",
+      "zh": "斜窗与绒面沙发",
+      "en": "Velvet sofa by the window",
+      "day": "lamp.webp",
+      "view": 23
+    },
+    {
+      "id": "tea",
+      "zh": "窗边冬园",
+      "en": "Conservatory",
+      "day": "tea.webp",
+      "view": 7
+    },
+    {
+      "id": "detailtea",
+      "zh": "咖啡与羊角面包",
+      "en": "Coffee and croissant",
+      "day": "detailtea.webp",
+      "view": 16,
+      "compareLabel": "C / D / E"
+    },
+    {
+      "id": "studio",
+      "zh": "琴键与谱架",
+      "en": "Keys and music desk",
+      "day": "studio.webp",
+      "view": 21
+    },
+    {
+      "id": "alcove",
+      "zh": "拱顶藏书柜",
+      "en": "Arched bookcase",
+      "day": "alcove.webp",
+      "view": 17,
+      "compareLabel": "C / D / E"
+    },
+    {
+      "id": "dining",
+      "zh": "椭圆餐桌与枝形灯",
+      "en": "Dining room",
+      "day": "dining.webp",
+      "view": 3
+    },
+    {
+      "id": "credenza",
+      "zh": "花卉静物与餐柜",
+      "en": "Still life and buffet",
+      "day": "credenza.webp",
+      "view": 22
+    },
+    {
+      "id": "kitchen",
+      "zh": "厨房 · 复古炉与铜锅",
+      "en": "Range and copperware",
+      "day": "kitchen.webp",
+      "evening": "supper.webp",
+      "view": 6
+    },
+    {
+      "id": "sink",
+      "zh": "斜窗与农舍瓷盆",
+      "en": "Farmhouse sink",
+      "day": "sink.webp",
+      "view": 25
+    },
+    {
+      "id": "laundry",
+      "zh": "洗烘与叠衣台",
+      "en": "Laundry and folding station",
+      "day": "laundry.webp",
+      "view": 15
+    },
+    {
+      "id": "sw",
+      "zh": "1 · 藤编客房",
+      "en": "Cane guest room",
+      "day": "sw.webp",
+      "view": 10
+    },
+    {
+      "id": "nw",
+      "zh": "2 · 花艺卧室",
+      "en": "Florist’s bedroom",
+      "day": "nw.webp",
+      "view": 11
+    },
+    {
+      "id": "easel",
+      "view": 26,
+      "day": "easel.webp",
+      "zh": "临窗插花台",
+      "en": "Florist’s table"
+    },
+    {
+      "id": "bedroom",
+      "zh": "3 · 秘书桌卧室",
+      "en": "Secrétaire bedroom",
+      "day": "bedroom.webp",
+      "view": 8
+    },
+    {
+      "id": "ne",
+      "zh": "4 · 玫瑰梳妆房",
+      "en": "Rose dressing room",
+      "day": "ne.webp",
+      "view": 12
+    },
+    {
+      "id": "bay",
+      "zh": "主卧 · 雾蓝软包床",
+      "en": "Powder-blue suite",
+      "day": "bay.webp",
+      "evening": "nightbay.webp",
+      "view": 5
+    },
+    {
+      "id": "reading",
+      "zh": "折窗贵妃榻",
+      "en": "Bay-window chaise",
+      "day": "reading.webp",
+      "view": 18
+    },
+    {
+      "id": "bathroom",
+      "zh": "拱镜与铜架台盆",
+      "en": "Arched mirrors and brass washstands",
+      "day": "bathroom.webp",
+      "view": 9
+    }
+  ],
+  "comparison": "compare.html",
+  "offlinePage": "E-Paris.html",
+  "comparisonLabel": "A / B / C / D / E"
+}
