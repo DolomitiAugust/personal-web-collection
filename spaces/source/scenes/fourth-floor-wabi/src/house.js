@@ -1,5 +1,5 @@
 // The photo gallery stays independent of Three.js on the network.
-export function startHouse(design,layout,key){
+export function startHouse(design,layout,key,modelReader=response=>response.body.getReader()){
 let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
 const revision=key+'-'+design.version;
 function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
@@ -602,7 +602,7 @@ async function readModel(){
  // size in Content-Length. Read the file length from the GLB header instead.
  const headerBytes=new Uint8Array(12);
  let length=0;
- const reader=r.body.getReader(),parts=[];
+ const reader=modelReader(r),parts=[];
  let total=0;
  for(;;){
   const {value,done}=await reader.read();if(done)break;
