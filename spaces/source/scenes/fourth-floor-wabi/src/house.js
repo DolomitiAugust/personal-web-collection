@@ -1,3 +1,4 @@
+import {configureDaylight} from '../../../src/residence-daylight.js';
 import {roomMirrors} from '../../../src/room-mirrors.js';
 import {interiorCamera} from '../../../src/interior-camera.js';
 import {walkResponse,preloadLighting} from '../../../src/walk-transfer.js';
@@ -355,7 +356,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  const outlook=makeOutlook({THREE,scene,renderer});
  const doors=makeDoors({THREE,root,plan,eye});
  const windows=makeCasements(THREE,sashes);
- const lamps=makeLamps({layout,THREE,root,eye,scene,px,materials});
+ const lamps=makeLamps({plan,edition:design.edition,layout,THREE,root,eye,scene,px,materials});
  // Apply room names only after the wall switches have found their circuits.
  if(layout.controlLabels)for(const item of [...doors.items,...windows.items,...lamps.items]){
   const base=item.zh.replace(/ · [左右]扇$/,'');
@@ -366,6 +367,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   }
  }
  shade(root,associations,sourceSize);
+ const daylightRig=configureDaylight({THREE,edition:design.edition,root,scene,lid,light,fill,bounce,diffuse,lamps});
  const controls=makeControls({THREE,root,eye,doors,windows,lamps,draw,windowText,
   shadow:()=>{renderer.shadowMap.needsUpdate=true}});
  const visibility=indoorVisibility(THREE,root,plan.walls);
@@ -538,19 +540,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   renderer.setClearColor(interior?0xfffdf7:0xedeae3);
   const period=evening?'evening':daylight;
   outlook.style(interior,period);
-  const sun=periods[period];
-  const [dx,dy,dz]=sun.from;
-  light.position.set(11+dx,dy,7+dz);
-  light.color.setHex(sun.color);
-  light.shadow.intensity=interior?.95:.75;
-  light.shadow.radius=period==='day'?2.7:1.7;
-  scene.environmentIntensity=evening?(interior?.054:.095):sun.sky;
-  scene.backgroundIntensity=evening?.09:1.7;
-  light.intensity=evening?(interior?.08:.145):sun.strength;
-  fill.intensity=evening?(interior?.051:.12):sun.fill;
-  diffuse.intensity=evening?(interior?.14:.36):sun.ambient;
-  bounce.intensity=evening?.47:.54;
-  bounce.color.setHex(sun.tint);
+  daylightRig(period,interior);
   lamps.style(interior,evening);
   controls.refresh();
   const upperShown=interior||!low;
@@ -573,13 +563,6 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  }
  return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged};
 }
-// Illustrative directions only. No site orientation is assumed.
-const periods={
- morning:{from:[14,8,17],color:0xffe4bc,tint:0xffefd9,strength:3.35,sky:.51,fill:.52,ambient:.91},
- day:{from:[-4,13,17],color:0xfff4e5,tint:0xfff9ef,strength:3.04,sky:.64,fill:.52,ambient:1.04},
- afternoon:{from:[-13,8,18],color:0xffcd96,tint:0xffe3c4,strength:3.65,sky:.44,fill:.43,ambient:.85},
- evening:{from:[-9,16,14],color:0xffe6c8,tint:0xffdbb1}
-};
 function updateStyle(){
  $('period').value=evening?'evening':daylight;
  for(const [id,pressed] of Object.entries({cut:low,full:!low}))$(id).setAttribute('aria-pressed',String(pressed));

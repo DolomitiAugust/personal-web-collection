@@ -1,11 +1,14 @@
+import {createLightPool} from '../../../src/local-lights.js';
+import {fixtureProfile,lightSources} from './lamp-profiles.js';
 import {switchLocations} from '../../fourth-floor-milano/model/joinery.mjs';
 // The GLB batches shades by finish, often across several rooms. A second UV
 // selects the switch for each vertex. One tiny emission map serves every
 // finish without splitting meshes or invalidating their movement indices.
-export function makeLamps({layout,THREE,root,eye,scene,px,materials}){
- const items=[],sources=[],pickMeshes=[],targets=new Map();
+export function makeLamps({layout,THREE,root,eye,scene,px,materials,plan,edition}){
+ const profile=fixtureProfile(edition);
+ const items=[],circuits=[],pickMeshes=[],targets=new Map();
  let interior=false,night=false;
- function lamp(zh,en,x,z,height,power,reach,sourceHeight=height,defaultOn=true){
+ function lamp(zh,en,x,z,height,power,reach,sourceHeight,defaultOn=true){
   const states=[false,defaultOn],item={
    zh,en,point:px([x,z,height]),
    get on(){return states[+night]},
@@ -16,7 +19,7 @@ export function makeLamps({layout,THREE,root,eye,scene,px,materials}){
    }
   };
   items.push(item);
-  if(power)sources.push({item,p:px([x,z,sourceHeight]),power,reach});
+  circuits.push({item,power,reach,sourceHeight,bounds:new THREE.Box3()});
   return item;
  }
 
@@ -28,6 +31,7 @@ export function makeLamps({layout,THREE,root,eye,scene,px,materials}){
  for(const m of materials){
   if(m.name!=='light')continue;
   m.emissiveMap=emission;
+  m.emissive.setHex(profile.shade);
   m.emissiveIntensity=.83;
  }
  const switches=switchLocations.map(([x,z,h,zh])=>({
@@ -53,6 +57,7 @@ export function makeLamps({layout,THREE,root,eye,scene,px,materials}){
      const d=items[j].point.distanceToSquared(p);
      if(d<best){best=d;id=j+1}
     }
+    circuits[id-1].bounds.expandByPoint(p);
     uv[i*2]=(id+.5)/width;uv[i*2+1]=.5;
    }
    const attr=new THREE.BufferAttribute(uv,2);
@@ -62,35 +67,23 @@ export function makeLamps({layout,THREE,root,eye,scene,px,materials}){
   pickMeshes.push(o);
  });
 
- // Keep the number of lights fixed while indoors to avoid a shader rebuild
- // when switching the first lamp on. Fade at the edge of the active pool.
- const bulbs=Array.from({length:10},()=>new THREE.PointLight(0xffd69e,0,1,1.65));
- scene.add(...bulbs);
- const active=[];
- function update(){
-  if(!interior)return;
-  for(const f of active)f.dist=f.p.distanceToSquared(eye.position);
-  active.sort((a,b)=>a.dist-b.dist);
-  const rear=Math.min(64,active[bulbs.length]?.dist??64);
-  bulbs.forEach((bulb,i)=>{
-   const f=active[i];
-   if(!f){bulb.intensity=0;return}
-   bulb.position.copy(f.p);bulb.distance=f.reach;
-   bulb.intensity=f.power*(1-THREE.MathUtils.smoothstep(f.dist,rear*.68,rear));
-  });
- }
+ // Layout points identify each circuit even when gltfpack batches several
+ // rooms. Measure each shade in world space before placing its actual light.
+ const sources=circuits.flatMap(({item,power,reach,sourceHeight,bounds})=>{
+  if(!power)return [];
+  if(!bounds.isEmpty())bounds.getCenter(item.point);
+  return lightSources(profile,px,item,item.point,power,reach,sourceHeight);
+ });
+ const pool=createLightPool({THREE,scene,eye,sources,edition,plan});
  function sync(){
-  active.length=0;
-  for(const f of sources)if(f.item.on)active.push(f);
   levels.fill(night?255:20,0,4);
   items.forEach((item,i)=>levels.fill(item.on?255:0,4*i+4,4*i+8));
   emission.needsUpdate=true;
-  for(const bulb of bulbs)bulb.visible=interior;
-  update();
+  pool.sync(interior,night);
  }
  function style(inside,evening){
   interior=inside;night=evening;
   sync();
  }
- return {items,style,update,pickMeshes,hit:h=>targets.get(h.object)?.(h)};
+ return {items,style,pool,update:pool.update,pickMeshes,hit:h=>targets.get(h.object)?.(h)};
 }

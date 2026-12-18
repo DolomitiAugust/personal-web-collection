@@ -166,6 +166,7 @@ def run():
     ground.data.materials.append(material("BackdropWarmWhite", (0.79, 0.77, 0.73), 0.82))
 
     if not model_view:
+        lighting = run_path(str(HERE.parents[2] / "src" / "cycles_lighting.py"))
         ground.hide_render = True
         sky = world.node_tree.nodes.new("ShaderNodeTexEnvironment")
         sky.image = bpy.data.images.load(str(HERE / "materials" / "lythwood_terrace_2k.hdr"),check_existing=True)
@@ -193,12 +194,8 @@ def run():
         background.inputs["Strength"].default_value = 1.9
         # Soft sunlight from the long glazed side of the plan.
         sun = bpy.data.lights.new("Afternoon sun","SUN")
-        sun.energy = 2.65
-        sun.angle = .115
-        sun.color = (1,.956,.88)
         sunlight = bpy.data.objects.new("Afternoon sun",sun)
         scene.collection.objects.link(sunlight)
-        sunlight.rotation_euler = Vector((.44,-1,-.55) if args.view in ("bedroom","nw","ne") else (.39,1,-.53) if args.view in ("bay","east") else (-.37,1,-.57)).to_track_quat("-Z","Y").to_euler()
         scene.cycles.sample_clamp_indirect = 5.0
     camera_data = bpy.data.cameras.new("ArchitecturalCamera")
     camera = bpy.data.objects.new("ArchitecturalCamera", camera_data)
@@ -257,7 +254,6 @@ def run():
             camera.location = pixel(454, 302, 1.5)
             target = pixel(322, 377, 1.02)
             camera_data.lens = 17.6
-            sun.energy = .08
             background.inputs["Strength"].default_value = .19
             area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),26,3.2,(.78,.86,1))
             area("Opal shade",pixel(345,365,2.62),pixel(345,365,.75),9,1.55,(1,.78,.52))
@@ -281,19 +277,16 @@ def run():
             area("DiningDaylight", pixel(643, 360, 2.2), pixel(528, 424, 0.8), 190, 3.1, (1.0, 0.94, 0.84))
             area("DiningGentleFill", pixel(569, 478, 2.35), pixel(540, 370, 1.2), 56, 2.5)
         else:
-            sys.path.insert(0, str(HERE))
-            from rooms import configure
+            configure = run_path(str(HERE / "rooms.py"))["configure"]
             target = configure(args.view, camera, camera_data, pixel, aim, area)
         if not night:
             for light in bpy.data.lights:
                 if light.type == "AREA" and light.energy >= 24:
                     light.color = tuple(v+(1.-v)*.43 for v in light.color)
         if args.view in ("supper","nightbay"):
-            sun.energy = .035
             background.inputs["Strength"].default_value = .072
             scene.view_settings.exposure = -.36
         if args.view == "listening":
-            sun.energy = .04
             background.inputs["Strength"].default_value = .098
             scene.view_settings.exposure = -.36
             for name,watts in {"Window key":21, "Ceiling bounce":17, "North fill":9, "Music nook":14, "Reading lamp":8}.items():
@@ -305,6 +298,7 @@ def run():
                 strip.data.size=length/48.775
                 strip.data.size_y=.041
             area("Tea pendant",pixel(778,631,1.64),pixel(778,631,.77),7,.35,(1.,.77,.47))
+        lighting["daylight"](scene, HERE, "A", args.view, night, sun, sunlight, aim, area)
         camera_data.dof.use_dof = True
         camera_data.dof.focus_distance = (target - camera.location).length * .94
         camera_data.dof.aperture_fstop = 2.2 if args.view == "detail" else 5.6
