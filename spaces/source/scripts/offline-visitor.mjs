@@ -27,6 +27,7 @@ async function buildResidence({dir,scene,inputs,root,language}){
  const [template,styles,bundle,license]=await Promise.all([
   text('index.html'),text('style.css'),
   build({entryPoints:[path.join(dir,'src/viewer.js')],format:'iife',target:'es2020',
+    define:{__WALK_PACK__:'null'},
     bundle:true,write:false,minify:true,legalComments:'eof'}),
   readFile(path.join(root,'node_modules/three/LICENSE'),'utf8')
  ]);

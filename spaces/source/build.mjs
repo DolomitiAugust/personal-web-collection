@@ -2,6 +2,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyFile, mkdir, readFile, readdir, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { renderCatalog, preparePosters } from './src/catalog-page.mjs';
 import { buildVisitorPack } from './scripts/offline-project.mjs';
 import { visitorPage, addVisitorButton } from './scripts/offline-visitor.mjs';
@@ -78,6 +80,38 @@ async function bundle(entry, outfile) {
     target:'es2020', format:'esm' });
 }
 
+// Range requests on Pages bypass HTTP compression. Package the unchanged GLB
+// once, so parallel reads transfer compressed bytes too. Only the online
+// build uses this file. Offline tours already contain the GLB.
+async function packWalk(dest) {
+  const glb = await readFile(path.join(dest, 'walk.glb'));
+  const packed = gzipSync(glb, { level: 9 });
+  if (!gunzipSync(packed).equals(glb)) throw Error('Invalid walk archive');
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  await writeFile(path.join(dest, 'walk.bin'), packed);
+  return { size: packed.length, key: hash(packed).slice(0,16), bytes: glb.length, sha: hash(glb) };
+}
+
+// Discover the viewer and its static imports before the blocking language
+// script. A direct 3D link can also start Three.js immediately. Album visits
+// should not pay for the engine, lighting or walk model.
+function earlyModules(outputs, tag) {
+  const viewer = Object.entries(outputs).find(([name]) => path.basename(name) === 'viewer.js')[1];
+  const links = ['./viewer.js?v=' + tag];
+  let engine;
+  for (const {kind, path: file} of viewer.imports) {
+    const name = path.basename(file);
+    if (kind === 'import-statement') links.push('./' + name);
+    if (kind === 'dynamic-import' && name.startsWith('engine-')) engine = './' + name;
+  }
+  const hints = links.map(href => '<link rel="modulepreload" href="' + href + '">');
+  if (engine) hints.push(`<script>if(location.hash.endsWith('-3d')){
+    const link=document.createElement('link');
+    link.rel='modulepreload';link.href='${engine}';document.head.appendChild(link);
+  }</script>`);
+  return hints.join('\n  ');
+}
+
 // Remove only previously generated files that are no longer in the catalog.
 async function removeRetiredFiles(outDir, previous, generated) {
   for (const item of previous) {
@@ -127,10 +161,17 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
       generated.add(relative + name);
     }
     if (scene.type === 'notebook') {
+      let outputs;
       if(scene.splitViewer){
+        const pack = scene.project?.id==='fourth-floor' && scene.assets?.includes('walk.glb')
+          ? await packWalk(dest) : null;
+        if(pack) generated.add(relative+'walk.bin');
         const result=await build({entryPoints:[path.join(dir,'src/viewer.js')],outdir:dest,format:'esm',
+          // Keep the per-home descriptor out of shared engine chunks.
+          define:{__WALK_PACK__:pack ? JSON.stringify(JSON.stringify(pack)) : 'null'},
           splitting:true,metafile:true,bundle:true,target:'es2020',minify:true,legalComments:'eof',chunkNames:'[name]-[hash]'});
-        for(const key of Object.keys(result.metafile.outputs))generated.add(relative+path.basename(key));
+        outputs = result.metafile.outputs;
+        for(const key of Object.keys(outputs))generated.add(relative+path.basename(key));
       }else await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
       let html=await readFile(path.join(dir,'src/index.html'),'utf8');
       if(scene.splitViewer){
@@ -139,6 +180,7 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
         version.update(await readFile(path.join(dir,'src/style.css')));
         const tag=version.digest('hex').slice(0,10);
         html=html.replace('src="./viewer.js"','src="./viewer.js?v='+tag+'"').replace('href="./style.css"','href="./style.css?v='+tag+'"');
+        html=html.replace('<meta charset="utf-8">', '$&\n  '+earlyModules(outputs,tag));
       }
       const visitor = await visitorPage({root,dir,scene,inputs,language});
       if (visitor) {

@@ -1,4 +1,5 @@
 import {interiorCamera} from '../../../src/interior-camera.js';
+import {walkResponse,preloadLighting} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
 let plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
 import design from '../scene.json';
@@ -646,7 +647,9 @@ async function readModel(){
   const hit=await cache.match(url);
   if(hit)return await hit.arrayBuffer();
  }catch{}
- const r=await fetch(url,{cache:'force-cache'});
+ const r=typeof __WALK_PACK__!=='undefined' && __WALK_PACK__
+   ? await walkResponse(url,JSON.parse(__WALK_PACK__),n=>status(t('正在加载 3D · ','Loading 3D · ')+n+'%'))
+   : await fetch(url,{cache:'force-cache'});
  if(!r.ok)throw Error('3D '+r.status);
  const length=Number(r.headers.get('content-length'));
  const reader=r.body.getReader(),parts=[];
@@ -678,6 +681,7 @@ $('mode').onclick=async()=>{
  try{
   const request=readModel();
   const engine=import('./engine.js');
+  if(typeof __WALK_PACK__!=='undefined' && __WALK_PACK__)preloadLighting(asset);
   const lighting=engine.then(({THREE,readShade})=>Promise.all([
    new THREE.TextureLoader().loadAsync(asset('terrace.jpg')).catch(()=>null),
    readShade(THREE,asset)

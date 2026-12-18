@@ -48,6 +48,7 @@
   "scenes/fourth-floor-milano/terrace.jpg",
   "scenes/fourth-floor-milano/vanity.webp",
   "scenes/fourth-floor-milano/viewer.js",
+  "scenes/fourth-floor-milano/walk.bin",
   "scenes/fourth-floor-milano/walk.glb",
   "scenes/fourth-floor-paris/alcove.webp",
   "scenes/fourth-floor-paris/bathroom.webp",
@@ -89,6 +90,7 @@
   "scenes/fourth-floor-paris/tea.webp",
   "scenes/fourth-floor-paris/terrace.jpg",
   "scenes/fourth-floor-paris/viewer.js",
+  "scenes/fourth-floor-paris/walk.bin",
   "scenes/fourth-floor-paris/walk.glb",
   "scenes/fourth-floor-song/alcove.webp",
   "scenes/fourth-floor-song/bathroom.webp",
@@ -130,6 +132,7 @@
   "scenes/fourth-floor-song/tea.webp",
   "scenes/fourth-floor-song/terrace.jpg",
   "scenes/fourth-floor-song/viewer.js",
+  "scenes/fourth-floor-song/walk.bin",
   "scenes/fourth-floor-song/walk.glb",
   "scenes/fourth-floor-wabi/alcove.webp",
   "scenes/fourth-floor-wabi/bathroom.webp",
@@ -171,6 +174,7 @@
   "scenes/fourth-floor-wabi/tea.webp",
   "scenes/fourth-floor-wabi/terrace.jpg",
   "scenes/fourth-floor-wabi/viewer.js",
+  "scenes/fourth-floor-wabi/walk.bin",
   "scenes/fourth-floor-wabi/walk.glb",
   "scenes/fourth-floor/offline.zip",
   "scenes/walnut-house/bathroom.webp",
@@ -218,5 +222,6 @@
   "scenes/walnut-house/terrace.jpg",
   "scenes/walnut-house/vanity.webp",
   "scenes/walnut-house/viewer.js",
+  "scenes/walnut-house/walk.bin",
   "scenes/walnut-house/walk.glb"
 ]
