@@ -41,7 +41,7 @@ export function makeLamps({THREE,root,eye,scene,px,materials,wash}){
  const art=lamp('画室床头灯','Art · Bedside',168,190,1.01,.19,1.35,.99);
  const study=lamp('写作间阅读灯','Writing · Reading',285.5,150,.98,.21,1.48,.958);
  lamp('写作间书架灯','Writing · Shelves',271.2,70.1,.827,.084,.93);
- lamp('写作间台灯','Writing · Desk',467,45,1.11,.089,1.28,1.04);
+ lamp('写作间台灯','Writing · Desk',466.5,58,1.11,.089,1.28,1.04);
  lamp('梳妆间壁灯 1','Vanity · Sconce 1',1081,68.5,1.21,.12,1.3,1.04);
  lamp('梳妆间壁灯 2','Vanity · Sconce 2',1081,180.5,1.21,.12,1.3,1.04);
  lamp('主卧吊灯 1','Suite · Pendant 1',1073.8,467.85,1.2,.21,1.61,1.04);

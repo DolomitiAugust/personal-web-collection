@@ -114,7 +114,7 @@ export function bedlife(api){
  group('Bedroom03');
  phone(stand(316.9,116.9,-PI/2,71.5,-1).place(2.48,-1.45,0));
  glasses(stand(316.9,116.9,-PI/2,71.5,1).place(3.97,4.09,2.77,-.28));
- laptop(at(460,69.5,37.54,PI/2).place(16.15,1.28,0));
+ laptop(at(460,82,37.54,PI/2).place(16.15,1.28,0));
  group('Bedroom04');
  clock(stand(1036.5,124.5,PI/2,85,-1).place(4.6,2.88,0,-.15));
  glasses(stand(1036.5,124.5,PI/2,85,1).place(4.2,4.6,2.77,-.04));

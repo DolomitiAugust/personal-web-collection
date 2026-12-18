@@ -33,8 +33,9 @@ export function setupWalk({layout,canvas,eye,active,draw,go}){
   eye.rotation.y+=turn*seconds;
   if(strafe||speed){
    const c=Math.cos(eye.rotation.y),s=Math.sin(eye.rotation.y);
+   const beforeX=eye.position.x,beforeZ=eye.position.z;
    move(eye.position,(strafe*c-speed*s)*seconds,(-speed*c-strafe*s)*seconds);
-   eye.position.y+=(1.54-eye.position.y)*(reduced.matches?1:1-Math.exp(-6*seconds));
+   return Math.hypot(eye.position.x-beforeX,eye.position.z-beforeZ)>1e-7;
   }
  }
  function begin(){

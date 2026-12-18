@@ -1,6 +1,8 @@
+import {interiorCamera} from '../../../src/interior-camera.js';
 // The photo gallery stays independent of Three.js on the network.
 let plan,THREE,readShade,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
-const revision='materials-10';
+import design from '../scene.json';
+const revision='walnut-'+design.version;
 function asset(file){return window.HOUSE_FILES?.[file]||('./'+file+'?v='+revision)}
 const $ = id => document.getElementById(id);
 const t = (zh,en) => window.ArchiveLang?.t(zh,en) ?? zh;
@@ -82,41 +84,41 @@ const views=[
 ];
 // Interior cameras use the same pixel coordinates and focal lengths as the rendered plates.
 const rooms = [
- [2,[452,269,1.32],[313,376,1.02],23.5],
- [3,[684,365,1.37],[537,413,.922],23.8],
- [4,[865,478,1.42],[683,517,1.02],21.8],
- [5,[928,597,1.45],[1031,515,.96],25],
- [6,[582,512,1.46],[520,588,1.01],20.5],
+ [2,[468,255,1.53],[329,382,1],19],
+ [3,[696,355,1.52],[545,409,1],20.3],
+ [4,[855,454,1.52],[692,523,1],18],
+ [5,[924,601,1.53],[1022,514,0.99],18.4],
+ [6,[575,519,1.52],[532,575,1.05],16.7],
  [7,[700,586,1.28],[790,636,.74],25],
- [8,[413,158,1.39],[318,113,.99],23.5],
- [9,[996,400,1.29],[1017,340,1.15],15.5],
- [10,[125,307,1.4],[226,382,.93],22.5],
- [11,[203,62,1.4],[109,163,.96],23],
- [12,[944,168,1.44],[1038,112,.98],22],
+ [8,[417,160,1.5],[326,106,0.96],17.3],
+ [9,[996,399,1.5],[1014,340,1.13],15.5],
+ [10,[131,301,1.51],[211,375,0.97],17.3],
+ [11,[203,54,1.52],[122,145,0.98],17.4],
+ [12,[925,180,1.52],[1021,113,1],17.8],
  [13,[433,304,1.43],[359,347,.46],35],
  [14,[525,579,1.39],[603,550,1.09],20],
- [15,[365,487,1.28],[460,565,.92],22.6],
+ [15,[353,478,1.49],[452,554,1.05],19.8],
  [16,[710,536,.99],[642,505,.796],28],
  [17,[670,569,.874],[758,534,.42],26],
  [18,[977,538,1.23],[995,638,.96],24],
- [19,[313,428,1.09],[456,388,1.015],23.75],
+ [19,[331,382,1.15],[457,390,1],19.7],
  [20,[866,365,1.55],[710,527,1.03],23.1],
  [21,[652,385,1.34],[771,524,.92],24],
  [22,[594,416,1.29],[550,322,.59],24],
  [23,[356,256,1.07],[290,286,.702],43],
  [24,[546,551,1.735],[502,551,.99],27],
  [25,[576,564,1.425],[550,626,.89],21.5],
- [26,[102,124,1.24],[60,196,1.08],29],
- [27,[992,137,1.36],[900,69,1.12],31]
+ [26,[69,114,1.37],[64,190,1.03],25],
+ [27,[967,137,1.38],[900,82,1.12],26]
 ];
 // Place the two principal rooms next to each other in both navigation modes.
 const roomOrder=[2,4,21,17,13,23,3,22,19,20,16,7,6,24,25,14,15,10,11,26,8,12,27,5,18,9];
 rooms.sort(([a],[b])=>roomOrder.indexOf(a)-roomOrder.indexOf(b));
 const nightCameras=new Map([
- [5,[5,[941,545,1.235],[1086,520,1.162],28]],
- [6,[6,[578,516,1.32],[511,578,1.05],24]],
- [2,[2,[458,309,1.29],[302,378,1.22],19.7]],
- [4,[4,[834,584,1.345],[691,518,1.035],21.1]]
+ [5,[5,[928,549,1.5],[1052,512,1.02],18.5]],
+ [6,[6,[566,517,1.52],[524,571,1.08],16.5]],
+ [2,[2,[454,302,1.5],[322,377,1.02],17.6]],
+ [4,[4,[851,591,1.5],[690,501,1],18.4]]
 ]);
 const isEvening=img=>['evening.webp','listening.webp','supper.webp','nightbay.webp'].includes(img[0]);
 function plateFor(id){
@@ -436,7 +438,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(!interactive||!width||!height){raf=0;return}
   const dt=Math.min(.07,Math.max(.001,(now-(lastFrame||now-16))/1000));
   const animating=controls.advance(dt);
-  if(inside){walk.advance(now);advanceLook(dt)}
+  if(inside){framing.advance(dt,walk.advance(now));advanceLook(dt)}
   sampleTime(now);resolution(false);
   if(inside){walk.paint();lamps.update()}
   // Retain all geometry whenever the sun's shadow map needs rebuilding.
@@ -446,7 +448,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(reduced)swapIndices(true);
   try{renderer.render(scene,inside?eye:camera)}
   finally{if(reduced)swapIndices(false);if(cull)visibility.restore();raf=0}
-  if(animating||(inside&&(walk.inMotion||pendingLook())))draw();
+  if(animating||(inside&&(walk.inMotion||framing.changing||pendingLook())))draw();
   else settle=setTimeout(rest,quality.value==='detail'?650:460);
  }
  function draw(){
@@ -461,10 +463,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(!w||!h)return;
   width=w;height=h;
   const aspect=w/h, v=views[viewIndex], direction=new THREE.Vector3(...v[3]).normalize();
-  eye.aspect=aspect;
-  const lens=walkingLens;
-  eye.fov=THREE.MathUtils.radToDeg(2*Math.atan(18/(lens*THREE.MathUtils.clamp(aspect,.85,1.55))));
-  eye.updateProjectionMatrix();
+  framing.resize(aspect);
   let span=Math.max(v[5],v[4]/aspect);
   if(viewIndex===0){
    const right=new THREE.Vector3().crossVectors(camera.up,direction).normalize();
@@ -488,14 +487,15 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   orbit.update();resize();
  }
  function zoom(ratio){
+  if(inside&&ratio!==1)framing.keepZoom();
   const cam=inside?eye:camera;
   cam.zoom=THREE.MathUtils.clamp(cam.zoom*ratio,inside?.78:orbit.minZoom,inside?2.5:orbit.maxZoom);
   cam.updateProjectionMatrix();draw();
  }
  const fingers=new Map();
- let walkingLens=rooms[0][3];
  let lookX=0,lookY=0,tap,startArea;
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const framing=interiorCamera(eye,reduceMotion);
  function pendingLook(){return !!(lookX||lookY)}
  function advanceLook(dt){
   if(!pendingLook())return;
@@ -518,8 +518,8 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  function lookAtSeat(){
   clearInput();
   const [,from,to,lens]=activeRoom();
-  eye.position.copy(px(from));eye.zoom=1;
-  eye.lookAt(px(to));walkingLens=lens;startArea=roomAt(eye.position);
+  eye.position.copy(px(from));eye.lookAt(px(to));
+  framing.preset(lens);startArea=roomAt(eye.position);
   resize();draw();
  }
  function setInterior(){
@@ -544,6 +544,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(fingers.size===1){
    const speed=THREE.MathUtils.degToRad(eye.getEffectiveFOV())/Math.max(1,height);
+   if(e.clientY!==y)framing.keepPitch();
    lookX+=(e.clientX-x)*speed;lookY+=(e.clientY-y)*speed;draw();
   }else if(fingers.size===2){
    const [,other]=[...fingers].find(([id])=>id!==e.pointerId);

@@ -2,7 +2,11 @@
 
 [六席茶间](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/?lang=zh#east-3d) · [夜间灯光](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/?lang=zh#listening) · [俯视对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/compare.html?lang=zh&room=plan&layout=grid)
 
-## 日式侘寂 1.1
+## 日式侘寂 1.2
+
+主景改为约 1.5 米高的站立视角，日景和晚景分别取景。近景保留原有焦距，开始行走后镜头自动过渡到站立视角。手动调整的俯仰和缩放会保留。
+
+主卧西侧矮柜保留靠墙位置，深度从约 59 厘米减至 39 厘米。床边净距从约 51 厘米增至 72 厘米，拉手前仍有约 68 厘米。梳妆凳移到镜前，避开柜角。数值按模型估算，施工前请现场复尺。
 
 本次修订补上玄关帆布袋和室内鞋、编织竹筛、线装书与扶手盖毯。茶席放置茶则、茶巾和和果子，画室新增笔墨近景。障子在起居室一端重叠收起，给洗衣机留出开门空间。
 

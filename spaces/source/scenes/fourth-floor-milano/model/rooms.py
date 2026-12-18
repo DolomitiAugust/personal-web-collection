@@ -8,17 +8,17 @@ def configure(view, camera, camera_data, pixel, aim, area):
     camera_data.dof.use_dof = False
 
     if view == "entry":
-        camera.location = pixel(785,202,1.28)
-        target = pixel(811,308,1.17)
-        camera_data.lens = 17.5
+        camera.location = pixel(781, 181, 1.52)
+        target = pixel(806, 296, 1.04)
+        camera_data.lens = 17.6
         area("Hall bounce",pixel(788,246,2.62),pixel(797,300,.68),58,2.2,(1,.93,.83))
         area("Light from double doors",pixel(695,290,1.9),pixel(823,298,1.28),95,1.85,(1,.96,.90))
         edge=area("Recessed seat light",pixel(778,305,2.31),pixel(777,310,1.02),8,.035,(1.,.75,.47),"RECTANGLE")
         edge.data.size_y=1.03
     elif view == "bedroom":
-        camera.location = pixel(417,163,1.4)
-        target = pixel(320,108,.99)
-        camera_data.lens = 22
+        camera.location = pixel(417, 164, 1.51)
+        target = pixel(326, 108, 0.96)
+        camera_data.lens = 17.1
         area("Bookcase sconce",pixel(285.5,150,.958),pixel(300,137,.565),.56,.15,(1,.77,.48))
         area("Bookshelf strip",pixel(271.2,70.1,.827),pixel(281,70,.51),.12,.30,(1,.79,.55))
         area("BedroomWindowKey", pixel(366, 22, 1.95), pixel(325, 123, 0.72), 230, 2.4, (1.0, 0.94, 0.86))
@@ -36,9 +36,9 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("Easel sidelight",pixel(6,132,1.92),pixel(61,193,.94),136,2,(1,.96,.9))
         area("Soft fill",pixel(99,174,2.54),pixel(71,190,1.2),26,1.2)
     elif view == "nightbay":
-        camera.location=pixel(941,545,1.235)
-        target=pixel(1086,520,1.162)
-        camera_data.lens=28
+        camera.location = pixel(928, 549, 1.5)
+        target = pixel(1052, 512, 1.02)
+        camera_data.lens = 18.4
         area("Bay dusk",pixel(986,707,1.84),pixel(1043,522,.9),24,2.42,(.53,.66,1.0))
         area("Covelight bounce",pixel(1013,523,2.63),pixel(1025,523,.72),11,2.69,(1.,.78,.51))
         band=area("Bed screen",pixel(1079,488,1.16),pixel(1089,488,1.51),6.5,1.42,(1.,.72,.45),"RECTANGLE")
@@ -53,8 +53,8 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("ReadingBounce",pixel(954,559,2.4),pixel(999,629,.74),48,2.25)
     elif view in ("east","studio","chair","records","stereo","listening"):
         shots = {
-            "east": ((848,478,1.42), (683,517,1.02), 20.2),
-            "listening": ((834,584,1.345), (691,518,1.035), 21.1),
+            "east": ((846,422,1.54), (692,515,1), 17.9),
+            "listening": ((826,551,1.54), (691,485,0.99), 17.8),
             "studio": ((652,385,1.34), (771,524,.92), 24),
             "chair": ((691,545,1.14), (784,480,.72), 28),
             "records": ((710,536,.99), (642,505,.796), 28),
@@ -89,9 +89,9 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("Bounce",pixel(373,355,2.51),pixel(392,412,.64),47,2.7)
         area("Wall fill",pixel(375,289,2.23),pixel(449,422,1.08),58,2.6)
     elif view == "laundry":
-        camera.location = pixel(365, 487, 1.28)
-        target = pixel(460, 565, .92)
-        camera_data.lens = 22.6
+        camera.location = pixel(353, 478, 1.49)
+        target = pixel(452, 554, 1.05)
+        camera_data.lens = 19.8
         area("LaundryFacade",pixel(377,574,1.8),pixel(464,557,.96),195,2.8,(1,.97,.92))
         area("LaundryFill",pixel(412,488,2.54),pixel(456,553,.78),44,2.0)
     elif view == "pantry":
@@ -108,38 +108,38 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("Ceiling", pixel(370, 350, 2.71), pixel(330, 370, 0.3), 54, 3.5)
         area("Bounce", pixel(457, 304, 2.3), pixel(301, 370, 1.0), 45, 2.8)
     elif view == "sw":
-        camera.location = pixel(233,400,1.39)
-        target = pixel(149,352,.94)
-        camera_data.lens = 23
+        camera.location = pixel(236, 392, 1.5)
+        target = pixel(148, 343, 0.95)
+        camera_data.lens = 16.9
         for x,z in [(122,320),(122,405)]:
             area("Wall lamp",pixel(x,z,.96),pixel(x+4,z,.54),.20,.17,(1,.78,.51))
         area("SouthwestWindow",pixel(178, 468, 1.95),pixel(198,359,.67),235,2.6,(1.0,.95,.88))
         area("SouthwestFill",pixel(169,355,2.68),pixel(231,380,.87),46,2.5)
     elif view == "nw":
-        camera.location = pixel(203, 62, 1.4)
-        target = pixel(109, 163, .96)
-        camera_data.lens = 23
+        camera.location = pixel(205, 66, 1.51)
+        target = pixel(121, 141, 0.96)
+        camera_data.lens = 16.9
         area("Ochre reading light",pixel(168,190,.974),pixel(165,183,.53),.38,.18,(1,.81,.57))
         area("NorthwestWindow", pixel(155, 20, 1.80), pixel(110, 152, .78), 190, 2.3,(1,.97,.9))
         area("NorthwestFill",pixel(175,118,2.68),pixel(110,151,.84),35,2.45)
     elif view == "ne":
-        camera.location = pixel(940,90,1.44)
-        target = pixel(1017,211,.98)
-        camera_data.lens = 22
+        camera.location = pixel(948, 87, 1.5)
+        target = pixel(1013, 192, 1)
+        camera_data.lens = 17.1
         for x in [1073,961]:
             area("Frosted sconce",pixel(x,231,1.013),pixel(x,216,.52),.19,.12,(1,.8,.56))
         area("NortheastWindow",pixel(995, 19, 1.83),pixel(1010, 138, .77),232,2.31,(1,.97,.9))
         area("NortheastFill",pixel(984,121,2.68),pixel(1040,140,.83),52,2.45)
     elif view == "bay":
-        camera.location = pixel(928, 597, 1.45)
-        target = pixel(1031, 515, .96)
-        camera_data.lens = 25
+        camera.location = pixel(924, 601, 1.53)
+        target = pixel(1024, 513, 0.99)
+        camera_data.lens = 18.1
         area("Wall wash",pixel(1079,488,1.17),pixel(1089,488,1.54),.75,1.38,(1.,.74,.42))
         area("BayWindowKey", pixel(986, 708, 1.85), pixel(1042, 522, .72), 275, 2.65, (1.0,.94,.88))
         area("BayCeilingFill",pixel(990, 498, 2.74),pixel(1031,500,.77),48,2.4)
     elif view == "bathroom":
-        camera.location = pixel(996, 407, 1.29)
-        target = pixel(1017, 340, 1.15)
+        camera.location = pixel(996, 399, 1.5)
+        target = pixel(1014, 340, 1.13)
         camera_data.lens = 15.5
         area("BathWindowKey", pixel(1102, 367, 1.88), pixel(996, 346, 0.89), 85, 1.05, (1.0, 0.96, 0.91))
         area("BathCeilingFill", pixel(1017, 377, 2.68), pixel(1001, 341, 0.78), 34, 1.38, (1.0, 0.96, 0.90))
@@ -151,10 +151,10 @@ def configure(view, camera, camera_data, pixel, aim, area):
         area("TeaCeilingFill", pixel(772, 611, 2.7), pixel(782, 634, 0.65), 28, 2.5, (1.0, 0.97, 0.93))
     elif view in ("kitchen", "prep", "sink", "supper"):
         shots = {
-            "kitchen": ((582, 512, 1.46), (520, 588, 1.01), 20.5),
+            "kitchen": ((570,519,1.52), (530,575,1.05), 16.7),
             "prep": ((546, 551, 1.735), (502, 551, .99), 27),
             "sink": ((563, 564, 1.425), (550, 626, .89), 21.5),
-            "supper": ((578, 516, 1.32), (511, 578, 1.05), 24)
+            "supper": ((574,519,1.52), (520,570,1.09), 16.6)
         }
         eye, focus, camera_data.lens = shots[view]
         camera.location, target = pixel(*eye), pixel(*focus)

@@ -502,7 +502,8 @@ export function bedrooms(api) {
   // Bedroom 03: upper middle-left room; headboard west, wardrobe south.
   group('Bedroom03'); prefix = 'Bedroom03';
   bed({ x: 316.9, z: 116.9, a: -PI / 2, width: 71.5, length: 96, accent: 'taupe' });
-  wardrobe(321.5, 190.5, 114.5, 26.0, PI, 4, 2);
+  // Shallow folded linen storage, clear of the bedside table. Back at z=203.5.
+  wardrobe(335, 195, 87.5, 17, PI, 3, 2);
   desk(399.5,48.5,84,24,0);
   chair(402,75.6,0,'sage');
   studyWall(api,kit);

@@ -1,3 +1,4 @@
+import {interiorCamera} from '../../../src/interior-camera.js';
 // The photo gallery stays independent of Three.js on the network.
 export function startHouse(design,layout,key,modelReader=response=>response.body.getReader()){
 let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls,GLTFLoader,MeshoptDecoder;
@@ -397,7 +398,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(!interactive||!width||!height){raf=0;return}
   const dt=Math.min(.07,Math.max(.001,(now-(lastFrame||now-16))/1000));
   const animating=controls.advance(dt);
-  if(inside){walk.advance(now);advanceLook(dt)}
+  if(inside){framing.advance(dt,walk.advance(now));advanceLook(dt)}
   sampleTime(now);resolution(false);
   if(inside){walk.paint();lamps.update()}
   // Retain all geometry whenever the sun's shadow map needs rebuilding.
@@ -407,7 +408,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(reduced)swapIndices(true);
   try{renderer.render(scene,inside?eye:camera)}
   finally{if(reduced)swapIndices(false);if(cull)visibility.restore();raf=0}
-  if(animating||(inside&&(walk.inMotion||pendingLook())))draw();
+  if(animating||(inside&&(walk.inMotion||framing.changing||pendingLook())))draw();
   else settle=setTimeout(rest,quality.value==='detail'?650:460);
  }
  function draw(){
@@ -422,10 +423,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   if(!w||!h)return;
   width=w;height=h;
   const aspect=w/h, v=views[viewIndex], direction=new THREE.Vector3(...v[3]).normalize();
-  eye.aspect=aspect;
-  const lens=walkingLens;
-  eye.fov=THREE.MathUtils.radToDeg(2*Math.atan(18/(lens*THREE.MathUtils.clamp(aspect,.85,1.55))));
-  eye.updateProjectionMatrix();
+  framing.resize(aspect);
   let span=Math.max(v[5],v[4]/aspect);
   if(viewIndex===0){
    const right=new THREE.Vector3().crossVectors(camera.up,direction).normalize();
@@ -449,14 +447,15 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   orbit.update();resize();
  }
  function zoom(ratio){
+  if(inside&&ratio!==1)framing.keepZoom();
   const cam=inside?eye:camera;
   cam.zoom=THREE.MathUtils.clamp(cam.zoom*ratio,inside?.78:orbit.minZoom,inside?2.5:orbit.maxZoom);
   cam.updateProjectionMatrix();draw();
  }
  const fingers=new Map();
- let walkingLens=rooms[0][3];
  let lookX=0,lookY=0,tap,startArea;
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const framing=interiorCamera(eye,reduceMotion);
  function pendingLook(){return !!(lookX||lookY)}
  function advanceLook(dt){
   if(!pendingLook())return;
@@ -479,8 +478,8 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
  function lookAtSeat(){
   clearInput();
   const [,from,to,lens]=activeRoom();
-  eye.position.copy(px(from));eye.zoom=1;
-  eye.lookAt(px(to));walkingLens=lens;startArea=roomAt(eye.position);
+  eye.position.copy(px(from));eye.lookAt(px(to));
+  framing.preset(lens);startArea=roomAt(eye.position);
   resize();draw();
  }
  function setInterior(){
@@ -505,6 +504,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade){
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(fingers.size===1){
    const speed=THREE.MathUtils.degToRad(eye.getEffectiveFOV())/Math.max(1,height);
+   if(e.clientY!==y)framing.keepPitch();
    lookX+=(e.clientX-x)*speed;lookY+=(e.clientY-y)*speed;draw();
   }else if(fingers.size===2){
    const [,other]=[...fingers].find(([id])=>id!==e.pointerId);

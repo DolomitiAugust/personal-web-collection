@@ -222,3 +222,34 @@ body:has(.expanded){overflow:hidden}
  :lang(en) #settings{gap:6px}
 }
 @media(max-height:490px){figcaption{padding:4px 0}}
+
+/* Keep the room, switch and navigation together on a short wide viewport. */
+@media (orientation:landscape) and (max-height:540px) {
+ .mast{min-height:38px;height:38px;font-size:12px}
+ .title-row{padding:4px 0;height:46px;align-items:center}
+ .title-row .kicker{display:none}
+ .title-row h1,:lang(en) .title-row h1{margin:0;font-size:22px;max-width:none}
+ #mode{font-size:12px;padding:0 12px;min-height:35px}
+ #stage,.is-model #stage{min-height:0;max-height:none;height:calc(100svh - 140px);height:calc(100dvh - 140px)}
+ figcaption{height:52px;padding:4px 0;gap:8px}
+ #tools{top:8px;right:8px}
+ #tools button{height:34px;width:34px}
+ #settings{padding:0}
+ .is-model #counter,#hint{display:none}
+ .is-model .selector{flex:0 1 32%}
+ .is-model #options{width:100%}
+ #devices{bottom:6px;top:6px;overflow:auto}
+ #mapDock{max-height:100%}
+}
+
+/* Give the eye-level view enough vertical space on wide screens. */
+@media(min-width:801px) and (min-height:541px){
+ main:has(.is-model) .title-row{padding-block:12px;align-items:center}
+ main:has(.is-model) .title-row h1{margin-top:5px;font-size:clamp(28px,3vw,44px)}
+ .is-model #stage{height:clamp(370px,calc(100svh - 224px),1080px)}
+}
+#stage:has(#roam:not([hidden])){margin-inline:auto;max-width:max(777px,calc(210svh - 470px))}
+@media (orientation:landscape) and (max-height:540px){
+ #stage:has(#roam:not([hidden])){max-width:calc(212dvh - 297px)}
+}
+#sheet:is(.expanded,:fullscreen) #stage:has(#roam:not([hidden])){max-width:calc(212dvh - 180px)}

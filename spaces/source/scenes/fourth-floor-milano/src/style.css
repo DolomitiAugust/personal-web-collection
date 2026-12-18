@@ -253,3 +253,15 @@ body:has(.expanded){overflow:hidden}
  #devices{bottom:6px;top:6px;overflow:auto}
  #mapDock{max-height:100%}
 }
+
+/* Give the eye-level view enough vertical space on wide screens. */
+@media(min-width:801px) and (min-height:541px){
+ main:has(.is-model) .title-row{padding-block:12px;align-items:center}
+ main:has(.is-model) .title-row h1{margin-top:5px;font-size:clamp(28px,3vw,44px)}
+ .is-model #stage{height:clamp(370px,calc(100svh - 224px),1080px)}
+}
+#stage:has(#roam:not([hidden])){margin-inline:auto;max-width:max(777px,calc(210svh - 470px))}
+@media (orientation:landscape) and (max-height:540px){
+ #stage:has(#roam:not([hidden])){max-width:calc(212dvh - 297px)}
+}
+#sheet:is(.expanded,:fullscreen) #stage:has(#roam:not([hidden])){max-width:calc(212dvh - 180px)}

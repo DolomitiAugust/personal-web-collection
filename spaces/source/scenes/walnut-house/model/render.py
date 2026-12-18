@@ -50,13 +50,25 @@ def run():
     from mathutils import Vector
     from bpy_extras.object_utils import world_to_camera_view
 
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    import os
+    cache = os.environ.get("WALNUT_IMPORT_CACHE")
+    # Only reuse the raw import when rendering the very same source path.
+    if cache:
+        if Path(cache).suffix.lower() != ".blend" or (args.save_blend and Path(cache).resolve()==args.save_blend.resolve()):
+            raise ValueError("Raw cache must have a separate .blend path")
+        import hashlib
+        cache = str(Path(cache).with_suffix(''))+'-'+hashlib.sha256(str(path.resolve()).encode()).hexdigest()[:12]+'.blend'
+    cached = bool(cache and Path(cache).exists() and Path(cache).stat().st_mtime_ns>path.stat().st_mtime_ns)
+    if cached:
+        bpy.ops.wm.open_mainfile(filepath=cache)
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = args.samples
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 9
+    scene.render.threads = 15
     scene.cycles.use_denoising = True
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.033
@@ -76,7 +88,11 @@ def run():
     scene.view_settings.gamma = 1.0
     scene.render.fps = 24
 
-    bpy.ops.import_scene.gltf(filepath=str(path))
+    if not cached:
+        bpy.ops.import_scene.gltf(filepath=str(path))
+        if cache:
+            bpy.context.preferences.filepaths.save_version=0
+            bpy.ops.wm.save_as_mainfile(filepath=cache,copy=True,compress=False)
     imported = list(scene.objects)
     for item in imported:
         if item.name.startswith("BounceProxy"):
@@ -320,9 +336,9 @@ def run():
         scene.collection.objects.link(ceiling)
         ceiling.data.materials.append(material("CeilingWhite", (0.88, 0.87, 0.83), 0.85))
         if args.view == "evening":
-            camera.location = pixel(458, 309, 1.29)
-            target = pixel(302, 378, 1.22)
-            camera_data.lens = 19.7
+            camera.location = pixel(454, 302, 1.5)
+            target = pixel(322, 377, 1.02)
+            camera_data.lens = 17.6
             sun.energy = .08
             background.inputs["Strength"].default_value = .19
             area("Diffuse skylight",pixel(345,514,1.95),pixel(310,355,.75),26,3.2,(.78,.86,1))
@@ -332,16 +348,16 @@ def run():
             area("Dining bounce",pixel(440,330,2.3),pixel(302,381,.95),23,2.5,(1,.84,.67))
             scene.view_settings.exposure=-.20
         elif args.view == "living":
-            camera.location = pixel(452, 269, 1.32)
-            target = pixel(313, 376, 1.02)
-            camera_data.lens = 23.5
+            camera.location = pixel(468, 255, 1.53)
+            target = pixel(329, 382, 1)
+            camera_data.lens = 19
             area("LivingCeilingSoftbox", pixel(370, 350, 2.71), pixel(330, 370, 0.3), 54, 3.5)
             area("LivingWindowDaylight", pixel(345, 514, 1.9), pixel(310, 355, 1.1), 330, 3.2, (1.0, 0.93, 0.81))
             area("LivingGentleFill", pixel(457, 304, 2.3), pixel(301, 370, 1.0), 45, 2.8)
         elif args.view == "dining":
-            camera.location = pixel(684, 365, 1.37)
-            target = pixel(537, 413, .922)
-            camera_data.lens = 23.8
+            camera.location = pixel(696, 355, 1.52)
+            target = pixel(545, 409, 1)
+            camera_data.lens = 20.3
             area("Reflector",pixel(544,420,1.655),pixel(544,420,.81),13,.31,(1,.84,.61))
             area("DiningCeilingSoftbox", pixel(544, 417, 2.72), pixel(544, 417, 0.4), 100, 2.8)
             area("DiningDaylight", pixel(643, 360, 2.2), pixel(528, 424, 0.8), 190, 3.1, (1.0, 0.94, 0.84))
@@ -378,7 +394,16 @@ def run():
             camera_data.dof.focus_distance = (target - camera.location).length
         camera_data.type = "PERSP"
         camera_data.sensor_width = 36
-        aim(camera, target)
+        # Keep the verticals parallel in the room surveys. Frame down by
+        # shifting the film gate instead of leaning the camera at the floor.
+        if args.view in ("living", "evening", "east", "listening", "dining", "entry",
+                         "kitchen", "supper", "bay", "nightbay", "bedroom", "sw",
+                         "nw", "ne", "laundry", "bathroom"):
+            direction = target - camera.location
+            camera_data.shift_y = direction.z * camera_data.lens / (36 * direction.xy.length)
+            aim(camera, Vector((target.x, target.y, camera.location.z)))
+        else:
+            aim(camera, target)
         scene.render.resolution_x = args.width
         scene.render.resolution_y = args.height or round(args.width / 1.5)
         bpy.context.view_layer.update()

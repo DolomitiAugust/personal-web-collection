@@ -2,6 +2,7 @@
 // Offline by design. Only include render pairs present at the time of packaging.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {photoRevision} from '../../../src/catalog-page.mjs';
 
 // Captions describe the A and B layouts separately. Their camera keys are
 // shared with the fourth-floor project index, including evening views.
@@ -51,6 +52,7 @@ function size(bytes){
 }
 const rooms=[];
 const scene=JSON.parse(readFileSync(new URL('../scene.json',import.meta.url),'utf8'));
+const walnut=JSON.parse(readFileSync(new URL('../../walnut-house/scene.json',import.meta.url),'utf8'));
 const paired=new Set(scene.rooms.filter(r=>r.compare!==false).flatMap(room=>[room.day,room.evening].filter(Boolean)));
 for(const [key,label,note,trade,en,enNote,enTrade,original,originalEn] of catalogue){
   const name=(key==='overview'?'cover':key)+'.webp';
@@ -58,7 +60,7 @@ for(const [key,label,note,trade,en,enNote,enTrade,original,originalEn] of catalo
   const a=readFileSync(new URL('../../walnut-house/'+name,import.meta.url));
   const b=readFileSync(new URL('../'+name,import.meta.url));
   const [w,h]=size(b);
-  rooms.push({key,label,note,trade,translation:[en,enNote,enTrade],original,originalEn,w,h,a:resource(a,'../walnut-house/'+name),b:resource(b,'./'+name)});
+  rooms.push({key,label,note,trade,translation:[en,enNote,enTrade],original,originalEn,w,h,a:resource(a,'../walnut-house/'+name+photoRevision({...walnut,id:'walnut-house'})),b:resource(b,'./'+name+photoRevision({...scene,id:'fourth-floor-milano'}))});
   paired.delete(name);
 }
 if(!rooms.length||paired.size)throw Error('Missing A/B views '+[...paired].join(', '));

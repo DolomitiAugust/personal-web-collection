@@ -130,7 +130,7 @@ export function privateRooms({THREE:T,P,group},{local}){
    for(const s of [-1,1])f.b('Switch',u+4*k+s*1.15,.96,35,2.08,.49,3.22,'ceramic',.16);
   }
   group('Bedroom04');
-  const d=local(899,74,-PI/2);
+  const d=local(899,83,-PI/2);
   d.b('Vanity top',0,0,36.83,62,23,1.72,'woodTop',.79);
   for(const s of [-1,1]){
    for(const v of [-8,8]){
@@ -162,7 +162,7 @@ export function privateRooms({THREE:T,P,group},{local}){
     d.e('Silver leaf',21+(x-21)*t+s*1.28,-2+(v+2)*t,51.5+(h-51.5)*t,3.81,.65,1.63,j%3?'sage':'olive',i*.33).rotateZ(s*.48);
    }
   }
-  const s=local(926,78,-PI/2);
+  const s=local(926,84,-PI/2);
   for(const u of [-7.1,7.1])for(const v of [-6.54,6.54]){
    s.r('Stool leg',u,v,1,u*.85,v*.85,17.65,.83,'wood');
    s.c('Ferrule',u,v,1.36,.91,2.4,'brass');
