@@ -1,3 +1,5 @@
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {hangCurtain} from '../../../src/window-textiles.mjs';
 // Smooth tailored cushions. Subdivide a rounded cuboid and relax each face,
 // adding a raised seam, small compression folds and sag from the stuffing.
 export function softGoods(api){
@@ -5,55 +7,75 @@ export function softGoods(api){
  const abs=Math.abs, sin=Math.sin,cos=Math.cos,pi=Math.PI,max=Math.max,min=Math.min;
  function soft(f,ang,n,u,v,h,w,d,t,m,rad,tilt=0,roll=0,turn=0,plump=1){
   const upright=t>d, loose=plump>1.1;
-  const size=[w,t,d], half=size.map(s=>s/2),r=min(rad,...half.map(s=>s*.96));
-  const g=new T.BoxGeometry(2,2,2,loose?24:18,upright?22:9,upright?9:19);
-  const pos=g.attributes.position,uv=g.attributes.uv;
-  const variant=(u+v)*.17;
+  const half=[w/2,t/2,d/2],r=min(rad,...half.map(s=>s*.96));
+  const k=upright?2:1,base=upright?1:2,variant=(u+v)*.17+w*.25+turn;
+  const bell=x=>Math.exp(-x*x);
+  const main=plump>.6;
+  // Weld the six fabric panels before shaping them so light flows over the
+  // turned corners. Bias the lattice towards the edges to resolve the roll.
+  const nx=main?32:18,ny=main?(d>52?38:24):18,nz=main?10:8;
+  const grid=new T.BoxGeometry(2,2,2,nx,upright?ny:nz,upright?nz:ny);
+  grid.deleteAttribute('uv');grid.deleteAttribute('normal');grid.clearGroups();
+  const g=mergeVertices(grid,1e-5);
+  const pos=g.attributes.position,uv=new T.BufferAttribute(new Float32Array(pos.count*2),2);
+  g.setAttribute('uv',uv);
+  const ease=x=>x*(1.29-.29*x*x);
+  function shape(a,b,c){
+    const edge=[a*half[0],(upright?b:c)*half[1],(upright?c:b)*half[2]];
+    const p=edge.map((x,j)=>max(-half[j]+r,min(half[j]-r,x)));
+    const normal=edge.map((x,j)=>x-p[j]),L=Math.hypot(...normal);
+    for(let j=0;j<3;j++)p[j]+=r*normal[j]/L;
+    const fade=(1-a*a)*(1-b*b),depth=1-max(abs(a),abs(b)),pinch=loose?1.2:.43;
+    const tuck=bell(c/.14),pull=sin(variant+b*4+a*7);
+    p[k]+=c*(plump*(.23+1.1*fade)-.21*bell((depth-.1)*7)+.05*pull);
+    p[0]+=a*(.04*tuck+.12*sin(5*b+variant)*cos(3*c)-pinch*(1-b*b)*.46);
+    p[base]+=b*(.05*tuck-.105*sin(5*a+variant)+pinch*(a*a-.36)*.63);
+    if(loose){
+      // A fold pinches the top between two full shoulders. Paired diagonal
+      // pulls taper away from the sewn corners towards the centre.
+      const notch=bell((a-.13*sin(variant))/.21)*max(0,b)**2;
+      const fold=bell((abs(a)-.72*b*b-.1*b*sin(variant)-.10)/.09)*bell((abs(b)-.77)/.29);
+      p[k]+=c*(.83*fade-.89*notch-.56*fold+.12*pull);
+      p[base]-=.94*notch;
+      p[0]+=.26*sin(4*b+variant);
+    }
+    if(n==='Down-filled back'||n==='Reclined back cushion'){
+      // Paired blind tufts pull the linen in a small cross at each anchor.
+      const dx=abs(a)-.46,dy=b-.09;
+      const cross=bell((dx-.56*dy)/.056)+bell((dx+.56*dy)/.056);
+      const pocket=bell(dx/.178)*bell(dy/.28);
+      p[k]-=max(c,0)*pocket*(.94+.44*cross);
+    }else if(main&&!upright){
+      // The existing chaise warp supplies the main seat compression.
+      const tuck=bell((abs(a)-.79+.1*b)/.093)*bell((b-.68)/.32);
+      p[k]-=max(0,c)*(.27*tuck+(n==='Deep linen seat'?.91*bell(a/.56)*bell((b+.12)/.53):0));
+    }
+    return p;
+  }
   for(let i=0;i<pos.count;i++){
-    const q=[pos.getX(i),pos.getY(i),pos.getZ(i)],k=upright?2:1,base=upright?1:2;
-    const edge=q.map((a,j)=>a*half[j]),p=edge.map((a,j)=>max(-half[j]+r,min(half[j]-r,a))),n=edge.map((a,j)=>a-p[j]);
-    const L=Math.hypot(...n);for(let j=0;j<3;j++)p[j]+=r*n[j]/L;
-    const a=q[0],b=q[base],c=q[k],fade=max(0,(1-a*a)*(1-b*b)),s=sin(variant+b*4+a*7);
-    const depth=1-max(abs(a),abs(b)),stitch=Math.exp(-((abs(c)-.14)**2)/.004);
-    const wrinkles=(sin(23*a+3*sin(8*b)+variant)+.45*sin(51*a+variant+4*b)+sin(35*b+3*sin(4*a)+variant))*.09*Math.exp(-5*depth);
-    const pinch=loose?1.2:.43;
-    p[k]+=c*(plump*(.23+1.1*fade)+pinch*wrinkles-.21*Math.exp(-50*(depth-.1)**2)+.05*s);
-    p[0]+=a*(.09*stitch+.12*sin(5*b+variant)*cos(3*c)-pinch*(1-b*b)*.46);
-    p[base]+=b*(.12*stitch-.105*sin(5*a+variant)+pinch*(a*a-.36)*.63);
-    if(loose){p[k]+=c*(.83*fade-.47*max(0,b)*Math.exp(-8*a*a));p[0]+=.26*sin(4*b+variant);}
+    const y=pos.getY(i),z=pos.getZ(i);
+    const p=shape(ease(pos.getX(i)),ease(upright?y:z),upright?z:y);
     pos.setXYZ(i,p[0]/P,p[1]/P,p[2]/P);
     uv.setXY(i,(p[0]+p[k]*.36)/29,(p[base]+p[k]*.28)/29);
   }
-  g.clearGroups();g.computeVertexNormals();
+  g.computeVertexNormals();
   const o=mesh(n,g,m,...f.p(u,v,h),ang+turn);o.rotateZ(roll);o.rotateX(tilt);
-  // Welt cord follows the upholstered perimeter. Corners are actual arcs.
-  const lines=[],a=w/2,b=(upright?t:d)/2;
-  for(const [x,y,st] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]){
-    for(let j=0;j<=6;j++){
-     const phi=(st+j/6)*pi/2,xx=x*(a-r)+r*cos(phi),yy=y*(b-r)+r*sin(phi);
-     const qx=xx/a,qy=yy/b,neck=(upright?d:t)*.06;
-     const dx=xx+qx*(.09+.12*sin(5*qy+variant)-pinchForCord(loose)*(1-qy*qy)*.46)+(loose?.26*sin(4*qy+variant):0);
-     const dy=yy+qy*(.12-.105*sin(5*qx+variant)+pinchForCord(loose)*(qx*qx-.36)*.63);
-     lines.push(new T.Vector3(dx/P,(upright?dy:neck)/P,(upright?neck:dy)/P));
+  // Trace the actual midline of the mesh, including the long edges.
+  const lines=[];
+  for(let side=0;side<4;side++){
+    const steps=side%2?ny:nx;
+    for(let j=0;j<steps;j++){
+      const a=ease(2*j/steps-1);
+      const [x,y,z]=shape(...[[a,-1],[1,a],[-a,1],[-1,-a]][side],0);
+      lines.push(new T.Vector3(x/P,y/P,z/P));
     }
   }
-  const spline=new T.CatmullRomCurve3(lines,true,'centripetal',.5);
-  const cord=mesh('Welt seam',new T.TubeGeometry(spline,96,.0028,6,true),m,...f.p(u,v,h),ang+turn);cord.quaternion.copy(o.quaternion);
+  const spline=new T.CatmullRomCurve3(lines,true,'centripetal');
+  const cord=mesh('Welt seam',new T.TubeGeometry(spline,max(96,lines.length),.0028,6,true),m,...f.p(u,v,h),ang+turn);
+  cord.quaternion.copy(o.quaternion);
   return o;
  }
- function pinchForCord(loose){return loose?1.2:.43}
- function curtain(f,angle,side,s,w,span){
-  const nx=74,ny=20,verts=[],ind=[],uv=[];
-  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-    const u=i/nx,v=j/ny,phase=2*pi*(6.7*u+.053*sin(v*3.1+2*u)+.07*sin(8*u));
-    const x=s*(w/2+3-u*span*(.84+.32*v+.032*sin(6*v+u*5))),z=side*(1.55+1.66*sin(phase)+.43*cos(phase*2)+.6*sin(7*u+v*3));
-    const y=127-125*v+v**6*(.62*sin(phase)+.42*sin(u*16));
-    verts.push(x/P,y/P,z/P);uv.push(u*1.7,4.25*v);
-    if(i&&j){const a=j*(nx+1)+i;ind.push(a-nx-2,a-1,a,a-nx-2,a,a-nx-1);}
-  }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();
-  const drape=mesh('Full linen curtain',g,'curtain',...f.p(0,0,0),angle);drape.material.side=T.DoubleSide;
- }
+ const curtain=(...args)=>hangCurtain(api,...args);
  function tube(f,angle,points,r,mat,n){
    const path=new T.CatmullRomCurve3(points.map(([x,z,h])=>new T.Vector3(x/P,h/P,z/P)),false,'centripetal');
    return mesh(n,new T.TubeGeometry(path,60,r/P,10),mat,...f.p(0,0,0),angle);

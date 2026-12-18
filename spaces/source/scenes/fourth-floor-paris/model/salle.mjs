@@ -1,3 +1,4 @@
+import {tailor} from '../../fourth-floor-wabi/model/seating.mjs';
 import {atelier} from './salon-trim.mjs';
 import {bouquet} from '../../fourth-floor-milano/model/botanical.mjs';
 const {PI,sin,cos}=Math;
@@ -7,6 +8,7 @@ export const dinnerBlocks=[
  ...places.map(([x,z,a])=>[x,z,21,22,a])
 ];
 export function dining(api){
+ const sew=tailor(api,'paris');
  const {group,P,mesh,THREE:T,ball}=api;
  const {frame,tube,panel,rim,dado,chandelier}=atelier(api);
  const f=frame(482.98,410,-PI/2);
@@ -70,8 +72,7 @@ export function dining(api){
    c.r('Heelrail',s*8.81,-9,6,s*8.81,9,6,.47,'walnut');
   }
   c.b('Seat rail',0,0,19,21,20,2.71,'walnut',1.22);
-  c.s('Cushion',0,0,21,20.5,19.9,3.43,'oat',1.57);
-  tube(c,'Braided seat edge',[[-10.2,-8.11,20.4],[-10.22,0,20.4],[-10.16,8.1,20.4],[-9.54,9.47,20.4],[-8.35,9.96,20.4],[0,9.96,20.4],[8.35,9.96,20.4],[9.54,9.47,20.4],[10.16,8.1,20.4],[10.22,0,20.4],[10.2,-8.11,20.4]],.14,'gilt',44);
+  sew(c,'Cushion',0,0,21,20.5,19.9,3.43,'oat',1.57,0,0,0,.44);
   // A table-side guest also sees the reverse of each woven insert.
   const oval=o=>{o.scale.y*=1.105;return o};
   const grille=c.c('Medallion',0,-10.65,38.24,9.26,1.1,'cane');

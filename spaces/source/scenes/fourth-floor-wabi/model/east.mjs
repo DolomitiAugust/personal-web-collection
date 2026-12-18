@@ -1,4 +1,4 @@
-import {softGoods} from '../../fourth-floor-milano/model/upholstery.mjs';
+import {tailor} from './seating.mjs';
 import {teaThings,alcove} from './east-craft.mjs';
 import {readingDetails,tuftSeat} from './east-details.mjs';
 
@@ -26,7 +26,7 @@ const {cos,sin,PI}=Math;
 
 export function east(api){
  const {THREE:T,mesh,box,group,P,cyl,rod}=api;
- const {soft}=softGoods(api);
+ const sew=tailor(api,'wabi');
  group('EastLounge');
  // A floating cabinet, with a staggered open shelf and a sliding lower front.
  box('Shadow back',629.55,516,34,1.6,127,61,'woodDark',.1);
@@ -63,8 +63,8 @@ export function east(api){
  }
  box('Slung seat base',...p(0,.7,16.3),31,26.9,2.49,'woodDark',.71,a);
  box('Shoulder cross rail',...p(0,-18,37.55),29,2.2,4,'woodTop',.53,a);
- soft({p},a,'Flax reading seat',0,1.35,19.36,28,25.2,4.2,'linen',1.9,0,0,0,.58);
- soft({p},a,'Weighted linen back',0,-11.9,30.6,27.7,5.1,22,'fabric',2.31,-.30,0,0,.84);
+ sew({p,a},'Flax reading seat',0,1.35,19.36,28,25.2,4.2,'linen',1.9,0,0,0,.58);
+ sew({p,a},'Weighted linen back',0,-11.9,30.6,27.7,5.1,22,'fabric',2.31,-.30,0,0,.84);
  cyl('Round elm table',708,447,22.56,9.5,1.26,'woodTop');
  cyl('Turned side table',708,447,11.5,6.5,22, 'wood',3.18);
  readingDetails(api);
@@ -102,7 +102,7 @@ export function east(api){
  for(const s of [-1,1])for(const t of [-1,1]){
    const x=750+18.2*s,z=553+t*35.5,ang=(s+t)*.036;
    const at=(u,v,y)=>[x+u*cos(ang)-v*sin(ang),z+u*sin(ang)+v*cos(ang),y];
-   const seat=soft({p:at},ang,'Zabuton',0,0,2.36,26.9,25.8,2.68,s*t<0?'taupe':'olive',1.19,0,0,0,.55);
+   const seat=sew({p:at,a:ang},'Zabuton',0,0,2.36,26.9,25.8,2.68,s*t<0?'taupe':'olive',1.19,0,0,0,.55);
    tuftSeat(api,seat,at);
    for(const i of [-1,1])for(const j of [-1,1])
      rod('Corner tassel',at(i*12.35,j*11.94,2.24),at(i*13.55,j*13.25,.99),.16,'cushion');

@@ -1,3 +1,4 @@
+import {tailor} from './seating.mjs';
 import {loungeTextiles} from './household.mjs';
 import {workshop} from './woodwork.mjs';
 import {greenery} from '../../fourth-floor-milano/model/botanical.mjs';
@@ -26,6 +27,7 @@ export const westLamps=[
  ['玄关脚灯','Entry · Low light',784,292,.26,.076,1.4]
 ];
 export function west(api){
+ const sew=tailor(api,'wabi');
  const {THREE:T,group,rod,box,mesh,P,ball}=api;
  const {frame,slab,lantern,vessel,spray}=workshop(api);
  const pi=Math.PI;
@@ -42,9 +44,9 @@ export function west(api){
  f.b('Back crest',0,-19.84,32,106,2.37,2.14,'wood',.41);
  f.b('Cedar deck',0,0,10.97,112,37.6,2.41,'woodTop',.3);
  for(const s of [-1,1]){
-  f.s('Flax seat',s*23.75,1.5,15.26,47.42,34,6.37,'sofa',2.28,0,0,0,.55);
-  f.s('Down back',s*23.3,-12.7,25.66,46.53,8.9,18.97,'sofa',3.54,-.18,0,0,.95);
-  f.s('Hand-dyed pillow',s*36,-4,24.24,16.49,6.44,13.57,s===1?'taupe':'olive',2.8,-.21,.16*s,-s*.18,1.33);
+  sew(f,'Flax seat',s*23.75,1.5,15.26,47.42,34,6.37,'sofa',2.28,0,0,0,.55);
+  sew(f,'Down back',s*23.3,-12.7,25.66,46.53,8.9,18.97,'sofa',3.54,-.18,0,0,.95);
+  sew(f,'Hand-dyed pillow',s*36,-4,24.24,16.49,6.44,13.57,s===1?'taupe':'olive',2.8,-.21,.16*s,-s*.18,1.33);
   f.b('Elbow support',s*50.7,1,17,3.74,19,10,'woodPanel',.34);
   f.b('Elbow ledge',s*50.7,1,22.57,6.41,29.11,1.66,'wood',.33);
  }
@@ -80,8 +82,8 @@ export function west(api){
  }
  chair.b('Seat frame',0,0,13.35,31.3,30.42,2.96,'woodDark',.27);
  for(let j=-6;j<=6;j++)chair.b('Woven chair back',j*2.34,-15.47,23.8,2.21,1.52,19,'straw',.19).rotateX(-.21);
- chair.s('Canvas seat',0,1,17.14,29,29,4.8,'taupe',2.14);
- chair.s('Canvas sling',0,-11.33,26,27.53,5.48,16.03,'linen',2.51,-.23);
+ sew(chair,'Canvas seat',0,1,17.14,29,29,4.8,'taupe',2.14);
+ sew(chair,'Canvas sling',0,-11.33,26,27.53,5.48,16.03,'linen',2.51,-.23);
  lantern(287,395,20.94,8.5,31,false);
  group('HighLights');lantern(347,393,92.18,17.9,24);
  group('WestLounge');

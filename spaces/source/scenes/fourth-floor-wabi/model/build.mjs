@@ -1,3 +1,4 @@
+import {makeEdges} from '../../../src/edge-profiles.mjs';
 import {addCraft} from '../../../src/furniture-craft.mjs';
 import {craft} from './craft.mjs';
 import * as THREE from 'three';
@@ -58,8 +59,12 @@ function geo(k,create){if(!geos.has(k)){let g=create();g.clearGroups();geos.set(
 function mesh(n,g,m,x,z,h,a=0){
  const o=new THREE.Mesh(g,mat(m));o.name=n;o.position.set((x-24)*u,h*u,(z-23.5)*u);o.rotation.y=-a;current.add(o);return o;
 }
+const edition='C',edges=makeEdges(edition,P);
 function box(n,x,z,h,w,d,t,m,r=0,a=0){
  if(!(w>0&&d>0&&t>0))throw Error(n+' invalid dimensions');
+ const surface=edges.slab(n,w,d,t,r);
+ if(surface)return mesh(n,surface,m,x,z,h,a);
+ r=edges.ease(n,w,d,t,m,r);
  r=Math.min(r,w*.48,d*.48,t*.48);
  const g=r>0?geo([w,d,t,r].join('_'),()=>mergeVertices(new RoundedBoxGeometry(w*u,t*u,d*u,r>1.45?3:r>.7?2:1,r*u),.000005)):geo('box',()=>new THREE.BoxGeometry());
  const o=mesh(n,g,m,x,z,h,a); if(!r)o.scale.set(w*u,t*u,d*u);
@@ -87,7 +92,10 @@ function box(n,x,z,h,w,d,t,m,r=0,a=0){
  return o;
 }
 function ball(n,x,z,h,w,d,t,m,a=0){let o=mesh(n,Math.max(w,d,t)>8?geo('large orb',()=>new THREE.SphereGeometry(.5,48,30)):geo('ball',()=>new THREE.SphereGeometry(.5,20,12)),m,x,z,h,a);o.scale.set(w*u,t*u,d*u);return o}
-function cyl(n,x,z,h,r,t,m,top=r){let count=r>4?36:r>1?20:12;const q=top/r;let o=mesh(n,geo('c'+q+'_'+count,()=>new THREE.CylinderGeometry(q,1,1,count)),m,x,z,h);o.scale.set(r*u,t*u,r*u);return o}
+function cyl(n,x,z,h,r,t,m,top=r){
+ const disk=top===r&&edges.slab(n,2*r,2*r,t,0,true);
+ if(disk)return mesh(n,disk,m,x,z,h);
+ let count=r>4?36:r>1?20:12;const q=top/r;let o=mesh(n,geo('c'+q+'_'+count,()=>new THREE.CylinderGeometry(q,1,1,count)),m,x,z,h);o.scale.set(r*u,t*u,r*u);return o}
 function rod(n,a,b,r,m){
  const v=new THREE.Vector3(b[0]-a[0],b[2]-a[2],b[1]-a[1]);let o=cyl(n,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,v.length(),m);
  o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o;
@@ -97,7 +105,7 @@ function prism(n,points,bottom,top,m){
  const g=new THREE.ExtrudeGeometry(shape,{depth:top-bottom,bevelEnabled:false});g.rotateX(-Math.PI/2);g.clearGroups();
  const o=new THREE.Mesh(g,mat(m));o.name=n;o.position.y=bottom;current.add(o);return o;
 }
-const api={THREE,scene,plan,mat,group,box,ball,cyl,rod,prism,mesh,P};
+const api={edition,THREE,scene,plan,mat,group,box,ball,cyl,rod,prism,mesh,P};
 architecture(api);joinery(api);rooms(api);
 writeFileSync(new URL('layout.json',import.meta.url),JSON.stringify(coordinates,null,2)+'\n');
 addCraft(api,craft);
