@@ -4,6 +4,7 @@ import { copyFile, mkdir, readFile, readdir, realpath, rm, rmdir, stat, writeFil
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { firstPlate } from './scripts/first-plate.mjs';
 import { renderCatalog, preparePosters } from './src/catalog-page.mjs';
 import { buildVisitorPack } from './scripts/offline-project.mjs';
 import { visitorPage, addVisitorButton } from './scripts/offline-visitor.mjs';
@@ -80,16 +81,27 @@ async function bundle(entry, outfile) {
     target:'es2020', format:'esm' });
 }
 
-// Range requests on Pages bypass HTTP compression. Package the unchanged GLB
-// once, so parallel reads transfer compressed bytes too. Only the online
-// build uses this file. Offline tours already contain the GLB.
+// A content-addressed part can be requested immediately and cached without
+// depending on a CDN's treatment of HTTP ranges. Total bytes stay identical.
 async function packWalk(dest) {
   const glb = await readFile(path.join(dest, 'walk.glb'));
   const packed = gzipSync(glb, { level: 9 });
   if (!gunzipSync(packed).equals(glb)) throw Error('Invalid walk archive');
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-  await writeFile(path.join(dest, 'walk.bin'), packed);
-  return { size: packed.length, key: hash(packed).slice(0,16), bytes: glb.length, sha: hash(glb) };
+  const count = Math.min(6, Math.ceil(packed.length / 950000));
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    const bytes = packed.subarray(Math.floor(i * packed.length / count), Math.floor((i + 1) * packed.length / count));
+    const digest = hash(bytes);
+    const url = 'walk-' + digest.slice(0, 20) + '.bin';
+    await writeFile(path.join(dest, url), bytes);
+    parts.push({url, hash: digest, size: bytes.length});
+  }
+  const assets = {};
+  for (const file of ['shade.bin', 'motion.bin', 'floor-shade.webp']) {
+    assets[file] = hash(await readFile(path.join(dest, file))).slice(0, 16);
+  }
+  return {parts, assets, size: packed.length, bytes: glb.length, sha: hash(glb)};
 }
 
 // Discover the viewer and its static imports before the blocking language
@@ -161,11 +173,11 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
       generated.add(relative + name);
     }
     if (scene.type === 'notebook') {
-      let outputs;
+      let outputs,pack;
       if(scene.splitViewer){
-        const pack = scene.project?.id==='fourth-floor' && scene.assets?.includes('walk.glb')
+        pack = scene.project?.id==='fourth-floor' && scene.assets?.includes('walk.glb')
           ? await packWalk(dest) : null;
-        if(pack) generated.add(relative+'walk.bin');
+        if(pack) for(const part of pack.parts)generated.add(relative+part.url);
         const result=await build({entryPoints:[path.join(dir,'src/viewer.js')],outdir:dest,format:'esm',
           // Keep the per-home descriptor out of shared engine chunks.
           define:{__WALK_PACK__:pack ? JSON.stringify(JSON.stringify(pack)) : 'null'},
@@ -180,7 +192,7 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
         version.update(await readFile(path.join(dir,'src/style.css')));
         const tag=version.digest('hex').slice(0,10);
         html=html.replace('src="./viewer.js"','src="./viewer.js?v='+tag+'"').replace('href="./style.css"','href="./style.css?v='+tag+'"');
-        html=html.replace('<meta charset="utf-8">', '$&\n  '+earlyModules(outputs,tag));
+        html=html.replace('<meta charset="utf-8">', '$&\n  '+earlyModules(outputs,tag)+'\n  '+firstPlate(scene,pack));
       }
       const visitor = await visitorPage({root,dir,scene,inputs,language});
       if (visitor) {

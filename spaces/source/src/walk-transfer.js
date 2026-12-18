@@ -1,126 +1,151 @@
-// The first request also negotiates Range support. A 200 is the entire
-// archive, so a static server without byte ranges needs just one request.
-async function download(url, size, count, onProgress, idleMs) {
-  const data = new Uint8Array(size);
-  const active = new Set();
-  let total = 0, cancelled = false, lastProgress = performance.now();
-
-  // Some HTTP/2 connections deliver otherwise parallel ranges in sequence.
-  // A queued part is not stalled if another part is still arriving.
-  async function open(start, end) {
-    const ctrl = new AbortController();
-    let timer;
-    const checkIdle = () => {
-      const left = idleMs - (performance.now() - lastProgress);
-      if (left > 0) timer = setTimeout(checkIdle, left);
-      else ctrl.abort();
-    };
-    const stop = () => {
-      clearTimeout(timer);
-      active.delete(stop);
-      ctrl.abort();
-    };
-    active.add(stop);
-    timer = setTimeout(checkIdle, idleMs);
-    try {
-      // A distinct cache key prevents intermediate caches and browsers
-      // from serializing simultaneous reads of the exact same URL.
-      const partUrl = url + (url.includes('?') ? '&' : '?') + 'start=' + start;
-      const response = await fetch(partUrl, {
-        headers: { Range: 'bytes=' + start + '-' + end },
-        cache: 'no-store', signal: ctrl.signal
-      });
-      lastProgress = performance.now();
-      return { response, stop };
-    } catch (error) {
-      stop();
-      throw error;
-    }
-  }
-
-  async function part(start, end, first) {
-    for (let attempt = 0; ; attempt++) {
-      let request;
-      let invalidRange = false;
-      try {
-        request = first || await open(start, end);
-        const {response} = request;
-        const full = first && response.status === 200;
-        if (!full && (response.status !== 206 || response.headers.has('content-encoding') ||
-            response.headers.get('content-range') !== 'bytes ' + start + '-' + end + '/' + size)) {
-          invalidRange = true;
-          throw Error('Inconsistent model range');
-        }
-        const reader = response.body.getReader();
-        for (;;) {
-          const {value, done} = await reader.read();
-          if (done && start === end + 1) return;
-          if (done || start + value.length > end + 1) throw Error('Incomplete model range');
-          data.set(value, start);
-          lastProgress = performance.now();
-          start += value.length;
-          total += value.length;
-          onProgress(total, size);
-        }
-      } catch (error) {
-        // Resume only the missing suffix once. The versioned URL, gzip CRC
-        // and final GLB digest guard against a mix of different deployments.
-        if (attempt || cancelled || invalidRange || start > end) throw error;
-        first = null;
-      } finally {
-        request?.stop();
-      }
-    }
-  }
-
-  try {
-    const first = await open(0, Math.floor(size / count) - 1);
-    if (first.response.status === 200) count = 1;
-    else if (first.response.status !== 206) throw Error('Model HTTP ' + first.response.status);
-    await Promise.all(Array.from({length: count}, (_, i) =>
-      part(Math.floor(i * size / count), Math.floor((i+1) * size / count) - 1, i ? null : first)));
-    if (total !== size) throw Error('Missing model bytes');
-    return data;
-  } finally {
-    cancelled = true;
-    for (const stop of active) stop();
-  }
+// Each part is a content-addressed static file. Start them together without
+// a serial range probe. Reserve Range for recovering a broken connection.
+async function digest(bytes){
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  return Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('');
 }
 
-export async function packedWalk(url, pack, onProgress, idleMs = 25000) {
-  const count = Math.min(6, Math.ceil(pack.size / 950000));
-  const data = await download(url, pack.size, count, onProgress, idleMs);
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const bytes = await new Response(stream).arrayBuffer();
-  if (bytes.byteLength !== pack.bytes) throw Error('Incomplete model');
-  if (globalThis.crypto?.subtle) {
-    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    if (Array.from(hash, n => n.toString(16).padStart(2,'0')).join('') !== pack.sha)
-      throw Error('Mismatched model version');
+export async function packedWalk(pack,onProgress=()=>{},idleMs=25000) {
+  const data=new Uint8Array(pack.size);
+  let cancelled=false,total=0,lastProgress=performance.now(),timer;
+  function checkIdle(){
+    const left=idleMs-(performance.now()-lastProgress);
+    if(left>0)timer=setTimeout(checkIdle,left);
+    else {
+      for(const active of requests)active.abort();
+      lastProgress=performance.now();
+      timer=setTimeout(checkIdle,idleMs);
+    }
   }
+  // A queued stream is not idle while another stream is making progress.
+  const requests=new Set();
+  async function part({url,size,hash},offset){
+    let cursor=0,reported=0;
+    for(let attempt=0;attempt<2;attempt++){
+      const task=new AbortController();
+      requests.add(task);
+      try{
+        const response=await fetch(url,{
+          signal:task.signal,cache:attempt?'reload':'default',
+          headers:cursor?{Range:'bytes='+cursor+'-'}:{}
+        });
+        if(response.status===200)cursor=0; // server ignored resume, replace only this part
+        else if(!cursor||response.status!==206||response.headers.has('content-encoding')||
+            response.headers.get('content-range')!=='bytes '+cursor+'-'+(size-1)+'/'+size)
+          throw Error('Unexpected model part or range, HTTP '+response.status);
+        const reader=response.body.getReader();
+        for(;;){
+          const {value,done}=await reader.read();
+          if(done&&cursor===size){
+            // A damaged response can be the right length. Recover only
+            // that file before falling back to the uncompressed model.
+            if(hash&&globalThis.crypto?.subtle){
+              const actual=await digest(data.subarray(offset,offset+size));
+              if(actual!==hash)throw Error('Corrupt model part');
+            }
+            return;
+          }
+          if(done||cursor+value.length>size)throw Error('Incomplete model part');
+          data.set(value,offset+cursor);
+          cursor+=value.length;
+          lastProgress=performance.now();
+          if(cursor>reported){
+            total+=cursor-reported;
+            reported=cursor;
+            onProgress(total,pack.size);
+          }
+        }
+      }catch(error){
+        task.abort();
+        if(attempt||cancelled)throw error;
+        if(cursor===size)cursor=0;
+      }finally{requests.delete(task)}
+    }
+  }
+  timer=setTimeout(checkIdle,idleMs);
+  try{
+    let offset=0;
+    await Promise.all(pack.parts.map(chunk=>{
+      const start=offset;
+      offset+=chunk.size;
+      return part(chunk,start);
+    }));
+    if(total!==pack.size)throw Error('Missing model bytes');
+  }finally{
+    clearTimeout(timer);
+    cancelled=true;
+    for(const task of requests)task.abort();
+  }
+  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes=await new Response(stream).arrayBuffer();
+  await validate(bytes,pack);
   return bytes;
 }
 
-// Keep the regular GLB path for older browsers and any host serving a stale,
-// missing, incomplete or encoded range. The viewer caches only decoded GLBs.
-export async function walkResponse(url, pack, report) {
-  if (typeof DecompressionStream === 'function') {
-    try {
-      const archive = './walk.bin?v=' + pack.key;
-      let shown = -1;
-      const bytes = await packedWalk(archive, pack, (n, total) => {
-        const percent = Math.floor(n * 100 / total);
-        if (percent !== shown) {
-          shown = percent;
-          report(percent);
-        }
-      });
-      return new Response(bytes, {headers:{'Content-Length':String(bytes.byteLength)}});
-    } catch (error) {
-      console.warn('Using original GLB', error);
-    }
+async function validate(bytes,pack){
+  if(pack&&bytes.byteLength!==pack.bytes)throw Error('Incomplete model');
+  if(pack&&globalThis.crypto?.subtle){
+    if(await digest(bytes)!==pack.sha)
+      throw Error('Mismatched model version');
   }
-  return fetch(url, {cache:'force-cache'});
+  const header=new DataView(bytes);
+  if(bytes.byteLength<12||header.getUint32(0,true)!==0x46546c67||header.getUint32(8,true)!==bytes.byteLength)
+    throw Error('Incomplete GLB');
+}
+
+// Unpacked GLB for older browsers, stale deployments and broken connections.
+// The Song reader also supports ETag-protected resume on this path.
+async function original(url,pack,progress,modelReader){
+  const response=await fetch(url,{cache:pack?'reload':'force-cache'});
+  if(!response.ok)throw Error('3D '+response.status);
+  const reader=modelReader(response),chunks=[];
+  let total=0;
+  for(;;){
+    const {value,done}=await reader.read();
+    if(done)break;
+    total+=value.length;chunks.push(value);
+    if(pack)progress(total,pack.bytes);
+  }
+  const bytes=await new Blob(chunks).arrayBuffer();
+  await validate(bytes,pack);
+  return bytes;
+}
+
+export async function readWalk({url,pack,cacheName,report=()=>{},modelReader=r=>r.body.getReader()}){
+  if(globalThis.HOUSE_FILES)return (await fetch(url)).arrayBuffer();
+  let cache;
+  try{
+    cache=await caches.open(cacheName);
+    const hit=await cache.match(url);
+    if(hit){
+      const bytes=await hit.arrayBuffer();
+      await validate(bytes,pack);
+      return bytes;
+    }
+  }catch{
+    // A cached response may have come from a previous build of this edition.
+    if(cache)await cache.delete(url).catch(()=>{});
+  }
+  let shown=-1,bytes;
+  function progress(n,total){
+    const percent=Math.min(99,Math.floor(n*100/total));
+    if(percent>shown){shown=percent;report(percent)}
+  }
+  if(pack&&typeof DecompressionStream==='function'){
+    try{bytes=await packedWalk(pack,progress)}
+    catch(error){console.warn('Using original GLB',error)}
+  }
+  if(!bytes)bytes=await original(url,pack,progress,modelReader);
+  report(100);
+  // Pass the validated buffer straight to GLTFLoader. Do not wrap, stream
+  // and copy it a second time just to get the same bytes back.
+  if(cache)cache.put(url,new Response(bytes,{headers:{'Content-Type':'model/gltf-binary'}})).then(async()=>{
+    const key=new URL(url,location.href);
+    for(const req of await cache.keys()){
+      if(new URL(req.url).pathname===key.pathname&&req.url!==key.href)await cache.delete(req);
+    }
+  }).catch(()=>{});
+  return bytes;
 }
 
 // Start the same requests used by TextureLoader and readShade while Three.js
