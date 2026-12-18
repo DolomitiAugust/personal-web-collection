@@ -1,3 +1,5 @@
+import {panels} from './door-geometry.mjs';
+
 // All dimensions here are millimetres. doors.js partitions a merged mesh by
 // its open pose. Fixed jamb components live in Walls*, moving parts in Doors*.
 // Each handle stays inside the 65 mm selection envelope of the original lever.
@@ -65,6 +67,7 @@ export function fitDoors({THREE:T,edition,plan,group,box,mesh,P}){
  const levels=[['Low',12,930],['Upper',930,2057]];
  for(const door of plan.doors){
   const [x,z,u,v]=door.span,along=door.axis==='x',rot=along?0:Math.PI/2;
+  const leaves=panels(door);
   const n=door.opening,double=door.kind==='double',slider=door.kind==='sliding';
   const depth=double?240:120,xc=(x+u)/2,zc=(z+v)/2;
   const line=(name,dx,y,w,d,h,m,offset=0)=>box(name,X(xc+(along?dx:-offset)),Z(zc+(along?offset:dx)),y*unit,w*unit,d*unit,h*unit,m,0,rot);
@@ -99,8 +102,8 @@ export function fitDoors({THREE:T,edition,plan,group,box,mesh,P}){
     }
    }
    if(!hinge&&!slider){
-    line('Strike plate',s*(n/2-rebate-1.5),1018,3,35,146,alloy,edge-face*13);
-    line('Strike pocket',s*(n/2-rebate-3.4),1020,.9,16,29,'ink',edge-face*7);
+    line('Strike plate',s*(n/2-rebate-.55),1018,1.2,35,146,alloy,edge-face*13);
+    line('Strike pocket',s*(n/2-rebate-1.26),1020,.6,16,29,'ink',edge-face*7);
    }
   }
   if(!italian)for(const side of [-1,1]){
@@ -114,8 +117,8 @@ export function fitDoors({THREE:T,edition,plan,group,box,mesh,P}){
     group('WallsUpper');
     line('Overhead guide',0,2067,n-14,45,6,stop,side*24.5);
    }
-   for(let i=0;i<2;i++){
-    const dx=(i?.218:.252)*n,side=i?1:-1,offset=side*24.5,w=n*.487;
+   for(const {x:left,z:track,len:w} of leaves){
+    const dx=left+w/2-xc,offset=track-zc,side=Math.sign(offset);
     for(const [level,lo,hi] of [['Low',12,930],['Upper',930,2064]]){
      group('Doors'+level);
      line('Reeded glass',dx,(lo+hi)/2,w-50,16,hi-lo,'frost',offset);
@@ -135,12 +138,8 @@ export function fitDoors({THREE:T,edition,plan,group,box,mesh,P}){
    continue;
   }
   line('Head stop',0,2063,n-2*rebate-24,14,14,stop,seat-face*7);
-  door.hinges.forEach(([hx,hz],i)=>{
-   const L=door.swingRadii[i]-14;
-   const dir=(along?hx<xc:hz<zc)?1:-1;
-   const theta=(double?66:n<800?72:77)*Math.PI/180;
-   const tx=along?dir*Math.cos(theta):sign*Math.sin(theta),tz=along?sign*Math.sin(theta):dir*Math.cos(theta);
-   const angle=Math.atan2(tz,tx);
+  leaves.forEach(({x:hx,z:hz,len:L,start:angle})=>{
+   const tx=Math.cos(angle),tz=Math.sin(angle);
    const pt=(a,b,h)=>[X(hx+a*tx-b*tz),Z(hz+a*tz+b*tx),h*unit];
    const local=(name,a,b,y,w,d,h,m,rad=0)=>box(name,...pt(a,b,y),w*unit,d*unit,h*unit,m,rad*unit,angle);
    for(const [level,lo,hi] of levels){

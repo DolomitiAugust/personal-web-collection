@@ -1,3 +1,6 @@
+import {addMeasure} from './plan-measure.js';
+import {panels,pose} from './door-geometry.mjs';
+
 // The CAD drawing uses millimetres, while navigation uses metres. Keep the
 // same 23:15 frame for the plan rendering, camera marker and clickable labels.
 const width=23,height=15,margin=.49,scale=40;
@@ -41,19 +44,18 @@ function drawPlan(base,plan,image){
  // Swing symbols describe the range of the door, not a live open/closed
  // state. Match the single, double and sliding panels in doors.js.
  for(const door of plan.doors){
-  const [x,z,u,v]=door.span,[l,top,r,bottom]=door.swingExtents;
+  const leaves=panels(door);
   b.strokeStyle='#675948';b.lineWidth=64;
   if(door.kind==='sliding'){
-   line(x,z-66,(x+u)/2+76,z-66);
-   line((x+u)/2-76,z+66,u,z+66);
+   for(const leaf of leaves){
+    const {x,z}=pose(leaf,1);
+    const y=z+Math.sign(z-door.center[1])*42;
+    line(x,y,x+leaf.len,y);
+   }
    continue;
   }
-  const along=door.axis==='x',side=along?(bottom-z>z-top?1:-1):(r-x>x-l?1:-1);
-  door.hinges.forEach(([hx,hz],i)=>{
-   const dir=(along?hx<(x+u)/2:hz<(z+v)/2)?1:-1;
-   const angle=(door.kind==='double'?66:door.opening<800?72:77)*Math.PI/180;
-   const a=along?Math.atan2(0,dir):Math.atan2(dir,0);
-   const end=a+(along?1:-1)*side*dir*angle,len=door.swingRadii[i]-14;
+  leaves.forEach(({x:hx,z:hz,len,start:end,angle})=>{
+   const a=end-angle;
    line(hx,hz,hx+len*Math.cos(end),hz+len*Math.sin(end));
    b.save();b.lineWidth=43;b.setLineDash([98,60]);
    b.beginPath();b.arc(hx,hz,len,a,end,end<a);b.stroke();b.restore();
@@ -86,6 +88,7 @@ export function residenceMap({eye,go,canvas,labels={}},plan,rooms,roomAt){
  const ruler=document.createElement('span');
  ruler.className='mapScale';ruler.textContent='2 m';ruler.setAttribute('aria-hidden','true');
  panel.append(key,ruler);
+ const measure=addMeasure({panel,base,plan,rooms,labels,margin,scale});
  names.onchange=()=>panel.toggleAttribute('data-unlabelled',!names.checked);
  const buttons=rooms.map(([id,x,z])=>{
   const b=document.createElement('button');
@@ -98,6 +101,7 @@ export function residenceMap({eye,go,canvas,labels={}},plan,rooms,roomAt){
  let previous,shown=false,loading=false;
  function translate(){
   panel.setAttribute('aria-label',t('选择要前往的房间','Go to a room'));
+  measure.translate();
   caption.textContent=t('房名','Labels');
   rooms.forEach(([id, , ,zh,en],i)=>{buttons[i].firstChild.textContent=t(...(labels[id]||[zh,en]))});
   previous=undefined;paint();
@@ -135,7 +139,7 @@ export function residenceMap({eye,go,canvas,labels={}},plan,rooms,roomAt){
    const image=new Image();
    loading=true;
    image.decoding='async';
-   image.onload=()=>{drawPlan(base,plan,image);shown=true;loading=false;paint()};
+   image.onload=()=>{drawPlan(base,plan,image);measure.redraw();shown=true;loading=false;paint()};
    image.onerror=()=>{loading=false};
    image.src=planImage();
   }

@@ -291,11 +291,11 @@ export function dining(api) {
     for(let j=0;j<5;j++)cyl(name('Biscuit indent'),u+.85*Math.cos(j*1.25),v+.85*Math.sin(j*1.25),h+.34,.105,.022,'wood');
   }
   // Countertops finish at h=44, level with the supplied window sill.
-  lowTeaCabinet(863, 641.5, 65, 25.8, PI / 2, true);
+  lowTeaCabinet(863, 641.6, 61.5, 25.8, PI / 2, true);
   lowTeaCabinet(642, 641.5, 63, 27, -PI / 2, false);
 
   group('Entry'); prefix = 'Entry';
-  const e = local(813.5, 305.4, PI);
+  const e = local(812.3, 305.4, PI);
   e.b('EntryCabinetRecessedBase', 0, 0, 2.0, 123, 13, 4.0, 'ink', 0.4);
   e.b('EntryCabinetBottom', 0, 0, 5, 127, 17, 2, 'wood', 0.4);
   e.b('EntryCabinetBack', 0, -7.6, 27, 125, 1.2, 43, 'woodDark', 0.2);

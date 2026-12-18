@@ -124,6 +124,17 @@ try{
     const labels=p.locator('.mapNames input');
     await labels.uncheck();
     assert(await p.locator('#roomMap[data-unlabelled]').isVisible());
+    await p.click('.mapMeasure');
+    const ruler=p.locator('#planMeasure');
+    assert.match(await ruler.locator('output').textContent(),/3,459 mm/);
+    await ruler.locator('select').selectOption('d21EC');
+    assert.match(await ruler.locator('output').textContent(),/1,915 mm/);
+    await ruler.locator('button').first().click();
+    for(const x of [90,180])await ruler.locator('canvas').click({position:{x,y:90}});
+    assert.match(await ruler.locator('output').textContent(),/ m$/);
+    await p.keyboard.press('Escape');
+    await ruler.waitFor({state:'detached'});
+    assert(await p.locator('#roomMap[data-unlabelled]').isVisible());
     await labels.check();
     await p.click('[data-place="15"]');
     assert(await p.locator('#roomMap').isHidden());

@@ -51,7 +51,7 @@ export function commons(api){
   for(const j of [0,1])c.r('Pair of chopsticks',-7+j*.64,-4,36.17,-7+j*.72,5.55,36.17,.135,'woodDark');
  }
  spray(f,1,1,35.88,.64);
- const bench=frame(514,407,pi/2);
+ const bench=frame(517.5,407,pi/2);
  for(const x of [-30,30])bench.b('Mortise end',x,0,10,3.25,17.1,20,'woodPanel',.16);
  bench.b('Central stretcher',0,0,8,64,2.81,2,'woodDark',.23);
  bench.b('Bench seat',0,0,20.58,80,19.5,2.29,'woodTop',.32);

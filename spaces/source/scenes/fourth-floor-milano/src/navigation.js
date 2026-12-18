@@ -1,4 +1,4 @@
-import plan from '../model/plan.json';
+import plan from '../model/plan.json' with {type:'json'};
 import {entryBlocks} from '../model/entry.mjs';
 import {wetRoomBarriers} from '../model/bath-plan.mjs';
 
@@ -23,7 +23,7 @@ export function doorEdge() {
   };
 }
 
-function barriers() {
+export function barriers() {
   const edges = [];
   function segment(x, z, u, v, radius, furniture) {
     const dx = u - x, dz = v - z, length2 = dx*dx + dz*dz;
@@ -55,14 +55,26 @@ function barriers() {
       Math.abs((z-cz)*c-(x-cx)*s) < hd;
     polygon(corners.map(([u,v]) => [cx+u*c-v*s,cz+u*s+v*c]), furnitureClearance, inside);
   }
+  // The fan sofa in family.mjs is an annulus sector, measured from (407,388).
+  // Keep both arcs and the angled ends, including the backrest overhang.
+  const arc = (radius,i) => {
+    const a = -.812 + i*(.812+.758)/16;
+    return [X(407-radius*Math.cos(a)), Z(388+radius*Math.sin(a))];
+  };
+  const outer = Array.from({length:17},(_,i)=>arc(127.5,i));
+  const inner = Array.from({length:17},(_,i)=>arc(79,16-i));
+  polygon([...outer,...inner],furnitureClearance,(x,z)=>{
+    const dx=X(407)-x,dz=z-Z(388),a=Math.atan2(dz,dx),r=Math.hypot(dx,dz)/mm;
+    return a>-.812 && a<.758 && r>79 && r<127.5;
+  });
   const furniture = [
     // Kitchen, service bay, dining table, pulled-in chairs and sideboards.
     [504,560,28,68], [503,599,25,14], [551,626,89,28,Math.atan2(38,70)], [606,533,31,42],
     [588,577,34,40.3], [463,562,30,54],[433,534,20,20], ...entryBlocks,
     [499.2,417,32.6,101],[486,417,6,129],[535.5,417,51,98],[570,417,24.6,25.7],
     [565,386,24.6,25.7,-.276],[565,448,24.6,25.7,.276],[522,318,56.3,23.2],[577,318,52.1,23.2],
-    // Segment the curved sofa so that its open centre stays walkable.
-    [319,334,45,51,-.555],[304,386,46,55,-.019],[317,438,45,50,.508],
+    // Full-height pots, paired tables and the lounge chair.
+    [355,509,18,18],[853,558,21,21],
     [369,390,42,42],[385,366,25,25],[395,450,36,37,2.68],[291,466,10,15,.49],[464,407,21,130],
     // Listening wall, reading desk, tea island and window banquette.
     [639.5,505,23,84],[639,453,17,16],[639,557,17,16],[751.5,482,38,94],

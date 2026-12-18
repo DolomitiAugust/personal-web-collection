@@ -210,32 +210,35 @@ export function service(api) {
   toilet(57, 337, -PI / 2);
   shower(89, 378, 48, 34, { accent: true, angle: PI / 2 });
   towel(101, 350, 51, PI / 2, 'linen', 10);
-  B('BathMat', 91, 349, 0.65, 18, 17, 0.9, 'rug', 1);
+  // The tile top is 3 mm above datum. Keep the A47 door sweep clear
+  // with a flat-woven 6 mm mat below its 12 mm undercut.
+  const bathMat=(x,z,w,d,mm=18)=>B('BathMat',x,z,(3+mm/2)*api.P/1000,w,d,mm*api.P/1000,'rug',1);
+  bathMat(91,349,18,17);
 
   group('Bath02');
   shower(511, 60, 56, 42, { accent: false });
   toilet(522, 117, PI / 2);
   towel(483, 117, 53, -PI / 2, 'sage', 10);
-  B('BathMat', 496, 104, 0.65, 18, 14, 0.9, 'rug', 1);
+  bathMat(496,104,18,14);
 
   group('Bath03');
   shower(583, 60, 48, 38, { accent: true });
   toilet(590, 117, PI / 2);
   towel(557, 108, 53, -PI / 2, 'linen', 9);
-  B('BathMat', 568, 96, 0.65, 17, 14, 0.9, 'rug', 1);
+  bathMat(568,96,17,14);
 
   group('Bath04');
   shower(1064, 282, 47, 52, { screenSide: 'side', accent: true });
   toilet(1026, 299, PI);
   towel(1087, 300, 52, PI / 2, 'linen', 10);
-  B('BathMat', 1026, 274, 0.65, 20, 14, 0.9, 'rug', 1);
+  bathMat(1026,274,20,14,6);
 
   group('Bath05');
   shower(1064, 347, 46, 34, { screenSide: 'side', accent: false });
   toilet(1067, 392, PI / 2);
   vanity(991, 340, 64, 22, 0, { accent: true });
   towel(1087, 374, 53, PI / 2, 'sage', 10);
-  B('BathMat', 1011, 366, 0.65, 28, 16, 0.9, 'rug', 1);
+  bathMat(1011,366,28,16);
 
   group('ExternalBasins');
   vanity(73, 224, 69, 23, 0, { accent: false });
@@ -392,9 +395,10 @@ export function service(api) {
   pantryLife(api,shelf);
   kitchenLife(api,main);
   B('KitchenRunner', 553, 567, 0.6, 31, 77, 0.8, 'rug', 1.5);
-  B('WasteBin', 584, 572, 13, 14, 15, 26, 'cream', 1.5);
-  B('WasteBinLid', 584, 572, 26.7, 15, 16, 1.9, 'black', 1);
-  B('WasteBinPedal', 576, 572, 2.5, 6, 2.7, 1, 'chrome', 0.4);
+  // Keep the pedal clear of the route from the hob to the sink.
+  B('WasteBin', 584, 587, 13, 14, 15, 26, 'cream', 1.5);
+  B('WasteBinLid', 584, 587, 26.7, 15, 16, 1.9, 'black', 1);
+  B('WasteBinPedal', 576, 587, 2.5, 6, 2.7, 1, 'chrome', 0.4);
   cookware(api, main, sink, shelf);
   appliances(api,sink,main);
   laundry(api);

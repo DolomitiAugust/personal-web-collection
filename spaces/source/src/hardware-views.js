@@ -1,5 +1,7 @@
 // Interior-only cameras use the same room ids as the map and gallery.
 // Resetting a detail view never actuates the door or changes the lighting.
+// Stand beside the bench, low table or winter-garden chair.
+const windowEyes={B:[684,616,1.48],C:[740,648,1.44],D:[699,634,1.44],E:[720,649,1.44]};
 const kitchens={
  A:[[539,534,.86],[517.5,544,.66]],
  B:[[544,534,.89],[517.5,552,.6]],
@@ -11,11 +13,11 @@ export function addDetailViews(rooms,edition){
  const start=rooms.length;
  rooms.push(
   [8,[454,184,1.16],[436,167,1.01],30,['门锁与执手','Door lock & lever']],
-  [4,[711,634,1.44],[682,676,1.22],32,['窗扇与锁点','Casement & latch']],
+  [4,windowEyes[edition]??[711,634,1.44],[680.5,677.5,1.23],edition==='B'?37:32,['窗扇与锁点','Casement & latch']],
   [8,[443,244,.49],[467,209,.165],28,['门套与踢脚线','Casing & skirting']],
   [8,[402,228,1.34],[416.6,210.5,1.23],39,['墙面开关','Wall switch']],
   [6,...kitchens[edition],28,['橱柜拉手','Cabinet pulls']],
-  [9,[77,378,1.41],[104,378,1.20],21,['淋浴五金','Shower fittings']]
+  [9,[82,378,1.41],[104,378,1.20],18,['淋浴五金','Shower fittings']]
  );
  return {
   start,
