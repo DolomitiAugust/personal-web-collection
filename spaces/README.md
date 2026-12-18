@@ -4,9 +4,13 @@
 
 ## 四楼住宅的装修方案
 
-[查看两版对比](scenes/fourth-floor-milano/compare.html) · [意式极简模型](scenes/fourth-floor-milano/index.html) · [分区方案与建模说明](source/scenes/fourth-floor-milano/README.md)
+[三版正俯视对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/compare.html?lang=zh&room=plan) · [进入六席茶间](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-wabi/?lang=zh#east-3d) · [日式侘寂建模说明](source/scenes/fourth-floor-wabi/README.md)
 
-四楼住宅在目录中只计一个项目。A 版为包豪斯与黑胡桃，B 版为意式极简。可以按风格、房间、材料和时段筛选。先看正俯视比较家具与走道，再分区切换两套方案。B 版 1.1 包含 33 张效果图和 27 个室内漫游机位，32 组视图可对比，部分视角随家具调整。
+四楼住宅按同一户型归档。A 版为包豪斯与黑胡桃，B 版为意式极简，C 版为日式侘寂。目录可按风格、房间、材料和时段筛选。正俯视用于比较家具位置和动线，各版室内机位按实际坐向调整。
+
+C 版 1.0 有 27 张效果图和 21 个室内漫游机位。右厅为六席茶间与高座阅读角，左厅面向斜窗，主卧折窗下留静坐席。B 版 1.1 保留原有的 33 张效果图和 27 个室内机位。
+
+[原 A / B 两版对照](scenes/fourth-floor-milano/compare.html) · [意式极简模型](scenes/fourth-floor-milano/index.html) · [意式极简建模说明](source/scenes/fourth-floor-milano/README.md)
 
 ## 收录空间
 

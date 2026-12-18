@@ -1,0 +1,253 @@
+{
+  "type": "notebook",
+  "title": "四楼住宅 · 日式侘寂",
+  "category": "住宅设计",
+  "date": "2026-12-18",
+  "startView": "#east",
+  "splitViewer": true,
+  "summary": "六席茶间临窗，矮榻朝向斜窗。玄关用石材平接木地板，五间卧室分设地铺、画桌、写作格间、梳妆台与静坐席。",
+  "cover": "cover.webp",
+  "model": "model.glb",
+  "assets": [
+    "walk.glb",
+    "motion.bin",
+    "shade.bin",
+    "floor-shade.webp",
+    "terrace.jpg",
+    "compare.html",
+    "east.webp",
+    "listening.webp",
+    "tea.webp",
+    "detailtea.webp",
+    "alcove.webp",
+    "studio.webp",
+    "plan.webp",
+    "entry.webp",
+    "living.webp",
+    "evening.webp",
+    "lamp.webp",
+    "detail.webp",
+    "dining.webp",
+    "credenza.webp",
+    "kitchen.webp",
+    "supper.webp",
+    "sink.webp",
+    "laundry.webp",
+    "sw.webp",
+    "nw.webp",
+    "bedroom.webp",
+    "ne.webp",
+    "bay.webp",
+    "nightbay.webp",
+    "reading.webp",
+    "bathroom.webp"
+  ],
+  "alt": "四楼住宅日式侘寂版剖切鸟瞰",
+  "en": {
+    "title": "Fourth floor · Wabi-sabi",
+    "category": "Residential design",
+    "summary": "A six-mat tea room, a low settee facing the diagonal window, a flush stone entry and five bedrooms for different routines.",
+    "alt": "Cutaway of the Japanese wabi-sabi interior."
+  },
+  "project": {
+    "id": "fourth-floor",
+    "zh": "四楼住宅",
+    "en": "Fourth-floor residence"
+  },
+  "theme": {
+    "id": "wabi-sabi",
+    "zh": "日式侘寂",
+    "en": "Wabi-sabi"
+  },
+  "edition": "C",
+  "version": "1.0",
+  "materials": [
+    {
+      "id": "cedar",
+      "zh": "杉木",
+      "en": "Cedar"
+    },
+    {
+      "id": "tatami",
+      "zh": "榻榻米",
+      "en": "Tatami"
+    },
+    {
+      "id": "earthen-plaster",
+      "zh": "土灰墙",
+      "en": "Clay plaster"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "east",
+      "zh": "右厅 · 六席茶间",
+      "en": "Six-mat tea room",
+      "day": "east.webp",
+      "evening": "listening.webp",
+      "view": 4
+    },
+    {
+      "id": "tea",
+      "zh": "窗边茶席",
+      "en": "Low tea table",
+      "day": "tea.webp",
+      "view": 7
+    },
+    {
+      "id": "detailtea",
+      "zh": "侧把壶与茶盘",
+      "en": "Kyusu and tea tray",
+      "day": "detailtea.webp",
+      "view": 16,
+      "compare": false
+    },
+    {
+      "id": "alcove",
+      "zh": "床之间 · 挂轴与枝瓶",
+      "en": "Scroll alcove",
+      "day": "alcove.webp",
+      "view": 17,
+      "compare": false
+    },
+    {
+      "id": "studio",
+      "zh": "右厅 · 高座阅读角",
+      "en": "Reading chair",
+      "day": "studio.webp",
+      "view": 21
+    },
+    {
+      "id": "plan",
+      "zh": "正俯视",
+      "en": "Floor plan",
+      "day": "plan.webp",
+      "view": 1
+    },
+    {
+      "id": "overview",
+      "zh": "全屋鸟瞰",
+      "en": "Cutaway",
+      "day": "cover.webp",
+      "view": 0
+    },
+    {
+      "id": "entry",
+      "zh": "玄关 · 落尘区",
+      "en": "Stone entry",
+      "day": "entry.webp",
+      "view": 28
+    },
+    {
+      "id": "living",
+      "zh": "左厅 · 斜窗起居",
+      "en": "Window lounge",
+      "day": "living.webp",
+      "evening": "evening.webp",
+      "view": 2
+    },
+    {
+      "id": "lamp",
+      "zh": "斜窗与纸灯",
+      "en": "Paper lantern",
+      "day": "lamp.webp",
+      "view": 23
+    },
+    {
+      "id": "detail",
+      "zh": "原木茶几",
+      "en": "Live-edge table",
+      "day": "detail.webp",
+      "view": 13
+    },
+    {
+      "id": "dining",
+      "zh": "餐厅 · 长桌与长凳",
+      "en": "Dining table and bench",
+      "day": "dining.webp",
+      "view": 3
+    },
+    {
+      "id": "credenza",
+      "zh": "餐具架",
+      "en": "Dish shelves",
+      "day": "credenza.webp",
+      "view": 22
+    },
+    {
+      "id": "kitchen",
+      "zh": "厨房",
+      "en": "Kitchen",
+      "day": "kitchen.webp",
+      "evening": "supper.webp",
+      "view": 6
+    },
+    {
+      "id": "sink",
+      "zh": "窗边水槽",
+      "en": "Kitchen sink",
+      "day": "sink.webp",
+      "view": 25
+    },
+    {
+      "id": "laundry",
+      "zh": "洗衣区",
+      "en": "Laundry",
+      "day": "laundry.webp",
+      "view": 15
+    },
+    {
+      "id": "sw",
+      "zh": "1 · 地铺客房",
+      "en": "1 · Futon room",
+      "day": "sw.webp",
+      "view": 10
+    },
+    {
+      "id": "nw",
+      "zh": "2 · 画室卧室",
+      "en": "2 · Drawing room",
+      "day": "nw.webp",
+      "view": 11
+    },
+    {
+      "id": "bedroom",
+      "zh": "3 · 写作卧室",
+      "en": "3 · Writing room",
+      "day": "bedroom.webp",
+      "view": 8
+    },
+    {
+      "id": "ne",
+      "zh": "4 · 梳妆卧室",
+      "en": "4 · Dressing room",
+      "day": "ne.webp",
+      "view": 12
+    },
+    {
+      "id": "bay",
+      "zh": "折窗主卧",
+      "en": "Primary bedroom",
+      "day": "bay.webp",
+      "evening": "nightbay.webp",
+      "view": 5
+    },
+    {
+      "id": "reading",
+      "zh": "折窗静坐席",
+      "en": "Meditation mat",
+      "day": "reading.webp",
+      "view": 18
+    },
+    {
+      "id": "bathroom",
+      "zh": "卫浴",
+      "en": "Bathroom",
+      "day": "bathroom.webp",
+      "view": 9
+    }
+  ],
+  "comparison": "compare.html",
+  "offlinePage": "C-Wabi.html",
+  "comparisonLabel": "A / B / C"
+}
