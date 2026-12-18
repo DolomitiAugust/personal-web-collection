@@ -1,8 +1,12 @@
-# 四楼住宅 · B 意式极简 1.1
+# 四楼住宅 · B 意式极简 1.2
+
+主景改为约 1.5 米高的站立视角，日景和晚景分别取景。近景保留原有焦距，开始行走后镜头自动过渡到站立视角。手动调整的俯仰和缩放会保留。
+
+写作卧室的南墙改为三扇浅柜，柜体深约 35 厘米，适合叠衣收纳。床架与柜体间约 64 厘米，扣除柜门后约 62 厘米。数值按模型估算，施工前请现场复尺。
 
 这套方案为同一户型提供另一种生活方式。左厅围坐交谈，右厅留给阅读、听唱片和喝茶。用正俯视先看桌椅朝向和房间之间的走道，再以人的视线检查从沙发、书桌和窗榻能看到什么。
 
-[打开同机位对照](../../../scenes/fourth-floor-milano/compare.html) · [进入 B 版](../../../scenes/fourth-floor-milano/index.html) · [A 版记录](../walnut-house/README.md)
+[按房间对照](../../../scenes/fourth-floor-milano/compare.html) · [进入 B 版](../../../scenes/fourth-floor-milano/index.html) · [A 版记录](../walnut-house/README.md)
 
 ## 1.1 的调整
 

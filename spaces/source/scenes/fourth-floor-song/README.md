@@ -2,7 +2,11 @@
 
 [左厅看棋局](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/?lang=zh#living-3d) · [临窗书茶案](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/?lang=zh#tea) · [四版对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-song/compare.html?lang=zh&room=plan&layout=grid)
 
-## 现代宋式 1.1
+## 现代宋式 1.2
+
+主景改为约 1.5 米高的站立视角，日景和晚景分别取景。近景保留原有焦距，开始行走后镜头自动过渡到站立视角。手动调整的俯仰和缩放会保留。
+
+把斜窗客房的木椅挪到窗边。按家具占地估算，椅子与床侧的最近距离从约 15 厘米增至 60 厘米。数值按模型估算，施工前请现场复尺。
 
 这套方案围绕两种相处方式展开。左厅适合围坐交谈、下棋，右厅可以安静写字、点茶、抚琴。两边都采用正常坐高，主通道从座位外侧经过。深栗木构件有意做细，青瓷色只在椅面、靠枕与少量器皿上重复。墙面大块留白，由一幅横向山水确定左厅的视线高度。
 

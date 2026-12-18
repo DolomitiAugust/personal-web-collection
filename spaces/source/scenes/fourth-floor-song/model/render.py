@@ -393,7 +393,16 @@ def run():
             camera_data.dof.focus_distance = (target - camera.location).length
         camera_data.type = "PERSP"
         camera_data.sensor_width = 36
-        aim(camera, target)
+        # Keep the verticals parallel in the room surveys. Frame down by
+        # shifting the film gate instead of leaning the camera at the floor.
+        if args.view in ("living", "evening", "east", "listening", "dining", "entry",
+                         "kitchen", "supper", "bay", "nightbay", "bedroom", "sw",
+                         "nw", "ne", "laundry", "bathroom"):
+            direction = target - camera.location
+            camera_data.shift_y = direction.z * camera_data.lens / (36 * direction.xy.length)
+            aim(camera, Vector((target.x, target.y, camera.location.z)))
+        else:
+            aim(camera, target)
         scene.render.resolution_x = args.width
         scene.render.resolution_y = args.height or round(args.width / 1.5)
         bpy.context.view_layer.update()

@@ -2,7 +2,11 @@
 
 [壁炉沙龙](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-paris/?lang=zh#living) · [走进琴厅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-paris/?lang=zh#east-3d) · [五版正俯视对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-paris/compare.html?lang=zh&room=plan&layout=grid)
 
-## 法式复古 1.1
+## 法式复古 1.2
+
+主景改为约 1.5 米高的站立视角，日景和晚景分别取景。近景保留原有焦距，开始行走后镜头自动过渡到站立视角。手动调整的俯仰和缩放会保留。
+
+写作间的胡桃木柜避开柱角，柜宽从约 121 厘米收至 96 厘米，床脚和柜体不再重叠。左厅从窗边、壁炉和座椅都能入画的位置看向沙龙。数值按模型估算，施工前请现场复尺。
 
 进门先看到半月桌和椭圆金框镜。向左走是围坐聊天的沙龙，向右走是可以练琴、听琴的起居室。斜窗留给沙发，右厅长窗前布置两人咖啡席。这里的“冬园”指室内靠窗的绿植和座椅区，没有外扩建筑。
 
@@ -22,7 +26,7 @@
 
 建议从[壁炉座钟](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-paris/?lang=zh#detail)看起。座钟保留独立指针、上弦孔和金属镶圈，罗马数字和分钟刻线绘在珐琅盘面。条纹椅的卷臂和扶手前缘分开裁面，沿边做滚条。餐椅前后都能看到藤条交织，铜锅底部有锤纹、车纹和铆钉。
 
-[琴厅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-paris/?lang=zh#studio)新增翻开的曲面谱页、琴架和踏板细节，谱页为装饰用的示意谱。咖啡桌上的羊角包有独立酥层。主卧床头加深菱形绗缝，床尾织边和流苏贴合布面，折窗榻上留了一本书。插花台的玫瑰按单片花瓣塑形。家具占地和参观机位沿用 1.0，便于比对。
+[琴厅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/fourth-floor-paris/?lang=zh#studio)新增翻开的曲面谱页、琴架和踏板细节，谱页为装饰用的示意谱。咖啡桌上的羊角包有独立酥层。主卧床头加深菱形绗缝，床尾织边和流苏贴合布面，折窗榻上留了一本书。插花台的玫瑰按单片花瓣塑形。
 
 ## 看图与漫游
 

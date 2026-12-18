@@ -116,7 +116,7 @@ function entry({scene,themes,label},i) {
 
 // Use the viewer's version key so the browser can reuse the photo on entry.
 export function photoRevision(scene){
-  if(scene.id==='walnut-house')return '?v=materials-10';
+  if(scene.id==='walnut-house')return '?v=walnut-'+scene.version;
   if(scene.id.startsWith('fourth-floor-'))return '?v='+scene.id.slice('fourth-floor-'.length)+'-'+scene.version;
   return '';
 }

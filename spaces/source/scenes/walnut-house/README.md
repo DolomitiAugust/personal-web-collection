@@ -4,6 +4,12 @@
 
 [从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d) · [备菜区](prep.webp) · [窗边水槽](sink.webp) · [咖啡角](pantry.webp) · [厨房晚灯](supper.webp)
 
+## 1.1 室内视角与收纳
+
+主景改为约 1.5 米高的站立视角，日景和晚景分别取景。电视、画台和梳妆台视角已移出家具范围，开始行走后镜头自动过渡到站立视角。手动调整的俯仰和缩放会保留。
+
+写作卧室南墙改为三扇浅柜，柜体深约 35 厘米，主要放叠衣和床品。床架与柜体之间约 67 厘米，扣除拉手后约 62 厘米。画室衣柜、写作桌和梳妆台避开柱角。数值按模型估算，施工前请现场复尺。
+
 ## 四个时段
 
 [走进左厅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#evening-3d) 后，在画面下方切换「清晨」「日光」「午后」「晚灯」，可以站在原地比较窗边和室内的明暗。窗外树木、远处楼房和阳光方向均为模拟，不能用来判断实际日照或视野。

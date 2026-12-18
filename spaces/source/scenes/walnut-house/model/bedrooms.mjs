@@ -516,7 +516,7 @@ export function bedrooms(api) {
   // Bedroom 02: northwest room; the plan explicitly places the headboard south.
   group('Bedroom02'); prefix = 'Bedroom02';
   bed({ x: 121.2, z: 151.2, a: PI, width: 71.5, length: 97, accent: 'honey', sides: [-1] });
-  wardrobe(242.2, 94.0, 114, 27, PI / 2, 4, 1);
+  wardrobe(232.8, 94.0, 114, 27, PI / 2, 4, 1);
   desk(60, 195, 44, 18, PI, 'pine', 2);
   chair(62.5, 177.5, PI, 'linen');
   atelier();
@@ -531,9 +531,10 @@ export function bedrooms(api) {
   // Bedroom 03: upper middle-left room; headboard west, wardrobe south.
   group('Bedroom03'); prefix = 'Bedroom03';
   bed({ x: 316.9, z: 116.9, a: -PI / 2, width: 71.5, length: 96, accent: 'slate' });
-  wardrobe(321.5, 190.5, 114.5, 26.0, PI, 4, 2);
-  desk(460, 69.5, 62, 23, PI / 2, 'ochre', 1);
-  chair(436.5, 77.5, PI / 2, 'sage');
+  // Shallow folded linen storage, clear of the bedside table. Back at z=203.5.
+  wardrobe(335, 195, 87.5, 17, PI, 3, 2);
+  desk(460, 82, 62, 23, PI / 2, 'ochre', 1);
+  chair(436.5, 85, PI / 2, 'sage');
   studyWall(api,kit);
 
   // Bedroom 01: southwest angled room; bedhead east, lower diagonal glazing clear.
