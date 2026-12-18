@@ -40,7 +40,8 @@
     "bay.webp",
     "nightbay.webp",
     "reading.webp",
-    "bathroom.webp"
+    "bathroom.webp",
+    "easel.webp"
   ],
   "alt": "四楼住宅日式侘寂版剖切鸟瞰",
   "en": {
@@ -60,7 +61,7 @@
     "en": "Wabi-sabi"
   },
   "edition": "C",
-  "version": "1.0",
+  "version": "1.1",
   "materials": [
     {
       "id": "cedar",
@@ -209,6 +210,13 @@
       "en": "2 · Drawing room",
       "day": "nw.webp",
       "view": 11
+    },
+    {
+      "id": "easel",
+      "view": 26,
+      "day": "easel.webp",
+      "zh": "画台 · 笔墨与画稿",
+      "en": "Drawing desk and ink"
     },
     {
       "id": "bedroom",

@@ -9,6 +9,24 @@
   <link rel="icon" href="data:,">
   <title data-en="Dorm Room 606 · Spaces Archive">606 寝室 · 空间建模笔记</title>
   <link rel="stylesheet" href="./style.css?v=balcony-walk-2">
+<style>
+ .offline-copy{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;padding:7px 10px;border:1px solid currentColor;border-radius:4px}
+ .offline-copy small{font-weight:400;opacity:.8;font-size:11px}
+ @media(max-width:850px){.offline-copy small{display:none}.offline-copy{padding:6px 8px}}
+ @media(max-width:620px){
+  .utility{gap:12px}
+  #archive svg,.offline-copy svg,.resources .offline-copy svg{display:none}
+  .utility #download span,.resources .download span{font-size:0}
+  .utility #download span:after,.resources .download span:last-child:after{content:"GLB";font:500 12px/1.2 sans-serif}
+  .resources a[href^="https://github.com/"]{display:none}
+  .mast #archive,.utility #download,.utility .offline-copy{gap:3px;white-space:nowrap}
+ }
+ @media(max-width:420px){
+  .utility{gap:9px}.utility #download svg{display:none}
+  .mast #archive span{font-size:0}.mast #archive svg{display:block;width:19px;height:19px}
+  .utility .offline-copy{font-size:12px}
+  .resources .offline-copy{font-size:11px;padding:4px}
+ }</style>
 </head>
 <body>
   <a class="skip" href="#drawing" data-en="Skip to the 3D model">跳到模型图页</a>
@@ -20,7 +38,8 @@
       </nav>
       <div class="resources">
         <a href="https://github.com/DolomitiAugust/personal-web-collection/tree/main/spaces/source">GitHub <span data-icon="external" aria-hidden="true"></span></a>
-        <a class="download" href="../../dorm-room.glb" download><span data-icon="download" aria-hidden="true"></span><span data-en="Download GLB">下载 GLB</span></a>
+        <a class="offline-copy" href="./offline.html?v=0909590ad108" download="Dorm-606.html" title="保存 HTML 后双击即可离线浏览 · 1.4 MB" data-en-title="Save and open the HTML file offline · 1.4 MB"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save offline">下载离线版</span><small>1.4 MB</small></a>
+      <a class="download" href="../../dorm-room.glb" download><span data-icon="download" aria-hidden="true"></span><span data-en="Download GLB">下载 GLB</span></a>
         <select data-language aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh-CN">中文</option></select>
       </div>
     </div>

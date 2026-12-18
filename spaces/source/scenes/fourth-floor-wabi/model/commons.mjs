@@ -1,3 +1,4 @@
+import {atDoor,baskets} from './household.mjs';
 import {workshop} from './woodwork.mjs';
 export function commons(api){
  const {group,box,cyl,rod,P,THREE:T,mesh}=api;
@@ -32,7 +33,9 @@ export function commons(api){
  seat.b('Mirror backing',-22,-9.1,70,27,1.53,72,'woodDark',.29);
  seat.b('Full length mirror',-22,-8.23,70,25.55,.33,70.6,'mirror',.16);
  vessel(seat,-21,1,21.85,4.9,'sumi');
+ atDoor(api,seat);
  group('Dining');
+ baskets(api);
  const f=frame(545,407,pi/2);
  for(const x of [-30,30]){
   for(const s of [-1,1])f.r('Table splayed leg',x,s*16,0,x,s*9.8,32.9,1.82,'woodPanel');

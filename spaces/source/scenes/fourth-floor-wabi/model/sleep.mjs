@@ -1,10 +1,12 @@
 import {sleepJoinery} from './sleep-joinery.mjs';
+import {personalDetails} from './sleep-details.mjs';
 
 export const sleepCameras={
-  sw:[[235,400,1.18],[158,351,.55],20],
+  sw:[[235,400,1.18],[158,351,.75],20],
   nw:[[198,170,1.21],[114,88,.85],19],
-  bedroom:[[405,177,1.32],[356,84,.91],19],
-  ne:[[935,91,1.24],[1020,164,.7],22],
+  easel:[[163,98,1.54],[145,51,.886],24],
+  bedroom:[[387,175,1.33],[338,83,.87],18.9],
+  ne:[[986,212,1.35],[961,77,.92],19],
   bay:[[917,603,1.2],[994,505,.98],20.5],
   reading:[[1060,583,1.08],[983,662,.68],23],
   nightbay:[[934,576,.94],[1012,486,.81],22]
@@ -29,7 +31,7 @@ export const sleepLamps=[
   ['折窗行灯','Bay lantern',950,648,.357,.2,1.57]
 ];
 export function sleep(api){
-  const {group,box,cyl,rod,ball,P,mesh,THREE:T}=api;
+  const {group,box,cyl,rod,P,mesh,THREE:T}=api;
   const {local,bed,lantern,mats,branch,shojiCabinet,turned}=sleepJoinery(api);
   const {sin,cos,PI}=Math;
   function cabinet(x,z,w,d,a,h,n){
@@ -79,13 +81,9 @@ export function sleep(api){
   lantern(62,110,0,7.4);
   shojiCabinet(243,105,94,26,PI/2);
   desk(150,52,84,26,141,79);
-  box('Felt mat',141,52,36.33,35,20,.24,'sumi',.1);
-  box('Rice paper',141,52,36.52,30,17,.16,'paper',.05,-.056);
-  for(let j=0;j<25;j++){
-    const t=j*.238;
-    ball('Brush mark',141+6*sin(t),52+6*cos(t),36.63,1.52+.76*sin(t),2.05,.064,'ink',-t);
-  }
-  box('Vermilion seal',152,57,36.65,1.18,1.18,.08,'clay');
+  box('Felt mat',143,52,36.33,35,20,.24,'sumi',.1);
+  box('Rice paper',143,52,36.52,30,17,.16,'paper',.05,-.056);
+  box('Vermilion seal',154,57,36.65,1.18,1.18,.08,'clay');
   cyl('Inkstone',169,55,37,3.71,1.47,'sumi');
   cyl('Ink pool',169,55,37.77,2.8,.11,'ink');
   cyl('Stoneware pot',180,48,40,3.85,7.6,'earth');
@@ -102,8 +100,6 @@ export function sleep(api){
   lantern(448,143,0,7.96,true);
   desk(317,73,75,27,315,99);
   lantern(343,72,36.2,6.08,true);books(292,70,36.2);
-  box('Journal',315,74,36.72,19,13,.95,'paper',.16,.08);
-  rod('Binding',[315.45,67.5,37.22],[314.55,80.5,37.22],.07,'earth');
   rod('Pencil',[326,76,36.53],[329,69,36.53],.18,'woodDark');
   // Partial-height open divider; terminate before the door approach.
   for(const z of [43,115])box('Screen foot',363,z,1.22,11,3,2.44,'woodDark',.13);
@@ -143,4 +139,5 @@ export function sleep(api){
   lantern(950,648,1.16,8.1,true);
   turned('Low tea stand',1020,650,1.16,[[0,0],[6.35,0],[5.8,.93],[3.5,9.71],[8.4,10.8],[8.4,11.9],[0,11.9]],'woodDark');
   turned('Tea bowl',1020,650,13.06,[[0,0],[1.8,0],[1.87,.53],[3.14,2.83],[3.22,4.5],[2.91,4.5],[2.48,2],[0,.68]],'clay');
+  personalDetails(api,{local});
 }

@@ -68,6 +68,10 @@ html[lang=en] .count { flex-direction: row-reverse; }
 .lead .preview img { height: 100%; min-height: 265px; }
 .lead .entry-body { justify-content: center; padding: clamp(22px,3.5vw,55px); gap: 14px; }
 .lead h2 { font-size: clamp(36px,3.6vw,58px); }
+.save-offline { display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:5px 12px;margin-top:11px;color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;border:1px solid var(--rule);border-radius:4px; }
+.save-offline:hover,.save-offline:focus-visible { border-color:var(--ink);background:#ecece4; }
+.save-offline small { color:var(--muted,var(--text));font:11px var(--mono);padding-left:5px; }
+@media(pointer:coarse) { .save-offline {min-height:44px} }
 .lead .open { margin-top: clamp(4px,1.4vw,20px); }
 .empty { border-top: 2px solid var(--ink); padding: 28px 0; color: var(--muted); }
 @media(max-width:760px) {
@@ -97,6 +101,12 @@ const projectStyles = `
 .project { grid-column: 1 / -1; min-width: 0; border-top: 2px solid var(--ink); }
 .project-head,.style-title,.version-footer,.compare { display:flex; align-items:center; gap:12px; }
 .project-head { justify-content:space-between; flex-wrap:wrap; padding-top:20px; }
+.project-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.project-actions .bundle{margin-top:0;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.project-actions .bundle small{color:inherit;opacity:.85}
+.project-actions .bundle:hover{background:#32546a}
+.download-help{margin:10px 0;color:var(--muted);font-size:13px}
+@media(max-width:560px){.project-actions{width:100%;justify-content:space-between;gap:4px}.project-actions .bundle{padding:5px 8px}.bundle small{font-size:10px}}
 .project-head h2 { font-size:clamp(25px,2.45vw,36px); line-height:1.15; }
 .compare { font-size:14px; font-weight:620; color:var(--accent); padding:8px 0; gap:8px; }
 .compare:hover,.version-footer a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -179,6 +189,16 @@ function selectFilter(key, label, options, all) {
   </label>`;
 }
 
+function visitorLink(scene) {
+  if (!scene.visitor) return '';
+  const {name,size,tag} = scene.visitor;
+  const title = '保存 HTML 后双击即可离线浏览';
+  return `<a class="save-offline" href="./scenes/${escapeHtml(scene.id)}/offline.html?v=${escapeHtml(tag)}" download="${escapeHtml(name)}" title="${title}" data-en-title="Save and open the HTML file offline">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    <span data-en="Save offline">下载离线版</span><span class="sr-only" data-en="${escapeHtml(scene.en?.title ?? scene.title)}">${escapeHtml(scene.title)}</span>
+    <small>HTML · ${escapeHtml(size)} MB</small></a>`;
+}
+
 function versionCard(scene, roomId, priority) {
   const e = escapeHtml;
   const root = `./scenes/${scene.id}/`;
@@ -206,6 +226,7 @@ function versionCard(scene, roomId, priority) {
           <span class="sr-only" data-en="${e(titleEn)}">${e(title)}</span><span aria-hidden="true">→</span>
         </a>
       </div>
+      ${visitorLink(scene)}
     </div>`;
 }
 
@@ -216,6 +237,10 @@ function projectRow(project, index) {
     revisions.sort((a,b)=>String(b.version).localeCompare(String(a.version),'en',{numeric:true}));
   }
   const versions = themes.flat();
+  const pack = versions.find(v=>v.visitorPack)?.visitorPack;
+  const download = !pack?'':`<a class="save-offline bundle" href="./scenes/fourth-floor/offline.zip?v=${escapeHtml(pack.tag)}" download="Fourth-floor-ABC.zip">
+    <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save all three">整套下载</span><small>ZIP · ${escapeHtml(pack.size)} MB</small></a>`;
+  const guide = !pack?'':'<p class="download-help" data-en="Open a saved HTML file directly, or extract the ZIP and open index.html to compare all three designs offline.">单套下载后双击 HTML 即可漫游。整套解压后打开 index.html，可离线对照三版。</p>';
   const labels = key => [...new Map(versions.flatMap(v => (v[key] ?? []).map(item => [item.id,item]))).values()];
   // A room filter describes the shared space. Keep the edition's specific
   // furniture and intended use in its card and viewer.
@@ -242,7 +267,8 @@ function projectRow(project, index) {
   });
   return `<li class="project" data-project="${escapeHtml(project.label.id)}">
     <section aria-labelledby="project-${index}">
-      <header class="project-head"><h2 id="project-${index}">${localized(project.label)}</h2>${compare}</header>
+      <header class="project-head"><h2 id="project-${index}">${localized(project.label)}</h2><div class="project-actions">${compare}${download}</div></header>
+      ${guide}
       <div class="filters" hidden>
         ${selectFilter('theme',{zh:'风格',en:'Style'},themes.map(([s])=>s.theme),{zh:'全部风格',en:'All styles'})}
         ${rooms.length ? selectFilter('room',{zh:'房间',en:'Room'},rooms) : ''}
@@ -386,6 +412,7 @@ function entry(scene, index) {
           <span class="open" aria-hidden="true"><span data-en="Open 3D model">打开模型</span> <span>→</span></span>
         </div>
       </a>
+      ${visitorLink(scene)}
     </li>`;
 }
 

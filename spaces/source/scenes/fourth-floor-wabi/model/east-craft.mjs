@@ -1,3 +1,5 @@
+import {trayDetails} from './east-details.mjs';
+
 const {PI,sin,cos}=Math;
 
 // Profile rings are not perfectly concentric. Keeping the rim and the
@@ -38,19 +40,17 @@ export function teaThings(api){
  pot('Tea caddy',caddy,z-3,seat,'clay',[[0,0],[2.18,0],[2.54,.24],[2.71,1.4],[2.74,3.79],[2.65,4.2],[0,4.2]]);
  cyl('Caddy slip',caddy,z-3,seat+4.22,2.6,.09,'sumi');
  pot('Tea caddy lid',caddy,z-3,seat+4.26,'clay',[[2.65,0],[2.47,.83],[2.08,1.15],[1.21,1.31],[0,1.32]]);
- rod('Bamboo spoon stem',[x+3,z-7,seat+.14],[x+3,z+4.9,seat+.14],.115,'woodLight');
- const spoon=mesh('Curved bamboo scoop',new T.SphereGeometry(1,16,10),'cedar',x+3,z+5.21,seat+.29);
- spoon.scale.set(.4/P,.095/P,1.32/P);spoon.rotation.x=-.24;
  const bowl=[[0,.24],[.95,.22],[1.08,0],[1.35,0],[1.39,.38],[1.69,.66],[2.02,1.14],[2.14,1.89],[2.25,2.71],[2.14,2.78],[2.05,2.61],[1.87,1.52],[1.54,1.07],[1.1,.72],[0,.64]];
  for(const [dx,dz,m,s] of [[-21,11,'ceramic',1.04],[22,12,'clay',1],[-21,-10,'celadon',1.1],[22,-9,'paper',.98]]){
    const u=750+dx,v=553+dz;
    cyl('Woven coaster',u,v,top+.082,3.66,.17,'straw');
+   pot('Unglazed foot',u,v,top+.16,'earth',[[1.08,0],[1.39,0],[1.43,.23],[1.35,.32]],s);
+   pot('Coaster binding',u,v,top,'honey',[[3.51,0],[3.69,.025],[3.69,.155],[3.51,.18]],1);
    pot('Stoneware tea cup',u,v,top+.16,m,bowl,s);
    cyl('Sencha',u,v,top+.16+1.85*s,1.91*s,.11,'caramel',1.95*s);
  }
  pot('Small wagashi dish',x+10,z+5,seat,'ceramic',[[0,0],[2.21,0],[3.58,.66],[3.66,.83],[3.38,.78],[2.1,.34],[0,.28]]);
- api.ball('Sweet',x+10,z+5,seat+1.27,3.74,3.8,2.14,'oat');
- api.ball('Sweet centre',x+10,z+5,seat+2.31,.58,.58,.29,'ochre');
+ trayDetails(api,x,z,seat);
 }
 
 export function alcove(api){

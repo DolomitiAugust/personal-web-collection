@@ -1,0 +1,99 @@
+// Check the actual files offered by the built catalog in a browser with no
+// internet access. Run after building, with the published spaces directory.
+import assert from 'node:assert/strict';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,sep,dirname,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createServer} from 'node:http';
+import {unzipSync,strFromU8} from 'three/addons/libs/fflate.module.js';
+import {chromium} from 'playwright-core';
+
+const root=resolve(process.argv[2]||'docs');
+const host=createServer(async(req,res)=>{
+ const path=resolve(dirname(root),'.'+new URL(req.url,'http://127.0.0.1').pathname);
+ if(!path.startsWith(root+sep)&&path!==join(dirname(root),'assets','language.js')){
+  res.writeHead(403);res.end();return;
+ }
+ try{
+  const filename=(await stat(path)).isDirectory()?join(path,'index.html'):path;
+  const bytes=await readFile(filename);
+  const mime={js:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp'};
+  res.writeHead(200,{'Content-Type':mime[filename.split('.').pop()]||'application/octet-stream','Content-Length':bytes.length});
+  res.end(bytes);
+ }catch{res.writeHead(404);res.end()}
+});
+await new Promise(done=>host.listen(0,'127.0.0.1',done));
+host.unref();
+const browser=await chromium.launch({
+ executablePath:process.env.CHROME_EXECUTABLE||undefined,
+ headless:true,args:['--enable-unsafe-swiftshader']
+});
+try{
+ const context=await browser.newContext({acceptDownloads:true,viewport:{width:900,height:680}});
+ const page=await context.newPage();
+ const catalog='http://127.0.0.1:'+host.address().port+'/'+root.split(sep).at(-1)+'/index.html?lang=zh';
+ await page.goto(catalog);
+ const [all]=await Promise.all([page.waitForEvent('download'),page.locator('.save-offline.bundle').click()]);
+ assert.equal(all.suggestedFilename(),'Fourth-floor-ABC.zip');
+ const zip=unzipSync(await readFile(await all.path()));
+ const index=strFromU8(zip['index.html']);
+ assert(zip['Compare.html']&&!index.includes('save-offline bundle'));
+ for(const src of index.matchAll(/<img src="\.\/([^"]+)"/g))assert(zip[src[1]],'Missing '+src[1]);
+ const links=page.locator('a.save-offline:not(.bundle)');
+ assert.equal(await links.count(),4);
+ for(const button of await links.all()){
+  const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
+  const name=download.suggestedFilename();
+  console.log('Testing',name);
+  if(!name.startsWith('Dorm'))assert(zip[name]&&index.includes(name));
+  const local=await download.path();
+  const source=resolve(dirname(root),'.'+new URL(await button.evaluate(a=>a.href)).pathname);
+  assert((await readFile(local)).equals(await readFile(source)),name+' download mismatch');
+  const copy=await browser.newContext({offline:true,viewport:{width:860,height:610}});
+  const p=await copy.newPage(),problems=[];
+  p.on('pageerror',e=>problems.push(e.message));
+  p.on('request',r=>{if(/^https?:/.test(r.url()))problems.push(r.url())});
+  p.on('console',e=>{if(e.type()==='error'||e.text().includes('Model preview unavailable'))problems.push(e.text().slice(0,180))});
+  const start=Date.now();
+  // Playwright's temporary download has no extension. Save a named sibling
+  // in the same temporary directory, which the context owns and removes.
+  const saved=join(dirname(local),name);
+  assert.match(name,/^[a-zA-Z0-9-]+\.html$/);
+  await download.saveAs(saved);
+  await p.goto(pathToFileURL(saved).href);
+  const isDorm=name.startsWith('Dorm');
+  try{
+   await p.waitForSelector(isDorm?'#stage[data-ready]':'#controlsToggle',{timeout:35000});
+   const ready=Date.now()-start;
+   await p.selectOption('[data-language]','zh');
+   if(!isDorm){
+    assert.equal(await p.inputValue('#quality'),'smooth');
+    await p.click('#controlsToggle');
+    for(const kind of ['door','window','light']){
+     await p.click('[data-kind='+kind+']');
+     const last=p.locator('#switches button').last(),on=await last.getAttribute('aria-checked');
+     await last.click();
+     await p.waitForFunction(([before])=>document.querySelector('#switches button:last-child').getAttribute('aria-checked')!==before,[on]);
+    }
+    await p.click('#dismiss');
+    await p.selectOption('#period','evening');
+    await p.click('#floorMap');
+    await p.click('[data-place="4"]');
+    await p.click('#mode');
+    await p.locator('#plate').evaluate(img=>img.decode());
+    await p.click('#mode');
+    await p.waitForSelector('#model');
+   }
+   await p.selectOption('[data-language]','en');
+   assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
+   console.log(name,(await stat(local)).size,'bytes,',ready,'ms until controls');
+  }finally{
+   if(problems.length)console.error(name,problems);
+   await copy.close();
+  }
+  assert.deepEqual(problems,[]);
+ }
+}finally{
+ host.close();
+ await browser.close();
+}

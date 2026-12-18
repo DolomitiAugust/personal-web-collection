@@ -1,6 +1,7 @@
 import {fridge} from '../../fourth-floor-milano/model/fridge.mjs';
 import {appliances} from '../../fourth-floor-milano/model/appliances.mjs';
 import {sinkDetail} from '../../fourth-floor-milano/model/sinkdetail.mjs';
+import {hearth,linenPress} from './service-objects.mjs';
 
 function sinkDeck(f,w,d,x,z,W,D){
  const h=43.7;
@@ -48,6 +49,7 @@ export function kitchen(api,frame,diagonal){
  const heat=frame(504.2,559.5,-Math.PI/2);
  cabinet(heat,0,66,27.64);
  heat.b('Pale cooktop run',0,0,42.82,66,28.84,1.76,'celadon',.22);
+ heat.b('Gable end',32.74,-.65,23.57,.84,26.25,36.62,'woodPanel',.08);
  heat.b('Clay wall lining',0,-14.06,71,66,.64,54.6,'earth');
  for(let i=0;i<11;i++)for(let j=0;j<3;j++){
    heat.b('Vertical fired tile',(i-5)*5.99,-13.46,50.63+13.82*j,5.87,.56,13.68,(j+2*i)%5?'celadon':'trim',.12);
@@ -70,9 +72,10 @@ export function kitchen(api,frame,diagonal){
    for(const s of [-1,1])jar(heat,u+s*3.14,-9,65.91,s>0?1:.87,s>0?'cream':'olive');
  }
  heat.b('End grain board',22.31,1,44.36,17.1,17.8,1.32,'woodTop',.58);
- heat.turn('Rice bowl',22,0,45.02,[[0,0],[2,0],[2.1,.65],[3.52,1.36],[4.38,3.87],[4.16,4.1],[3.26,1.71],[1.79,.86],[0,.72]],'ceramic');
+ heat.turn('Rice bowl',19.7,-2.1,45.02,[[0,0],[2,0],[2.1,.65],[3.52,1.36],[4.38,3.87],[4.16,4.1],[3.26,1.71],[1.79,.86],[0,.72]],'ceramic');
  for(let i=0;i<2;i++)heat.r('Chopstick',16,6+i*.53,45.21,28,5.4+i*.53,45.21,.14,'woodDark');
  jar(heat,-25,-6,43.72,1.36,'cream');
+ hearth(api,heat);
 
  const sink=frame(551,626,diagonal+Math.PI);
  // Follow the actual mitre at the oblique window wall.
@@ -109,6 +112,7 @@ export function utility(api,frame){
  api.group('Laundry');
  const wash=frame(457.6,562,Math.PI/2);
  cabinet(wash,-15.6,21.8,18.66);
+ wash.b('Sink gable',-26.11,-.73,23.55,.76,17.01,36.7,'woodPanel',.06);
  sinkDeck(wash,53,18.7,-15,-1.4,15.98,10.5);
  f.b('Washer shelf return',6.85,-9.15,42.81,39.3,10.4,1.78,'celadon',.1);
  f.b('Washer',11,0,21.1,29.6,27.2,41.52,'enamel',.77);
@@ -130,4 +134,5 @@ export function utility(api,frame){
    jar(f,-8+j*7.1,-7,82.65,1.11,j===1?'clay':'cream');
    f.b('Hand linen',11,1,44.98+j*2.56,16-j*.43,10.26,2.56,j===2?'sage':'linen',1.12);
  }
+ linenPress(api,f,wash);
 }

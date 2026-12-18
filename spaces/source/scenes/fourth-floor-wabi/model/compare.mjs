@@ -3,12 +3,13 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
-const web = process.argv[2] === '--web';
-const destination = resolve(web ? 'compare.html' : process.argv[2] || 'C-Compare.html');
+import {pathToFileURL} from 'node:url';
+
+export function renderComparison(web, records){
 const ids = ['walnut-house', 'fourth-floor-milano', 'fourth-floor-wabi'];
 const scenes = ids.map(id => {
   const source = new URL('../../' + id + '/scene.json', import.meta.url);
-  const {edition, theme, materials, rooms, offlinePage} = JSON.parse(readFileSync(source, 'utf8'));
+  const {edition, theme, materials, rooms, offlinePage} = records?.find(scene=>scene.id===id) ?? JSON.parse(readFileSync(source, 'utf8'));
   const folder = id === 'fourth-floor-wabi' ? './' : '../' + id + '/';
   return {
     edition, theme, materials, rooms,
@@ -329,5 +330,12 @@ body:has(dialog[open]){overflow:hidden}
 </body>
 </html>
 `;
-writeFileSync(destination, html, 'utf8');
-console.log('Wrote', destination, '(' + rooms.length + ' spaces)');
+return html;
+}
+
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ const web=process.argv[2]==='--web';
+ const destination=resolve(web?'compare.html':process.argv[2]||'C-Compare.html');
+ writeFileSync(destination,renderComparison(web),'utf8');
+ console.log('Wrote',destination);
+}

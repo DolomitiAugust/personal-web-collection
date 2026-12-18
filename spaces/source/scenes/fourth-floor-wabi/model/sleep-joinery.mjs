@@ -91,7 +91,23 @@ export function sleepJoinery(api){
     const t=ground?5.4:8.55;
     f.pad('Cotton mattress',0,0,h+t*.5,w-1,95,t,'linen',2,0,0,.43);
     const dy=h+t;
-    f.pad('Quilted cotton duvet',0,10,dy+1.66,w+1.74,74.2,4.24,'cream',2.05,0,-.008,.92);
+    const turn=-.008;
+    const quilt=f.pad('Quilted cotton duvet',0,10,dy+1.66,w+1.74,74.2,4.24,'cream',2.05,0,turn,.92);
+    // Compress the actual stuffed surface at each hand tie. Keep the foot clear for the throw.
+    const pos=quilt.geometry.attributes.position;
+    for(const col of [-.28,0,.28])for(const row of [-20,-7,7]){
+      let k=0,best=Infinity;
+      for(let i=0;i<pos.count;i++){
+        if(pos.getY(i)<=0)continue;
+        const dist=(pos.getX(i)*P-col*w)**2+(pos.getZ(i)*P-row)**2;
+        if(dist<best){k=i;best=dist;}
+      }
+      const x=pos.getX(k)*P,z=pos.getZ(k)*P,y=pos.getY(k)*P-.59;
+      pos.setY(k,y/P);
+      for(const s of [-1,1])f.b('Cotton tie',x*cos(turn)-z*sin(turn),10+x*sin(turn)+z*cos(turn),
+        dy+1.76+y+s*.008,1.37,.15,.09,'oat',0,turn+s*.64);
+    }
+    quilt.geometry.computeVertexNormals();
     f.pad('Soft quilt turnback',0,-22.3,dy+4.8,w+1.36,10.9,2.6,'linen',1.19,.036,-.014,.63);
     for(const i of (w>65?[-1,1]:[0])){
       const pw=w>65?w*.435:32;

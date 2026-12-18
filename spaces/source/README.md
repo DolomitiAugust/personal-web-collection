@@ -20,6 +20,12 @@
 
 [意式极简的配置](scenes/fourth-floor-milano/scene.json) · [意式极简说明](scenes/fourth-floor-milano/README.md) · [日式侘寂的配置](scenes/fourth-floor-wabi/scene.json) · [日式侘寂说明](scenes/fourth-floor-wabi/README.md)
 
+## 访客离线版
+
+构建时由 `scripts/offline-visitor.mjs` 生成每个住宅方案的 `offline.html`。文件内嵌漫游模型、灯光、碰撞、效果图、语言脚本和 Three.js，按需解码，不包含原尺寸 GLB。606 寝室由 `scripts/offline-dorm.mjs` 打包程序化建模代码和七幅插图。`scripts/offline-project.mjs` 还会生成住宅整套 ZIP，包含独立播放器、目录、三版对照和对应图片。
+
+在 `spaces/source` 执行 `node scripts/check-downloads.mjs ..` 可验证发布目录，默认参数验证 docs。测试与 check-catalog 共用 playwright-core 和可选的 CHROME_EXECUTABLE，会点击目录下载并在禁用网络的独立浏览器环境里打开文件。
+
 ## 添加一个空间
 
 例如准备发布工位时，在 `scenes/workstation/` 放入模型、封面和 `scene.json`。目录名使用小写英文字母、数字和连字符，它也是公开网址的最后一段。

@@ -3,6 +3,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyFile, mkdir, readFile, readdir, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { renderCatalog } from './src/catalog-page.mjs';
+import { buildVisitorPack } from './scripts/offline-project.mjs';
+import { visitorPage, addVisitorButton } from './scripts/offline-visitor.mjs';
 import { renderModelPage } from './src/model-page.mjs';
 
 const root = fileURLToPath(new URL('./', import.meta.url));
@@ -104,6 +106,7 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
   // A standalone preview has no sibling archive directory. Use the same
   // language helper in its web root so the generated site can be served alone.
   const languageScript = path.resolve(root, '../../assets/language.js');
+  const language = await readFile(languageScript,'utf8');
   const standalone = path.resolve(outDir, '../assets/language.js') !== languageScript;
   if (standalone) await copyFile(languageScript, path.join(outDir,'language.js'));
   function localizePaths(html) {
@@ -137,6 +140,13 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
         const tag=version.digest('hex').slice(0,10);
         html=html.replace('src="./viewer.js"','src="./viewer.js?v='+tag+'"').replace('href="./style.css"','href="./style.css?v='+tag+'"');
       }
+      const visitor = await visitorPage({root,dir,scene,inputs,language});
+      if (visitor) {
+        scene.visitor = visitor.info;
+        html = addVisitorButton(html,scene);
+        await writeFile(path.join(dest,'offline.html'),visitor.html);
+        generated.add(relative+'offline.html');
+      }
       await writeFile(path.join(dest,'index.html'),localizePaths(html));
       await copyFile(path.join(dir,'src/style.css'), path.join(dest,'style.css'));
       generated.add(relative + 'viewer.js');
@@ -150,6 +160,7 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
   await bundle(path.join(root,'src/model-viewer.js'), path.join(outDir,'model-viewer.js'));
   await copyFile(path.join(root,'src/model.css'), path.join(outDir,'model.css'));
   await copyFile(path.join(root,'src/viewer-language.js'), path.join(outDir,'viewer-language.js'));
+  await buildVisitorPack(list,outDir,language,generated);
   const home = renderCatalog(list).replace('<!-- legacy-routes -->',
     list.some(scene=>scene.id === dormId) ? legacyRoutes() : '');
   await writeFile(path.join(outDir, 'index.html'), localizePaths(home));
