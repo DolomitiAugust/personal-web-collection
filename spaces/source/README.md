@@ -30,6 +30,14 @@
 
 [法式复古的配置](scenes/fourth-floor-paris/scene.json) · [法式复古设计与建模说明](scenes/fourth-floor-paris/README.md)
 
+## 住宅首次加载
+
+普通看图时只加载查看器和当前图片。进入 3D 后，引擎、光照资源和漫游模型并行加载。直达 `#living-3d` 等视角时，浏览器可以提前加载引擎。
+
+构建时用 gzip 无损打包每个 `walk.glb`，在发布目录生成一个 `walk.bin`。首次下载按文件大小分成最多 6 段，第一段返回响应头后再请求其余部分。服务器忽略 Range 时使用整份响应。缺失片段可续传，解压或校验失败时回退到原始 GLB。浏览器沿用原模型缓存，离线包不包含额外的下载文件。
+
+在 `spaces/source` 下运行 `node scripts/check-walk-transfer.mjs` 验证分段、网络中断、文件完整性和回退。发布使用 `node --input-type=module -e "import {buildArchive} from './build.mjs'; await buildArchive({outDir:'..'})"`。
+
 ## 访客离线版
 
 构建时由 `scripts/offline-visitor.mjs` 生成每个住宅方案的 `offline.html`。文件内嵌漫游模型、灯光、碰撞、效果图、语言脚本和 Three.js，按需解码，不包含原尺寸 GLB。606 寝室由 `scripts/offline-dorm.mjs` 打包程序化建模代码和七幅插图。`scripts/offline-project.mjs` 还会生成住宅整套 ZIP，包含独立播放器、目录、五版对照和对应图片。
