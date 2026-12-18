@@ -121,6 +121,13 @@ try{
     await p.click('#dismiss');
     await p.selectOption('#period','evening');
     await p.click('#floorMap');
+    const labels=p.locator('.mapNames input');
+    await labels.uncheck();
+    assert(await p.locator('#roomMap[data-unlabelled]').isVisible());
+    await labels.check();
+    await p.click('[data-place="15"]');
+    assert(await p.locator('#roomMap').isHidden());
+    await p.click('#floorMap');
     await p.click('[data-place="4"]');
     await p.click('#mode');
     await p.locator('#plate').evaluate(img=>img.decode());

@@ -58,11 +58,11 @@ def bake(points,n,steps):
             a=(j+.5)/steps
             dirs=(np.sqrt(1-a)*z+np.sqrt(a)*(np.cos(theta)*x+np.sin(theta)*y)).astype(np.float32)
             dist=s.run(o,dirs,query='DISTANCE',dists=.72)
-            darkness+=np.maximum(0,1-dist/.72)**2
+            darkness+=np.maximum(0,1-dist/.72)**1.55
         result[sl]=darkness/steps
     return result
 
-v=bake(xyz,normals,24)
+v=bake(xyz,normals,32)
 print('vertices',len(v),flush=True)
 # Smooth adjacent samples without sharing values across hard seams.
 tri=np.concatenate(faces)
@@ -72,7 +72,7 @@ for _ in range(2):
     v=(v*1.25+np.bincount(a,v[b]*w,minlength=len(v)))/(1.25+np.bincount(a,w,minlength=len(v)))
 # Use world-space texels across floors and rugs instead of interpolating
 # their sparse corner vertices. Cast from just above the highest floor finish.
-nx,nz=1344,840
+nx,nz=1680,1050
 xx,zz=np.meshgrid((np.arange(nx)+.5)*22.4/nx,(np.arange(nz)+.5)*14/nz)
 ground=np.stack([xx,np.full_like(xx,.07),zz],axis=2).reshape(-1,3).astype(np.float32)
 floor_scene=EmbreeScene()
@@ -83,8 +83,8 @@ ground[:,1]-=hit
 mask=hit<.1
 values=np.zeros(len(hit),np.float32)
 values[mask]=bake(ground[mask],directions[mask],32)
-atlas=Image.fromarray(np.uint8(np.clip(255-234*values.reshape(nz,nx),35,255)))
-atlas=atlas.filter(ImageFilter.GaussianBlur(1.16))
+atlas=Image.fromarray(np.uint8(np.clip(255-295*values.reshape(nz,nx),35,255)))
+atlas=atlas.filter(ImageFilter.GaussianBlur(1.02))
 atlas.save(scene/'floor-shade.webp',quality=90,method=6)
 pack=bytearray(struct.pack('<I',info['size']))
 start=0
@@ -92,7 +92,7 @@ for part in info['parts']:
     k=part['mesh']
     stop=start+part['vertices']
     if k>=0 and not part['grid']:
-        level=np.uint8(np.clip(255-154*v[start:stop],106,255))//4
+        level=np.uint8(np.clip(255-192*v[start:stop],84,255))//4
         pack.extend(struct.pack('<II',k,len(level)))
         pack.extend(level.tobytes())
     start=stop
