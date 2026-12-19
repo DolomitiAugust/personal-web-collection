@@ -2,7 +2,8 @@ import {roomViews,nightCameras} from './walk-views.js';
 import {addDetailViews} from '../../../src/hardware-views.js';
 import {configureDaylight} from '../../../src/residence-daylight.js';
 import {roomMirrors} from '../../../src/room-mirrors.js';
-import {interiorCamera} from '../../../src/interior-camera.js';
+import {walkingCamera} from '../../../src/interior-camera.js';
+import {walkLook} from '../../../src/walk-look.js';
 import {readWalk,preloadLighting,prepareResidence} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
 let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls;
@@ -93,6 +94,7 @@ function labelMode(){
  $('interior').setAttribute('aria-pressed',String(inside));
  $('eyeLabel').textContent=inside?t('返回鸟瞰','Back to orbit'):resumeWalk?t('继续行走','Resume walk'):t('自由行走','Walk inside');
  $('wallHeight').hidden=inside;
+ $('eyeSetting').hidden=!inside;
  $('roam').hidden=!interactive||!inside;
  $('hint').textContent=inside?t('方向键行走 · 拖动转头 · 轻点门窗或灯','Arrows to walk · Drag to look · Tap to switch'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
  canvas.setAttribute('aria-label',inside?t('WASD、方向键或摇杆行走。拖动或按 Q、E 转头。','Walk with WASD, arrows or joystick. Drag or use Q and E to turn.'):t('住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。','Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan.'));
@@ -396,9 +398,9 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
  function paint(now){
   mirrors.reset();
   if(!interactive||!width||!height){raf=0;return}
-  const dt=Math.min(.07,Math.max(.001,(now-(lastFrame||now-16))/1000));
-  const animating=controls.advance(dt);
-  if(inside){framing.advance(dt,walk.advance(now));advanceLook(dt)}
+  const dt=Math.min(.15,Math.max(.001,(now-(lastFrame||now-16))/1000));
+  const animating=controls.advance(Math.min(.07,dt));
+  if(inside){framing.advance(dt,walk.advance(now));look.advance(dt)}
   sampleTime(now);resolution(false);
   if(inside){walk.paint();lamps.update()}
   // Retain all geometry whenever the sun's shadow map needs rebuilding.
@@ -409,7 +411,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   try{renderer.render(scene,inside?eye:camera)}
   finally{if(reduced)swapIndices(false);if(cull)visibility.restore();raf=0}
   if(!plate.hidden)plate.hidden=true;
-  if(animating||(inside&&(walk.inMotion||framing.changing||pendingLook())))draw();
+  if(animating||(inside&&(walk.inMotion||framing.changing||look.changing)))draw();
   else settle=setTimeout(rest,quality.value==='detail'?650:460);
  }
  function draw(){
@@ -448,29 +450,17 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   orbit.update();resize();
  }
  function zoom(ratio){
-  if(inside&&ratio!==1)framing.keepZoom();
   const cam=inside?eye:camera;
   cam.zoom=THREE.MathUtils.clamp(cam.zoom*ratio,inside?.78:orbit.minZoom,inside?2.5:orbit.maxZoom);
   cam.updateProjectionMatrix();draw();
  }
- const fingers=new Map();
- let lookX=0,lookY=0,tap,startArea;
+ let startArea;
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const framing=interiorCamera(eye,reduceMotion);
- function pendingLook(){return !!(lookX||lookY)}
- function advanceLook(dt){
-  if(!pendingLook())return;
-  // Integrate all pointer events once per frame. Never amplify a long frame
-  // or lose movement when a touch is released between frames.
-  const k=reduceMotion.matches?1:1-Math.exp(-dt/.021);
-  const dx=Math.abs(lookX)<.0003?lookX:lookX*k;
-  const dy=Math.abs(lookY)<.0003?lookY:lookY*k;
-  eye.rotation.y+=dx;
-  eye.rotation.x=THREE.MathUtils.clamp(eye.rotation.x+dy,-1.49,1.49);
-  lookX-=dx;lookY-=dy;
- }
+ const framing=walkingCamera(eye,reduceMotion,$('eyeHeight'),draw);
+ const look=walkLook({canvas,eye,framing,active:()=>interactive&&inside,
+  reduced:reduceMotion,draw,zoom,pick:(x,y)=>controls.pick(x,y)});
  function clearInput(){
-  fingers.clear();tap=null;lookX=lookY=0;walk.reset();controls.close();
+  look.clear();walk.reset();controls.close();
  }
  function activeRoom(){
   if(seat>=details.start)return details.camera(seat,doors,plan);
@@ -488,43 +478,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   clearInput();orbit.enabled=!inside;
   style();resize();
  }
- canvas.addEventListener('pointerdown',e=>{
-  if(!inside||e.button!==0)return;
-  canvas.focus({preventScroll:true});
-  canvas.setPointerCapture(e.pointerId);
-  fingers.set(e.pointerId,[e.clientX,e.clientY]);
-  tap=fingers.size===1?{x:e.clientX,y:e.clientY,time:e.timeStamp,id:e.pointerId,
-   radius:e.pointerType==='touch'?8:4}:null;
- });
- canvas.addEventListener('pointermove',e=>{
-  if(!inside||!fingers.has(e.pointerId))return;
-  if(tap){
-   if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<tap.radius)return;
-   tap=null;
-  }
-  const [x,y]=fingers.get(e.pointerId);
-  fingers.set(e.pointerId,[e.clientX,e.clientY]);
-  if(fingers.size===1){
-   const speed=THREE.MathUtils.degToRad(eye.getEffectiveFOV())/Math.max(1,height);
-   if(e.clientY!==y)framing.keepPitch();
-   lookX+=(e.clientX-x)*speed;lookY+=(e.clientY-y)*speed;draw();
-  }else if(fingers.size===2){
-   const [,other]=[...fingers].find(([id])=>id!==e.pointerId);
-   const dist=Math.hypot(other[0]-x,other[1]-y);
-   if(dist>4)zoom(Math.hypot(other[0]-e.clientX,other[1]-e.clientY)/dist);
-  }
- });
- for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{
-  if(!fingers.delete(e.pointerId))return;
-  if(name==='pointerup'&&inside&&tap?.id===e.pointerId&&e.timeStamp-tap.time<550&&
-     Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<tap.radius)controls.pick(e.clientX,e.clientY);
-  tap=null;
- });
  window.addEventListener('blur',clearInput);
- canvas.addEventListener('wheel',e=>{
-  if(!inside)return;
-  e.preventDefault();zoom(Math.exp(-THREE.MathUtils.clamp(e.deltaY,-160,160)*.0015));
- },{passive:false});
  const walk=setupWalk({canvas,eye,active:()=>interactive&&inside,draw,go:id=>setSeat(rooms.findIndex(r=>r[0]===id))});
  let shadowUpper,shadowPeriod;
  function style(interior=inside){

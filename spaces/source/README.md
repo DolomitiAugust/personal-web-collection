@@ -30,6 +30,14 @@
 
 [法式复古的配置](scenes/fourth-floor-paris/scene.json) · [法式复古设计与建模说明](scenes/fourth-floor-paris/README.md)
 
+## 室内行走
+
+五套住宅沿用各自的机位、家具边界和门扇位置。进入房间时保留原构图。移动后视线会平缓过渡到行走高度，单独转头或在原地被墙挡住不会触发起身。可在「设置 → 行走视高」选择 1.20 至 1.85 米之间的六档高度，默认 1.54 米。浏览器允许本地存储时，五套在线方案共用这个选择。
+
+键盘用 WASD 或方向键行走，按住 Shift 加快步速，Q 和 E 左右转头。触屏用摇杆控制速度与方向，单指拖动转头，双指缩放。选择房间或复位会回到原预设机位。启用系统的「减弱动态效果」后，速度和视高直接切换。
+
+在 `spaces/source` 运行 `node scripts/check-walk-motion.mjs` 检查短按、转向、不同帧率和视高过渡。用 `node scripts/check-walk-collision.mjs` 检查家具、墙角和动态门扇，再用 `npm run check:scale` 复核整屋连通性。
+
 ## 四楼住宅材质
 
 各版的 `model/palette.mjs` 分别描述木纹、石材、织物和金属表面。比如黑胡桃的光泽来自木皮扫描图，宋式青瓷的颜色、起伏和粗糙度来自同一组开片纹。修改某一版时先看它的配方和 `model/textures.mjs` 中的物件分配。共用的 [贴图生成器](scenes/fourth-floor-milano/model/surface-kit.mjs) 提供无缝采样和法线计算。
