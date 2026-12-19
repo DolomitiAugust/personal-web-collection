@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <link rel="modulepreload" href="./viewer.js?v=2910e1f894">
+  <link rel="modulepreload" href="./viewer.js?v=86819c61b1">
   <link rel="modulepreload" href="./chunk-WOT6VMZA.js">
   <script>if(location.hash.endsWith('-3d')){
     const link=document.createElement('link');
-    link.rel='modulepreload';link.href='./engine-B2O3V4RU.js';document.head.appendChild(link);
+    link.rel='modulepreload';link.href='./engine-PF3VFLKF.js';document.head.appendChild(link);
   }</script>
   <script>(()=>{
     if(window.HOUSE_FILES)return;
@@ -42,7 +42,7 @@
   <meta name="description" content="四楼住宅 C 版，日式侘寂。临窗六席茶间、低座起居、杉木长桌和五间卧室。" data-en-content="Fourth floor, edition C. A six-mat tea room, a low lounge, a cedar table and five bedrooms.">
   <title data-en="Wabi-sabi · Fourth floor">四楼住宅 · C 日式侘寂</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=2910e1f894">
+  <link rel="stylesheet" href="./style.css?v=86819c61b1">
 <style>
  .offline-copy{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;padding:7px 10px;border:1px solid currentColor;border-radius:4px}
  .offline-copy small{font-weight:400;opacity:.8;font-size:11px}
@@ -66,7 +66,7 @@
   <header class="mast wrap">
     <a id="archive" data-lang-link href="../../?style=C#fourth-floor"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Spaces Archive">空间档案馆</span></a>
     <div class="utility">
-      <a class="offline-copy" href="./offline.html?v=d489460a2d26" download="C-Wabi.html" title="保存 HTML 后双击即可离线浏览 · 14.0 MB" data-en-title="Save and open the HTML file offline · 14.0 MB"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save offline">下载离线版</span><small>14.0 MB</small></a>
+      <a class="offline-copy" href="./offline.html?v=1695a4a7b175" download="C-Wabi.html" title="保存 HTML 后双击即可离线浏览 · 14.0 MB" data-en-title="Save and open the HTML file offline · 14.0 MB"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Save offline">下载离线版</span><small>14.0 MB</small></a>
       <a id="download" download="C-Wabi.glb" href="./model.glb"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Download GLB">下载 GLB</span></a>
       <select data-language aria-label="语言"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option></select>
     </div>
@@ -138,6 +138,10 @@
           <details id="more">
             <summary data-en="Settings">设置</summary>
             <div class="moreBody">
+              <label class="quality" id="eyeSetting" hidden>
+                <span data-en="Eye level">行走视高</span>
+                <select id="eyeHeight"></select>
+              </label>
               <div class="group" id="wallHeight">
                 <button id="cut" aria-pressed="true" data-en="Cutaway">低墙</button><button id="full" aria-pressed="false" data-en="Full height">全高</button>
               </div>
@@ -174,6 +178,6 @@
     </section>
   </main>
   <noscript>请启用 JavaScript 浏览模型。 Please enable JavaScript to view the model.</noscript>
-  <script type="module" src="./viewer.js?v=2910e1f894"></script>
+  <script type="module" src="./viewer.js?v=86819c61b1"></script>
 </body>
 </html>
