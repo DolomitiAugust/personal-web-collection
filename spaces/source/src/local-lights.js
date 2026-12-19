@@ -76,5 +76,5 @@ export function createLightPool({THREE,scene,eye,sources,edition,plan}){
   field.bounce(powered);
   update();
  }
- return {sync,update,bind:(root,lid)=>bindLightField(THREE,root,lid,field)};
+ return {sync,update,blocked:field.blocked,bind:(root,lid)=>bindLightField(THREE,root,lid,field)};
 }

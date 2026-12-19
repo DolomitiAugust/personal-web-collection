@@ -127,7 +127,8 @@ export function makeDoors({THREE,root,plan,eye}){
    closed=amount;
   }
   const item={
-   zh,en,point,get on(){return on},
+   zh,en,point,sliding:door.kind==='sliding',get on(){return on},
+   get aperture(){return 1-closed},
    set(value){
     if(value===on)return true;
     if(blocked(leaves,closed,value?0:1,eye.position,true))return false;

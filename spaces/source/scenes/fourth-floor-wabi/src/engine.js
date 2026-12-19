@@ -8,6 +8,7 @@ export {makeCasements} from '../../fourth-floor-milano/src/casements.js';
 export {makeControls} from '../../fourth-floor-milano/src/controls.js';
 export {roomAt} from './floormap.js';
 export {setupWalk} from './walk.js';
+export {walkSound} from '../../../src/walk-sound.js';
 export {movementIndices} from '../../fourth-floor-milano/src/motion.js';
 export {indoorVisibility} from '../../fourth-floor-milano/src/visibility.js';
 export {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
