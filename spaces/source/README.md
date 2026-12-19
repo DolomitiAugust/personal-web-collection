@@ -38,6 +38,14 @@
 
 在 `spaces/source` 运行 `node scripts/check-walk-motion.mjs` 检查短按、转向、不同帧率和视高过渡。用 `node scripts/check-walk-collision.mjs` 检查家具、墙角和动态门扇，再用 `npm run check:scale` 复核整屋连通性。
 
+## 漫游音效
+
+进入室内后，在「设置 → 漫游音效」打开声音。新页面默认静音。切回鸟瞰、效果图或离开标签页时停止播放，回到当前漫游时沿用开关状态。五套在线和离线版本都使用浏览器本地合成，无需下载音频。
+
+脚步按碰撞处理后的位移触发。木地板、石砖与织物各有音色，地毯、榻榻米和浴垫的范围在 `src/footing.js` 中。改动地面铺装时请同步更新。门窗以实际开合进度发声。窗外声根据时段、窗扇位置和视线方向变化，墙体和关闭的门会衰减声音。这是对室内听感的近似，不能用于测算建筑隔声量。
+
+在 `spaces/source` 运行 `node scripts/check-footing.mjs` 复核铺装，运行 `node scripts/check-room-sound.mjs` 检查方向、遮挡、开合、步频和合成音量。
+
 ## 四楼住宅材质
 
 各版的 `model/palette.mjs` 分别描述木纹、石材、织物和金属表面。比如黑胡桃的光泽来自木皮扫描图，宋式青瓷的颜色、起伏和粗糙度来自同一组开片纹。修改某一版时先看它的配方和 `model/textures.mjs` 中的物件分配。共用的 [贴图生成器](scenes/fourth-floor-milano/model/surface-kit.mjs) 提供无缝采样和法线计算。

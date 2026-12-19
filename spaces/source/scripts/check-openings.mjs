@@ -25,7 +25,9 @@ async function controls(i){
 function drive(item,on){
  assert(item.set(on),item.en);
  assert(item.update(.3),item.en+' skipped animation');
+ assert(item.aperture>0&&item.aperture<1,item.en+' missing partial opening');
  assert.equal(item.update(.5),false,item.en);
+ assert.equal(item.aperture,Number(on),item.en+' wrong aperture');
  assert.equal(item.on,on);
 }
 

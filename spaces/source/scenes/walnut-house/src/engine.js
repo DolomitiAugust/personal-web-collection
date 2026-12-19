@@ -8,6 +8,7 @@ export {makeCasements} from './casements.js';
 export {makeControls} from './controls.js';
 export {roomAt} from './floormap.js';
 export {setupWalk} from './walk.js';
+export {walkSound} from '../../../src/walk-sound.js';
 export {movementIndices} from './motion.js';
 export {indoorVisibility} from './visibility.js';
 export {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';

@@ -6,7 +6,7 @@ import {walkLook} from '../../../src/walk-look.js';
 import {readWalk,preloadLighting,prepareResidence} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
 export function startHouse(design,layout,key,modelReader=response=>response.body.getReader()){
-let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls;
+let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,walkSound,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls;
 const detailed=key==='song'||key==='paris';
 const revision=key+'-'+design.version;
 const pack=typeof __WALK_PACK__!=='undefined' && __WALK_PACK__ ? JSON.parse(__WALK_PACK__) : null;
@@ -88,7 +88,7 @@ function labelMode(){
  $('interior').setAttribute('aria-pressed',String(inside));
  $('eyeLabel').textContent=inside?t('返回鸟瞰','Back to orbit'):resumeWalk?t('继续行走','Resume walk'):t('自由行走','Walk inside');
  $('wallHeight').hidden=inside;
- $('eyeSetting').hidden=!inside;
+ $('eyeSetting').hidden=$('soundSetting').hidden=!inside;
  $('roam').hidden=!interactive||!inside;
  $('hint').textContent=inside?t('方向键行走 · 拖动转头 · 轻点门窗或灯','Arrows to walk · Drag to look · Tap to switch'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
  canvas.setAttribute('aria-label',inside?t('WASD、方向键或摇杆行走。拖动或按 Q、E 转头。','Walk with WASD, arrows or joystick. Drag or use Q and E to turn.'):t('住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。','Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan.'));
@@ -407,7 +407,11 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   if(!interactive||!width||!height){raf=0;return}
   const dt=Math.min(.15,Math.max(.001,(now-(lastFrame||now-16))/1000));
   const animating=controls.advance(Math.min(.07,dt));
-  if(inside){framing.advance(dt,walk.advance(now));look.advance(dt)}
+  if(inside){
+   const moved=walk.advance(now);
+   framing.advance(dt,moved);look.advance(dt);
+   sound.advance(now,moved);
+  }
   sampleTime(now);resolution(false);
   if(inside){walk.paint();lamps.update()}
   // Retain all geometry whenever the sun's shadow map needs rebuilding.
@@ -478,11 +482,11 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   clearInput();
   const [,from,to,lens]=activeRoom();
   eye.position.copy(px(from));eye.lookAt(px(to));
-  framing.preset(lens);startArea=roomAt(eye.position);
+  framing.preset(lens);startArea=roomAt(eye.position);sound.reset();
   resize();draw();
  }
  function setInterior(){
-  clearInput();orbit.enabled=!inside;
+  clearInput();orbit.enabled=!inside;sound.sync();
   style();resize();
  }
  window.addEventListener('blur',clearInput);
@@ -518,7 +522,10 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
  if(renderer.extensions.has('KHR_parallel_shader_compile')){
   await renderer.compileAsync(scene,startInside?eye:camera);
  }
- return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged};
+ const sound=walkSound({eye,edition:design.edition,plan,doors:doors.items,windows:windows.items,
+  blocked:lamps.pool.blocked,active:()=>interactive&&inside,period:()=>evening?'evening':daylight,
+  roomAt,toggle:$('walkSound')});
+ return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged,sound};
 }
 function updateStyle(enteringRoom=false){
  $('period').value=evening?'evening':daylight;
@@ -564,7 +571,7 @@ $('mode').onclick=async()=>{
   prepared=await prepareResidence({engine,readModel,canvas,asset,pack,current:isCurrent,indoor:()=>images[imageIndex][3]>=2});
   if(!isCurrent())return;
   const {lib,file,sourceSize,environment,shade,renderer}=prepared;
-  ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls}=lib);
+  ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,walkSound,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls}=lib);
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
   status(t('正在准备光照…','Preparing the lighting…'));
@@ -576,14 +583,14 @@ $('mode').onclick=async()=>{
  }catch(error){
   if(!isCurrent())return;
   console.warn('Model preview unavailable',error);
-  viewer=null;loading=false;loadError=true;show(false);translate();
+  viewer?.sound.dispose();viewer=null;loading=false;loadError=true;show(false);translate();
  }finally{
   if(installed)prepared.release?.();
   else prepared?.dispose();
  }
 };
 canvas.addEventListener('webglcontextlost',e=>{
- e.preventDefault();loadVersion++;viewer=null;loading=false;loadError=true;show(false);translate();
+ e.preventDefault();loadVersion++;viewer?.sound.dispose();viewer=null;loading=false;loadError=true;show(false);translate();
 });
 plate.onerror=()=>status(t('图像未能打开，请切换视角或下载模型。','Image unavailable. Try another view or download the model.'));
 plate.onload=()=>{if(!loading&&!loadError)status()};

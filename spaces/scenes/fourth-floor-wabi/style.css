@@ -205,6 +205,13 @@ body:has(.expanded){overflow:hidden}
 .moreBody{position:absolute;z-index:6;bottom:calc(100% + 10px);right:0;width:194px;background:var(--paper);border:1px solid var(--line);padding:12px;display:grid;gap:10px;box-shadow:0 3px 17px #25201416;max-height:calc(100dvh - 98px);overflow:auto}
 .moreBody .group,.quality{justify-content:space-between}
 .moreBody .group button{flex:1}
+#soundSetting{min-height:40px;cursor:pointer}
+#walkSound{appearance:none;-webkit-appearance:none;cursor:pointer;margin:0;width:39px;height:23px;border:1px solid var(--muted);border-radius:14px;background:var(--paper);padding:3px}
+#walkSound:before{content:"";display:block;width:15px;height:15px;background:var(--muted);border-radius:50%}
+#walkSound:checked{background:var(--accent);border-color:var(--accent)}
+#walkSound:checked:before{transform:translateX(16px);background:white}
+#walkSound:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#walkSound:disabled{opacity:.45;cursor:default}
 .magnify span{padding:0 9px}
 .magnify button{font-size:18px}
 .bed-links{padding:16px 0 23px}

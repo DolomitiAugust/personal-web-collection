@@ -27,7 +27,9 @@ export function makeCasements(THREE,sashes){
    zh+=left?' · 左扇':' · 右扇'; en+=left?' · Left':' · Right';
   }
   let on=false,fraction=0;
-  const item={zh,en,point,get on(){return on},set(value){on=value;return true},
+  const item={zh,en,point,get on(){return on},
+   get aperture(){return fraction*fraction*(3-2*fraction)},
+   set(value){on=value;return true},
    update(dt){
     const target=Number(on);
     if(fraction===target)return false;
