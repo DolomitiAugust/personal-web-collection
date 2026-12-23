@@ -39,4 +39,4 @@ export function barriers() {
   return floorBarriers(plan,furniture);
 }
 
-export const {createNavigation, doorEdge, resetDoorEdges} = navigation(barriers);
+export const {createNavigation, doorEdge, furnitureEdge, resetDoorEdges} = navigation(barriers);

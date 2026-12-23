@@ -103,3 +103,24 @@ export function call(ctx,evening) {
   }
   return buffer;
 }
+
+// Short contacts separate from the continuous water and motor beds.
+export function fixtureAction(ctx,kind,on) {
+  const {buffer,friction,ring}=clip(ctx,.62);
+  if (kind==='curtain'||kind==='drawer') {
+    const blind=kind==='curtain';
+    friction(0,blind ? .074:.106,.092,.151,blind?700:130,blind?5400:1670);
+    for(let j=0;j<6;j++)friction(.05+j*.057,.047,.004,.014,360,1930);
+    if(!blind)ring(.46,169,.041,.031);
+  } else if (kind==='cabinet') {
+    friction(.012,.15,.005,.023,60,1240);
+    ring(.018,248,.051,.033);
+  } else if(kind==='tap'){
+    friction(.018,.045,.008,.012,800,3700);
+    ring(.025,1710,.012,.016);
+  } else {
+    ring(.017,on?986:740,.021,.034);
+    ring(.082,on?1318:554,.019,.041);
+  }
+  return buffer;
+}

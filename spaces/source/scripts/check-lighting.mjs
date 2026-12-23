@@ -25,6 +25,16 @@ for(const c of [1,2]){
  assert(sample(2,1,3,c)>0);
  assert.equal(sample(4,1,3,c),0);
 }
+// Shading a window must leave local light masks and warm bounce intact.
+const before=data.slice();
+field.shadeWindow('closed',.8);
+assert.deepEqual(data,before);
+const exposure=sample(2,1,0,0);
+field.shadeWindow('front',.8);
+assert(sample(2,1,0,0)<exposure);
+assert.deepEqual(data.subarray(width*height),before.subarray(width*height));
+field.shadeWindow('front',0);
+assert.deepEqual(data,before);
 field.assign(9,null);
 field.bounce([]);
 assert.equal(sample(2,1,3,1)+sample(2,1,3,2),0);

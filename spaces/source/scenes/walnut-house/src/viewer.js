@@ -6,7 +6,7 @@ import {walkingCamera} from '../../../src/interior-camera.js';
 import {walkLook} from '../../../src/walk-look.js';
 import {readWalk,preloadLighting,prepareResidence} from '../../../src/walk-transfer.js';
 // The photo gallery stays independent of Three.js on the network.
-let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,walkSound,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls;
+let plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,makeFixtures,furnitureEdge,roomAt,setupWalk,walkSound,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls;
 import design from '../scene.json';
 const revision='walnut-'+design.version;
 const pack=typeof __WALK_PACK__!=='undefined' && __WALK_PACK__ ? JSON.parse(__WALK_PACK__) : null;
@@ -126,7 +126,7 @@ function labelMode(){
  $('wallHeight').hidden=inside;
  $('eyeSetting').hidden=$('soundSetting').hidden=!inside;
  $('roam').hidden=!interactive||!inside;
- $('hint').textContent=inside?t('方向键行走 · 拖动转头 · 轻点门窗或灯','Arrows to walk · Drag to look · Tap to switch'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
+ $('hint').textContent=inside?t('方向键行走 · 拖动转头 · 点按物件','Arrows to walk · Drag to look · Tap objects'):t('拖动旋转 · 滚轮或双指缩放','Drag to orbit · Scroll or pinch to zoom');
  canvas.setAttribute('aria-label',inside?t('WASD、方向键或摇杆行走。拖动或按 Q、E 转头。','Walk with WASD, arrows or joystick. Drag or use Q and E to turn.'):t('住宅三维模型。拖动旋转，滚轮缩放，按方向键平移。','Interactive home. Drag to orbit, scroll to zoom, use the arrow keys to pan.'));
 }
 function status(message=''){
@@ -378,7 +378,9 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
  const lamps=makeLamps({plan,edition:design.edition,THREE,root,eye,scene,px,materials,wash});
  shade(root,associations,sourceSize);
  const daylightRig=configureDaylight({THREE,edition:design.edition,root,scene,lid,light,fill,bounce,diffuse,lamps});
- const controls=makeControls({THREE,root,eye,doors,windows,lamps,draw,windowText,
+ const home=makeFixtures({THREE,root,scene,eye,edition:design.edition,plan,furnitureEdge,blocked:lamps.pool.blocked,shadeWindow:lamps.pool.shadeWindow});
+ details.install(home.items,roomAt);
+ const controls=makeControls({THREE,root,eye,doors,windows,lamps,draw,windowText,home,go:item=>setSeat(item.seat),
   shadow:()=>{renderer.shadowMap.needsUpdate=true}});
  const visibility=indoorVisibility(THREE,root,plan.walls);
  let swapIndices,reduced=false;
@@ -414,9 +416,10 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   mirrors.reset();
   if(!interactive||!width||!height){raf=0;return}
   const dt=Math.min(.15,Math.max(.001,(now-(lastFrame||now-16))/1000));
-  const animating=controls.advance(Math.min(.07,dt));
+  const animating=controls.advance(Math.min(.07,dt),inside);
   if(inside){
    const moved=walk.advance(now);
+   if(moved)controls.focus(null);
    framing.advance(dt,moved);look.advance(dt);
    sound.advance(now,moved);
   }
@@ -490,7 +493,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   clearInput();
   const [,from,to,lens]=activeRoom();
   eye.position.copy(px(from));eye.lookAt(px(to));
-  framing.preset(lens);startArea=roomAt(eye.position);sound.reset();
+  framing.preset(lens);startArea=roomAt(eye.position);sound.reset();controls.focus(details.fixture(seat));
   resize();draw();
  }
  function setInterior(){
@@ -531,7 +534,7 @@ async function setup(renderer,root,background,associations,sourceSize,shade,outl
   await renderer.compileAsync(scene,startInside?eye:camera);
  }
  const sound=walkSound({eye,edition:design.edition,plan,doors:doors.items,windows:windows.items,
-  blocked:lamps.pool.blocked,active:()=>interactive&&inside,period:()=>evening?'evening':daylight,
+  home:home.items,blocked:lamps.pool.blocked,active:()=>interactive&&inside,period:()=>evening?'evening':daylight,
   roomAt,toggle:$('walkSound')});
  return {fit,resize,zoom,style,controls,room,setInterior,lookAtSeat,qualityChanged,sound};
 }
@@ -579,7 +582,7 @@ $('mode').onclick=async()=>{
   prepared=await prepareResidence({engine,readModel,canvas,asset,pack,current:isCurrent,indoor:()=>images[imageIndex][3]>=2});
   if(!isCurrent())return;
   const {lib,file,sourceSize,environment,shade,renderer}=prepared;
-  ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,roomAt,setupWalk,walkSound,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls}=lib);
+  ({plan,THREE,makeCasements,makeDoors,makeOutlook,makeLamps,makeControls,makeFixtures,furnitureEdge,roomAt,setupWalk,walkSound,indoorVisibility,movementIndices,EffectComposer,RenderPass,GTAOPass,OutputPass,OrbitControls}=lib);
   viewIndex=images[imageIndex][3];
   evening=isEvening(images[imageIndex]);
   status(t('正在准备光照…','Preparing the lighting…'));

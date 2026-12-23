@@ -38,18 +38,20 @@
           </button>
           <button id="controlsToggle" aria-expanded="false" aria-controls="devices">
             <svg viewBox="0 0 24 24"><path d="M5 3v6m0 4v8M12 3v11m0 4v3m7-18v3m0 4v11M2 9h6v4H2zM9 14h6v4H9zM16 6h6v4h-6z"/></svg>
-            <span data-en="Controls">门窗灯</span>
+            <span data-en="Controls">空间控制</span>
           </button>
-          <section id="devices" aria-label="门窗与灯光" data-en-aria="Room controls" hidden>
+          <section id="devices" aria-label="空间控制" data-en-aria="Room controls" hidden>
             <div class="deviceTypes" role="group" aria-label="类别" data-en-aria="Category">
               <button data-kind="door" data-en="Doors">房门</button>
               <button data-kind="window" data-en="Windows">窗扇</button>
               <button data-kind="light" data-en="Lights">灯光</button>
+              <button data-kind="home" data-en="Home">家居</button>
               <button id="dismiss" aria-label="关闭面板" data-en-aria="Close controls"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
             </div>
             <div class="zone"><span data-en="Nearest first">由近到远</span><span id="deviceCount"></span></div>
             <div id="switches"></div>
           </section>
+          <button id="useItem" hidden></button>
           <div id="feedback" hidden role="status"></div>
           <div id="movement">
             <div id="stick" role="group" aria-label="行走摇杆" data-en-aria="Movement joystick">

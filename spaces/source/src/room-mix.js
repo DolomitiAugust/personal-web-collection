@@ -1,4 +1,4 @@
-import {call,footstep,mechanism} from './room-foley.js';
+import {call,footstep,mechanism,fixtureAction} from './room-foley.js';
 
 // The audio clock runs independently of the on-demand 3D renderer.
 export function roomMix(ctx) {
@@ -57,7 +57,7 @@ export function roomMix(ctx) {
     const cut=ctx.createBiquadFilter();
     cut.type='highpass';cut.frequency.value=low;cut.Q.value=-3;
     cut.connect(lowpass(high,volume));
-    play(buffer,cut,true);
+    return [mod,play(buffer,cut,true)];
   }
   const breeze=gain(0,master), direction=stereo(0,breeze), glass=lowpass(680,direction);
   air(master,3.7,.021,74,312,8.7);
@@ -94,6 +94,38 @@ export function roomMix(ctx) {
     const dest=gain(level,stereo(pan*.88,local));
     play(mechanism(ctx,kind,phase),through<.99?lowpass(650+3200*through,dest):dest);
   }
+  const running=new Map();
+  function fixture(item,pan,distance,through,changed) {
+    const {kind,on}=item;
+    const level=through/(1+.45*distance*distance);
+    if(changed)play(fixtureAction(ctx,kind,on),gain(level,stereo(pan,local)));
+    const continuous=['tap','washer','dryer','hob'].includes(kind);
+    if(!continuous)return;
+    let unit=running.get(item);
+    if(!on||level<.008){
+      if(unit){
+        running.delete(item);
+        fade(unit.volume.gain,0,.045);
+        for(const source of unit.sources)source.stop(ctx.currentTime+.24);
+      }
+      return;
+    }
+    if(!unit){
+      const volume=gain(0,local),place=stereo(pan,volume);
+      const water=kind==='tap', cooking=kind==='hob';
+      const sources=water?air(place,1.74,.078,430,4300,.67):
+        cooking?air(place,1.6,.036,800,4100,1.32):air(place,2.38,.084,42,345,1.08);
+      if(!water&&!cooking){
+        const motor=ctx.createOscillator();
+        motor.frequency.value=kind==='dryer'?97:81;
+        motor.connect(gain(.009,place));motor.start();
+        sources.push(motor);
+      }
+      unit={sources,place,volume};running.set(item,unit);
+    }
+    if(unit.place.pan)fade(unit.place.pan,pan);
+    fade(unit.volume.gain,level,.12);
+  }
   function dispose(immediate) {
     clearTimeout(timer);
     const close=()=>ctx.close().catch(()=>{});
@@ -101,5 +133,5 @@ export function roomMix(ctx) {
     fade(master.gain,0,.008);
     setTimeout(close,45);
   }
-  return {step,device,space,dispose};
+  return {step,device,fixture,space,dispose};
 }

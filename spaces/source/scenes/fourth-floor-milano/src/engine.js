@@ -1,6 +1,8 @@
 export {default as plan} from '../model/plan.json';
 export * as THREE from 'three';
 export {makeDoors} from './doors.js';
+export {makeFixtures} from '../../../src/fixtures.js';
+export {furnitureEdge} from './navigation.js';
 export {readShade} from './shade.js';
 export {makeOutlook} from './outlook.js';
 export {makeLamps} from './lamps.js';

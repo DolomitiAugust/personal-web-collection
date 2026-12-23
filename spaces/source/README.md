@@ -38,6 +38,14 @@
 
 在 `spaces/source` 运行 `node scripts/check-walk-motion.mjs` 检查短按、转向、不同帧率和视高过渡。用 `node scripts/check-walk-collision.mjs` 检查家具、墙角和动态门扇，再用 `npm run check:scale` 复核整屋连通性。
 
+## 家居交互
+
+室内漫游时打开「空间控制 → 家居」（Controls → Home）。按距离排列的列表中，点名称可切到近景，点右侧开关可留在原地操作。也可以在画面中点物件，或使用近景下方的按钮。打开柜门和抽屉前要留出活动空间。
+
+五套方案共 102 个操作项，包括 21 个柜门和抽屉、32 组窗帘及遮阳构件、38 处水龙头和 11 台电器及灶具。窗帘按所在窗户调节室内天光。切换机位会保留开关状态，刷新页面会恢复初始状态。在线和离线 HTML 均支持交互，单独导出的 GLB 为静态模型。
+
+在 `spaces/source` 运行 `node scripts/check-cabinets.mjs`、`node scripts/check-curtains.mjs`、`node scripts/check-taps.mjs` 和 `node scripts/check-appliances.mjs` 检查五套模型的交互。窗户采光测试在 `scripts/check-lighting.mjs` 中。
+
 ## 漫游音效
 
 进入室内后，在「设置 → 漫游音效」打开声音。新页面默认静音。切回鸟瞰、效果图或离开标签页时停止播放，回到当前漫游时沿用开关状态。五套在线和离线版本都使用浏览器本地合成，无需下载音频。

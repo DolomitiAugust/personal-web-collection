@@ -51,11 +51,13 @@ function cells(x,z,r,fn){
 // Integrate a few positions along each real opening. Closed masonry including
 // the filled-in east window is excluded. Block direct paths through partitions.
 function sky(plan,blocked,bytes){
+ const shades=new Map();
  const sum=new Float32Array(N),xs=new Float32Array(N),zs=new Float32Array(N);
  for(const win of plan.windows){
   if(win.infilled)continue;
   const [a,b,c,d]=win.centerline.map(n=>n/1000),length=Math.hypot(c-a,d-b);
   const count=Math.max(2,Math.ceil(length/.8));
+  const influence=new Float32Array(N),affected=[];
   const transmission=win.id.includes('bath')?.62:1;
   for(let j=0;j<count;j++){
    const t=(j+.5)/count,x=a+(c-a)*t,z=b+(d-b)*t;
@@ -64,9 +66,15 @@ function sky(plan,blocked,bytes){
     const dist=Math.sqrt(d2+.4);
     const facing=Math.abs((x-u)*(d-b)-(z-v)*(c-a))/length/dist;
     const strength=(.38+.62*facing)*transmission*(length/count)*smooth(2-d2/21.78)/(d2+1.65);
+    if(!influence[k]&&strength>0)affected.push(k);
+    influence[k]+=strength;
     sum[k]+=strength;xs[k]+=(x-u)*strength/dist;zs[k]+=(z-v)*strength/dist;
    });
   }
+  // Store just the cells reached by this opening. Windows in adjacent
+  // rooms can overlap in the hall, so subtract only this window's share.
+  const keys=Uint16Array.from(affected);
+  shades.set(win.id,{keys,flux:Float32Array.from(keys,k=>influence[k]),cut:0});
  }
  for(let k=0;k<N;k++){
   const flux=sum[k],length=Math.max(.04,flux);
@@ -74,12 +82,25 @@ function sky(plan,blocked,bytes){
   bytes[4*k+1]=Math.round(127.5+127*xs[k]/length);
   bytes[4*k+2]=Math.round(127.5+127*zs[k]/length);
  }
+ const dimmed=new Float64Array(N);
+ return (id,cut)=>{
+  const shade=shades.get(id);
+  if(!shade||shade.cut===cut)return false;
+  const {keys,flux}=shade;
+  for(let i=0;i<keys.length;i++){
+   const k=keys[i];
+   dimmed[k]+=flux[i]*(cut-shade.cut);
+   bytes[k*4]=Math.round(255*(1-Math.exp(-1.55*Math.max(0,sum[k]-dimmed[k]))));
+  }
+  shade.cut=cut;
+  return true;
+ };
 }
 
 export function houseField(THREE,plan){
  const blocked=partitions(plan);
  const bytes=new Uint8Array(16*N);
- sky(plan,blocked,bytes);
+ const curtain=sky(plan,blocked,bytes);
  const map=new THREE.DataTexture(bytes,W,H*4);
  map.magFilter=map.minFilter=THREE.LinearFilter;
  map.needsUpdate=true;
@@ -113,7 +134,10 @@ export function houseField(THREE,plan){
   }
   map.needsUpdate=true;
  }
- return {blocked,map,assign,bounce};
+ function shadeWindow(id,cut){
+  if(curtain(id,cut))map.needsUpdate=true;
+ }
+ return {blocked,map,assign,bounce,shadeWindow};
 }
 
 // Extend the standard material after baking vertex AO. Preserve direct sun,

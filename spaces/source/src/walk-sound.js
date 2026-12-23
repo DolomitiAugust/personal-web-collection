@@ -2,11 +2,12 @@ import {footing} from './footing.js';
 import {bearing,openingSounds,outside,soundPaths,stride} from './room-acoustics.js';
 import {roomMix} from './room-mix.js';
 
-export function walkSound({eye,edition,plan,doors,windows,blocked,active,period,roomAt,toggle}) {
+export function walkSound({eye,edition,plan,doors,windows,home=[],blocked,active,period,roomAt,toggle}) {
   const Audio=window.AudioContext||window.webkitAudioContext;
   const walk=stride(), mechanisms=openingSounds(doors,windows);
   const through=soundPaths(plan,doors,blocked);
   let ctx,mix;
+  const states=new Map();
   toggle.checked=false;
   toggle.disabled=!Audio;
 
@@ -21,6 +22,14 @@ export function walkSound({eye,edition,plan,doors,windows,blocked,active,period,
     const step=walk.sample(p,now,moved);
     if (step) mix.step(surface,step);
     mechanisms.update(p,device);
+    for(const item of home){
+      const changed=states.has(item)&&states.get(item)!==item.on;
+      states.set(item,item.on);
+      if(changed||item.on&&item.tick){
+        const q=item.point;
+        mix.fixture(item,bearing(eye,q),Math.hypot(p.x-q.x,p.z-q.z),through(p,q),changed);
+      }
+    }
     const room=roomAt(p);
     const reflection=surface==='soft' ? .14 : surface==='stone' ? .47 : .29;
     const spacious=[2,3,4,7].includes(room);
@@ -35,6 +44,7 @@ export function walkSound({eye,edition,plan,doors,windows,blocked,active,period,
     if (mix) mix.dispose(immediate);
     else ctx.close().catch(()=>{});
     ctx=mix=null;
+    states.clear();
   }
   function failed() {
     stop(true);

@@ -116,13 +116,13 @@ function mover(edges, doors) {
 // before makeDoors registers the current panels or while the model reloads.
 export function navigation(barriers) {
   const doors = [];
-  function doorEdge() {
+  function doorEdge(radius=wallClearance+21) {
     const edge = {};
     doors.push(edge);
-    return (x,z,u,v) => Object.assign(edge,segment(x,z,u,v,wallClearance+21));
+    return (x,z,u,v) => Object.assign(edge,segment(x,z,u,v,radius));
   }
   return {
-    doorEdge,
+    doorEdge, furnitureEdge:()=>doorEdge(furnitureClearance),
     resetDoorEdges() { doors.length = 0 },
     createNavigation(layout) { return mover(barriers(layout),doors) }
   };
