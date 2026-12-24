@@ -1,0 +1,81 @@
+name: Publish personal web collection
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: personal-web-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    defaults:
+      run:
+        working-directory: spaces/source
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: spaces/source/package-lock.json
+      - name: Detect Pages publishing mode
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "SITE=$RUNNER_TEMP/collection" >> "$GITHUB_ENV"
+      - name: Build site and verify model assets
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/stage-site.mjs "$SITE"
+          du -sh "$SITE" "$SITE/spaces"
+      - name: Test online tours and offline downloads
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-test" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+          export PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/browser-test/node_modules/playwright-core/index.mjs"
+          export CHROME_EXECUTABLE="$(command -v google-chrome)"
+          python3 -m http.server 8173 --bind 127.0.0.1 --directory "$SITE" >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node scripts/check-downloads.mjs "$SITE/spaces"
+          node scripts/check-published-tours.mjs http://127.0.0.1:8173/spaces/ --shared
+      - name: Publish or reuse verified offline edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish-downloads.mjs "$SITE"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: ${{ runner.temp }}/collection
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.mode == 'workflow'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

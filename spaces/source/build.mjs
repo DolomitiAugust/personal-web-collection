@@ -106,22 +106,52 @@ async function packWalk(dest) {
   return {parts, assets, finishes, size: packed.length, bytes: glb.length, sha: hash(glb)};
 }
 
-// Discover the viewer and its static imports before the blocking language
-// script. A direct 3D link can also start Three.js immediately. Album visits
-// should not pay for the engine, lighting or walk model.
-function earlyModules(outputs, tag) {
-  const viewer = Object.entries(outputs).find(([name]) => path.basename(name) === 'viewer.js')[1];
-  const links = ['./viewer.js?v=' + tag];
-  let engine;
-  for (const {kind, path: file} of viewer.imports) {
-    const name = path.basename(file);
-    if (kind === 'import-statement') links.push('./' + name);
-    if (kind === 'dynamic-import' && name.startsWith('engine-')) engine = './' + name;
+// A single module graph gives Three.js and the shared controls one cache URL
+// across homes. Keep the per-home model descriptor on the page. Offline builds
+// still use their own self-contained bundle with __WALK_PACK__ set to null.
+async function buildViewers(entries, outDir, generated) {
+  const entryPoints = entries.filter(({scene}) => scene.type === 'notebook' && scene.splitViewer)
+    .map(({scene,dir}) => ({in:path.resolve(dir, 'src/viewer.js'), out:scene.id + '/viewer'}));
+  if (!entryPoints.length) return;
+  const {metafile:{outputs}} = await build({
+    // Base hashes on the source paths, never on the temporary staging path.
+    absWorkingDir:root, entryPoints, outdir:path.join(outDir,'scenes'), format:'esm',
+    define:{__WALK_PACK__:'document.body.dataset.walkPack'},
+    splitting:true, metafile:true, bundle:true, target:'es2020', minify:true,
+    legalComments:'eof', chunkNames:'shared/[name]-[hash]'
+  });
+  const graph = new Map();
+  const url = file => path.relative(outDir, path.resolve(root, file)).split(path.sep).join('/');
+  for (const [file, {imports}] of Object.entries(outputs)) {
+    generated.add(url(file));
+    graph.set(url(file), imports.filter(dep => !dep.external).map(dep => ({kind:dep.kind, path:url(dep.path)})));
   }
-  const hints = links.map(href => '<link rel="modulepreload" href="' + href + '">');
-  if (engine) hints.push(`<script>if(location.hash.endsWith('-3d')){
-    const link=document.createElement('link');
-    link.rel='modulepreload';link.href='${engine}';document.head.appendChild(link);
+  return graph;
+}
+
+// The dynamic import can be in a shared dependency of viewer.js. Follow the
+// full graph, but start the heavy engine and its imports only on 3D links.
+function earlyModules(graph, dir, tag) {
+  const album = new Set(), walk = new Set();
+  function visit(file, group) {
+    if (group.has(file)) return;
+    group.add(file);
+    for (const dep of graph.get(file)) {
+      if (dep.kind === 'import-statement') visit(dep.path, group);
+      if (dep.kind === 'dynamic-import' && path.posix.basename(dep.path).startsWith('engine-'))
+        visit(dep.path, walk);
+    }
+  }
+  const entry = dir + 'viewer.js';
+  visit(entry, album);
+  const url = file => file === entry ? './viewer.js?v=' + tag : path.posix.relative(dir, file);
+  const hints = Array.from(album, file => '<link rel="modulepreload" href="' + url(file) + '">');
+  const extra = [...walk].filter(file => !album.has(file)).map(url);
+  if (extra.length) hints.push(`<script>if(location.hash.endsWith('-3d')){
+    for(const href of ${JSON.stringify(extra)}){
+      const link=document.createElement('link');
+      link.rel='modulepreload';link.href=href;document.head.appendChild(link);
+    }
   }</script>`);
   return hints.join('\n  ');
 }
@@ -164,6 +194,7 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
   }
   const manifest = path.join(outDir, 'scenes', directoryIndex);
   const previous = JSON.parse(await optionalFile(manifest, '[]'));
+  const modules = await buildViewers(entries, outDir, generated);
   for (const {scene, dir, inputs} of entries) {
     const relative = 'scenes/' + scene.id + '/';
     const dest = path.join(outDir, relative);
@@ -175,27 +206,22 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
       generated.add(relative + name);
     }
     if (scene.type === 'notebook') {
-      let outputs,pack;
-      if(scene.splitViewer){
-        pack = scene.project?.id==='fourth-floor' && scene.assets?.includes('walk.glb')
-          ? await packWalk(dest) : null;
-        if(pack) for(const part of pack.parts)generated.add(relative+part.url);
-        const result=await build({entryPoints:[path.join(dir,'src/viewer.js')],outdir:dest,format:'esm',
-          // Keep the per-home descriptor out of shared engine chunks.
-          define:{__WALK_PACK__:pack ? JSON.stringify(JSON.stringify(pack)) : 'null'},
-          splitting:true,metafile:true,bundle:true,target:'es2020',minify:true,legalComments:'eof',chunkNames:'[name]-[hash]'});
-        outputs = result.metafile.outputs;
-        for(const key of Object.keys(outputs))generated.add(relative+path.basename(key));
-      }else await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
       let html=await readFile(path.join(dir,'src/index.html'),'utf8');
       if(scene.splitViewer){
-        const version=(await import('node:crypto')).createHash('sha256');
+        const pack = scene.project?.id==='fourth-floor' && scene.assets?.includes('walk.glb')
+          ? await packWalk(dest) : null;
+        if(pack){
+          for(const part of pack.parts)generated.add(relative+part.url);
+          const data = JSON.stringify(pack).replaceAll('&','&amp;').replaceAll("'",'&#39;').replaceAll('<','&lt;');
+          html = html.replace('<body>', () => "<body data-walk-pack='" + data + "'>");
+        }
+        const version=createHash('sha256');
         version.update(await readFile(path.join(dest,'viewer.js')));
         version.update(await readFile(path.join(dir,'src/style.css')));
         const tag=version.digest('hex').slice(0,10);
         html=html.replace('src="./viewer.js"','src="./viewer.js?v='+tag+'"').replace('href="./style.css"','href="./style.css?v='+tag+'"');
-        html=html.replace('<meta charset="utf-8">', '$&\n  '+earlyModules(outputs,tag)+'\n  '+firstPlate(scene,pack));
-      }
+        html=html.replace('<meta charset="utf-8">', '$&\n  '+earlyModules(modules,relative,tag)+'\n  '+firstPlate(scene,pack));
+      }else await bundle(path.join(dir,'src/viewer.js'), path.join(dest,'viewer.js'));
       const visitor = await visitorPage({root,dir,scene,inputs,language});
       if (visitor) {
         scene.visitor = visitor.info;

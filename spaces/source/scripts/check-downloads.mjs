@@ -6,7 +6,8 @@ import {resolve,sep,dirname,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createServer} from 'node:http';
 import {unzipSync,strFromU8} from 'three/addons/libs/fflate.module.js';
-import {chromium} from 'playwright-core';
+const runner=process.env.PLAYWRIGHT_CORE_MODULE;
+const {chromium}=await import(runner?pathToFileURL(runner).href:'playwright-core');
 
 const root=resolve(process.argv[2]||'docs');
 const host=createServer(async(req,res)=>{
