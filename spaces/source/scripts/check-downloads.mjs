@@ -93,6 +93,7 @@ try{
   const local=await download.path();
   const source=resolve(dirname(root),'.'+new URL(await button.evaluate(a=>a.href)).pathname);
   assert((await readFile(local)).equals(await readFile(source)),name+' download mismatch');
+  if(process.argv.includes('--packages-only'))continue;
   const copy=await browser.newContext({offline:true,viewport:{width:860,height:610}});
   const p=await copy.newPage(),problems=[];
   p.on('pageerror',e=>problems.push(e.message));

@@ -15,7 +15,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: write
       pages: read
@@ -45,16 +45,23 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           node scripts/stage-site.mjs "$SITE"
-          du -sh "$SITE" "$SITE/spaces"
-      - name: Test online tours and offline downloads
+          du -sh "$SITE/spaces"
+          du -sh "$SITE"
+      - name: Set up headless Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/browser-test" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
-          export PLAYWRIGHT_CORE_MODULE="$RUNNER_TEMP/browser-test/node_modules/playwright-core/index.mjs"
-          export CHROME_EXECUTABLE="$(command -v google-chrome)"
+          echo "PLAYWRIGHT_CORE_MODULE=$RUNNER_TEMP/browser-test/node_modules/playwright-core/index.mjs" >> "$GITHUB_ENV"
+          echo "CHROME_EXECUTABLE=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Check ZIP and individual downloads (full offline tours on manual runs)
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then args+=(--packages-only); fi
+          node scripts/check-downloads.mjs "$SITE/spaces" "${args[@]}"
+      - name: Exercise five online tours on desktop and touch screens
+        run: |
           python3 -m http.server 8173 --bind 127.0.0.1 --directory "$SITE" >/dev/null 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
-          node scripts/check-downloads.mjs "$SITE/spaces"
           node scripts/check-published-tours.mjs http://127.0.0.1:8173/spaces/ --shared
       - name: Publish or reuse verified offline edition
         env:

@@ -265,5 +265,5 @@ export async function buildArchive({ scenesDir = path.join(root, 'scenes'), outD
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
-  await buildArchive();
+  await buildArchive(process.argv.includes('--local') ? {outDir:path.resolve(root,'..')} : {});
 }

@@ -28,6 +28,7 @@ async function tour(page,id,count,width,height,touch){
  page.on('console',onConsole);
  const press=locator=>touch?locator.tap():locator.click();
  const action=page.locator('#useItem');
+ console.log('Opening',id);
  try{
   await page.setViewportSize({width,height});
   const response=await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:45000});
@@ -72,13 +73,17 @@ async function tour(page,id,count,width,height,touch){
 }
 
 try{
- const desktop=await browser.newPage();
- desktop.setDefaultTimeout(15000);
+ // Software rasterization on the hosted runners can take several seconds
+ // per frame. Allow the click to wait for a stable target there, and test
+ // the default animation policy on desktop machines with a GPU.
+ const options=process.env.GITHUB_ACTIONS?{reducedMotion:'reduce'}:{};
+ const desktop=await browser.newPage(options);
+ desktop.setDefaultTimeout(90000);
  await tour(desktop,'walnut-house',22,1100,740,false);
  await desktop.close();
  // Keep one browser context through C, D and E so common modules can be reused.
- const mobile=await browser.newPage({isMobile:true,hasTouch:true});
- mobile.setDefaultTimeout(15000);
+ const mobile=await browser.newPage({...options,isMobile:true,hasTouch:true});
+ mobile.setDefaultTimeout(90000);
  await tour(mobile,'fourth-floor-milano',21,393,852,true);
  const wabi=await tour(mobile,'fourth-floor-wabi',21,844,390,true);
  const song=await tour(mobile,'fourth-floor-song',22,393,852,true);
