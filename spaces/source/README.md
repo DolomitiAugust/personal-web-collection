@@ -109,14 +109,11 @@ scenes/workstation/
 
 ## 本地预览与发布
 
-在仓库根目录运行：
+在 `spaces/source` 运行 `npm ci` 和 `npm run build:local`，再从仓库根目录启动本地服务器。完整步骤和发布说明见[空间馆说明](../README.md)。以下命令用于检查一次性构建，输出目录须位于仓库外且尚未创建。
 
 ```sh
-npm ci
-npm run build
-python -m http.server 8000 --bind 127.0.0.1 --directory docs
+node scripts/stage-site.mjs /tmp/collection-preview --spaces-only
+node scripts/check-downloads.mjs /tmp/collection-preview/spaces
 ```
 
-打开 `http://127.0.0.1:8000/` 查看目录。场景源码和素材放在 `scenes/`，共用目录与浏览器放在 `src/`。`docs/` 是生成的站点，寝室原有的下载文件和图版继续放在它的根目录。
-
-推送到 `main` 后，GitHub Actions 会用两个临时模型检查目录排序、模型切换、缩放复位、下载和加载失败时的表现，再验证寝室的十二个视角、自由行走和旧链接。通过后发布到 GitHub Pages。测试用的模型不会出现在公开目录。
+浏览器测试使用 `playwright-core` 和 Chrome。可设置 `PLAYWRIGHT_CORE_MODULE` 和 `CHROME_EXECUTABLE` 指向本机模块和浏览器。启动 HTTP 服务后，运行 `node scripts/check-published-tours.mjs http://127.0.0.1:8000/spaces/ --shared` 验证五套在线漫游和共享引擎。完整站点构建使用非稀疏检出并省略 `--spaces-only`。

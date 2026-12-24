@@ -26,7 +26,7 @@
 
 [四楼住宅](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#bedrooms) 依据平面图建模，可[比较五间卧室](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/bedrooms.html)、[从厨房进入 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#kitchen-3d)，或直接查看[灶台备菜](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#prep)、[窗边水槽](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#sink)和[厨房晚灯](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#supper)。[606 寝室](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/?lang=zh) 依据 23 张现场照片重建，可从床间过道走到阳台。
 
-馆内分成两层：`spaces/` 根目录是构建好的公开页面与模型，`spaces/source/` 是完整构建源码与建模笔记的归档，可独立安装依赖并重新构建。目录结构、更新流程和来源说明见 [spaces/README.md](spaces/README.md)。
+GitHub Actions 从 `spaces/source/` 构建整个空间馆。要在本地浏览，请先在该目录依次运行 `npm ci` 和 `npm run build:local`，然后从仓库根目录启动本地服务。详见[空间馆说明](spaces/README.md)。
 
 ### 游戏源码区
 

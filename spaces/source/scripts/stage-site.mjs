@@ -1,7 +1,7 @@
 // Stage the whole Pages site in a new directory outside the checkout.
 // Preserve the other archives exactly. Only spaces/ has generated files.
 import {execFileSync} from 'node:child_process';
-import {mkdir,copyFile,readFile,stat} from 'node:fs/promises';
+import {mkdir,copyFile,readFile,stat,writeFile} from 'node:fs/promises';
 import {resolve,dirname,join,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -32,10 +32,15 @@ console.log('Copied',copied,'tracked static site files');
 await buildArchive({outDir:archive});
 await copyFile(join(root,'spaces/source/scenes/dorm-606/README.md'),join(archive,'scenes/dorm-606/README.md'));
 
-// Old tabs may still hold the pre-migration viewer or its preload links.
-// Include these small modules while rolling out the shared loader.
-for(const file of files.filter(f=>/^spaces\/scenes\/[^/]+\/(engine|chunk)-[A-Z0-9]+\.js$/.test(f))){
- await copyFile(join(root,file),join(out,file));
+// Retain the old hashed imports for one deployment for tabs opened
+// immediately before the migration. Never use old copies of scene data.
+if(process.env.GITHUB_ACTIONS && git('rev-list','--count','-2','HEAD').trim()==='2'){
+ const old=git('ls-tree','--name-only','-r','HEAD^','--','spaces/scenes/').trim().split('\n');
+ for(const key of old.filter(k=>/^spaces\/scenes\/[^/]+\/(engine|chunk)-[A-Z0-9]+\.js$/.test(k))){
+  const dest=join(out,key);
+  await mkdir(dirname(dest),{recursive:true});
+  await writeFile(dest,git('show','HEAD^:'+key));
+ }
 }
 
 const digest=async file=>createHash('sha256').update(await readFile(file)).digest('hex');

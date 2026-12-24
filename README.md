@@ -24,7 +24,7 @@ Give the collection its own directory and `index.html`. Append an entry to [the 
 
 Include [the shared language script](assets/language.js) in the page head. Use `data-language` on the English/Chinese selector and `data-en` for the English version of a static text node. Use `ArchiveLang.t(zh, en)` for dynamic content and redraw it on the `archive-language` event. Use `data-lang-link` on internal navigation links or `ArchiveLang.url(href)` in scripts to preserve language across pages.
 
-The Bird Archive lives at the root. The Spaces Archive keeps its published model and viewer in `spaces/` and its build sources in `spaces/source/`. The two games are source archives with separate setup instructions. Multiplayer Bobing also needs a Node.js server.
+The Bird Archive lives at the root. [The Spaces Archive](spaces/README.md) is built from `spaces/source/` by GitHub Actions. For local use, run `npm ci` and `npm run build:local` in `spaces/source/` before serving the repository root. The two games are source archives with separate setup instructions. Multiplayer Bobing also needs a Node.js server.
 
 ## Bird Archive
 
