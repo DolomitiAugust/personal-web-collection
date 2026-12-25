@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../assets/language.js"></script>
+<script src="../assets/language.js" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" href="thumbs/fr_air_cab.webp" fetchpriority="high">
 <title data-en="How They Drew the Future · A Visual Atlas, 1804–1929">百年前，人们画出的未来 · 跨国家未来生活想象图册</title>
 <meta name="description" data-en-content="Explore 125 images of imagined futures across 16 themes, including four labeled AI reconstructions." content="1804 至 1929 年间，人们如何想象未来的日常生活？图册按 16 个主题收录 125 幅图像，其中 4 幅标注为 AI 补绘。">
 <link rel="canonical" href="https://dolomitiaugust.github.io/personal-web-collection/futures/">
@@ -18,15 +19,16 @@
 <meta name="twitter:description" data-en-content="Explore 125 images of imagined futures across 16 themes, including four labeled AI reconstructions." content="1804 至 1929 年间，人们如何想象未来的日常生活？图册按 16 个主题收录 125 幅图像，其中 4 幅标注为 AI 补绘。">
 <meta name="twitter:image" content="https://dolomitiaugust.github.io/personal-web-collection/futures/images/fr_whale_bus.jpg">
 <link rel="stylesheet" href="../assets/type.css">
-<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="atlas.css?v=2">
 <script>
   try {
     if (localStorage.getItem('atlas-night') === '1') document.documentElement.dataset.theme = 'dark';
   } catch {}
 </script>
-<script defer src="atlas.js"></script>
+<script defer src="atlas.js?v=2"></script>
 </head>
 <body id="top">
+<a class="skip" href="#gallery" data-en="Skip to images">跳到作品</a>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1 9.1 9.1 0 1 0 20.8 14.2Z"/></symbol>
@@ -86,11 +88,21 @@
         <a href="?theme=ch16" data-nav="ch16" title="机器全变了，衣服、礼仪和阶层一点没变" data-en-title="Machines change while clothes, etiquette and class endure"><span>16</span><b data-en="Blind spots">他们没想到的</b></a>
       </nav>
     </div>
-    <span id="resultText" role="status" aria-live="polite"></span>
+    <span id="resultText" role="status" aria-atomic="true"></span>
     <div class="search" role="search">
-      <label for="siteSearch"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></label>
-      <input type="search" id="siteSearch" placeholder="搜索图册" aria-label="搜索标题、图注、国家或年代" autocomplete="off" data-en-placeholder="Search images" data-en-aria="Search titles, captions, countries or dates">
-      <button type="button" class="tool" id="clearSearch" hidden aria-label="清空搜索" data-en-aria="Clear search"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+      <div class="search-field">
+        <label for="siteSearch"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></label>
+        <input type="search" id="siteSearch" placeholder="搜索全部作品" aria-label="搜索标题、图注、国家或年代" aria-describedby="scopeHint" autocomplete="off" data-en-aria="Search titles, captions, countries or dates">
+        <button type="button" class="tool" id="clearSearch" hidden aria-label="清空搜索" data-en-aria="Clear search"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+      </div>
+      <label class="scope" hidden>
+        <select id="scope" aria-label="搜索范围" data-en-aria="Search within">
+          <option value="theme" data-en="This theme">当前主题</option>
+          <option value="all" data-en="All themes">全部主题</option>
+        </select>
+        <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+      </label>
+      <span id="scopeHint" class="sr-only"></span>
     </div>
     <div class="views" role="group" aria-label="视图" data-en-aria="View">
       <button type="button" class="tool" aria-pressed="true" data-view="grid" aria-label="网格视图" title="网格视图" data-en-aria="Grid view" data-en-title="Grid view"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></button>
@@ -109,13 +121,13 @@
     <h2 data-en="No images found">没有找到相关图像</h2>
     <p data-en="Try another title, place or year.">试试其他标题、地名或年份。</p>
   </div>
-  <div id="gallery">
+  <div id="gallery" tabindex="-1" role="region" aria-label="作品" data-en-aria="Images">
 <section class="chapter" id="ch01" data-domain="ch01">
   <div class="chapter-head"><span class="chnum">01</span><div><h2 data-en="Flight — Wings for every trade">出门：给每个职业发一对翅膀</h2><p class="lead" data-en="Artists agreed that people would fly. The French gave wings to public servants, the Germans planned transport systems and a British print put a steam engine in the air as early as 1843. Americans pictured women driving flying cars, while Russians fitted sleds with propellers. Familiar vehicles simply took to the sky.">最一致的想象是「未来的人会飞」，但飞法因国而异：法国给邮差、警察、消防员各发翅膀，德国画成有设备的运输系统，英国早在 1843 年就把蒸汽机送上天，美国把飞行和汽车、女性驾驶绑在一起，俄国则给雪橇装螺旋桨。共同点是——飞行被想成现有交通工具升空，而不是一种全新的物理。</p></div></div>
   <div class="count" data-en="10 images · France · Britain · Germany · United States · Russia · China">10 幅 · 6 个国家／地区：法国 · 英国 · 德国 · 美国 · 俄国 · 中国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="空中出租车站 法国 约 1900 · en l'an 2000 系列 一座悬在半空的木质平台就是「车站」，边缘停着带折叠翼的小飞行器，乘客沿梯子上下。所有人都还穿着 19 世纪的长裙与礼帽——技术变了，衣着和礼仪一点没变。">
   <button type="button" class="imgbtn" data-src="images/fr_air_cab.jpg" data-cap="空中出租车站" aria-label="放大：空中出租车站" data-en-aria="Enlarge Air cab station">
-    <img loading="lazy" src="images/fr_air_cab.jpg" alt="空中出租车站" data-en-alt="Air cab station"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img loading="eager" fetchpriority="high" decoding="async" src="thumbs/fr_air_cab.webp" alt="空中出租车站" data-en-alt="Air cab station">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-026">档号 FR-1900-026</span></div>
@@ -124,7 +136,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="乡村邮差 法国 1910 · en l'an 2000 系列 背邮包的邮差坐在一架单人机上，举着一封信正要投递，背景是开阔田野。把「最后一公里」想成个人飞行，是这套卡片里最接近今天无人机配送的一张。">
   <button type="button" class="imgbtn" data-src="images/fr_air_postman.jpg" data-cap="乡村邮差" aria-label="放大：乡村邮差" data-en-aria="Enlarge Rural mail carrier">
-    <img loading="lazy" src="images/fr_air_postman.jpg" alt="乡村邮差" data-en-alt="Rural mail carrier"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img loading="eager" decoding="async" src="thumbs/fr_air_postman.webp" alt="乡村邮差" data-en-alt="Rural mail carrier">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1910 · En L’An 2000 series">1910 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1910-031">档号 FR-1910-031</span></div>
@@ -133,7 +145,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="飞行消防员 法国 1900 · en l'an 2000 系列 屋顶浓烟滚滚，一群红衣消防员背着自己扇动的翅膀从空中俯冲，有人在半空接住被救者。消防、救援、警务都被想成「长翅膀的人」，而不是机器。">
   <button type="button" class="imgbtn" data-src="images/fr_air_firefighters.jpg" data-cap="飞行消防员" aria-label="放大：飞行消防员" data-en-aria="Enlarge Flying firefighters">
-    <img loading="lazy" src="images/fr_air_firefighters.jpg" alt="飞行消防员" data-en-alt="Flying firefighters"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img loading="eager" decoding="async" src="thumbs/fr_air_firefighters.webp" alt="飞行消防员" data-en-alt="Flying firefighters">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1900 · En L’An 2000 series">1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-028">档号 FR-1900-028</span></div>
@@ -142,7 +154,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="「ariel」空中蒸汽马车（两幅版画） 英国 1843 · william henson 细长得像蜻蜓：巨大固定翼、尾部螺旋桨、下面吊着船形客舱。一幅画它飞过云层与城镇，另一幅画它飞过田野、地面人群仰头围观——同一架机器的两幅宣传版画，此前误立两条，现合并。比莱特兄弟早 60 年。">
   <button type="button" class="imgbtn" data-src="images/gb_1843_ariel.jpg" data-cap="「Ariel」空中蒸汽马车（两幅版画）" aria-label="放大：「Ariel」空中蒸汽马车（两幅版画）" data-en-aria="Enlarge The Ariel steam carriage in flight, two prints">
-    <img loading="lazy" src="images/gb_1843_ariel.jpg" alt="「Ariel」空中蒸汽马车（两幅版画）" data-en-alt="The Ariel steam carriage in flight, two prints"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_1843_ariel.webp" alt="「Ariel」空中蒸汽马车（两幅版画）" data-en-alt="The Ariel steam carriage in flight, two prints">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="1843 · William Henson">1843 · William Henson</span><span class="catno" data-en="ID GB-1843-085">档号 GB-1843-085</span></div>
@@ -151,7 +163,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="飞行机器 德国 约 1900 · deutschland im xxi. jahrhundert 两人坐在一架张着巨幅伞翼的机器上，下方有人被起飞的气流掀翻。德国这套更爱画设备与秩序，少一点法国卡片里的嬉戏。">
   <button type="button" class="imgbtn" data-src="images/de_flugmashines.jpg" data-cap="飞行机器" aria-label="放大：飞行机器" data-en-aria="Enlarge Flying machine">
-    <img loading="lazy" src="images/de_flugmashines.jpg" alt="飞行机器" data-en-alt="Flying machine"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_flugmashines.webp" alt="飞行机器" data-en-alt="Flying machine">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-012">档号 DE-1900-012</span></div>
@@ -160,7 +172,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="空中敞篷车 美国 1900–1910 · harry grant dart 女士握着方向盘驾驶红色敞篷飞行器穿过云海，男伴坐在旁边；原作为《all-story》杂志封面。美国版本把飞行、汽车与女性驾驶捆在一起，个人主义色彩最浓。">
   <button type="button" class="imgbtn" data-src="images/us_dart_cabrio.jpg" data-cap="空中敞篷车" aria-label="放大：空中敞篷车" data-en-aria="Enlarge An open car in the sky">
-    <img loading="lazy" src="images/us_dart_cabrio.jpg" alt="空中敞篷车" data-en-alt="An open car in the sky"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_dart_cabrio.webp" alt="空中敞篷车" data-en-alt="An open car in the sky">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1900–1910 · Harry Grant Dart">1900–1910 · Harry Grant Dart</span><span class="catno" data-en="ID US-1900-111">档号 US-1900-111</span></div>
@@ -169,7 +181,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="2259 年的彼得堡大道 俄国 1914 · einem 糖果厂「未来莫斯科」 雪原上带螺旋桨的「空中雪橇」在冰面滑行，远处是金色洋葱顶和散步的人群。卡片背面写：大道被改造成水晶般的冰镜，卖热饮的小贩穿着「空中鞋」穿梭。">
   <button type="button" class="imgbtn" data-src="images/ru_spb_shosse_1914.jpg" data-cap="2259 年的彼得堡大道" aria-label="放大：2259 年的彼得堡大道" data-en-aria="Enlarge Petersburg Highway in 2259">
-    <img loading="lazy" src="images/ru_spb_shosse_1914.jpg" alt="2259 年的彼得堡大道" data-en-alt="Petersburg Highway in 2259"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_spb_shosse_1914.webp" alt="2259 年的彼得堡大道" data-en-alt="Petersburg Highway in 2259">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Moscow of the Future, Einem confectionery">1914 · Einem 糖果厂「未来莫斯科」</span><span class="catno" data-en="ID RU-1914-106">档号 RU-1914-106</span></div>
@@ -178,7 +190,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="夜航直升机 法国 约 1900 · en l'an 2000 系列 单机身、顶部大螺旋桨、前方探照灯打出黄色光柱。整套卡片里最接近真正航空工程的一张，但驾驶者仍端坐在敞篷马车里。">
   <button type="button" class="imgbtn" data-src="images/fr_helicopter.jpg" data-cap="夜航直升机" aria-label="放大：夜航直升机" data-en-aria="Enlarge A helicopter at night">
-    <img loading="lazy" src="images/fr_helicopter.jpg" alt="夜航直升机" data-en-alt="A helicopter at night"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_helicopter.webp" alt="夜航直升机" data-en-alt="A helicopter at night">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-054">档号 FR-1900-054</span></div>
@@ -187,7 +199,7 @@
   </figcaption>
 </figure><figure class="card" data-country="CN" data-kind="original" data-search="天上行舟 中国 约1890–1891 · 交通 《點石齋畫報》戌集單葉，張志瀛繪，標題「天上行舟」。西式街巷上空有一艘帶帆的船在雲中行駛，路人佇立觀看。文稱空中行舟。所繪為西洋街景。圖版本身未印公曆日期，年份據戌集在全書中的位置推定為約1890–1891年，精確出刊日待確認。">
   <button type="button" class="imgbtn" data-src="images/cn_tianshang_xingzhou.jpg" data-cap="天上行舟" aria-label="放大：天上行舟" data-en-aria="Enlarge Sailing through the sky">
-    <img loading="lazy" src="images/cn_tianshang_xingzhou.jpg" alt="天上行舟" data-en-alt="Sailing through the sky"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/cn_tianshang_xingzhou.webp" alt="天上行舟" data-en-alt="Sailing through the sky">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="China">中国</span><span class="year" data-en="c. 1890–91 · Transport">约1890–1891 · 交通</span><span class="catno" data-en="ID CN-1890-009">档号 CN-1890-009</span></div>
@@ -196,7 +208,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="空中与地面交通总站 俄国 1914 · 出行 一张冬季城市明信片呈现未来的空陆交通枢纽。设想强调旅客能通过不同交通方式迅速到达远方。">
   <button type="button" class="imgbtn" data-src="images/ru_central_air_vokzal_1914.jpg" data-cap="空中与地面交通总站" aria-label="放大：空中与地面交通总站" data-en-aria="Enlarge Air and ground transport terminal">
-    <img loading="lazy" src="images/ru_central_air_vokzal_1914.jpg" alt="空中与地面交通总站" data-en-alt="Air and ground transport terminal"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_central_air_vokzal_1914.webp" alt="空中与地面交通总站" data-en-alt="Air and ground transport terminal">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Travel">1914 · 出行</span><span class="catno" data-en="ID RU-1914-100">档号 RU-1914-100</span></div>
@@ -208,7 +220,7 @@
   <div class="count" data-en="16 images · France · Italy · United States · Unknown · Germany · Russia · Turkey · Mexico">16 幅 · 8 个国家／地区：法国 · 意大利 · 美国 · 不详 · 德国 · 俄国 · 土耳其 · 墨西哥</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="巴黎圣母院航空站 法国 1883 · robida《二十世纪》彩色版 哥特式塔顶被架起一座巨大的钢铁停机平台，飞艇停靠，塔身下方仍是熟悉的巴黎。罗比达的高明处在于：新机器永远长在旧建筑上，而不是另起一座城。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_nd_paris.jpg" data-cap="巴黎圣母院航空站" aria-label="放大：巴黎圣母院航空站" data-en-aria="Enlarge Notre-Dame air terminal">
-    <img loading="lazy" src="images/fr_robida_nd_paris.jpg" alt="巴黎圣母院航空站" data-en-alt="Notre-Dame air terminal"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_nd_paris.webp" alt="巴黎圣母院航空站" data-en-alt="Notre-Dame air terminal">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1883 · Robida, The Twentieth Century, color edition">1883 · Robida《二十世纪》彩色版</span><span class="catno" data-en="ID FR-1883-067">档号 FR-1883-067</span></div>
@@ -217,7 +229,7 @@
   </figcaption>
 </figure><figure class="card" data-country="IT" data-kind="original" data-search="飞机与火车总站（新城） 意大利 1914 · antonio sant'elia 阶梯式塔楼、外挂电梯、三层叠起的道路与跑道，铅笔线把城市画成一台巨大的机器。意大利未来主义者不画生活，只画城市逻辑；这批图纸后来喂养了《大都会》与《银翼杀手》。">
   <button type="button" class="imgbtn" data-src="images/it_santelia_stazione.png" data-cap="飞机与火车总站（新城）" aria-label="放大：飞机与火车总站（新城）" data-en-aria="Enlarge Air and rail terminal, The New City">
-    <img loading="lazy" src="images/it_santelia_stazione.png" alt="飞机与火车总站（新城）" data-en-alt="Air and rail terminal, The New City"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/it_santelia_stazione.webp" alt="飞机与火车总站（新城）" data-en-alt="Air and rail terminal, The New City">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Italy">意大利</span><span class="year" data-en="1914 · Antonio Sant'Elia">1914 · Antonio Sant'Elia</span><span class="catno" data-en="ID IT-1914-094">档号 IT-1914-094</span></div>
@@ -226,7 +238,7 @@
   </figcaption>
 </figure><figure class="card" data-country="IT" data-kind="original" data-search="阶梯式住宅（新城） 意大利 1914 · antonio sant'elia 橙褐色高层住宅像一组竖起来的水坝，垂直交通暴露在立面外。预言的不是某个 gadget，而是密度、速度与垂直分层。">
   <button type="button" class="imgbtn" data-src="images/it_santelia_casa.jpg" data-cap="阶梯式住宅（新城）" aria-label="放大：阶梯式住宅（新城）" data-en-aria="Enlarge Stepped housing, The New City">
-    <img loading="lazy" src="images/it_santelia_casa.jpg" alt="阶梯式住宅（新城）" data-en-alt="Stepped housing, The New City"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/it_santelia_casa.webp" alt="阶梯式住宅（新城）" data-en-alt="Stepped housing, The New City">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Italy">意大利</span><span class="year" data-en="1914 · Antonio Sant'Elia">1914 · Antonio Sant'Elia</span><span class="catno" data-en="ID IT-1914-093">档号 IT-1914-093</span></div>
@@ -235,7 +247,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="1911 年想象的未来纽约 美国 1911 · king's views of new york 彩色封面：密集摩天楼像峡谷一样把街道夹在中间，天空有飞行器掠过。美国人对未来的核心想象是「高度」，与欧洲人执着于「翅膀」形成对照。">
   <button type="button" class="imgbtn" data-src="images/us_nyc_1911.png" data-cap="1911 年想象的未来纽约" aria-label="放大：1911 年想象的未来纽约" data-en-aria="Enlarge Future New York, as seen in 1911">
-    <img loading="lazy" src="images/us_nyc_1911.png" alt="1911 年想象的未来纽约" data-en-alt="Future New York, as seen in 1911"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_nyc_1911.webp" alt="1911 年想象的未来纽约" data-en-alt="Future New York, as seen in 1911">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1911 · King's Views of New York">1911 · King's Views of New York</span><span class="catno" data-en="ID US-1911-118">档号 US-1911-118</span></div>
@@ -244,7 +256,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="1910 年预言 2010 年的圣路易斯 美国 1910 · greater st. louis christmas magazine 细密黑白线描：橄榄街两侧全是高楼，高架轨道层层叠叠。标题写着 a forecast——一百年的跨度、具体到某条街，是当时少见的严肃城市预测。">
   <button type="button" class="imgbtn" data-src="images/us_st_louis_2010.jpg" data-cap="1910 年预言 2010 年的圣路易斯" aria-label="放大：1910 年预言 2010 年的圣路易斯" data-en-aria="Enlarge St. Louis in 2010, as seen in 1910">
-    <img loading="lazy" src="images/us_st_louis_2010.jpg" alt="1910 年预言 2010 年的圣路易斯" data-en-alt="St. Louis in 2010, as seen in 1910"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_st_louis_2010.webp" alt="1910 年预言 2010 年的圣路易斯" data-en-alt="St. Louis in 2010, as seen in 1910">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1910 · Greater St. Louis Christmas Magazine">1910 · Greater St. Louis Christmas Magazine</span><span class="catno" data-en="ID US-1910-122">档号 US-1910-122</span></div>
@@ -253,7 +265,7 @@
   </figcaption>
 </figure><figure class="card" data-country="XX" data-kind="original" data-search="空中住宅 不详 19 世纪末 · 来源馆藏未署国别 一整栋房子架在巨大的螺旋桨与气囊结构上悬在空中，像把别墅装进飞艇。住宅被想成可移动的私人堡垒，而不是城市里的一个单元。">
   <button type="button" class="imgbtn" data-src="images/xx_aerial_house.jpg" data-cap="空中住宅" aria-label="放大：空中住宅" data-en-aria="Enlarge A house in the air">
-    <img loading="lazy" src="images/xx_aerial_house.jpg" alt="空中住宅" data-en-alt="A house in the air"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/xx_aerial_house.webp" alt="空中住宅" data-en-alt="A house in the air">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Unknown">不详</span><span class="year" data-en="Late 19th century · Country unlisted in the collection">19 世纪末 · 来源馆藏未署国别</span><span class="catno" data-en="ID XX-n.d.-125">档号 XX-n.d.-125</span></div>
@@ -262,7 +274,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="每栋楼都该有机库 美国 20 世纪初 · 杂志插图 一架橙色飞机停在楼顶平台上，配文大意是「到那个年代，没有哪栋楼会没有自家的飞机库」。私人飞行被推到极致：连停车空间都要搬上天台。">
   <button type="button" class="imgbtn" data-src="images/us_airplane_garage.jpg" data-cap="每栋楼都该有机库" aria-label="放大：每栋楼都该有机库" data-en-aria="Enlarge A hangar on every roof">
-    <img loading="lazy" src="images/us_airplane_garage.jpg" alt="每栋楼都该有机库" data-en-alt="A hangar on every roof"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_airplane_garage.webp" alt="每栋楼都该有机库" data-en-alt="A hangar on every roof">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="Early 20th century · Magazine illustration">20 世纪初 · 杂志插图</span><span class="catno" data-en="ID US-n.d.-107">档号 US-n.d.-107</span></div>
@@ -271,7 +283,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="会走路的房子 法国 约 1900 · en l'an 2000 系列 一栋红砖小别墅装在轮子上沿乡间公路慢慢开，烟囱还冒烟，窗里有人探头。这不就是房车——但画师想的是整栋房子一起搬家。">
   <button type="button" class="imgbtn" data-src="images/fr_rolling_house.jpg" data-cap="会走路的房子" aria-label="放大：会走路的房子" data-en-aria="Enlarge A house on wheels">
-    <img loading="lazy" src="images/fr_rolling_house.jpg" alt="会走路的房子" data-en-alt="A house on wheels"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_rolling_house.webp" alt="会走路的房子" data-en-alt="A house on wheels">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-076">档号 FR-1900-076</span></div>
@@ -280,7 +292,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="未来城市剖面 德国 约 1900 · deutschland im xxi. jahrhundert 一栋横向铺开的巨型多层建筑像剖开的蜂巢，层层都是轨道与站台。德国卡片把城市理解为一套可拆解、可叠加的工程系统。">
   <button type="button" class="imgbtn" data-src="images/de_stadt.jpg" data-cap="未来城市剖面" aria-label="放大：未来城市剖面" data-en-aria="Enlarge A city in cross section">
-    <img loading="lazy" src="images/de_stadt.jpg" alt="未来城市剖面" data-en-alt="A city in cross section"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_stadt.webp" alt="未来城市剖面" data-en-alt="A city in cross section">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-020">档号 DE-1900-020</span></div>
@@ -289,7 +301,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="克里姆林宫前的新交通 俄国 1914 · 城市与消防 这张同系列明信片将莫斯科的历史天际线与未来交通并置。系列的另一张还设想了飞行器参与救火。">
   <button type="button" class="imgbtn" data-src="images/ru_kremlin_1914.jpg" data-cap="克里姆林宫前的新交通" aria-label="放大：克里姆林宫前的新交通" data-en-aria="Enlarge New transport at the Kremlin">
-    <img loading="lazy" src="images/ru_kremlin_1914.jpg" alt="克里姆林宫前的新交通" data-en-alt="New transport at the Kremlin"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_kremlin_1914.webp" alt="克里姆林宫前的新交通" data-en-alt="New transport at the Kremlin">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Cities and firefighting">1914 · 城市与消防</span><span class="catno" data-en="ID RU-1914-101">档号 RU-1914-101</span></div>
@@ -298,7 +310,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="1999年的纽约 美国 1899或1900 · 城市与建筑 louis biedermann为《纽约世界报》绘制的未来纽约，布满巨型高楼，屋顶设有飞艇停靠平台。关于报纸刊发年份，维基共享资源标为1899年，摩天大楼博物馆标为1900年。">
   <button type="button" class="imgbtn" data-src="images/us_new_york_1959.jpg" data-cap="1999年的纽约" aria-label="放大：1999年的纽约" data-en-aria="Enlarge New York in 1999">
-    <img loading="lazy" src="images/us_new_york_1959.jpg" alt="1999年的纽约" data-en-alt="New York in 1999"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_new_york_1959.webp" alt="1999年的纽约" data-en-alt="New York in 1999">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1899 or 1900 · Cities and architecture">1899或1900 · 城市与建筑</span><span class="catno" data-en="ID US-1899-117">档号 US-1899-117</span></div>
@@ -307,7 +319,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="crowding towers（拥挤的塔楼） 美国 1929 · 工作 《the metropolis of tomorrow》（1929）中的摩天楼群。ferriss 于 1962 年去世，但该书 1929 年在美国出版，按美国版权规则作公有领域处理。">
   <button type="button" class="imgbtn" data-src="images/us_ferriss_towers.jpg" data-cap="Crowding Towers（拥挤的塔楼）" aria-label="放大：Crowding Towers（拥挤的塔楼）" data-en-aria="Enlarge Crowding Towers">
-    <img loading="lazy" src="images/us_ferriss_towers.jpg" alt="Crowding Towers（拥挤的塔楼）" data-en-alt="Crowding Towers"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_ferriss_towers.webp" alt="Crowding Towers（拥挤的塔楼）" data-en-alt="Crowding Towers">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1929 · Work">1929 · 工作</span><span class="catno" data-en="ID US-1929-114">档号 US-1929-114</span></div>
@@ -316,7 +328,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="hanging gardens（空中花园） 美国 1929 · 家庭 《the metropolis of tomorrow》（1929）中的空中花园式高层建筑。">
   <button type="button" class="imgbtn" data-src="images/us_ferriss_gardens.jpg" data-cap="Hanging Gardens（空中花园）" aria-label="放大：Hanging Gardens（空中花园）" data-en-aria="Enlarge Hanging Gardens">
-    <img loading="lazy" src="images/us_ferriss_gardens.jpg" alt="Hanging Gardens（空中花园）" data-en-alt="Hanging Gardens"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_ferriss_gardens.webp" alt="Hanging Gardens（空中花园）" data-en-alt="Hanging Gardens">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1929 · Home">1929 · 家庭</span><span class="catno" data-en="ID US-1929-113">档号 US-1929-113</span></div>
@@ -325,7 +337,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="king's dream of new york 美国 1908 · 交通、城市、工作 曼哈顿被画成摩天楼峡谷，楼间有天桥，空中飞艇上写着 europe、panama canal。">
   <button type="button" class="imgbtn" data-src="images/us_kings_dream_1908.jpg" data-cap="King's Dream of New York" aria-label="放大：King's Dream of New York" data-en-aria="Enlarge King’s Dream of New York">
-    <img loading="lazy" src="images/us_kings_dream_1908.jpg" alt="King's Dream of New York" data-en-alt="King’s Dream of New York"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_kings_dream_1908.webp" alt="King's Dream of New York" data-en-alt="King’s Dream of New York">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1908 · Transport, cities and work">1908 · 交通、城市、工作</span><span class="catno" data-en="ID US-1908-115">档号 US-1908-115</span></div>
@@ -334,7 +346,7 @@
   </figcaption>
 </figure><figure class="card ai" data-country="TR" data-kind="ai" data-search="五十年后的高架城市 土耳其 1924 ·《resimli ay》 土耳其画报设想屋顶与道路向高处延伸、桥梁改变城市空间。研究者指出当时画报常转载国外插图，未找到可确认原创且可公开发布的原图。 【风格依据】风格依据：1920 年代土耳其／晚期奥斯曼画报的黑白钢笔线刻＋淡彩，泛黄新闻纸、社论插图式平面透视，背景保留清真寺圆顶与宣礼塔。">
   <button type="button" class="imgbtn" data-src="images/ai_resimli_ay_1924.jpg" data-cap="五十年后的高架城市" aria-label="放大：AI 补绘（非历史原图）：五十年后的高架城市" data-en-aria="Enlarge AI reconstruction, not a historical image. An elevated city in fifty years">
-    <img loading="lazy" src="images/ai_resimli_ay_1924.jpg" alt="AI 补绘（非历史原图）：五十年后的高架城市" data-en-alt="AI reconstruction, not a historical image. An elevated city in fifty years"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ai_resimli_ay_1924.webp" alt="AI 补绘（非历史原图）：五十年后的高架城市" data-en-alt="AI reconstruction, not a historical image. An elevated city in fifty years">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Turkey">土耳其</span><span class="year" data-en="1924 · Resimli Ay">1924 ·《Resimli Ay》</span><span class="catno" data-en="ID TR-1924-002">档号 TR-1924-002</span><span class="aiflag" data-en="AI reconstruction · not a historical image">AI 风格补绘 · 非历史原图</span></div>
@@ -343,7 +355,7 @@
   </figcaption>
 </figure><figure class="card ai" data-country="MX" data-kind="ai" data-search="百层高楼的新美洲城市 墨西哥 1929 · francisco mujica 建筑师 francisco mujica 把中美洲古代金字塔的层级形式与现代高楼结合，构想「新美洲风格」的百层城市。原图为展览／建筑新闻中的外部链接，权利状态待确认，未收录。 【风格依据】风格依据：1920 年代装饰艺术建筑表现图——暖褐墨线、精确制图线、炭笔柔光、低角度纪念性透视，阶梯式塔楼与屋顶航空平台。">
   <button type="button" class="imgbtn" data-src="images/ai_mujica_1929.jpg" data-cap="百层高楼的新美洲城市" aria-label="放大：AI 补绘（非历史原图）：百层高楼的新美洲城市" data-en-aria="Enlarge AI reconstruction, not a historical image. A New American city of a hundred stories">
-    <img loading="lazy" src="images/ai_mujica_1929.jpg" alt="AI 补绘（非历史原图）：百层高楼的新美洲城市" data-en-alt="AI reconstruction, not a historical image. A New American city of a hundred stories"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ai_mujica_1929.webp" alt="AI 补绘（非历史原图）：百层高楼的新美洲城市" data-en-alt="AI reconstruction, not a historical image. A New American city of a hundred stories">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Mexico">墨西哥</span><span class="year" data-en="1929 · Francisco Mujica">1929 · Francisco Mujica</span><span class="catno" data-en="ID MX-1929-001">档号 MX-1929-001</span><span class="aiflag" data-en="AI reconstruction · not a historical image">AI 风格补绘 · 非历史原图</span></div>
@@ -355,7 +367,7 @@
   <div class="count" data-en="9 images · Germany · France · China · United States · Russia">9 幅 · 5 个国家／地区：德国 · 法国 · 中国 · 美国 · 俄国</div>
   <div class="grid"><figure class="card" data-country="DE" data-kind="original" data-search="自动人行道 德国 约 1900 · deutschland im xxi. jahrhundert 一群衣着华丽的人站在带斜纹的移动平台上被直接送走，人不用迈步。19 世纪末「传送带式街道」是跨国母题，1893 年芝加哥世博会真造过一段。">
   <button type="button" class="imgbtn" data-src="images/de_trottoire.jpg" data-cap="自动人行道" aria-label="放大：自动人行道" data-en-aria="Enlarge The moving sidewalk">
-    <img loading="lazy" src="images/de_trottoire.jpg" alt="自动人行道" data-en-alt="The moving sidewalk"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_trottoire.webp" alt="自动人行道" data-en-alt="The moving sidewalk">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-022">档号 DE-1900-022</span></div>
@@ -364,7 +376,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="铁路船 德国 约 1900 · deutschland im xxi. jahrhundert 船身像一列火车车厢、拖着烟囱在浪里航行，远处还有同型船。当时普遍认为「换乘」是现代生活最大的浪费，于是干脆让交通工具合体。">
   <button type="button" class="imgbtn" data-src="images/de_railway_boat.jpg" data-cap="铁路船" aria-label="放大：铁路船" data-en-aria="Enlarge The railway ship">
-    <img loading="lazy" src="images/de_railway_boat.jpg" alt="铁路船" data-en-alt="The railway ship"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_railway_boat.webp" alt="铁路船" data-en-alt="The railway ship">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-019">档号 DE-1900-019</span></div>
@@ -373,7 +385,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="巴黎—北京电气列车 法国 1899–1910 · en l'an 2000 系列 工人在铁轨边架设电气施工设备，背景是红砖站房。整套卡片里唯一的洲际想象，终点直接写成了北京——可见 19 世纪末欧洲人心里「远方」的坐标。">
   <button type="button" class="imgbtn" data-src="images/fr_electric_train.jpg" data-cap="巴黎—北京电气列车" aria-label="放大：巴黎—北京电气列车" data-en-aria="Enlarge The Paris–Beijing electric train">
-    <img loading="lazy" src="images/fr_electric_train.jpg" alt="巴黎—北京电气列车" data-en-alt="The Paris–Beijing electric train"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_electric_train.webp" alt="巴黎—北京电气列车" data-en-alt="The Paris–Beijing electric train">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1899–1910 · En L’An 2000 series">1899–1910 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1899-049">档号 FR-1899-049</span></div>
@@ -382,7 +394,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="自动轮滑鞋 法国 约 1900 · en l'an 2000 系列 两个红衣人穿着带轮子的鞋在路面上飞滑，空中还有飞行器掠过。连短途出行都要交给机械，而且照样是两个人并排「散步」的社交场面。">
   <button type="button" class="imgbtn" data-src="images/fr_auto_rollers.jpg" data-cap="自动轮滑鞋" aria-label="放大：自动轮滑鞋" data-en-aria="Enlarge Motorized roller skates">
-    <img loading="lazy" src="images/fr_auto_rollers.jpg" alt="自动轮滑鞋" data-en-alt="Motorized roller skates"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_auto_rollers.webp" alt="自动轮滑鞋" data-en-alt="Motorized roller skates">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-037">档号 FR-1900-037</span></div>
@@ -391,7 +403,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="未来集合住宅 德国 约 1900 · deutschland im xxi. jahrhundert 一排整齐的多层公寓楼，行人从门前走过，建筑底部架在平台上。德国这套把「未来」主要理解成住房与市政的标准化，而非奇技淫巧。">
   <button type="button" class="imgbtn" data-src="images/de_house.jpg" data-cap="未来集合住宅" aria-label="放大：未来集合住宅" data-en-aria="Enlarge Apartments of the future">
-    <img loading="lazy" src="images/de_house.jpg" alt="未来集合住宅" data-en-alt="Apartments of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_house.webp" alt="未来集合住宅" data-en-alt="Apartments of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-013">档号 DE-1900-013</span></div>
@@ -400,7 +412,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="巴黎空中巴士 法国 约 1900 · en l'an 2000 系列 带顶棚和螺旋桨的浮空平台停在屋顶高度，像把公共马车整体抬到空中，乘客排队上下。它想的是公共交通，不是私人飞车。">
   <button type="button" class="imgbtn" data-src="images/fr_air_bus.jpg" data-cap="巴黎空中巴士" aria-label="放大：巴黎空中巴士" data-en-aria="Enlarge The Paris air bus">
-    <img loading="lazy" src="images/fr_air_bus.jpg" alt="巴黎空中巴士" data-en-alt="The Paris air bus"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_bus.webp" alt="巴黎空中巴士" data-en-alt="The Paris air bus">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-025">档号 FR-1900-025</span></div>
@@ -409,7 +421,7 @@
   </figcaption>
 </figure><figure class="card" data-country="CN" data-kind="original" data-search="游觀臺 中国 约1897–1898 · 建築與交通 《點石齋畫報》亨十二兩葉通景，朱儒賢繪（題署「朱儒賢圖」），標題「游觀臺」。文稱法國巴黎一千九百年開萬國大博覽會，創遊觀臺，長四百米、距地高十五米等。畫面是這一規劃設施的預想圖，並非已建成實景：右葉為蒸汽機車與多層遊覽車前段，左葉為同一遊覽車的其餘車身，輪上載客，觀者圍觀。圖版本身未印公曆日期，約1897–1898年據亨集位置推定，精確出刊日待確認。">
   <button type="button" class="imgbtn" data-src="images/cn_youguan_tai.jpg" data-cap="游觀臺" aria-label="放大：游觀臺" data-en-aria="Enlarge Sightseeing platform">
-    <img loading="lazy" src="images/cn_youguan_tai.jpg" alt="游觀臺" data-en-alt="Sightseeing platform"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/cn_youguan_tai.webp" alt="游觀臺" data-en-alt="Sightseeing platform">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="China">中国</span><span class="year" data-en="c. 1897–98 · Architecture and transport">约1897–1898 · 建築與交通</span><span class="catno" data-en="ID CN-1897-010">档号 CN-1897-010</span></div>
@@ -418,7 +430,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="四十分钟从纽约到波士顿 美国 1913年5月29日 · 交通 r. g. russom 为《生活》1913年5月29日所绘，设想以高架列车、飞艇和空中道路从纽约到波士顿。印出的题名是 “new york to boston in forty minutes”（亦作 “new york to boston—forty minutes”），《生活》第1083期。">
   <button type="button" class="imgbtn" data-src="images/us_life_1913.jpg" data-cap="四十分钟从纽约到波士顿" aria-label="放大：四十分钟从纽约到波士顿" data-en-aria="Enlarge New York to Boston in Forty Minutes">
-    <img loading="lazy" src="images/us_life_1913.jpg" alt="四十分钟从纽约到波士顿" data-en-alt="New York to Boston in Forty Minutes"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_life_1913.webp" alt="四十分钟从纽约到波士顿" data-en-alt="New York to Boston in Forty Minutes">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="May 29, 1913 · Transport">1913年5月29日 · 交通</span><span class="catno" data-en="ID US-1913-116">档号 US-1913-116</span></div>
@@ -427,7 +439,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="多层次的莫斯科 俄国 1914 · 城市交通 飞机、飞艇、高架交通和地面车辆共同占据卢比扬卡广场，地下列车从路面下方出现。未来的交通更繁忙，人物服装仍像20世纪初。">
   <button type="button" class="imgbtn" data-src="images/ru_lubyanka_1914.jpg" data-cap="多层次的莫斯科" aria-label="放大：多层次的莫斯科" data-en-aria="Enlarge Moscow on multiple levels">
-    <img loading="lazy" src="images/ru_lubyanka_1914.jpg" alt="多层次的莫斯科" data-en-alt="Moscow on multiple levels"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_lubyanka_1914.webp" alt="多层次的莫斯科" data-en-alt="Moscow on multiple levels">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Urban transport">1914 · 城市交通</span><span class="catno" data-en="ID RU-1914-102">档号 RU-1914-102</span></div>
@@ -439,7 +451,7 @@
   <div class="count" data-en="9 images · France · Germany · Russia">9 幅 · 3 个国家／地区：法国 · 德国 · 俄国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="鲸鱼巴士 法国 约 1900 · en l'an 2000 系列 整套卡片最有名的一张：蓝紫色鲸鱼被套上缰绳，背上驮着红色观光车厢在海上航行，乘客站在甲板上。19 世纪末「驯服自然」的观念把海洋生物直接当成了公共交通。">
   <button type="button" class="imgbtn" data-src="images/fr_whale_bus.jpg" data-cap="鲸鱼巴士" aria-label="放大：鲸鱼巴士" data-en-aria="Enlarge The whale bus">
-    <img loading="lazy" src="images/fr_whale_bus.jpg" alt="鲸鱼巴士" data-en-alt="The whale bus"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_whale_bus.webp" alt="鲸鱼巴士" data-en-alt="The whale bus">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-083">档号 FR-1900-083</span></div>
@@ -448,7 +460,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="水下槌球 法国 约 1900 · en l'an 2000 系列 几位穿长裙戴帽的女士在海底草地上弯腰打槌球，旁边游过鱼群。她们没有潜水装备、头发也没湿——海底被完全当成另一个陆地。">
   <button type="button" class="imgbtn" data-src="images/fr_water_croquet.jpg" data-cap="水下槌球" aria-label="放大：水下槌球" data-en-aria="Enlarge Underwater croquet">
-    <img loading="lazy" src="images/fr_water_croquet.jpg" alt="水下槌球" data-en-alt="Underwater croquet"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_water_croquet.webp" alt="水下槌球" data-en-alt="Underwater croquet">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-082">档号 FR-1900-082</span></div>
@@ -457,7 +469,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="深海巨兽 法国 约 1900 · en l'an 2000 系列 蓝绿海水里，巨大的章鱼状海怪缠住红衣潜水者，画面紧张。整套卡片里少见的「未来也有危险」，而且危险来自自然，不是技术。">
   <button type="button" class="imgbtn" data-src="images/fr_sea_monster.jpg" data-cap="深海巨兽" aria-label="放大：深海巨兽" data-en-aria="Enlarge Monster of the deep">
-    <img loading="lazy" src="images/fr_sea_monster.jpg" alt="深海巨兽" data-en-alt="Monster of the deep"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_sea_monster.webp" alt="深海巨兽" data-en-alt="Monster of the deep">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-078">档号 FR-1900-078</span></div>
@@ -466,7 +478,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="海底猎人 法国 约 1900 · en l'an 2000 系列 穿潜水服的人骑着海马、与大章鱼和鱼群缠斗，姿态像在陆地上打猎。海洋在他们的未来里既是牧场、猎场，也是游乐场。">
   <button type="button" class="imgbtn" data-src="images/fr_divers.jpg" data-cap="海底猎人" aria-label="放大：海底猎人" data-en-aria="Enlarge Undersea hunters">
-    <img loading="lazy" src="images/fr_divers.jpg" alt="海底猎人" data-en-alt="Undersea hunters"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_divers.webp" alt="海底猎人" data-en-alt="Undersea hunters">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-047">档号 FR-1900-047</span></div>
@@ -475,7 +487,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="水上观光船 德国 约 1900 · deutschland im xxi. jahrhundert 一艘载满游客的敞篷船航行在海上，远处成排帆船与飞艇，水下还有巨大海兽。德国把海洋画成一条可运营的观光线路。">
   <button type="button" class="imgbtn" data-src="images/de_in_water.jpg" data-cap="水上观光船" aria-label="放大：水上观光船" data-en-aria="Enlarge A sightseeing boat">
-    <img loading="lazy" src="images/de_in_water.jpg" alt="水上观光船" data-en-alt="A sightseeing boat"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_in_water.webp" alt="水上观光船" data-en-alt="A sightseeing boat">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-015">档号 DE-1900-015</span></div>
@@ -484,7 +496,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="太平洋赛马 法国 约 1900 · en l'an 2000 系列 骑着海马与海豚的骑手在浪尖冲刺，岸边插着红旗。把赛马场搬到海上——技术只换场地，不换玩法。">
   <button type="button" class="imgbtn" data-src="images/fr_race_in_pacific.jpg" data-cap="太平洋赛马" aria-label="放大：太平洋赛马" data-en-aria="Enlarge Racing on the Pacific">
-    <img loading="lazy" src="images/fr_race_in_pacific.jpg" alt="太平洋赛马" data-en-alt="Racing on the Pacific"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_race_in_pacific.webp" alt="太平洋赛马" data-en-alt="Racing on the Pacific">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-064">档号 FR-1900-064</span></div>
@@ -493,7 +505,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="钓海鸥与骑鱼 法国 约 1900 · en l'an 2000 系列 海面上有人举长竿从空中钓海鸥，另一些人骑在大鱼背上，红色小人配蓝色浪头。">
   <button type="button" class="imgbtn" data-src="images/fr_fishing.jpg" data-cap="钓海鸥与骑鱼" aria-label="放大：钓海鸥与骑鱼" data-en-aria="Enlarge Fishing for gulls and riding fish">
-    <img loading="lazy" src="images/fr_fishing.jpg" alt="钓海鸥与骑鱼" data-en-alt="Fishing for gulls and riding fish"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_fishing.webp" alt="钓海鸥与骑鱼" data-en-alt="Fishing for gulls and riding fish">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-051">档号 FR-1900-051</span></div>
@@ -502,7 +514,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《公元 2000 年》整版样张（其三） 法国 1899–1910 · 法国国家图书馆藏 海洋主题整版：深渊巨兽、海底邮轮、采珠人、水下槌球、海马骑手。整组卡片里海洋题材占比高得离谱，反映 19 世纪末对征服海洋的执念。">
   <button type="button" class="imgbtn" data-src="images/fr_cards_sheet_3.jpg" data-cap="《公元 2000 年》整版样张（其三）" aria-label="放大：《公元 2000 年》整版样张（其三）" data-en-aria="Enlarge En L’An 2000, full sheet III">
-    <img loading="lazy" src="images/fr_cards_sheet_3.jpg" alt="《公元 2000 年》整版样张（其三）" data-en-alt="En L’An 2000, full sheet III"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_cards_sheet_3.webp" alt="《公元 2000 年》整版样张（其三）" data-en-alt="En L’An 2000, full sheet III">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1899–1910 · Bibliothèque nationale de France">1899–1910 · 法国国家图书馆藏</span><span class="catno" data-en="ID FR-1899-041">档号 FR-1899-041</span></div>
@@ -511,7 +523,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="没有军舰的世界港口 俄国 1914 · 和平与贸易 莫斯科河上的巨型商船和客轮往来繁忙。卡片文字设想，和平协议使军舰消失，世界船队只剩商业用途。">
   <button type="button" class="imgbtn" data-src="images/ru_moscow_river_1914.jpg" data-cap="没有军舰的世界港口" aria-label="放大：没有军舰的世界港口" data-en-aria="Enlarge A world port without warships">
-    <img loading="lazy" src="images/ru_moscow_river_1914.jpg" alt="没有军舰的世界港口" data-en-alt="A world port without warships"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_moscow_river_1914.webp" alt="没有军舰的世界港口" data-en-alt="A world port without warships">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Peace and trade">1914 · 和平与贸易</span><span class="catno" data-en="ID RU-1914-103">档号 RU-1914-103</span></div>
@@ -523,7 +535,7 @@
   <div class="count" data-en="6 images · France">6 幅 · 1 个国家／地区：法国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="新式理发店 法国 约 1900 · en l'an 2000 系列 女士坐在中央，四周一整排机械臂同时替她剪发、烫发、刷衣、扑粉，理发师只在旁边看着。工业革命「机器会不会抢走人的活」的焦虑，被画成一幅热闹喜剧。">
   <button type="button" class="imgbtn" data-src="images/fr_barber.jpg" data-cap="新式理发店" aria-label="放大：新式理发店" data-en-aria="Enlarge A modern hair salon">
-    <img loading="lazy" src="images/fr_barber.jpg" alt="新式理发店" data-en-alt="A modern hair salon"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_barber.webp" alt="新式理发店" data-en-alt="A modern hair salon">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-038">档号 FR-1900-038</span></div>
@@ -532,7 +544,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="电动擦地机 法国 约 1900 · en l'an 2000 系列 带刷盘的机器在木地板上自己转，两位穿长裙的女仆袖手旁观。常被称作扫地机器人的祖先，不过它被想成人形家务劳动的替代品。">
   <button type="button" class="imgbtn" data-src="images/fr_electric_scrubbing.jpg" data-cap="电动擦地机" aria-label="放大：电动擦地机" data-en-aria="Enlarge Electric floor cleaner">
-    <img loading="lazy" src="images/fr_electric_scrubbing.jpg" alt="电动擦地机" data-en-alt="Electric floor cleaner"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_electric_scrubbing.webp" alt="电动擦地机" data-en-alt="Electric floor cleaner">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-048">档号 FR-1900-048</span></div>
@@ -541,7 +553,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="夫人的梳妆台 法国 约 1900 · en l'an 2000 系列 白衣女士端坐镜前，几只机械手替她梳头抹粉，脚下还有一台脚踏泵在给机器供能。机器全自动了，动力还得靠人踩。">
   <button type="button" class="imgbtn" data-src="images/fr_toilette_madame.jpg" data-cap="夫人的梳妆台" aria-label="放大：夫人的梳妆台" data-en-aria="Enlarge Madame at her dressing table">
-    <img loading="lazy" src="images/fr_toilette_madame.jpg" alt="夫人的梳妆台" data-en-alt="Madame at her dressing table"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_toilette_madame.webp" alt="夫人的梳妆台" data-en-alt="Madame at her dressing table">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-079">档号 FR-1900-079</span></div>
@@ -550,7 +562,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="最新时装裁缝机 法国 约 1900 · en l'an 2000 系列 高大的柜式机器，工人从一端送进布料、另一端直接出来成衣，旁边女士等着试穿。19 世纪版的「3d 打印衣服」。">
   <button type="button" class="imgbtn" data-src="images/fr_latest_fashion.jpg" data-cap="最新时装裁缝机" aria-label="放大：最新时装裁缝机" data-en-aria="Enlarge The latest fashion machine">
-    <img loading="lazy" src="images/fr_latest_fashion.jpg" alt="最新时装裁缝机" data-en-alt="The latest fashion machine"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_latest_fashion.webp" alt="最新时装裁缝机" data-en-alt="The latest fashion machine">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-056">档号 FR-1900-056</span></div>
@@ -559,7 +571,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="机器门房 法国 约 1900 · en l'an 2000 系列 戴帽穿长裙的女士站在一台柜式机器与绿色门扉旁。连看门、通报、接待这类服务性劳动也被交给机械，是这套卡片对公寓生活的想象。">
   <button type="button" class="imgbtn" data-src="images/fr_concierge.jpg" data-cap="机器门房" aria-label="放大：机器门房" data-en-aria="Enlarge Mechanical concierge">
-    <img loading="lazy" src="images/fr_concierge.jpg" alt="机器门房" data-en-alt="Mechanical concierge"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_concierge.webp" alt="机器门房" data-en-alt="Mechanical concierge">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-044">档号 FR-1900-044</span></div>
@@ -568,7 +580,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="化学晚餐 法国 约 1900 · en l'an 2000 系列 一家人围坐桌边，白衣侍者模样的人在中间调配瓶瓶罐罐。厨房被实验室接管，是当时对化学最典型的误用式想象。">
   <button type="button" class="imgbtn" data-src="images/fr_chemical_food.jpg" data-cap="化学晚餐" aria-label="放大：化学晚餐" data-en-aria="Enlarge A chemical dinner">
-    <img loading="lazy" src="images/fr_chemical_food.jpg" alt="化学晚餐" data-en-alt="A chemical dinner"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_chemical_food.webp" alt="化学晚餐" data-en-alt="A chemical dinner">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-043">档号 FR-1900-043</span></div>
@@ -580,7 +592,7 @@
   <div class="count" data-en="6 images · France · Germany">6 幅 · 2 个国家／地区：法国 · 德国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="新农民 法国 约 1900 · en l'an 2000 系列 一人坐在大型联合收割机上，身后是笔直田垄与电线杆。公认最准的预言之一：农业机械化在 20 世纪真的发生了。">
   <button type="button" class="imgbtn" data-src="images/fr_farmer.jpg" data-cap="新农民" aria-label="放大：新农民" data-en-aria="Enlarge The new farmer">
-    <img loading="lazy" src="images/fr_farmer.jpg" alt="新农民" data-en-alt="The new farmer"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_farmer.webp" alt="新农民" data-en-alt="The new farmer">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-050">档号 FR-1900-050</span></div>
@@ -589,7 +601,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="机器孵化与集约养殖 法国 约 1900 · en l'an 2000 系列 女士站在巨大柜式机器前，鸡蛋顺传送带进去、小鸡出来。工业逻辑侵入生命本身最直白的一张。">
   <button type="button" class="imgbtn" data-src="images/fr_intensive_breeding.jpg" data-cap="机器孵化与集约养殖" aria-label="放大：机器孵化与集约养殖" data-en-aria="Enlarge Mechanical incubation and intensive farming">
-    <img loading="lazy" src="images/fr_intensive_breeding.jpg" alt="机器孵化与集约养殖" data-en-alt="Mechanical incubation and intensive farming"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_intensive_breeding.webp" alt="机器孵化与集约养殖" data-en-alt="Mechanical incubation and intensive farming">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-055">档号 FR-1900-055</span></div>
@@ -598,7 +610,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="镭取暖 法国 约 1900 · en l'an 2000 系列 一家人围坐在一块发光的圆盘旁取暖。1898 年居里夫妇发现镭，几年后它就成了卡片里的家用壁炉——把刚上新闻的发现直接外推成万能能源。">
   <button type="button" class="imgbtn" data-src="images/fr_chauffage_au_radium.jpg" data-cap="镭取暖" aria-label="放大：镭取暖" data-en-aria="Enlarge Heating with radium">
-    <img loading="lazy" src="images/fr_chauffage_au_radium.jpg" alt="镭取暖" data-en-alt="Heating with radium"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_chauffage_au_radium.webp" alt="镭取暖" data-en-alt="Heating with radium">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-042">档号 FR-1900-042</span></div>
@@ -607,7 +619,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="制造天气 德国 约 1900 · deutschland im xxi. jahrhundert 桥上架着带巨轮与喇叭的机器，对着天空作业，远处是城市与帆船。把天气当作可调节的公共工程，比真的能干预气候早了一百年。">
   <button type="button" class="imgbtn" data-src="images/de_wheather.jpg" data-cap="制造天气" aria-label="放大：制造天气" data-en-aria="Enlarge Making the weather">
-    <img loading="lazy" src="images/de_wheather.jpg" alt="制造天气" data-en-alt="Making the weather"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_wheather.webp" alt="制造天气" data-en-alt="Making the weather">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-023">档号 DE-1900-023</span></div>
@@ -616,7 +628,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="北极旅行团 德国 约 1900 · deutschland im xxi. jahrhundert 绿色极光下，一群穿长大衣的游客站在冰原上，天空飘着飞艇。极地不再是探险禁区，而是旅行目的地——19 世纪末「地球已被用完」的感觉。">
   <button type="button" class="imgbtn" data-src="images/de_on_nord.jpg" data-cap="北极旅行团" aria-label="放大：北极旅行团" data-en-aria="Enlarge A tour of the North Pole">
-    <img loading="lazy" src="images/de_on_nord.jpg" alt="北极旅行团" data-en-alt="A tour of the North Pole"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_on_nord.webp" alt="北极旅行团" data-en-alt="A tour of the North Pole">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-017">档号 DE-1900-017</span></div>
@@ -625,7 +637,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《公元 2000 年》整版印刷样张 法国 1899–1910 · 法国国家图书馆藏 未裁切的一整版，能看到「巴黎—北京电气列车」「电气施工」「留声信函」「新式理发」「夫人梳妆」「化学晚餐」等小格并排。原本是塞进香烟盒的纸卡，后改成明信片——这是量产商品，不是个人狂想。">
   <button type="button" class="imgbtn" data-src="images/fr_cards_sheet_1.jpg" data-cap="《公元 2000 年》整版印刷样张" aria-label="放大：《公元 2000 年》整版印刷样张" data-en-aria="Enlarge En L’An 2000, uncut sheet">
-    <img loading="lazy" src="images/fr_cards_sheet_1.jpg" alt="《公元 2000 年》整版印刷样张" data-en-alt="En L’An 2000, uncut sheet"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_cards_sheet_1.webp" alt="《公元 2000 年》整版印刷样张" data-en-alt="En L’An 2000, uncut sheet">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1899–1910 · Bibliothèque nationale de France">1899–1910 · 法国国家图书馆藏</span><span class="catno" data-en="ID FR-1899-039">档号 FR-1899-039</span></div>
@@ -637,7 +649,7 @@
   <div class="count" data-en="4 images · France">4 幅 · 1 个国家／地区：法国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="未来的学校 法国 约 1900 · en l'an 2000 系列 一排学生端坐长凳，每人头顶接着管子；老师把书倒进漏斗，机器把知识直接灌进脑袋。学习被理解成下载——这个比喻到今天也没过时。">
   <button type="button" class="imgbtn" data-src="images/fr_school.jpg" data-cap="未来的学校" aria-label="放大：未来的学校" data-en-aria="Enlarge School of the future">
-    <img loading="lazy" src="images/fr_school.jpg" alt="未来的学校" data-en-alt="School of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_school.webp" alt="未来的学校" data-en-alt="School of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-077">档号 FR-1900-077</span></div>
@@ -646,7 +658,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="口述信件 法国 约 1900 · en l'an 2000 系列 人对着桌上的喇叭口授，文字自动成稿。语音输入、听写、速记员被取代，都压缩在这一张里。">
   <button type="button" class="imgbtn" data-src="images/fr_dictant_courrier.jpg" data-cap="口述信件" aria-label="放大：口述信件" data-en-aria="Enlarge Dictating a letter">
-    <img loading="lazy" src="images/fr_dictant_courrier.jpg" alt="口述信件" data-en-alt="Dictating a letter"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_dictant_courrier.webp" alt="口述信件" data-en-alt="Dictating a letter">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-046">档号 FR-1900-046</span></div>
@@ -655,7 +667,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="留声机进客厅 法国 约 1900 · en l'an 2000 系列 两人坐桌边听大喇叭，女仆站在门口。把声音存下来随时重放，是当时离现实最近也最令人兴奋的技术之一。">
   <button type="button" class="imgbtn" data-src="images/fr_phonograph.jpg" data-cap="留声机进客厅" aria-label="放大：留声机进客厅" data-en-aria="Enlarge The phonograph in the parlor">
-    <img loading="lazy" src="images/fr_phonograph.jpg" alt="留声机进客厅" data-en-alt="The phonograph in the parlor"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_phonograph.webp" alt="留声机进客厅" data-en-alt="The phonograph in the parlor">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-063">档号 FR-1900-063</span></div>
@@ -664,7 +676,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《二十世纪》插图页 法国 1883 · robida 椭圆框里一位女性形象，旁边围着一群小人，是罗比达对「未来公众」的戏谑描绘。他自称「未来的记者」，重点在把机器放进可信的日常。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_page107.jpg" data-cap="《二十世纪》插图页" aria-label="放大：《二十世纪》插图页" data-en-aria="Enlarge A page from The Twentieth Century">
-    <img loading="lazy" src="images/fr_robida_page107.jpg" alt="《二十世纪》插图页" data-en-alt="A page from The Twentieth Century"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_page107.webp" alt="《二十世纪》插图页" data-en-alt="A page from The Twentieth Century">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1883 · Robida">1883 · Robida</span><span class="catno" data-en="ID FR-1883-069">档号 FR-1883-069</span></div>
@@ -676,7 +688,7 @@
   <div class="count" data-en="9 images · France · Germany · Britain">9 幅 · 3 个国家／地区：法国 · 德国 · 英国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="「电视电话」与公共屏幕 法国 1883 · robida《二十世纪》 黑白线描：巨大的椭圆屏幕里正上演场面，下方一群观众仰头观看，四周还有飞行器。罗比达的 telephonoscope 一口气猜到了电视、视频通话、直播与监视。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_telephonoscope.jpg" data-cap="「电视电话」与公共屏幕" aria-label="放大：「电视电话」与公共屏幕" data-en-aria="Enlarge The telephonoscope and the public screen">
-    <img loading="lazy" src="images/fr_robida_telephonoscope.jpg" alt="「电视电话」与公共屏幕" data-en-alt="The telephonoscope and the public screen"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_telephonoscope.webp" alt="「电视电话」与公共屏幕" data-en-alt="The telephonoscope and the public screen">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1883 · Robida, The Twentieth Century">1883 · Robida《二十世纪》</span><span class="catno" data-en="ID FR-1883-070">档号 FR-1883-070</span></div>
@@ -685,7 +697,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="家中剧场 法国 1883 · robida《二十世纪》 椭圆画框里，一对夫妇坐在自家扶手椅上观看圆形屏幕中的演出。家具、窗帘、壁纸都还是 1880 年代的——新媒介总被放进旧客厅。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_theatre_chez_soi.png" data-cap="家中剧场" aria-label="放大：家中剧场" data-en-aria="Enlarge Home theater">
-    <img loading="lazy" src="images/fr_robida_theatre_chez_soi.png" alt="家中剧场" data-en-alt="Home theater"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_theatre_chez_soi.webp" alt="家中剧场" data-en-alt="Home theater">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1883 · Robida, The Twentieth Century">1883 · Robida《二十世纪》</span><span class="catno" data-en="ID FR-1883-072">档号 FR-1883-072</span></div>
@@ -694,7 +706,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="有声报纸 法国 约 1900 · en l'an 2000 系列 一家人围坐在花地毯客厅，男主人靠在安乐椅上，旁边大喇叭正在「念」新闻。播客与语音播报的祖师爷，但社会场景仍是全家整整齐齐坐在一起。">
   <button type="button" class="imgbtn" data-src="images/fr_audio_journal.jpg" data-cap="有声报纸" aria-label="放大：有声报纸" data-en-aria="Enlarge A newspaper you can hear">
-    <img loading="lazy" src="images/fr_audio_journal.jpg" alt="有声报纸" data-en-alt="A newspaper you can hear"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_audio_journal.webp" alt="有声报纸" data-en-alt="A newspaper you can hear">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-036">档号 FR-1900-036</span></div>
@@ -703,7 +715,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="影像信件 法国 约 1900 · en l'an 2000 系列 两人坐在小桌旁，桌上升起圆形投影，远方亲友出现在画面里。视频通话被想成「会动的信」，而不是电话的升级版。">
   <button type="button" class="imgbtn" data-src="images/fr_correspondance_cinema.jpg" data-cap="影像信件" aria-label="放大：影像信件" data-en-aria="Enlarge A letter in pictures">
-    <img loading="lazy" src="images/fr_correspondance_cinema.jpg" alt="影像信件" data-en-alt="A letter in pictures"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_correspondance_cinema.webp" alt="影像信件" data-en-alt="A letter in pictures">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-045">档号 FR-1900-045</span></div>
@@ -712,7 +724,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="2889 年一个记者的一天 法国 1889 · 凡尔纳原著 / george roux 插图 黑白插图里，巨大的喇叭与传输设备占据前景，背景是云层中的飞行器。凡尔纳笔下的新闻业已经能向订阅者「播放」新闻、跨洋传送影像——信息社会的雏形。">
   <button type="button" class="imgbtn" data-src="images/fr_verne_2889.jpg" data-cap="2889 年一个记者的一天" aria-label="放大：2889 年一个记者的一天" data-en-aria="Enlarge A day in the life of a journalist in 2889">
-    <img loading="lazy" src="images/fr_verne_2889.jpg" alt="2889 年一个记者的一天" data-en-alt="A day in the life of a journalist in 2889"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_verne_2889.webp" alt="2889 年一个记者的一天" data-en-alt="A day in the life of a journalist in 2889">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1889 · Verne, illustrated by George Roux">1889 · 凡尔纳原著 / George Roux 插图</span><span class="catno" data-en="ID FR-1889-080">档号 FR-1889-080</span></div>
@@ -721,7 +733,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="远程观剧的厅堂 德国 约 1900 · deutschland im xxi. jahrhundert 室内一侧立着白色屏幕／舞台，观众坐在暗处，旁边有人解说。与罗比达的家中剧场几乎同时出现，但德国把它画成公共厅堂而非私人客厅。">
   <button type="button" class="imgbtn" data-src="images/de_theater.jpg" data-cap="远程观剧的厅堂" aria-label="放大：远程观剧的厅堂" data-en-aria="Enlarge A theater at a distance">
-    <img loading="lazy" src="images/de_theater.jpg" alt="远程观剧的厅堂" data-en-alt="A theater at a distance"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_theater.webp" alt="远程观剧的厅堂" data-en-alt="A theater at a distance">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-021">档号 DE-1900-021</span></div>
@@ -730,7 +742,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《电气生活》插图 法国 1890 · robida 黑白线描，一位女士被各种电气装置和人形小精灵包围。罗比达常一边画未来一边开玩笑，跟后来严肃的科幻插画很不一样。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_vie_electrique.png" data-cap="《电气生活》插图" aria-label="放大：《电气生活》插图" data-en-aria="Enlarge An illustration from The Electric Life">
-    <img loading="lazy" src="images/fr_robida_vie_electrique.png" alt="《电气生活》插图" data-en-alt="An illustration from The Electric Life"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_vie_electrique.webp" alt="《电气生活》插图" data-en-alt="An illustration from The Electric Life">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1890 · Robida">1890 · Robida</span><span class="catno" data-en="ID FR-1890-073">档号 FR-1890-073</span></div>
@@ -739,7 +751,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="在家观看远方剧场 法国 1883 · 家庭与娱乐 罗比达笔下的男士在客厅观看圆形屏幕中的表演。“远视电话”让声音和画面穿过距离，与后来的电视和视频通信有相似的用途。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_telephonoscope_bw.jpg" data-cap="在家观看远方剧场" aria-label="放大：在家观看远方剧场" data-en-aria="Enlarge Watching a distant stage from home">
-    <img loading="lazy" src="images/fr_robida_telephonoscope_bw.jpg" alt="在家观看远方剧场" data-en-alt="Watching a distant stage from home"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_telephonoscope_bw.webp" alt="在家观看远方剧场" data-en-alt="Watching a distant stage from home">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1883 · Family and leisure">1883 · 家庭与娱乐</span><span class="catno" data-en="ID FR-1883-071">档号 FR-1883-071</span></div>
@@ -748,7 +760,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="edison's telephonoscope 英国 1878 · 通信、家庭、娱乐 伦敦的父母在卧室里对着一块巨大的屏幕，观看远在锡兰（今斯里兰卡）的子女；装置说明为既传声音也传影像的「telephonoscope」。">
   <button type="button" class="imgbtn" data-src="images/gb_du_maurier_1878.jpg" data-cap="Edison's Telephonoscope" aria-label="放大：Edison's Telephonoscope" data-en-aria="Enlarge Edison’s Telephonoscope">
-    <img loading="lazy" src="images/gb_du_maurier_1878.jpg" alt="Edison's Telephonoscope" data-en-alt="Edison’s Telephonoscope"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_du_maurier_1878.webp" alt="Edison's Telephonoscope" data-en-alt="Edison’s Telephonoscope">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="1878 · Communication, family and leisure">1878 · 通信、家庭、娱乐</span><span class="catno" data-en="ID GB-1878-088">档号 GB-1878-088</span></div>
@@ -760,7 +772,7 @@
   <div class="count" data-en="7 images · Britain · United States · France · Russia">7 幅 · 4 个国家／地区：英国 · 美国 · 法国 · 俄国</div>
   <div class="grid"><figure class="card" data-country="GB" data-kind="original" data-search="电话里的医生 英国 19 世纪末 · wellcome collection 医生坐在桌前，对着一套连接着显示装置的电话设备诊视。远程医疗的想象比互联网早了近一个世纪，只是「带宽」被理解为一对一的电话线。">
   <button type="button" class="imgbtn" data-src="images/gb_doctor_telephone.jpg" data-cap="电话里的医生" aria-label="放大：电话里的医生" data-en-aria="Enlarge The doctor on the telephone">
-    <img loading="lazy" src="images/gb_doctor_telephone.jpg" alt="电话里的医生" data-en-alt="The doctor on the telephone"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_doctor_telephone.webp" alt="电话里的医生" data-en-alt="The doctor on the telephone">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="Late 19th century · Wellcome Collection">19 世纪末 · Wellcome Collection</span><span class="catno" data-en="ID GB-n.d.-087">档号 GB-n.d.-087</span></div>
@@ -769,7 +781,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="手术直播教学 英国 19 世纪末 · wellcome collection 手术室上方挂着投影幕布，把手术现场放大给一排围观者看。这是「远程示教／手术转播」的早期想象，也顺带预言了后来医学影像与内窥镜的观看方式。">
   <button type="button" class="imgbtn" data-src="images/gb_surgery_projected.jpg" data-cap="手术直播教学" aria-label="放大：手术直播教学" data-en-aria="Enlarge Surgery on the big screen">
-    <img loading="lazy" src="images/gb_surgery_projected.jpg" alt="手术直播教学" data-en-alt="Surgery on the big screen"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_surgery_projected.webp" alt="手术直播教学" data-en-alt="Surgery on the big screen">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="Late 19th century · Wellcome Collection">19 世纪末 · Wellcome Collection</span><span class="catno" data-en="ID GB-n.d.-092">档号 GB-n.d.-092</span></div>
@@ -778,7 +790,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="无线电诊断 美国 1925 · 杂志广告式插画 一位穿蓝衣的医护坐在设备前，圆形屏幕里显示着远方病人，红色机箱上写着「diagnosis by radio」。远程问诊被画成一件可以摆在桌上的家用电器。">
   <button type="button" class="imgbtn" data-src="images/us_diagnosis_radio.webp" data-cap="无线电诊断" aria-label="放大：无线电诊断" data-en-aria="Enlarge Diagnosis by Radio">
-    <img loading="lazy" src="images/us_diagnosis_radio.webp" alt="无线电诊断" data-en-alt="Diagnosis by Radio"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_diagnosis_radio.webp" alt="无线电诊断" data-en-alt="Diagnosis by Radio">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1925 · Magazine illustration in the style of an advertisement">1925 · 杂志广告式插画</span><span class="catno" data-en="ID US-1925-112">档号 US-1925-112</span></div>
@@ -787,7 +799,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="猎捕微生物 法国 约 1900 · en l'an 2000 系列 穿黄袍的人举着网兜追捕放大成怪物状的细菌，背景是巨大实验器皿。巴斯德学说普及不到二十年，公共卫生就被画成一场狩猎。">
   <button type="button" class="imgbtn" data-src="images/fr_microbes.jpg" data-cap="猎捕微生物" aria-label="放大：猎捕微生物" data-en-aria="Enlarge Hunting microbes">
-    <img loading="lazy" src="images/fr_microbes.jpg" alt="猎捕微生物" data-en-alt="Hunting microbes"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_microbes.webp" alt="猎捕微生物" data-en-alt="Hunting microbes">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-061">档号 FR-1900-061</span></div>
@@ -796,7 +808,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="山地空气疗养院 法国 1880s · robida 层层叠叠的塔状疗养院建在山上，人们专程去「吸正确的空气」。在空调和空气净化之前，洁净空气被想成一种要出门去取的疗养资源。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_cures_air.jpg" data-cap="山地空气疗养院" aria-label="放大：山地空气疗养院" data-en-aria="Enlarge A mountain air sanatorium">
-    <img loading="lazy" src="images/fr_robida_cures_air.jpg" alt="山地空气疗养院" data-en-alt="A mountain air sanatorium"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_cures_air.webp" alt="山地空气疗养院" data-en-alt="A mountain air sanatorium">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1880s · Robida">1880s · Robida</span><span class="catno" data-en="ID FR-1880-065">档号 FR-1880-065</span></div>
@@ -805,7 +817,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="一幅未来全景 英国 19 世纪末 · wellcome collection 密集的城市全景里，桥梁、飞行器、人群与各种装置层层叠叠。它不像在讲某件发明，更像在说「未来＝一切都 simultanément 变多」。">
   <button type="button" class="imgbtn" data-src="images/gb_futuristic_vision.jpg" data-cap="一幅未来全景" aria-label="放大：一幅未来全景" data-en-aria="Enlarge A panorama of the future">
-    <img loading="lazy" src="images/gb_futuristic_vision.jpg" alt="一幅未来全景" data-en-alt="A panorama of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_futuristic_vision.webp" alt="一幅未来全景" data-en-alt="A panorama of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="Late 19th century · Wellcome Collection">19 世纪末 · Wellcome Collection</span><span class="catno" data-en="ID GB-n.d.-089">档号 GB-n.d.-089</span></div>
@@ -814,7 +826,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="未来公园里仍有旧宫殿 俄国 1914 · 休闲与城市 彼得罗夫斯基公园的明信片将历史建筑、喷泉、漫步的人群和空中交通放在同一画面。未来城市被想象成新交通与旧地标的结合。">
   <button type="button" class="imgbtn" data-src="images/ru_petrovsky_park_1914.jpg" data-cap="未来公园里仍有旧宫殿" aria-label="放大：未来公园里仍有旧宫殿" data-en-aria="Enlarge An old palace in a park of the future">
-    <img loading="lazy" src="images/ru_petrovsky_park_1914.jpg" alt="未来公园里仍有旧宫殿" data-en-alt="An old palace in a park of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_petrovsky_park_1914.webp" alt="未来公园里仍有旧宫殿" data-en-alt="An old palace in a park of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Leisure and cities">1914 · 休闲与城市</span><span class="catno" data-en="ID RU-1914-104">档号 RU-1914-104</span></div>
@@ -826,7 +838,7 @@
   <div class="count" data-en="11 images · France · United States · Germany">11 幅 · 3 个国家／地区：法国 · 美国 · 德国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="机器人乐团 法国 约 1900 · en l'an 2000 系列 舞台上一排机械人偶整齐演奏，台下观众衣冠楚楚正襟危坐。连艺术表演都交给机器，而礼仪一丝不变——整套卡片最辛辣的反差。">
   <button type="button" class="imgbtn" data-src="images/fr_robot_orchestra.jpg" data-cap="机器人乐团" aria-label="放大：机器人乐团" data-en-aria="Enlarge A robot orchestra">
-    <img loading="lazy" src="images/fr_robot_orchestra.jpg" alt="机器人乐团" data-en-alt="A robot orchestra"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robot_orchestra.webp" alt="机器人乐团" data-en-alt="A robot orchestra">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-075">档号 FR-1900-075</span></div>
@@ -835,7 +847,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="空中竞速与颁奖 法国 约 1900 · en l'an 2000 系列 一排带翼飞行器停靠在观礼平台前，人群围看，黄色调喜庆。连体育赛事的组织形式都原样搬到了空中。">
   <button type="button" class="imgbtn" data-src="images/fr_air_cup.jpg" data-cap="空中竞速与颁奖" aria-label="放大：空中竞速与颁奖" data-en-aria="Enlarge Air races and prizegiving">
-    <img loading="lazy" src="images/fr_air_cup.jpg" alt="空中竞速与颁奖" data-en-alt="Air races and prizegiving"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_cup.webp" alt="空中竞速与颁奖" data-en-alt="Air races and prizegiving">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-027">档号 FR-1900-027</span></div>
@@ -844,7 +856,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="空中狩猎 法国 约 1900 · en l'an 2000 系列 红衣猎人展开翅膀在田野上空追逐猎物，橙黄天空。休闲活动被整体平移到第三维，规则一点没改。">
   <button type="button" class="imgbtn" data-src="images/fr_air_hunters.jpg" data-cap="空中狩猎" aria-label="放大：空中狩猎" data-en-aria="Enlarge Hunting in flight">
-    <img loading="lazy" src="images/fr_air_hunters.jpg" alt="空中狩猎" data-en-alt="Hunting in flight"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_hunters.webp" alt="空中狩猎" data-en-alt="Hunting in flight">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-029">档号 FR-1900-029</span></div>
@@ -853,7 +865,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="未来的女子冰球 美国 19 世纪末 · 明信片／杂志插图 一位女性穿运动装、手持球杆站立，姿态松弛自信。在长裙仍是女性标准着装的时代，「女性参加竞技运动」本身就是一种对未来的想象。">
   <button type="button" class="imgbtn" data-src="images/us_women_hockey.jpg" data-cap="未来的女子冰球" aria-label="放大：未来的女子冰球" data-en-aria="Enlarge Women’s ice hockey of the future">
-    <img loading="lazy" src="images/us_women_hockey.jpg" alt="未来的女子冰球" data-en-alt="Women’s ice hockey of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_women_hockey.webp" alt="未来的女子冰球" data-en-alt="Women’s ice hockey of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="Late 19th century · Postcard or magazine illustration">19 世纪末 · 明信片／杂志插图</span><span class="catno" data-en="ID US-n.d.-124">档号 US-n.d.-124</span></div>
@@ -862,7 +874,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="歌剧院大道的夜空 法国 约 1900 · en l'an 2000 系列 城市上空挤满气球、飞艇与带翼飞行器，人群在屋顶和阳台观看。夜生活与公共庆典被叠加到天上，是当时对「不夜城」最直白的表达。">
   <button type="button" class="imgbtn" data-src="images/fr_opera_avenue.jpg" data-cap="歌剧院大道的夜空" aria-label="放大：歌剧院大道的夜空" data-en-aria="Enlarge Night over the Avenue de l’Opéra">
-    <img loading="lazy" src="images/fr_opera_avenue.jpg" alt="歌剧院大道的夜空" data-en-alt="Night over the Avenue de l’Opéra"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_opera_avenue.webp" alt="歌剧院大道的夜空" data-en-alt="Night over the Avenue de l’Opéra">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-062">档号 FR-1900-062</span></div>
@@ -871,7 +883,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="2000 年的歌剧院 法国 约 1882 · robida 粉紫色讽刺漫画：包厢、舞台、观众挤成一团，有人飞在半空，指挥与歌手乱作一片。罗比达猜的是娱乐会变得更吵更满，而不是更安静更高清。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_opera_2000.jpg" data-cap="2000 年的歌剧院" aria-label="放大：2000 年的歌剧院" data-en-aria="Enlarge The opera in 2000">
-    <img loading="lazy" src="images/fr_robida_opera_2000.jpg" alt="2000 年的歌剧院" data-en-alt="The opera in 2000"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_opera_2000.webp" alt="2000 年的歌剧院" data-en-alt="The opera in 2000">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1882 · Robida">约 1882 · Robida</span><span class="catno" data-en="ID FR-1882-068">档号 FR-1882-068</span></div>
@@ -880,7 +892,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="空中篮篮与气球 德国 约 1900 · deutschland im xxi. jahrhundert 一群人坐在气球吊篮里飘在云上，四周还有别的气球。飞行被想成一种从容的社交休闲，而非通勤工具。">
   <button type="button" class="imgbtn" data-src="images/de_in_air.jpg" data-cap="空中篮篮与气球" aria-label="放大：空中篮篮与气球" data-en-aria="Enlarge Baskets among the clouds">
-    <img loading="lazy" src="images/de_in_air.jpg" alt="空中篮篮与气球" data-en-alt="Baskets among the clouds"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_in_air.webp" alt="空中篮篮与气球" data-en-alt="Baskets among the clouds">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-014">档号 DE-1900-014</span></div>
@@ -889,7 +901,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="水面气球聚会 德国 约 1900 · deutschland im xxi. jahrhundert 水边浮台上，一群盛装的人头顶飘着许多气球，有人坐在吊篮里。德国这套卡片把「新技术」首先理解成新的聚会方式。">
   <button type="button" class="imgbtn" data-src="images/de_on_water.jpg" data-cap="水面气球聚会" aria-label="放大：水面气球聚会" data-en-aria="Enlarge A balloon party by the water">
-    <img loading="lazy" src="images/de_on_water.jpg" alt="水面气球聚会" data-en-alt="A balloon party by the water"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_on_water.webp" alt="水面气球聚会" data-en-alt="A balloon party by the water">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-018">档号 DE-1900-018</span></div>
@@ -898,7 +910,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="飞艇围观未来棒球赛 美国 1912 · 体育与娱乐 harry grant dart在《生活》杂志中想象纽约与伦敦的国际棒球赛。观众从摩天楼顶部和飞艇上观看比赛，飞艇同时售卖纪念品、望远镜和记分卡。">
   <button type="button" class="imgbtn" data-src="images/us_baseball_1912.jpg" data-cap="飞艇围观未来棒球赛" aria-label="放大：飞艇围观未来棒球赛" data-en-aria="Enlarge Watching baseball from airships">
-    <img loading="lazy" src="images/us_baseball_1912.jpg" alt="飞艇围观未来棒球赛" data-en-alt="Watching baseball from airships"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_baseball_1912.webp" alt="飞艇围观未来棒球赛" data-en-alt="Watching baseball from airships">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1912 · Sports and leisure">1912 · 体育与娱乐</span><span class="catno" data-en="ID US-1912-109">档号 US-1912-109</span></div>
@@ -907,7 +919,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="空中网球 法国 约 1900 · en l'an 2000 系列 球员背着翅膀升到半空打网球，球网悬在云端。凡是当时流行的运动，都要搬到天上或水里重做一遍。">
   <button type="button" class="imgbtn" data-src="images/fr_air_tennis.jpg" data-cap="空中网球" aria-label="放大：空中网球" data-en-aria="Enlarge Tennis in the air">
-    <img loading="lazy" src="images/fr_air_tennis.jpg" alt="空中网球" data-en-alt="Tennis in the air"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_tennis.webp" alt="空中网球" data-en-alt="Tennis in the air">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-034">档号 FR-1900-034</span></div>
@@ -916,7 +928,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="concert à la vapeur（蒸汽音乐会） 法国 1844 · 娱乐 出自《un autre monde》（1844）的蒸汽音乐会。">
   <button type="button" class="imgbtn" data-src="images/fr_grandville_steam_concert.jpg" data-cap="Concert à la vapeur（蒸汽音乐会）" aria-label="放大：Concert à la vapeur（蒸汽音乐会）" data-en-aria="Enlarge Concert à la vapeur (Steam Concert)">
-    <img loading="lazy" src="images/fr_grandville_steam_concert.jpg" alt="Concert à la vapeur（蒸汽音乐会）" data-en-alt="Concert à la vapeur (Steam Concert)"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_grandville_steam_concert.webp" alt="Concert à la vapeur（蒸汽音乐会）" data-en-alt="Concert à la vapeur (Steam Concert)">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1844 · Leisure">1844 · 娱乐</span><span class="catno" data-en="ID FR-1844-053">档号 FR-1844-053</span></div>
@@ -928,7 +940,7 @@
   <div class="count" data-en="10 images · France · Germany · United States · China · Russia">10 幅 · 5 个国家／地区：法国 · 德国 · 美国 · 中国 · 俄国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="战斗车 法国 1899 · en l'an 2000 系列 带刺车轮的装甲车上架着多管机枪，士兵在沙地操作。1899 年画出的「汽车＋机枪」，十几年后就是一战装甲车。">
   <button type="button" class="imgbtn" data-src="images/fr_war_cars.jpg" data-cap="战斗车" aria-label="放大：战斗车" data-en-aria="Enlarge A fighting vehicle">
-    <img loading="lazy" src="images/fr_war_cars.jpg" alt="战斗车" data-en-alt="A fighting vehicle"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_war_cars.webp" alt="战斗车" data-en-alt="A fighting vehicle">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1899 · En L’An 2000 series">1899 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1899-081">档号 FR-1899-081</span></div>
@@ -937,7 +949,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="空战 法国 1899 · en l'an 2000 系列 黄色飞艇与红色小飞机在云层上互相开火。作画时动力飞行尚未实现，四年后莱特兄弟才上天；战争与农业是这套图里命中率最高的两类。">
   <button type="button" class="imgbtn" data-src="images/fr_air_battle.jpg" data-cap="空战" aria-label="放大：空战" data-en-aria="Enlarge Air battle">
-    <img loading="lazy" src="images/fr_air_battle.jpg" alt="空战" data-en-alt="Air battle"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_battle.webp" alt="空战" data-en-alt="Air battle">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1899 · En L’An 2000 series">1899 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1899-024">档号 FR-1899-024</span></div>
@@ -946,7 +958,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="空中警察 法国 约 1900 · en l'an 2000 系列 几名蓝红制服的警察展开蝙蝠翼在天上追捕，手里还举着警棍。天空被画成可以走上去的街道，秩序也跟着升空。">
   <button type="button" class="imgbtn" data-src="images/fr_air_police.jpg" data-cap="空中警察" aria-label="放大：空中警察" data-en-aria="Enlarge Aerial police">
-    <img loading="lazy" src="images/fr_air_police.jpg" alt="空中警察" data-en-alt="Aerial police"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_police.webp" alt="空中警察" data-en-alt="Aerial police">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-030">档号 FR-1900-030</span></div>
@@ -955,7 +967,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="未来刑警 德国 约 1900 · deutschland im xxi. jahrhundert 卡片标题写着 zukünftige kriminal-polizei：一人举灯照亮砖墙，女士站在门边，旁边是穿长礼服的探员。破案被想成技术活，隐约透出对透视与现场取证的兴趣。">
   <button type="button" class="imgbtn" data-src="images/de_criminal_police.jpg" data-cap="未来刑警" aria-label="放大：未来刑警" data-en-aria="Enlarge Detectives of the future">
-    <img loading="lazy" src="images/de_criminal_police.jpg" alt="未来刑警" data-en-alt="Detectives of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_criminal_police.webp" alt="未来刑警" data-en-alt="Detectives of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="c. 1900 · Deutschland im XXI. Jahrhundert">约 1900 · Deutschland im XXI. Jahrhundert</span><span class="catno" data-en="ID DE-1900-011">档号 DE-1900-011</span></div>
@@ -964,7 +976,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《二十世纪的战争》封面 法国 1887 · robida 绿色封面上红色飞行器掠过，下方是炮弹与硝烟。罗比达在一战前近 30 年就画了毒气、空中轰炸与全民动员。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_guerre_cover.jpg" data-cap="《二十世纪的战争》封面" aria-label="放大：《二十世纪的战争》封面" data-en-aria="Enlarge Cover of The War of the Twentieth Century">
-    <img loading="lazy" src="images/fr_robida_guerre_cover.jpg" alt="《二十世纪的战争》封面" data-en-alt="Cover of The War of the Twentieth Century"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_guerre_cover.webp" alt="《二十世纪的战争》封面" data-en-alt="Cover of The War of the Twentieth Century">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1887 · Robida">1887 · Robida</span><span class="catno" data-en="ID FR-1887-066">档号 FR-1887-066</span></div>
@@ -973,7 +985,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="未来的空难 美国 约 1900 · ein blick in das jahr 2000 报刊插图 黑白报纸式插图：飞行器坠毁、人群惊慌、碎片四散。极罕见的「未来也会出事」想象——绝大多数同代图像只画进步，不画事故。">
   <button type="button" class="imgbtn" data-src="images/us_shipwreck_future.jpg" data-cap="未来的空难" aria-label="放大：未来的空难" data-en-aria="Enlarge An air disaster of the future">
-    <img loading="lazy" src="images/us_shipwreck_future.jpg" alt="未来的空难" data-en-alt="An air disaster of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_shipwreck_future.webp" alt="未来的空难" data-en-alt="An air disaster of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="c. 1900 · Ein Blick in das Jahr 2000 press illustration">约 1900 · Ein Blick in das Jahr 2000 报刊插图</span><span class="catno" data-en="ID US-1900-121">档号 US-1900-121</span></div>
@@ -982,7 +994,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="空中劫掠 法国 约 1900 · en l'an 2000 系列 棕色巨翼下，红衣小人在半空抢夺东西。有飞行就有空中犯罪——这套卡片连社会问题的「升级版」都想到了。">
   <button type="button" class="imgbtn" data-src="images/fr_little_robbers.jpg" data-cap="空中劫掠" aria-label="放大：空中劫掠" data-en-aria="Enlarge Robbery in the air">
-    <img loading="lazy" src="images/fr_little_robbers.jpg" alt="空中劫掠" data-en-alt="Robbery in the air"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_little_robbers.webp" alt="空中劫掠" data-en-alt="Robbery in the air">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-057">档号 FR-1900-057</span></div>
@@ -991,7 +1003,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《二十世纪》封面 法国 1883 · robida 绿色底、红色装饰字 vingtième siècle，中间是穿红衣的人物与机械。这本书设定在 1950 年代，把屏幕、潜艇、直升机、气动管道全塞进巴黎日常。">
   <button type="button" class="imgbtn" data-src="images/fr_robida_vingtieme_cover.jpg" data-cap="《二十世纪》封面" aria-label="放大：《二十世纪》封面" data-en-aria="Enlarge Cover of The Twentieth Century">
-    <img loading="lazy" src="images/fr_robida_vingtieme_cover.jpg" alt="《二十世纪》封面" data-en-alt="Cover of The Twentieth Century"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_robida_vingtieme_cover.webp" alt="《二十世纪》封面" data-en-alt="Cover of The Twentieth Century">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1883 · Robida">1883 · Robida</span><span class="catno" data-en="ID FR-1883-074">档号 FR-1883-074</span></div>
@@ -1000,7 +1012,7 @@
   </figcaption>
 </figure><figure class="card" data-country="CN" data-kind="original" data-search="氣球破敵 中国 约1897 · 交通 《點石齋畫報》元十兩葉，朱儒賢繪（題署「朱儒賢圖」），標題「氣球破敵」。文稱以氣球載砲、居高攻擊水陸。一葉畫山城與棧道，另一葉畫大型網格氣球，下懸圓形砲台式吊籃，正在海岸砲台與帆船之上施放。兩葉同屬本條，但是並列的一對，並非可嚴密拼接的通景。圖版本身未印公曆日期，約1897年據元集在文–貞各集中的位置推定，精確出刊日待確認。">
   <button type="button" class="imgbtn" data-src="images/cn_qiqiu_podi.jpg" data-cap="氣球破敵" aria-label="放大：氣球破敵" data-en-aria="Enlarge Defeating the enemy by balloon">
-    <img loading="lazy" src="images/cn_qiqiu_podi.jpg" alt="氣球破敵" data-en-alt="Defeating the enemy by balloon"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/cn_qiqiu_podi.webp" alt="氣球破敵" data-en-alt="Defeating the enemy by balloon">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="China">中国</span><span class="year" data-en="c. 1897 · Transport">约1897 · 交通</span><span class="catno" data-en="ID CN-1897-008">档号 CN-1897-008</span></div>
@@ -1009,7 +1021,7 @@
   </figcaption>
 </figure><figure class="card" data-country="RU" data-kind="original" data-search="红场 俄国 1914 · 交通 历史塔楼和纪念碑仍在，空中轨道从旁绕过，天上有飞艇，地上在赛车。">
   <button type="button" class="imgbtn" data-src="images/ru_red_square_1914.jpg" data-cap="红场" aria-label="放大：红场" data-en-aria="Enlarge Red Square">
-    <img loading="lazy" src="images/ru_red_square_1914.jpg" alt="红场" data-en-alt="Red Square"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ru_red_square_1914.webp" alt="红场" data-en-alt="Red Square">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Russia">俄国</span><span class="year" data-en="1914 · Transport">1914 · 交通</span><span class="catno" data-en="ID RU-1914-105">档号 RU-1914-105</span></div>
@@ -1021,7 +1033,7 @@
   <div class="count" data-en="8 images · Austria · Germany · Poland · United States · Australia · South Asia">8 幅 · 6 个国家／地区：奥地利 · 德国 · 波兰 · 美国 · 澳大利亚 · 南亚</div>
   <div class="grid"><figure class="card" data-country="AT" data-kind="original" data-search="2000 年的萨尔茨堡 奥地利 约 1900 · 奥地利明信片 山城全景照常被添上飞艇与气球，城堡与教堂纹丝不动，左下还有寄信人的手写附言。地方版未来想象的共同公式：家乡永远认得出，只是天上多了些东西。">
   <button type="button" class="imgbtn" data-src="images/at_salzburg_2000.jpg" data-cap="2000 年的萨尔茨堡" aria-label="放大：2000 年的萨尔茨堡" data-en-aria="Enlarge Salzburg in 2000">
-    <img loading="lazy" src="images/at_salzburg_2000.jpg" alt="2000 年的萨尔茨堡" data-en-alt="Salzburg in 2000"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/at_salzburg_2000.webp" alt="2000 年的萨尔茨堡" data-en-alt="Salzburg in 2000">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Austria">奥地利</span><span class="year" data-en="c. 1900 · Austrian postcard">约 1900 · 奥地利明信片</span><span class="catno" data-en="ID AT-1900-005">档号 AT-1900-005</span></div>
@@ -1030,7 +1042,7 @@
   </figcaption>
 </figure><figure class="card" data-country="DE" data-kind="original" data-search="1907 年的「未来纽伦堡」 德国 1907 · 德国明信片 上半幅是老城上空飘着飞艇与气球的彩色想象，下半幅是实寄明信片的手写地址与邮戳。「未来」被当成旅游纪念品卖给本地人。">
   <button type="button" class="imgbtn" data-src="images/de_nurnberg_1907.jpg" data-cap="1907 年的「未来纽伦堡」" aria-label="放大：1907 年的「未来纽伦堡」" data-en-aria="Enlarge Nuremberg’s future, 1907">
-    <img loading="lazy" src="images/de_nurnberg_1907.jpg" alt="1907 年的「未来纽伦堡」" data-en-alt="Nuremberg’s future, 1907"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/de_nurnberg_1907.webp" alt="1907 年的「未来纽伦堡」" data-en-alt="Nuremberg’s future, 1907">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Germany">德国</span><span class="year" data-en="1907 · German postcard">1907 · 德国明信片</span><span class="catno" data-en="ID DE-1907-016">档号 DE-1907-016</span></div>
@@ -1039,7 +1051,7 @@
   </figcaption>
 </figure><figure class="card" data-country="PL" data-kind="original" data-search="普鲁德尼克的未来 波兰 20 世纪初 · 波兰明信片 彩色街景里，电车与飞艇同时出现在东欧小城的老建筑前。把全球性的技术想象落到一座具体小城，是这批明信片最动人的地方。">
   <button type="button" class="imgbtn" data-src="images/pl_prudnik_future.jpg" data-cap="普鲁德尼克的未来" aria-label="放大：普鲁德尼克的未来" data-en-aria="Enlarge Prudnik of the future">
-    <img loading="lazy" src="images/pl_prudnik_future.jpg" alt="普鲁德尼克的未来" data-en-alt="Prudnik of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/pl_prudnik_future.webp" alt="普鲁德尼克的未来" data-en-alt="Prudnik of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Poland">波兰</span><span class="year" data-en="Early 20th century · Polish postcard">20 世纪初 · 波兰明信片</span><span class="catno" data-en="ID PL-n.d.-099">档号 PL-n.d.-099</span></div>
@@ -1048,7 +1060,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="波士顿科普利广场的未来 美国 1910 · 美国明信片 绿色有轨电车、气球、飞艇与红砖老建筑挤在同一画面。美国这套「本城的未来」明信片常带调侃，技术进步被画成一场热闹的街道拥堵。">
   <button type="button" class="imgbtn" data-src="images/us_boston_copley.jpg" data-cap="波士顿科普利广场的未来" aria-label="放大：波士顿科普利广场的未来" data-en-aria="Enlarge Boston’s Copley Square in the future">
-    <img loading="lazy" src="images/us_boston_copley.jpg" alt="波士顿科普利广场的未来" data-en-alt="Boston’s Copley Square in the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_boston_copley.webp" alt="波士顿科普利广场的未来" data-en-alt="Boston’s Copley Square in the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1910 · American postcard">1910 · 美国明信片</span><span class="catno" data-en="ID US-1910-110">档号 US-1910-110</span></div>
@@ -1057,7 +1069,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="里维尔海滩的未来 美国 1909 · 美国明信片 海滩上挤满度假的人，空中是飞艇、气球与悬挂铁路。休闲空间被垂直堆叠——连度假都要分层。">
   <button type="button" class="imgbtn" data-src="images/us_revere_beach.jpg" data-cap="里维尔海滩的未来" aria-label="放大：里维尔海滩的未来" data-en-aria="Enlarge The future of Revere Beach">
-    <img loading="lazy" src="images/us_revere_beach.jpg" alt="里维尔海滩的未来" data-en-alt="The future of Revere Beach"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_revere_beach.webp" alt="里维尔海滩的未来" data-en-alt="The future of Revere Beach">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1909 · American postcard">1909 · 美国明信片</span><span class="catno" data-en="ID US-1909-119">档号 US-1909-119</span></div>
@@ -1066,7 +1078,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="「未来的威尔明顿镇」 美国 约 1908 · 佛蒙特州 实拍小镇街景被塞满飞艇、热气球、双翼机、高架铁路和「subway to new york」路牌。未来不是新建一座城，而是把新技术一股脑堆在自家门口的土路上。">
   <button type="button" class="imgbtn" data-src="images/us_wilmington_future.jpg" data-cap="「未来的威尔明顿镇」" aria-label="放大：「未来的威尔明顿镇」" data-en-aria="Enlarge Wilmington of the future">
-    <img loading="lazy" src="images/us_wilmington_future.jpg" alt="「未来的威尔明顿镇」" data-en-alt="Wilmington of the future"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_wilmington_future.webp" alt="「未来的威尔明顿镇」" data-en-alt="Wilmington of the future">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="c. 1908 · Vermont">约 1908 · 佛蒙特州</span><span class="catno" data-en="ID US-1908-123">档号 US-1908-123</span></div>
@@ -1075,7 +1087,7 @@
   </figcaption>
 </figure><figure class="card" data-country="AU" data-kind="original" data-search="「2029 年的珀斯」 澳大利亚 20 世纪上半叶 · 澳大利亚明信片 黑白画面里一架大型飞机掠过城市上空，地面是低矮的城区。南半球的版本少了欧洲的繁复幻想，更像对航空时代的一句平实预告。">
   <button type="button" class="imgbtn" data-src="images/au_perth_2029.jpg" data-cap="「2029 年的珀斯」" aria-label="放大：「2029 年的珀斯」" data-en-aria="Enlarge Perth in 2029">
-    <img loading="lazy" src="images/au_perth_2029.jpg" alt="「2029 年的珀斯」" data-en-alt="Perth in 2029"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/au_perth_2029.webp" alt="「2029 年的珀斯」" data-en-alt="Perth in 2029">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Australia">澳大利亚</span><span class="year" data-en="First half of the 20th century · Australian postcard">20 世纪上半叶 · 澳大利亚明信片</span><span class="catno" data-en="ID AU-n.d.-006">档号 AU-n.d.-006</span></div>
@@ -1084,7 +1096,7 @@
   </figcaption>
 </figure><figure class="card ai" data-country="SA" data-kind="ai" data-search="「女子国」的太阳能与空中车 南亚 1905 ·《苏丹娜的梦》 孟加拉作家罗凯亚笔下的「女子国」：女性治理社会、从事科学，使用太阳能与空中交通工具。原著是文字乌托邦小说，没有同期插图留存。 【风格依据】风格依据：1905 年孟加拉／英属印度书籍插画的视觉语言——手工上色石版画＋company school 细密画，暖赭、靛蓝、玫瑰色，细密排线、装饰花边、平面透视。">
   <button type="button" class="imgbtn" data-src="images/ai_sultanas_dream_1905.jpg" data-cap="「女子国」的太阳能与空中车" aria-label="放大：AI 补绘（非历史原图）：「女子国」的太阳能与空中车" data-en-aria="Enlarge AI reconstruction, not a historical image. Solar power and air cars in Ladyland">
-    <img loading="lazy" src="images/ai_sultanas_dream_1905.jpg" alt="AI 补绘（非历史原图）：「女子国」的太阳能与空中车" data-en-alt="AI reconstruction, not a historical image. Solar power and air cars in Ladyland"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ai_sultanas_dream_1905.webp" alt="AI 补绘（非历史原图）：「女子国」的太阳能与空中车" data-en-alt="AI reconstruction, not a historical image. Solar power and air cars in Ladyland">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="South Asia">南亚</span><span class="year" data-en="1905 · Sultana’s Dream">1905 ·《苏丹娜的梦》</span><span class="catno" data-en="ID SA-1905-003">档号 SA-1905-003</span><span class="aiflag" data-en="AI reconstruction · not a historical image">AI 风格补绘 · 非历史原图</span></div>
@@ -1096,7 +1108,7 @@
   <div class="count" data-en="6 images · China · Japan">6 幅 · 2 个国家／地区：中国 · 日本</div>
   <div class="grid"><figure class="card" data-country="CN" data-kind="original" data-search="《点石斋画报》第一册书影 中国 1884 · 上海 中国最早的新闻画报之一，用传统线描报道西洋新器。《妙制飞车》把飞行器画成带飞轮的车篷，《御风行舟》画成「一艘装了四只鸟翼的船」，《气球破敌》则让气球载炮，写「则水陆之兵可以废」。上图为该刊原册书影，国立／网络公藏扫描。">
   <button type="button" class="imgbtn" data-src="images/cn_dszb_cover.jpg" data-cap="《点石斋画报》第一册书影" aria-label="放大：《点石斋画报》第一册书影" data-en-aria="Enlarge Dianshizhai Pictorial, first volume">
-    <img loading="lazy" src="images/cn_dszb_cover.jpg" alt="《点石斋画报》第一册书影" data-en-alt="Dianshizhai Pictorial, first volume"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/cn_dszb_cover.webp" alt="《点石斋画报》第一册书影" data-en-alt="Dianshizhai Pictorial, first volume">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="China">中国</span><span class="year" data-en="1884 · Shanghai">1884 · 上海</span><span class="catno" data-en="ID CN-1884-007">档号 CN-1884-007</span></div>
@@ -1105,7 +1117,7 @@
   </figcaption>
 </figure><figure class="card" data-country="JP" data-kind="original" data-search="《二十三年未来記》书影 日本 1885 · 末广重恭 书名指明治二十三年（1890）。人物在读报时批评政治，对书中人是回顾历史、对当时读者就是时评。用「未来已完成」的口吻倒着写现在，是明治未来记的标准结构。国立国会图书馆藏。">
   <button type="button" class="imgbtn" data-src="images/jp_1885_future_record.jpg" data-cap="《二十三年未来記》书影" aria-label="放大：《二十三年未来記》书影" data-en-aria="Enlarge A Chronicle of the Future in Year 23">
-    <img loading="lazy" src="images/jp_1885_future_record.jpg" alt="《二十三年未来記》书影" data-en-alt="A Chronicle of the Future in Year 23"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/jp_1885_future_record.webp" alt="《二十三年未来記》书影" data-en-alt="A Chronicle of the Future in Year 23">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Japan">日本</span><span class="year" data-en="1885 · Suehiro Shigeyasu">1885 · 末广重恭</span><span class="catno" data-en="ID JP-1885-096">档号 JP-1885-096</span></div>
@@ -1114,7 +1126,7 @@
   </figcaption>
 </figure><figure class="card" data-country="JP" data-kind="original" data-search="《明治十五年未来記》书影 日本 1882 · 日本 明治早期「未来记」体裁封面，竖排汉字书名配装饰边框。这类书不画飞行器，而是借未来的历史评论当下政治——日本最早的未来想象是政治小说，不是技术图册。">
   <button type="button" class="imgbtn" data-src="images/jp_1882_future_record.jpg" data-cap="《明治十五年未来記》书影" aria-label="放大：《明治十五年未来記》书影" data-en-aria="Enlarge A Chronicle of the Future in Meiji 15">
-    <img loading="lazy" src="images/jp_1882_future_record.jpg" alt="《明治十五年未来記》书影" data-en-alt="A Chronicle of the Future in Meiji 15"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/jp_1882_future_record.webp" alt="《明治十五年未来記》书影" data-en-alt="A Chronicle of the Future in Meiji 15">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Japan">日本</span><span class="year" data-en="1882 · Japan">1882 · 日本</span><span class="catno" data-en="ID JP-1882-095">档号 JP-1882-095</span></div>
@@ -1123,7 +1135,7 @@
   </figcaption>
 </figure><figure class="card" data-country="JP" data-kind="original" data-search="《日俄战争未来记》封面 日本 1900 · 日本 日俄战争爆发前四年就先出版了「想象中的战记」，封面是蜘蛛网与人物。未来想象在这里承担非常现实的舆论功能：预演一场还没打的仗。">
   <button type="button" class="imgbtn" data-src="images/jp_1900_war_future.jpg" data-cap="《日俄战争未来记》封面" aria-label="放大：《日俄战争未来记》封面" data-en-aria="Enlarge Cover of A Future History of the Russo-Japanese War">
-    <img loading="lazy" src="images/jp_1900_war_future.jpg" alt="《日俄战争未来记》封面" data-en-alt="Cover of A Future History of the Russo-Japanese War"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/jp_1900_war_future.webp" alt="《日俄战争未来记》封面" data-en-alt="Cover of A Future History of the Russo-Japanese War">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Japan">日本</span><span class="year" data-en="1900 · Japan">1900 · 日本</span><span class="catno" data-en="ID JP-1900-097">档号 JP-1900-097</span></div>
@@ -1132,7 +1144,7 @@
   </figcaption>
 </figure><figure class="card" data-country="JP" data-kind="original" data-search="《内地杂居未来之梦》书影 日本 明治期 · 日本 橙色封面配绿色布面精装的实物照片。标题里的「内地杂居」指外国人到日本内地居住的争议——当时日本人的未来焦虑核心是社会秩序与国族，不是飞天汽车。">
   <button type="button" class="imgbtn" data-src="images/jp_future_dream.jpg" data-cap="《内地杂居未来之梦》书影" aria-label="放大：《内地杂居未来之梦》书影" data-en-aria="Enlarge A Dream of Foreign Settlement in Japan’s Interior">
-    <img loading="lazy" src="images/jp_future_dream.jpg" alt="《内地杂居未来之梦》书影" data-en-alt="A Dream of Foreign Settlement in Japan’s Interior"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/jp_future_dream.webp" alt="《内地杂居未来之梦》书影" data-en-alt="A Dream of Foreign Settlement in Japan’s Interior">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Japan">日本</span><span class="year" data-en="Meiji era · Japan">明治期 · 日本</span><span class="catno" data-en="ID JP-n.d.-098">档号 JP-n.d.-098</span></div>
@@ -1141,7 +1153,7 @@
   </figcaption>
 </figure><figure class="card ai" data-country="CN" data-kind="ai" data-search="《绘图新中国》的未来上海 中国 1910 · 陆士谔 陆士谔以梦为载体，写浦东举办万国博览会、黄浦江铁桥、江底电车隧道、教育普及与国产电汽车。小说有文字描写，未见可再发布的同期插图。 【风格依据】风格依据：晚清《点石斋画报》式新闻画——墨线白描、平远构图、略泛黄的宣纸底色，中西合璧建筑与长衫、西帽人物并置，不施加明暗阴影。">
   <button type="button" class="imgbtn" data-src="images/ai_xin_zhongguo_1910.jpg" data-cap="《绘图新中国》的未来上海" aria-label="放大：AI 补绘（非历史原图）：《绘图新中国》的未来上海" data-en-aria="Enlarge AI reconstruction, not a historical image. Future Shanghai in An Illustrated New China">
-    <img loading="lazy" src="images/ai_xin_zhongguo_1910.jpg" alt="AI 补绘（非历史原图）：《绘图新中国》的未来上海" data-en-alt="AI reconstruction, not a historical image. Future Shanghai in An Illustrated New China"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/ai_xin_zhongguo_1910.webp" alt="AI 补绘（非历史原图）：《绘图新中国》的未来上海" data-en-alt="AI reconstruction, not a historical image. Future Shanghai in An Illustrated New China">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="China">中国</span><span class="year" data-en="1910 · Lu Shi’e">1910 · 陆士谔</span><span class="catno" data-en="ID CN-1910-004">档号 CN-1910-004</span><span class="aiflag" data-en="AI reconstruction · not a historical image">AI 风格补绘 · 非历史原图</span></div>
@@ -1153,7 +1165,7 @@
   <div class="count" data-en="5 images · Britain · France">5 幅 · 2 个国家／地区：英国 · 法国</div>
   <div class="grid"><figure class="card" data-country="GB" data-kind="original" data-search="「minerva」气球飞船（彩色／线描同一设计） 英国 19 世纪中期 · 英国（馆藏分别标 1804 与 1864，年代待考） 球状气囊下方吊着船形舱、顶上站着一只公鸡，周围环绕小气球。彩色石版与黑白线描是同一设计的两个版本，不是两项发明；此前误作 1804、1864 两条并列，现已合并。动力问题当时根本没解决，所以六十年里外形几乎不变。">
   <button type="button" class="imgbtn" data-src="images/gb_minerva_1804.jpg" data-cap="「Minerva」气球飞船（彩色／线描同一设计）" aria-label="放大：「Minerva」气球飞船（彩色／线描同一设计）" data-en-aria="Enlarge The Minerva airship, two views of one design">
-    <img loading="lazy" src="images/gb_minerva_1804.jpg" alt="「Minerva」气球飞船（彩色／线描同一设计）" data-en-alt="The Minerva airship, two views of one design"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_minerva_1804.webp" alt="「Minerva」气球飞船（彩色／线描同一设计）" data-en-alt="The Minerva airship, two views of one design">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="Mid-19th century · Britain (catalogs give 1804 and 1864, date uncertain)">19 世纪中期 · 英国（馆藏分别标 1804 与 1864，年代待考）</span><span class="catno" data-en="ID GB-1804-091">档号 GB-1804-091</span></div>
@@ -1162,7 +1174,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="1828 年的机械讽刺画 英国 1828 · 英国 一群人围着笨重的蒸汽机械挤成一团，黑白漫画。在「未来」变成一门生意之前，它首先是被拿来开玩笑的对象。">
   <button type="button" class="imgbtn" data-src="images/gb_1828_caricature.jpg" data-cap="1828 年的机械讽刺画" aria-label="放大：1828 年的机械讽刺画" data-en-aria="Enlarge A mechanical satire from 1828">
-    <img loading="lazy" src="images/gb_1828_caricature.jpg" alt="1828 年的机械讽刺画" data-en-alt="A mechanical satire from 1828"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_1828_caricature.webp" alt="1828 年的机械讽刺画" data-en-alt="A mechanical satire from 1828">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="1828 · Britain">1828 · 英国</span><span class="catno" data-en="ID GB-1828-084">档号 GB-1828-084</span></div>
@@ -1171,7 +1183,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="《智识的行进》 英国 1828 · 英国讽刺版画 彩色画面塞满奇妙机械、空中飞人、写着标语的建筑。这是工业时代早期的「进步」自画像：热闹、混乱、带点自嘲。">
   <button type="button" class="imgbtn" data-src="images/gb_march_intellect.jpg" data-cap="《智识的行进》" aria-label="放大：《智识的行进》" data-en-aria="Enlarge The March of Intellect">
-    <img loading="lazy" src="images/gb_march_intellect.jpg" alt="《智识的行进》" data-en-alt="The March of Intellect"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_march_intellect.webp" alt="《智识的行进》" data-en-alt="The March of Intellect">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="1828 · British satirical print">1828 · 英国讽刺版画</span><span class="catno" data-en="ID GB-1828-090">档号 GB-1828-090</span></div>
@@ -1180,7 +1192,7 @@
   </figcaption>
 </figure><figure class="card" data-country="GB" data-kind="original" data-search="未来的空中飞行 英国 19 世纪 · george cruikshank 黑白竖幅像漫画分格，层层叠着各式飞行器、气球与在空中活动的人。把天空想象成拥挤的公共空间，比法国卡片早了几十年。">
   <button type="button" class="imgbtn" data-src="images/gb_cruikshank_aerial.jpg" data-cap="未来的空中飞行" aria-label="放大：未来的空中飞行" data-en-aria="Enlarge The future of flight">
-    <img loading="lazy" src="images/gb_cruikshank_aerial.jpg" alt="未来的空中飞行" data-en-alt="The future of flight"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/gb_cruikshank_aerial.webp" alt="未来的空中飞行" data-en-alt="The future of flight">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="Britain">英国</span><span class="year" data-en="19th century · George Cruikshank">19 世纪 · George Cruikshank</span><span class="catno" data-en="ID GB-n.d.-086">档号 GB-n.d.-086</span></div>
@@ -1189,7 +1201,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《另一个世界》插页 法国 1844 · j.-j. grandville 动物、机械、行星混在一起的荒诞版画，属于讽刺画与奇幻文学的年代。当时还没有「科幻」这个词。">
   <button type="button" class="imgbtn" data-src="images/fr_grandville_1844.jpg" data-cap="《另一个世界》插页" aria-label="放大：《另一个世界》插页" data-en-aria="Enlarge A plate from Another World">
-    <img loading="lazy" src="images/fr_grandville_1844.jpg" alt="《另一个世界》插页" data-en-alt="A plate from Another World"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_grandville_1844.webp" alt="《另一个世界》插页" data-en-alt="A plate from Another World">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1844 · J.-J. Grandville">1844 · J.-J. Grandville</span><span class="catno" data-en="ID FR-1844-052">档号 FR-1844-052</span></div>
@@ -1201,7 +1213,7 @@
   <div class="count" data-en="7 images · France · United States">7 幅 · 2 个国家／地区：法国 · 美国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="炮弹撞进月亮的眼睛 法国 1902 · 梅里爱《月球旅行记》 电影史上最著名的一张脸：炮弹形飞船正好插在月球右眼里。这是当时少数真正离开地球的图像，而且以荒诞喜剧而非工程预言的方式出现。">
   <button type="button" class="imgbtn" data-src="images/fr_melies_moon_eye.jpg" data-cap="炮弹撞进月亮的眼睛" aria-label="放大：炮弹撞进月亮的眼睛" data-en-aria="Enlarge A projectile in the Moon’s eye">
-    <img loading="lazy" src="images/fr_melies_moon_eye.jpg" alt="炮弹撞进月亮的眼睛" data-en-alt="A projectile in the Moon’s eye"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_melies_moon_eye.webp" alt="炮弹撞进月亮的眼睛" data-en-alt="A projectile in the Moon’s eye">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1902 · Méliès, A Trip to the Moon">1902 · 梅里爱《月球旅行记》</span><span class="catno" data-en="ID FR-1902-059">档号 FR-1902-059</span></div>
@@ -1210,7 +1222,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《月球旅行记》海报 法国 1902 · 梅里爱 线描海报上月亮脸、炮弹与一群戴尖帽的探险者挤在一起。它与法国卡片同年出现，却几乎是两个世界：一边认真设计 2000 年的日常，一边把宇宙当童话舞台。">
   <button type="button" class="imgbtn" data-src="images/fr_melies_poster.jpg" data-cap="《月球旅行记》海报" aria-label="放大：《月球旅行记》海报" data-en-aria="Enlarge Poster for A Trip to the Moon">
-    <img loading="lazy" src="images/fr_melies_poster.jpg" alt="《月球旅行记》海报" data-en-alt="Poster for A Trip to the Moon"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_melies_poster.webp" alt="《月球旅行记》海报" data-en-alt="Poster for A Trip to the Moon">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1902 · Méliès">1902 · 梅里爱</span><span class="catno" data-en="ID FR-1902-060">档号 FR-1902-060</span></div>
@@ -1219,7 +1231,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="月球人脸（剧照） 法国 1902 · 梅里爱《月球旅行记》 同一镜头的定格：月亮长着眼睛鼻子嘴，表情又惊又恼。太空被人格化了，还不是一个可以抵达的地方。">
   <button type="button" class="imgbtn" data-src="images/fr_melies_moon.jpg" data-cap="月球人脸（剧照）" aria-label="放大：月球人脸（剧照）" data-en-aria="Enlarge The face of the Moon, film still">
-    <img loading="lazy" src="images/fr_melies_moon.jpg" alt="月球人脸（剧照）" data-en-alt="The face of the Moon, film still"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_melies_moon.webp" alt="月球人脸（剧照）" data-en-alt="The face of the Moon, film still">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1902 · Méliès, A Trip to the Moon">1902 · 梅里爱《月球旅行记》</span><span class="catno" data-en="ID FR-1902-058">档号 FR-1902-058</span></div>
@@ -1228,7 +1240,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="天文观测者 法国 约 1900 · en l'an 2000 系列 一人坐在窗前，用巨大喇叭状仪器对准桌上的天球。整套 87 张卡片几乎没有太空旅行，天文仍被理解成坐在家里用望远镜看。">
   <button type="button" class="imgbtn" data-src="images/fr_astronomia.jpg" data-cap="天文观测者" aria-label="放大：天文观测者" data-en-aria="Enlarge The astronomer">
-    <img loading="lazy" src="images/fr_astronomia.jpg" alt="天文观测者" data-en-alt="The astronomer"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_astronomia.webp" alt="天文观测者" data-en-alt="The astronomer">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-035">档号 FR-1900-035</span></div>
@@ -1237,7 +1249,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="《公元 2000 年》整版样张（其二） 法国 1910 · 法国国家图书馆藏 含「空中出租车：司机，在卢浮宫停一下！」「空中赛艇」「乡村邮差」「空中独木舟」等。整版看最能体会这是一条成熟的商业印刷产品线。">
   <button type="button" class="imgbtn" data-src="images/fr_cards_sheet_2.jpg" data-cap="《公元 2000 年》整版样张（其二）" aria-label="放大：《公元 2000 年》整版样张（其二）" data-en-aria="Enlarge En L’An 2000, full sheet II">
-    <img loading="lazy" src="images/fr_cards_sheet_2.jpg" alt="《公元 2000 年》整版样张（其二）" data-en-alt="En L’An 2000, full sheet II"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_cards_sheet_2.webp" alt="《公元 2000 年》整版样张（其二）" data-en-alt="En L’An 2000, full sheet II">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="1910 · Bibliothèque nationale de France">1910 · 法国国家图书馆藏</span><span class="catno" data-en="ID FR-1910-040">档号 FR-1910-040</span></div>
@@ -1246,7 +1258,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="实验室里的会说话的脑 美国 1926 · 科学与身体 《惊奇故事》1926年8月封面描绘科学家围绕人体头部和电气装置进行实验。杂志中的科学幻想将人体、仪器和电联系起来；它是小说插画。">
   <button type="button" class="imgbtn" data-src="images/us_amazing_stories_1926.jpg" data-cap="实验室里的会说话的脑" aria-label="放大：实验室里的会说话的脑" data-en-aria="Enlarge A talking brain in the laboratory">
-    <img loading="lazy" src="images/us_amazing_stories_1926.jpg" alt="实验室里的会说话的脑" data-en-alt="A talking brain in the laboratory"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_amazing_stories_1926.webp" alt="实验室里的会说话的脑" data-en-alt="A talking brain in the laboratory">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1926 · Science and the body">1926 · 科学与身体</span><span class="catno" data-en="ID US-1926-108">档号 US-1926-108</span></div>
@@ -1255,7 +1267,7 @@
   </figcaption>
 </figure><figure class="card" data-country="US" data-kind="original" data-search="机器人与陌生星球 美国 1929 · 太空探索 《科学奇想故事》1929年9月的封面以着陆器、机械与探险者构成星球探险场景。这是面向大众的科幻杂志插画，表现的是虚构冒险。">
   <button type="button" class="imgbtn" data-src="images/us_science_wonder_1929.jpg" data-cap="机器人与陌生星球" aria-label="放大：机器人与陌生星球" data-en-aria="Enlarge A robot on an unfamiliar planet">
-    <img loading="lazy" src="images/us_science_wonder_1929.jpg" alt="机器人与陌生星球" data-en-alt="A robot on an unfamiliar planet"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/us_science_wonder_1929.webp" alt="机器人与陌生星球" data-en-alt="A robot on an unfamiliar planet">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="United States">美国</span><span class="year" data-en="1929 · Space exploration">1929 · 太空探索</span><span class="catno" data-en="ID US-1929-120">档号 US-1929-120</span></div>
@@ -1267,7 +1279,7 @@
   <div class="count" data-en="2 images · France">2 幅 · 1 个国家／地区：法国</div>
   <div class="grid"><figure class="card" data-country="FR" data-kind="original" data-search="船形飞艇 法国 约 1900 · en l'an 2000 系列 红漆木船装在巨大网状气囊下面，船舷站着乘客。当时的想象普遍认为未来飞行器只是给现有的船和马车装上翅膀或螺旋桨。">
   <button type="button" class="imgbtn" data-src="images/fr_air_ship.jpg" data-cap="船形飞艇" aria-label="放大：船形飞艇" data-en-aria="Enlarge A boat-shaped airship">
-    <img loading="lazy" src="images/fr_air_ship.jpg" alt="船形飞艇" data-en-alt="A boat-shaped airship"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_ship.webp" alt="船形飞艇" data-en-alt="A boat-shaped airship">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-033">档号 FR-1900-033</span></div>
@@ -1276,7 +1288,7 @@
   </figcaption>
 </figure><figure class="card" data-country="FR" data-kind="original" data-search="海上救生 法国 约 1900 · en l'an 2000 系列 黄色双翼机贴着海面飞行，机翼下有人正被从水里拉起。1899 年的卡片已经在画成体系的空中救援。">
   <button type="button" class="imgbtn" data-src="images/fr_air_rescue.jpg" data-cap="海上救生" aria-label="放大：海上救生" data-en-aria="Enlarge Rescue at sea">
-    <img loading="lazy" src="images/fr_air_rescue.jpg" alt="海上救生" data-en-alt="Rescue at sea"><span class="zoom" data-en="Enlarge ↗">放大 ↗</span>
+    <img decoding="async" data-preview="thumbs/fr_air_rescue.webp" alt="海上救生" data-en-alt="Rescue at sea">
   </button>
   <figcaption>
     <div class="cardmeta"><span class="flag" data-en="France">法国</span><span class="year" data-en="c. 1900 · En L’An 2000 series">约 1900 · En L'An 2000 系列</span><span class="catno" data-en="ID FR-1900-032">档号 FR-1900-032</span></div>
@@ -1288,13 +1300,13 @@
 </main>
 <footer class="wrap">
   <button type="button" id="sourceBtn" aria-haspopup="dialog" data-en="Sources and usage">来源与使用说明</button>
-  <a href="#top"><span data-en="Back to top">回到顶部</span><svg class="icon " aria-hidden="true"><use href="#i-up"/></svg></a>
+  <a href="#top"><span data-en="Back to top">回到顶部</span><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
 </footer>
-<button id="backTop" class="tool" type="button" title="回到顶部" aria-label="回到顶部" data-en-title="Back to top" data-en-aria="Back to top" hidden><svg class="icon " aria-hidden="true"><use href="#i-up"/></svg></button>
+<button id="backTop" class="tool" type="button" title="回到顶部" aria-label="回到顶部" data-en-title="Back to top" data-en-aria="Back to top" hidden><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="about-heading">
     <h2 id="aboutTitle" data-en="About the collection">关于图册</h2>
-    <button type="button" class="tool close" aria-label="关闭" data-en-aria="Close" autofocus><svg class="icon " aria-hidden="true"><use href="#i-cross"/></svg></button>
+    <button type="button" class="tool close" aria-label="关闭" data-en-aria="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
   </div>
   <div class="about-copy">
     <p data-en="How did people imagine everyday life in the future? This atlas brings together 125 images across 16 themes, drawing on sources from 1804 to 1929.">百年前的人怎样想象未来的生活？图册按 16 个主题收录了 125 幅图像，所据资料的年代从 1804 年到 1929 年。</p>
@@ -1313,12 +1325,19 @@
 <dialog id="lb" aria-labelledby="lbTitle">
   <div class="viewer">
     <div class="lightbox-bar">
-      <button class="tool" type="button" id="prev" aria-label="上一幅" data-en-aria="Previous image"><svg class="icon " aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <span id="position" aria-live="polite"></span>
-      <button class="tool" type="button" id="next" aria-label="下一幅" data-en-aria="Next image"><svg class="icon reverse" aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button type="button" class="tool close" aria-label="关闭" data-en-aria="Close" autofocus><svg class="icon " aria-hidden="true"><use href="#i-cross"/></svg></button>
+      <button class="tool" type="button" id="prev" aria-label="上一幅" data-en-aria="Previous image" aria-keyshortcuts="ArrowLeft"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <span id="position" aria-hidden="true"></span>
+      <span id="viewerStatus" class="sr-only" role="status" aria-atomic="true"></span>
+      <button class="tool" type="button" id="next" aria-label="下一幅" data-en-aria="Next image" aria-keyshortcuts="ArrowRight"><svg class="icon reverse" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button type="button" class="tool close" aria-label="关闭" data-en-aria="Close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
     </div>
-    <div class="stage"><img id="lbimg" alt=""></div>
+    <div class="stage">
+      <div id="artwork"><img id="lbimg" alt=""></div>
+      <div class="image-feedback">
+        <span role="status" id="imageStatus"></span>
+        <button type="button" class="retry" id="reloadImage" hidden data-en="Retry original">重试原图</button>
+      </div>
+    </div>
     <div id="lbcap"></div>
   </div>
 </dialog>

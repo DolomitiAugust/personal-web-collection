@@ -9,8 +9,8 @@
 ## 怎么浏览
 
 - 图册按 16 个主题收录 125 幅图像。默认以网格连续展示作品，点击「全部主题」选择一个领域，展开主题标题可读导语和来源地区。点「显示全部」回到完整图册。
-- 搜索框支持中英文标题、图注、国家和年代。搜索范围覆盖全部主题，清空后回到先前选中的主题。可分享 [主题链接](https://dolomitiaugust.github.io/personal-web-collection/futures/?lang=zh&theme=ch09) 或带 `?q=…` 的搜索链接，也支持旧的 `#ch09` 章节锚点。
-- 点图片或标题可查看完整原图、图注、档号和出处。用左右方向键或箭头按钮浏览当前结果，按 Esc 关闭。想连续阅读图注时，可以在工具栏切换到图文列表。
+- 搜索框支持中英文标题、图注、国家和年代。选中主题后，搜索默认限定在「当前主题」。可用旁边的菜单切换到「全部主题」，清空关键词会回到之前选中的主题。可分享 [主题链接](https://dolomitiaugust.github.io/personal-web-collection/futures/?lang=zh&theme=ch09) 或带 `?q=…` 的搜索链接，也支持旧的 `#ch09` 章节锚点。
+- 点图片或标题可查看原图、图注、档号和出处。大图加载时保留已有预览。加载失败或等候超过 12 秒时，可单独重试预览或原图。用左右方向键或箭头按钮浏览当前结果，按 Esc 关闭。想连续阅读图注时，可以在工具栏切换到图文列表。
 - 四幅 AI 补绘在网格、列表和大图中均有标识，并附补绘原因、风格依据和文字出处。
 - 右上角可切换中文、英文与深浅配色。首次访问默认用浅色，沿用已有的 `atlas-night` 配色偏好。字体和语言脚本与其他档案页共用，无需连接外部字体服务。
 
@@ -49,6 +49,8 @@
 index.html          图册主页面、作品记录与双语说明
 atlas.css           网格、图文列表、配色和移动布局
 atlas.js            筛选、搜索、视图和大图浏览
+thumbs/             与作品对应的 125 张 WebP 预览图
+build-thumbs.cjs    从原始扫描件生成预览
 images/             127 个图像文件，图册展示其中 125 幅
 .nojekyll           让 GitHub Pages 跳过 Jekyll、直接静态托管
 README.md           本文件
@@ -58,6 +60,8 @@ README.md           本文件
 
 ## 本地打开与更新
 
-在本仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/futures/`。图片使用相对路径 `images/...`，可直接预览，无需构建。
+在本仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/futures/`。日常浏览无需构建。新增作品时，图片按钮的 `data-src` 指向 `images/` 的原图，内层 `img` 的 `data-preview` 指向 `thumbs/` 下同名的 `.webp` 文件。首排三张使用 `src` 优先加载，其余图片接近视口时再请求。在可使用 `sharp`（本次使用 0.34.5）的 Node.js 环境中运行 `node futures/build-thumbs.cjs`，脚本只写入预览目录，保留原图的比例和内容。
+
+搜索链接以 `scope=theme` 或 `scope=all` 表示范围。为兼容旧链接，同时含 `theme` 和 `q` 且未指定 `scope` 时会在全部主题中搜索。
 
 推送到 `main` 后，GitHub Actions 运行全站检查并发布 GitHub Pages。
