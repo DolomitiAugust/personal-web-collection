@@ -32,8 +32,11 @@ export function geometry(data){
 
 // All ink, labels and geographic outlines are vector objects. The field wash
 // is rasterised separately so that it can be reused while switching languages.
-export function chart(data,geo,texture,t) {
+export function chart(data,geo,texture,t,screen=null) {
   const {W,H,N,S,stairs,valleys,targets}=geo;
+  const upright=screen?.portrait;
+  const name=(x,y,str,size=26,color='#fae5bd',attrs='')=>
+    g(x,y,'<g class="letter">'+label(0,0,str,size,color,'dominant-baseline="central" '+attrs)+'</g>');
   const defs=`<defs>
   <style>
     text{font-family:"DM Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-anchor:middle}
@@ -89,7 +92,8 @@ export function chart(data,geo,texture,t) {
     path('M-23 0V36h46V0M-18 0V33M18 0V33',gold,1.3)+
     rect(-3,34,6,6,gold)+
     (i===1?g(0,48,rect(-12,-4,24,8,'#22323b','stroke="#cbb589" stroke-width=".8"')+seq(6,k=>rect(k*3.8-10.8,-2,2.8,4,gold))):'')+
-    label(34,28,data.stairs.symbols[i]+'  '+t(...data.stairs.ends[i]),22,gold,'class="l ink"')))).join('');
+    (screen?g(0,0,name(0,i===1?92:76,t(...data.stairs.ends[i]),21,gold),'class="technical"'):
+    label(34,28,data.stairs.symbols[i]+'  '+t(...data.stairs.ends[i]),22,gold,'class="l ink"'))))).join('');
   // South end is a boundary at the foot of the bowl, never a flat extension.
   const rims=rect(0,H-11,W,10,'url(#hatch)','opacity=".7"')+
     rect(0,1,W,9,'url(#hatch)','opacity=".7"')+stairSymbols;
@@ -116,28 +120,41 @@ export function chart(data,geo,texture,t) {
       rect(-d/2,0,d,len,'#f3ffff')+
       path(`M-10 0h20M-10 ${len}h20`,ice,2)+
       seq(9,k=>path(`M-8 ${(k+1)*U}h4m8 0h4`,ice,1))+
-      label(-16,18,(j?'S':'N')+'0'+(i+1),17,ice,'class="r small ink"')));
+      (screen?'':label(-16,18,(j?'S':'N')+'0'+(i+1),17,ice,'class="r small ink"'))));
   }).join('')).join('');
   const island=data.island;
   const ny=point('new-york',g(island.x*U,island.z*U,
-    seq(5,i=>`<ellipse rx="${island.length*U/2+5+i*i*1.5}" ry="${island.width*U/2+4+i*5}" fill="none" stroke="#a3f1df" stroke-width="${i===0?1.9:1}" opacity="${.64-i*.105}"/>`)+
+    seq(screen?2:5,i=>`<ellipse rx="${island.length*U/2+5+i*i*1.5}" ry="${island.width*U/2+4+i*5}" fill="none" stroke="#a3f1df" stroke-width="${i===0?1.9:1}" opacity="${.64-i*.105}"/>`)+
     `<g transform="scale(${island.length/10} ${island.width/3})">${newYork()}</g>`+
-    label(0,92,t('纽约岛','NEW YORK'),26,'#ffe8b0','class="ink title"')));
+    (screen?name(upright?-177:0,upright?0:78,t('纽约岛','New York'),27,'#ffe7b1'):
+    label(0,92,t('纽约岛','NEW YORK'),26,'#ffe8b0','class="ink title"'))));
   const route=point('routes',data.routes.paths.map(({via})=>{
     const d='M'+via.map(key=>{ const [x,y]=targets[key]; return [x,key==='alpha'?53:y].join(' '); }).join('L');
     return path(d,'#41352c',6,'opacity=".8"')+path(d,'#ffab69',3.7,'stroke-dasharray="9 7"');
   }).join('')+g(...targets['north-shore'],circle(5,'#ffb777','#342a1f',2)));
   const landing=point('landing',g(...targets.landing,circle(7,'#ffb777','#372d29',2)+
-    path('M7 0l21 -23h24','#ffbd84',1.7)+label(59,-17,t('窄梯','Shore steps'),21,'#ffc68f','class="l ink"')));
+    (screen?name(upright?68:54,-21,t('窄梯','Steps'),20,'#ffc68f'):
+    path('M7 0l21 -23h24','#ffbd84',1.7)+label(59,-17,t('窄梯','Shore steps'),21,'#ffc68f','class="l ink"'))));
   // The symbol is not a city footprint. Open diamonds are unconstrained.
   const cities=data.cities.map(c=>{
     const inferred=c.status==='inferred',l=c.id==='rome'||c.id==='moscow';
-    return point(c.id,g(c.x*U,c.z*U,
+    const contents=point(c.id,g(c.x*U,c.z*U,
+      (screen?circle(34,'transparent'):'')+
       (inferred?city(c.id):
       '<path d="M0 -14L14 0L0 14L-14 0Z" stroke="#f0d69b" stroke-width="2.7" fill="#283c44"/>')+
       (!inferred?circle(4,gold):'')+
-      label((l?-1:1)*(inferred?34:24),9,t(...c.name),27,'#fff0cb','class="ink '+(l?'r':'l')+'"')));
+      (screen?name(upright?65:(l?-1:1)*37,0,t(...c.name),inferred?25:21,inferred?'#fff0cb':'#e4dfcf',upright?'':'class="'+(l?'r':'l')+'"'):
+      label((l?-1:1)*(inferred?34:24),9,t(...c.name),27,'#fff0cb','class="ink '+(l?'r':'l')+'"'))));
+    return screen&&!inferred?'<g class="technical subtle">'+contents+'</g>':contents;
   }).join('');
+  if(screen) {
+    const region=(x,y,text)=>g(x,y,name(0,0,text,34,'#f3ecda'),'class="region"');
+    const areas=region(W*.665,upright?N/2:N*.32,t('北部平原','North Plain'))+
+      point('sea',region(W*(upright ? .79 : .235),(N+S)/2,t('柱面海',upright?'Sea':'Cylindrical Sea')))+
+      region(W*.332,(S+H)/2,t('南部平原','South Plain'));
+    return defs+backdrop+stairSymbols+lights+areas+
+      '<g class="technical">'+route+landing+'</g>'+ny+cities;
+  }
   return defs+backdrop+layer('grid',grid)+rims+layer('lights',lights)+labels+
     layer('route',route+landing)+ny+layer('cities',cities)+frame;
 }
