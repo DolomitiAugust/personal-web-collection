@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d161d">
+  <title data-en="Rama · Inner Surface Atlas">罗摩 · 内部展开图</title>
+  <link rel="icon" href="icon.svg">
+  <script src="../assets/language.js"></script>
+  <link rel="stylesheet" href="../assets/type.css">
+  <link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+  <header>
+    <a class="brand" data-lang-link href="../archives/" aria-label="返回档案馆目录" data-en-aria="Archive directory">
+      <img width="31" height="31" src="icon.svg" alt=""><b>RAMA</b>
+      <span data-en="Archive directory">档案馆目录</span>
+    </a>
+    <nav>
+      <select data-language aria-label="Language"><option value="zh">中文</option><option value="en">EN</option></select>
+      <button id="export" disabled><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></svg><span data-en="Download map">下载地图</span></button>
+    </nav>
+  </header>
+  <main>
+    <section id="intro">
+      <div class="kicker">RENDEZVOUS WITH RAMA</div>
+      <h1 data-en="Rama Unrolled">罗摩内部展开图</h1>
+      <img class="ship" src="vessel.svg" alt="罗摩局部剖面，青绿色的柱面海环绕内壁" data-en-alt="Cutaway showing the sea wrapping around the inside of Rama">
+      <p data-en="Join the two edges and the sea wraps around the entire inner wall. North is at the top. Both end bowls lie beyond the map.">把地图的左右两边接起来，柱面海就绕着内壁围成了一圈。上北下南，两端的碗形区域在图外。</p>
+      <div class="specs">
+        <div><span data-en="Inner diameter">内径</span><b>16 <small>km</small></b></div>
+        <div><span data-en="Circumference">环长</span><b>50.27 <small>km</small></b></div>
+        <div><span data-en="Barrel length">柱段长</span><b>≈40 <small>km</small></b></div>
+      </div>
+    </section>
+    <section id="legend" aria-label="图例" data-en-aria="Map key">
+      <div><i class="light"></i><span data-en="Valley light">直谷灯带</span></div>
+      <div><i class="trip"></i><span data-en="Expeditions">探险路线示意</span></div>
+      <div><i>▦ ◉</i><span data-en="Inferred town">城址推定</span></div>
+      <div><i>◇</i><span data-en="Placeholder">城址待定</span></div>
+    </section>
+    <section id="detail">
+      <select id="places" aria-label="地点与结构" data-en-aria="Places and structures"></select>
+      <p id="note" aria-live="polite"></p>
+      <a id="source" target="_blank" rel="noopener"></a>
+    </section>
+    <section id="viewer" aria-label="交互式地图" data-en-aria="Interactive map">
+      <div id="stage" tabindex="0">
+        <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="罗摩内壁展开图，上北下南，左右相接" data-en-aria="Unrolled inner surface. North at top, east and west edges join."></svg>
+        <a id="fallback" href="rama-map.webp" data-en="Open still map ↗">打开静态地图 ↗</a>
+      </div>
+      <div class="tools">
+        <span data-en="Select a landmark to read its story" id="hint">点选地标，查看分镜</span>
+        <div>
+          <button id="minus" aria-label="缩小" data-en-aria="Zoom out">−</button>
+          <button id="reset" aria-label="重置视图" data-en-aria="Reset view">100%</button>
+          <button id="plus" aria-label="放大" data-en-aria="Zoom in">+</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="atlas.js"></script>
+</body>
+</html>

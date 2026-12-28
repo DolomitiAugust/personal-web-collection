@@ -82,5 +82,19 @@
       "alt": "A grand piano by a window with sheet music on its stand and mountains beyond",
       "caption": "Piano scores and interactive practice"
     }
+  },
+  {
+    "title": "罗摩内部展开图",
+    "href": "../rama/",
+    "description": "沿内壁从北端梯脚走到柱面海，放大查看纽约岛的三组环形建筑。",
+    "cover": "../rama/rama-map.webp",
+    "alt": "青色的柱面海横贯两片平原，六条灯带隔海相对",
+    "caption": "《与罗摩相会》 · 内壁展开图",
+    "en": {
+      "title": "Rama Unrolled",
+      "description": "Trace the inner wall from the northern stairs to the Cylindrical Sea and explore the three rings of New York.",
+      "alt": "Six valley lights face each other across the turquoise Cylindrical Sea.",
+      "caption": "Rendezvous with Rama · Inner surface map"
+    }
   }
 ]

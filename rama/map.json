@@ -1,0 +1,71 @@
+{
+  "version": "1.0",
+  "source": "https://github.com/DolomitiAugust/library/tree/main/rama/01-rendezvous-with-rama",
+  "units": {"distance": "km", "angle": "degrees"},
+  "projection": {
+    "referenceRadius": 8,
+    "formula": "x = theta * pi * referenceRadius / 180, y = z. Wrap x modulo 2*pi*referenceRadius.",
+    "origin": "Northern rim of the cylindrical plain at the chosen seam. East to the right, south down. Alpha assigned 180 degrees.",
+    "modelXYZ": "(r*cos(theta), r*sin(theta), z - length/2), theta in radians, +Z south. r is the actual radius at the given feature.",
+    "length": 40,
+    "lengthStatus": "Estimated straight section only. Northern and southern bowls excluded. The 50 km hull is not the map height.",
+    "hullLength": 50,
+    "hullDiameter": 20,
+    "sourceShots": ["03-16","03-17","09-03","12-19","15-06","16-19","18-33"]
+  },
+  "sea": {
+    "width": 10, "centerZ": 20, "northCliff": 0.05, "southCliff": 0.5,
+    "name": ["柱面海","Cylindrical Sea"],
+    "status": "reported-width, estimated-centering",
+    "notes": ["海水在罗摩腰部围成一整圈。沿轴线看，水面是直的，沿环向看，它从两侧弯到头顶。北岸高约 50 米，南岸高约 500 米。","The sea encircles Rama. The surface looks straight along the axis but curves overhead on either side. The north cliff rises about 50 m and the south cliff 500 m."],
+    "shots": ["09-12","15-10","22-42","22-69"]
+  },
+  "island": {
+    "id": "new-york", "name": ["纽约岛","New York"],
+    "x": 26.4, "z": 20, "length": 10, "width": 3, "clusters": 3, "sectorsPerCluster": 3,
+    "status": "estimated-pose",
+    "notes": ["海中央一座约 10 × 3 公里的卵形岛。岛上三组环形建筑各分三部。长轴沿环向放置，具体方位和轮廓为推定。","An oval island about 10 × 3 km in the middle of the sea. Each of its three circular complexes divides into thirds. Its outline and orientation around the cylinder are inferred."],
+    "shots": ["09-13","22-56","22-57","23-26"]
+  },
+  "stairs": {
+    "name": ["北端大扶梯","Northern stairways"],
+    "angles": [60,180,300], "symbols": ["β","α","γ"],
+    "ends": [["贝塔","Beta"],["阿尔法","Alpha"],["伽马","Gamma"]],
+    "status": "reported-spacing, assigned-zero-and-order",
+    "notes": ["三道大扶梯在北端碗壁上相隔 120°，经过五圈平台。图上只标出与平原相接的梯脚。将阿尔法定在 180° 是制图约定。","Three stairways on the north bowl cross five terraces at intervals of 120°. Only their feet appear on this sheet. Alpha at 180° is a map convention."],
+    "shots": ["09-06","09-07","09-08","14-35"]
+  },
+  "lights": {
+    "name": ["直谷与灯带","Valley lights"],
+    "relativeToStairsX": -1, "length": 10, "width": 0.1, "depth": 0.04,
+    "shoreGap": 1.5, "spacingDegrees": 120,
+    "status": "reported-size-and-spacing, estimated-phase-and-shore-gap",
+    "notes": ["两岸各三道，间隔 120°，隔海相对。每道约长 10 公里、宽 100 米、深 40 米。距岸 1.5 公里及相对梯脚的偏移为暂定值。","Three per shore, 120° apart and aligned across the sea. Each is about 10 km long, 100 m wide and 40 m deep. The 1.5 km shore gap and shift from the stairs are estimates."],
+    "shots": ["13-10","13-11","14-07","18-22"]
+  },
+  "cities": [
+    {"id":"paris", "name":["巴黎","Paris"], "x":25.13274123, "z":8, "status":"inferred",
+      "notes":["从阿尔法梯脚出发约 8 公里。队伍先绕到直谷，再向东到达巴黎。方形街区有分镜依据，城镇中心及范围为推定。","About 8 km from the foot of Alpha. The party turned east from the valley to reach Paris. The grid follows the storyboard, but its centre and footprint are estimates."], "shots":["12-39","13-08","14-08","14-09"]},
+    {"id":"london", "name":["伦敦","London"], "x":12.2, "z":10.2, "status":"inferred",
+      "notes":["管道将圆筒连到疑似泵站的设施。根据后续撤离至扶梯的路线，暂放在北平原。距岸距离和方位尚未确定。","Pipes connect cylinders to a possible pumping station. The later retreat to the stairs suggests a northern location. Distance and bearing remain open."], "shots":["16-23","42-01","43-01"]},
+    {"id":"rome", "name":["罗马","Rome"], "x":35.75, "z":6.6, "status":"placeholder", "shots":["09-15","16-24"]},
+    {"id":"beijing", "name":["北京","Beijing"], "x":11.75, "z":32.8, "status":"placeholder", "shots":["09-15"]},
+    {"id":"tokyo", "name":["东京","Tokyo"], "x":28.9, "z":30.5, "status":"placeholder", "shots":["09-15"]},
+    {"id":"moscow", "name":["莫斯科","Moscow"], "x":36.8, "z":35, "status":"placeholder", "shots":["09-15","16-24"]}
+  ],
+  "landing": {
+    "id":"landing", "name":["北岸窄梯","Shore steps"], "x":26.4, "z":15,
+    "status":"estimated-pose",
+    "notes":["队伍沿北崖向东寻找下海的路，发现通到冰面以下的窄梯。东西方向有依据，沿岸走了多远尚不明确。","Heading east along the northern cliff, the party found narrow steps leading below the ice. The direction is attested but the distance along the shore is unknown."],
+    "shots":["15-22","15-27","15-30"]
+  },
+  "routes": {
+    "name":["探险路线","Expeditions"], "status":"schematic",
+    "paths":[
+      {"chapters":[12,13,14],"via":["alpha","north-valley","paris"]},
+      {"chapters":[15,22],"via":["alpha","north-shore","landing","new-york"]}
+    ],
+    "notes":["虚线合绘了几次不同的行动。一路从阿尔法绕直谷到巴黎，另一路抵达北岸，沿崖向东。后来队员乘筏登上纽约岛。路径仅示方向。","Dashed lines combine separate journeys. One detours to the valley and Paris. Another reaches the shore and follows it east. A later raft trip lands on New York. The paths are schematic."],
+    "shots":["13-08","14-08","15-22","22-58"]
+  }
+}
