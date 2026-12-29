@@ -1,5 +1,5 @@
 import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=13';
+import {traveller} from './travel.js?v=14';
 import {eye} from './collision.js?v=10';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -127,6 +127,11 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     }
     pilot.follow(metres,heading,elevation);
     pilot.project(camera);
+  }
+  function dismount(){
+    prepare();
+    following=pilot.dismount(camera);
+    return following;
   }
   function enable(on,destination,resume=false){
     active=on;
@@ -311,7 +316,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,guidePassage,get active(){return active;},
+  return {enable,frame,stop,guidePassage,dismount,get active(){return active;},
     get waterfall(){return active&&start==='waterfall';},
     get airborne(){return active&&!!flight;}};
 }

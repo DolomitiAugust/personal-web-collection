@@ -149,7 +149,7 @@ uniform float logFar;
 uniform highp sampler3D turbulence,steamMap;
 uniform vec3 wind;
 uniform vec2 lightAxis;
-uniform float power,blue,mist,cloud,flare;
+uniform float power,blue,mist,cloud,flare,pupil;
 uniform vec4 signal;
 varying vec2 uvScreen;
 const vec3 mainDir=normalize(vec3(21.,14.,-14.));
@@ -353,6 +353,13 @@ void main(){
   float ao=contact(pos,jitter);
   base*=mix(ao,1.,smoothstep(.22,1.,luma(base)));
   vec3 c=scatter(base,dir,length(pos),jitter);
+  // Dark adaptation brings out the distant contours without burning
+  // out a nearby glove, the torch cone or a companion's helmet lens.
+  if(pupil>0.){
+    float farField=smoothstep(.008,.5,length(pos));
+    vec3 lifted=c*(.55+2.85*farField)/(1.+luma(c)*21.);
+    c+=lifted*pupil*vec3(.94,.99,1.);
+  }
   vec3 bloom=.036*glare(2.5)+.055*glare(4.)+.077*glare(5.5);
   c+=bloom*(1.-.64*cloud);
   // A soft, bounded halo at ignition leaves nearby silhouettes legible.
@@ -397,7 +404,7 @@ export function atmosphere(renderer,model,rig){
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
     lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     turbulence:{value:null},steamMap:{value:null},wind:{value:new T.Vector3()},
-    power:{value:1},blue:{value:0},mist:{value:0},cloud:{value:0},flare:{value:0},
+    pupil:{value:0},power:{value:1},blue:{value:0},mist:{value:0},cloud:{value:0},flare:{value:0},
     signal:{value:new T.Vector4(0,0,0,-1)},
     lit:{value:output.texture},depth:{value:output.depthTexture},air:{value:lightField},
     eye:{value:null},logFar:{value:0},px:{value:new T.Vector2()},slope:{value:new T.Vector2()},lensShift:{value:new T.Vector2()}
@@ -413,6 +420,7 @@ export function atmosphere(renderer,model,rig){
   return {
     render(scene,camera,state={},pulse){
       uniforms.signal.value.copy(pulse);
+      uniforms.pupil.value=state.pupil||0;
       for(const name of ['power','blue','mist','cloud','flare'])
         uniforms[name].value=state[name]??(name==='power'?1:0);
       if(state.mist||state.cloud)uniforms.turbulence.value??=vapourNoise();

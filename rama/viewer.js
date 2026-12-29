@@ -1,14 +1,15 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=13';
-import {interior} from './interior.js?v=13';
+import {build} from './model.js?v=14';
+import {interior} from './interior.js?v=14';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=13';
+import {roaming} from './roam.js?v=14';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
-import {landing} from './landing.js?v=13';
+import {landing} from './landing.js?v=14';
 import {stops,outer} from './passage.js?v=13';
+import {stops as descents} from './descent-motion.js?v=14';
 import {awakening,lighting} from './awakening.js?v=12';
 import {guide,sceneFrom} from './guide.js?v=12';
 import {approach} from './approach.js?v=12';
@@ -61,7 +62,7 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=Object.hasOwn(stops,route)?{view:'landing',route}:sceneFrom(query);
+let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route))?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
@@ -92,7 +93,19 @@ function relight(state){
     l.intensity=(.34+power*(i===1?24:65)*(1+.33*blue))*Math.min(1,d2/16);
     l.color.setRGB(.53-.23*blue,.8-.056*blue,1.);
   });
-  torch.intensity=(1-power)*(explorer.airborne?.0008:.017);
+  const descent=state.adapted!=null;
+  if(descent){
+    // A soft cold fill for dark-adapted eyes. Leave all six suns off.
+    const adapt=T.MathUtils.smoothstep(state.adapted,0,12);
+    state.pupil=adapt;
+    ambient.intensity+=.21*adapt;
+    rim.intensity+=.15*adapt;
+    sun.intensity+=.19*adapt;
+  }
+  torch.angle=descent?.72:.58;
+  torch.penumbra=descent?.88:.78;
+  torch.color.set(descent?0xffebcc:0xffdeb0);
+  torch.intensity=descent?.021:(1-power)*(explorer.airborne?.0008:.017);
   torch.position.copy(camera.position);
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
@@ -105,8 +118,8 @@ const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const spin=rotationControl(reduceMotion,invalidate);
-const trip=landing({camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
-  enter:()=>choose('landing',false,{route:'1',run:true}),
+const trip=landing({scene,camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
+  enter:route=>choose('landing',false,{route,run:true}),
   exit:()=>choose('section'),take:entry=>choose('roam',false,{...entry,landed:true})
 });
 let falls;
@@ -223,6 +236,7 @@ function draw(time){
   const state=shot?lighting(0):timeline.frame(time);
   if(shot||manual){
     state.landing=true;
+    state.adapted=shot?.descent?.time??manual?.adapted;
     state.signal=shot?shot.signal:manual.signal;
     if(manual&&manual.signal!=null&&manual.signal<20&&!document.hidden){
       if(manual.time!=null)manual.signal+=Math.min(.25,(time-manual.time)/1000);
@@ -299,10 +313,10 @@ function choose(next,resizing=false,entry){
   if(!resizing){
     const url=new URL(location.href);
     trip.close();
-    manual=entry?.landed?{signal:entry.signal}:null;
+    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted}:null;
     tour.select(entry,url);
     if(next==='landing'){
-      trip.start(stops[entry.route],entry.run||!reduceMotion.matches,entry.fire);
+      trip.start(entry.route,entry.run||!reduceMotion.matches,entry.fire);
       url.searchParams.set('landing',entry.route);
     }else url.searchParams.delete('landing');
     focus=entry?.focus;

@@ -5,7 +5,7 @@ import {raft} from './raft.js';
 import {shoreline} from './coast.js';
 import {trenches} from './valleys.js?v=10';
 import {settlements} from './settlements.js?v=9';
-import {poles} from './poles.js?v=7';
+import {poles} from './poles.js?v=14';
 import {disks} from './disks.js?v=13';
 import {approach} from './north.js?v=13';
 

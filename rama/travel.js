@@ -62,6 +62,7 @@ export function traveller(data,clearance) {
     'tokyo-air':town('tokyo',.88,-1.30,.624,-.566,.8),
     north:[-17.7,PI,PI,.51,4.15],
     stairs:[-24.4667,PI,PI,1.27],
+    foot:[-19.968,PI,PI,.72],
     descent:[-23.13,PI,0,-.42,.012],
     south:[16.4,island,0,.605,2.65],
     horn:[23.2,PI+.8,PI+.2,.11,0,.72],
@@ -216,6 +217,24 @@ export function traveller(data,clearance) {
     yaw=heading;
     pitch=elevation;
   }
+  // Releasing the rail changes a seated footprint into the taller
+  // standing one. If necessary stand up on the rail before handing over
+  // control. The same collision mesh also guards a seek mid-transfer.
+  function dismount(camera){
+    const pos=camera.position,dir=camera.getWorldDirection(new Vector3());
+    x=pos.x;a=Math.atan2(pos.z,pos.y);r=Math.hypot(pos.y,pos.z);
+    const c=cos(a),s=sin(a);
+    yaw=Math.atan2(dir.y*s-dir.z*c,dir.x);
+    pitch=clamp(Math.asin(clamp(-dir.y*c-dir.z*s,-1,1)),-1.546,1.546);
+    walking=grounded=tossed=false;
+    if(cast(x,a,r,0,0,0).time===0){
+      r-=.002;
+      if(cast(x,a,r,0,0,0).time===0)return false;
+      grounded=vertical(-.002,.55)===true;
+    }else grounded=vertical(-.00004,.55)===true;
+    walking=grounded;
+    return cast(x,a,r,0,0,0).time!==0;
+  }
   function project(camera) {
     const c=cos(a),s=sin(a),f=cos(yaw)*cos(pitch),right=sin(yaw)*cos(pitch),up=sin(pitch);
     camera.position.set(x,r*c,r*s);
@@ -227,5 +246,5 @@ export function traveller(data,clearance) {
     if(camera.near!==near) {camera.near=near;camera.updateProjectionMatrix();}
   }
   go('shore');
-  return {go,look,move,project,jump,follow,get grounded(){return grounded;}};
+  return {go,look,move,project,jump,follow,dismount,get grounded(){return grounded;}};
 }

@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=13';
+import {atmosphere} from './atmosphere.js?v=14';
 import {createPatina,diffuser} from './patina.js?v=9';
 import {surveyFlare} from './flare.js?v=13';
 import {ocean} from './ocean.js?v=13';

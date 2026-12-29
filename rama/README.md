@@ -1,6 +1,6 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [登陆罗摩](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=1) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [登陆罗摩](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=1) · [向深渊下降](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=descent) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
@@ -26,7 +26,7 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 - 依据[中央圆盘与气闸](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#04-13)及 [04-15 的场记](https://github.com/DolomitiAugust/library/blob/main/rama/01-rendezvous-with-rama/chapter-04-script.md)，直径约 100 米的圆盘周围有三座直径约 10 米的气闸碉堡。修正了旧版约 82 米的直径。气闸中心距轴约 58 米，三者相距约 100 米，参照 [08-13](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#08-13)。
 - [转筒和通道](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#07-10)的次序与长廊长度按分镜处理。每个转筒占长 6 米，长廊净截面最大宽 6 米、高 5.4 米，短廊和出口平台各长 8 米，均为建模估值。长廊本身占满名义端盖厚度，内侧气闸和平台向内腔伸出。护栏、照明与联动机构属于漫游设计，未模拟气压。
-- 从[直梯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-22)到[第一圈平台](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-24)，按第 700 级离梯脚约 50 米推定每架约 750 根横档。再往下是相隔 120° 的三道大扶梯，经过五圈平台。可从「第一环台」仰看直梯，从[北端大扶梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=descent#roam)俯瞰北平原。直梯可用升降键沿壁观察，未模拟手脚攀爬。
+- 从[直梯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-22)到[第一圈平台](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-24)，按第 700 级离梯脚约 50 米推定每架约 750 根横档。再往下是相隔 120° 的三道大扶梯，经过五圈平台。可从「第一环台」仰看直梯，从[北端大扶梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=descent#roam)俯瞰北平原。自由漫游可用升降键沿壁观察。选择「开始下降」可看到第一人称攀爬动作。
 
 **南极**的外端面平整，内部没有扶梯。[09-09](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-09)和 [18-35](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-35)描绘了一根数公里长的大角，四周有六根小角。大角沿轴线向北伸出，小角沿碗壁法线倾斜。沿用白模的估值，大角长 5 公里，小角各长 2.35 公里，根部距轴 3.34 公里。[26-20](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-20)把大角描述为五公里还多，小角约为其一半。两极模型保留第三阶段近似值。纵向棱槽、六瓣支撑、分层基座和金属颜色均为推演。
 
@@ -135,9 +135,28 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 - **接管**　在画面上拖动可暂停环顾，滚轮或双指缩放，双击复位。进度条支持前后定位。点播放或在画面上按空格继续，右上角的关闭按钮和 Esc 都能返回剖面。系统开启「减少动态效果」时，直接链接会停在起始帧，播放时保留手动环顾。
 - **漫游**　在太空中选择「舱内漫游」可直接从阿尔法入口开始。在舱内选择「自由漫游」或按移动键会接管当前位置和朝向。自行走到出口平台也能从投掷点切回照明弹场景。与普通漫游一样，地址栏只保存邻近的预设落点。
-- **投掷**　画面会停在黑暗的出口。点「掷出照明弹」或按空格。冷白的光短暂照出北端环台、扶梯、平原和柱面海的冰带，南端仍在暗处。光熄灭后可以再掷一次，或点播放重走全程。漫游时可用「苏醒」调节时间。
+- **投掷**　画面会停在黑暗的出口。点「掷出照明弹」或按空格。冷白的光短暂照出北端环台、扶梯、平原和柱面海的冰带，南端仍在暗处。光熄灭后可选「开始下降」、再掷一次，或点播放重走全程。漫游时可用「苏醒」调节时间。
 
 从开始到平台约 86.5 秒，投掷段约 20 秒，不计等候和低帧率延长的时间。船体、长廊、环台均保持原模型的尺度。接近和长廊中段压缩了时间，穿过转筒时速度约为每秒 1.6 米。弧门的回缩量、舱内外衔接和镜头轨迹属于展示设计，外门与第一道转筒之间采用转场。照明弹投出速度取每秒 20 米，将约两分钟的等待压缩为约五秒，在距平台约 2.4 公里处点亮。亮度和燃烧时间是视觉推演。参照[第 4 章的北端盘](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#04-13)、[外门](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#05-30)、[转筒](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#07-10)和[第 8 章的照明弹](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#08-16)。
+
+## 第十阶段 · 向深渊下降
+
+[从阿尔法出发](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=descent) · [直梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=ladder) · [第一段扶手](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=rail) · [第五段扶手](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=fifth) · [最后一公里](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=steps) · [抵达北平原](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=plain)
+
+照明弹熄灭后，点「开始下降 ↓」。先离开阿尔法平台，绕过舱底，抓住直梯。前方队友的头灯照亮一小段路。沿梯向外移动，脚下的重量随离轴距离增加。在第一环台转身，坐上扶手，经过其余四圈环台。距平原约一公里时离开扶手，一步跨两级。到达梯脚后走出约 32 米，回望中轴处的灯光。
+
+| 操作 | 效果 |
+|---|---|
+| 点「自动」 | 依次切换实时、快进、自动。按住 W 可暂时快进。 |
+| 按住画面下方的制动按钮或 S 键 | 逐渐减速，短按后松开恢复速度。完全停住后，点「继续下降」或按空格。 |
+| 拖动画面或时间线 | 暂停环顾或定位，点播放继续。双击画面复位视线。 |
+| 点「自由漫游」 | 从当前位置接管。离开扶手时按站立身高检查净空，必要时向中轴抬高视点。可在「前往」里重访北平原梯脚。 |
+
+沿模型走过约 10.06 公里，其中包含向船内伸展的弧形坡道。北平原到旋转轴的直线距离仍为 8 公里。全程按自动速度约 3 分 53 秒，实时约 35 分 16 秒，快进约 58 秒。慢帧会延长播放时间。自动模式加快长距离路段，靠近环台时放慢，左上角显示时间倍率。开启系统的减少动态效果后，从链接进入时先暂停。
+
+- **原著与路线**　[第 700 级](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-22)、[第一环台](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-24)、[用手刹车](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-31)和[一公里滑行](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-33)取自首次试探。第十章的队伍在第二环台折返。为便于连续体验，这里衔接第十二章的正式下降，包含[第五环台](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#12-08)、[最后一公里](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#12-16)和[平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#12-18)，省略中间的返程与准备。
+- **重力与动作**　按 240 秒自转周期和现有环台半径计算，第一、第二、第五环台和北平原约为 0.056、0.130、0.280、0.559 g。第二环台沿用模型半径 1.86 公里，读数稍高于原著约十分之一的估算。直梯松握时的侧偏按旋转坐标系计算，下移节奏、手脚衔接和握力为动作设计。滑行速度按自转势能差估算，加入限速和进站制动，第一段实时约 93 秒。
+- **画面**　第一人称手套与靴子沿直梯、扶手及末段地面定位。环台转移时收起近身模型。队友姿态、头灯散射和暗适应为视觉模拟，远处轮廓适度提亮。漫游接管后结束队伍动画。
 
 ## 第一人称漫游
 
@@ -211,6 +230,7 @@ R = 8 km
 
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。`optics.js` 处理视场和镜头朝向。苏醒、云雾和近海细浪按需更新，切到后台时暂停。`cutaway.webp` 是初始视角的渲染图。
 - `landing.js` 控制登陆过程，`inbound.js` 和 `starlight.js` 处理抵近镜头与星空，`passage.js` 定义长廊中的速度和视线。`flare.js` 驱动手套、投掷物、引信和局部光源。用 `node tests/inbound.mjs`、`node tests/landing.mjs`、`node tests/flare.mjs` 检查外部间距与开门、平台通行、倒放定位、视角接管和照明弹轨迹。
+- `north-profile.js` 为北端模型和路线提供同一组断面。`descent-path.js` 和 `descent-motion.js` 计算行进路线、速度、朝向和重力。`climber.js` 生成近身宇航服，`trail.js` 生成队员、灯束和微尘。运行 `node tests/descent.mjs` 检查定位、交界、速度与漫游接管。
 - `guide.js` 串联地标、章节、插画与展开图。`landmarks.js` 按剖口边界计算标注可见性，`chapters.js` 保存中英文场景和镜号，`approach.js` 控制北端盘和手轮的近景。用 `node tests/guide.mjs` 可核对链接解析、地点、时段、剖口遮挡和近景轨道。
 - `mechanics.js` 与 `spin.js` 计算自由运动与自转，`cascade.js` 生成水流，`dragonfly.js`、`flight.js`、`airframe.js` 分别负责机体、操纵和空中防碰撞。运行 `node tests/physics.mjs` 和 `node tests/airframe.mjs` 可复测跳跃、贴壁滑动、失重、巡航和机翼安全距离。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。

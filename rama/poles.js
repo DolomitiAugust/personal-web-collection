@@ -4,7 +4,8 @@ import * as THREE from './vendor/three.module.min.js';
 // A meridian runs from the axis out to the plain. Its tangent turns through
 // 90° so the last ring is tangent to the adjoining cylinder.
 // The northern axial passage is about 500 m (ch. 7); mirror it in the south.
-export const poleX=25-.5, bowlDepth=poleX-20;
+import {poleX,bowlDepth,bowl,landings,back,width,first,grips,ladderHeight,flightProfile,half,rim} from './north-profile.js?v=14';
+export {poleX,bowlDepth};
 const tau = Math.PI * 2, end = Math.PI / 2, depth = bowlDepth;
 const {sin, cos, asin, hypot} = Math;
 const graphite = 0x24343b, joint = 0x101c22, steel = 0x65777a, satin = 0x8f9d9b;
@@ -78,13 +79,6 @@ function turn(out, at, knots, n=192) {
     }
     prev = [p,ring];
   }
-}
-
-function bowl(R) {
-  return (u, lift=0, ink) => {
-    const nx = R*cos(u), nr = depth*sin(u), k = lift/hypot(nx,nr);
-    return [depth*(1-cos(u))+nx*k, R*sin(u)-nr*k, ink, u/end];
-  };
 }
 
 // Fine machining marks share one mipmapped, angular texture across both
@@ -189,10 +183,7 @@ function panels({wall, trim, glow, at, meridian, north}) {
   }
 }
 
-// The first 5 km circumference landing, ~3 km third station, and the
-// half-gravity fifth station constrain the spacing (10-24, 17-43, 12-08).
-const landings = [5/tau, 1.86, 3, 3.5, 4];
-const metre=.001, width=10*metre, back=3*metre;
+const metre=.001;
 
 // Eight treads per repeat. A mipmapped colour and relief map keeps the
 // 20–30 thousand individual edges visible at walking distance (09-08)
@@ -285,8 +276,8 @@ function closedPort(trim,glow,port) {
 // 750 separate grips between its inner edge and the hub, on paired rails
 // bedded into the wall. The pitch and the cross sections are inferred.
 function ladder(trim,at,meridian,R,a) {
-  const start=.064, count=750, run=landings[0]-start;
-  const height=r=>Math.max(.0058,meridian(asin(r/R))[0]+back);
+  const start=first, count=grips, run=landings[0]-start;
+  const height=r=>ladderHeight(meridian,R,r);
   const pt=(h,r,w)=>at([h,r],a+w*metre/r);
   // Strip dimensions in metres relative to each rail's crown. The deep
   // sloping root runs into the cladding even at the raised hub collar.
@@ -330,29 +321,12 @@ function stairs(trim,treads,at,meridian,R,a) {
   // Widths are arc lengths. The stair clear width is estimated at 6 m,
   // narrowing to a 1.5 m ladder from the access hub to the first terrace.
   const pt = (p,w) => at(p,a+w/p[1]);
-  const levels=[...landings,R];
-  for (let k=0;k<levels.length-1;k++) {
-    const start=asin(levels[k]/R), stop=asin(levels[k+1]/R), last=k===levels.length-2;
-    const n=Math.ceil((stop-start)/.008);
-    const half=3*metre, pitch=.36*metre;
-    function section(t) {
-      const u=start+(stop-start)*t, base=meridian(u);
-      const [h,r]=base;
-      // Match the landings exactly. At the foot, ease back onto the plain.
-      const lead=back+width;
-      const run=h+lead*(1-t)+(last ? 0 : back*t);
-      const rise=last ? .0038*Math.min(1,t*8,(end-u)/.035) : 0;
-      const walk=[run,r-rise];
-      // A rail displaced only towards the axis would disappear into the
-      // steep first flight. Extrude along the local surface normal.
-      const nx=R*cos(u),nr=depth*sin(u),scale=metre/hypot(nx,nr);
-      const offset=d=>[run+d*nx*scale,walk[1]-d*nr*scale];
-      return {base,walk,rail:offset(1),lip:offset(.91),toe:offset(.14),
-        flange:offset(-.14),shoulder:offset(-.62)};
-    }
-    let prev=section(0), phase=0;
+  const pitch=.36*metre;
+  for (let k=0;k<landings.length;k++) {
+    const knots=flightProfile(meridian,R,k),n=knots.length-1;
+    let prev=knots[0], phase=0;
     for (let j=1;j<=n;j++) {
-      const next=section(j/n), p=prev.walk, q=next.walk;
+      const next=knots[j], p=prev.walk, q=next.walk;
       const v=phase+hypot(q[0]-p[0],q[1]-p[1])/(8*pitch);
       treads.face(pt(p,-half),pt(q,-half),pt(q,half),pt(p,half),silver);
       treads.uv.push(0,phase,0,v,1,v,1,phase);
@@ -364,7 +338,6 @@ function stairs(trim,treads,at,meridian,R,a) {
           if (side===1) trim.face(a,b,c,d,colour);
           else trim.face(d,c,b,a,colour);
         };
-        const rim=half+.22*metre;
         edge('walk',half,'toe',half,steel);
         edge('toe',half,'lip',half+.044*metre,graphite);
         edge('lip',half+.044*metre,'lip',half,brass);
