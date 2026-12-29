@@ -1,6 +1,14 @@
-# 罗摩内部展开图
+# 罗摩 · 三维模型与内部展开图
 
-[浏览中文版](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+
+[![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
+
+三维模型与展开图共用一套坐标。先从「剖面」看内壁如何卷成圆筒，再切到「中轴」，可以看见海水从脚下一直弯到头顶。转身能看到北端的三道扶梯和五层环台。「外壳」合上剖口，北端轴盘旁有三座气闸。「纽约岛」从码头上方看向南岸，三组环城随地面弯曲。
+
+拖动旋转，滚轮或双指缩放。放大后用右键、按住 Shift 拖动或用双指平移。双击或再点一次当前视角可复位。键盘聚焦画面后，用方向键旋转、加减键缩放、0 复位。需要 WebGL 2，无法启用时显示剖面静图。右上角可随时切到展开图。
+
+## 内部展开图
 
 [![北端梯脚和南端平原之间，柱面海横贯整幅图。纽约岛上并列三组环形建筑。](rama-map.webp)](rama-map.webp)
 
@@ -28,7 +36,7 @@ R = 8 km
 (X, Y, Z) = (r cos θ, r sin θ, z − 20)
 ```
 
-同一角度在图中共用一列。三维建模时用局部半径 r 恢复高差。若水面半径为 r₀，两个崖顶分别取 r₀ − 0.05 和 r₀ − 0.50 公里。水面绝对半径留待剖面核对。
+同一角度在图中共用一列。三维建模时用局部半径 r 恢复高差。若水面半径为 r₀，两个崖顶分别取 r₀ − 0.05 和 r₀ − 0.50 公里。本版暂取北平原、水面和南平原半径分别为 8、8.05 和 7.55 公里。在 Three.js 场景中，将上述坐标按 (Z, X, Y) 的顺序排列，长轴沿场景 X 轴，北极在负方向。
 
 ## 位置置信度
 
@@ -36,14 +44,19 @@ R = 8 km
 - 罗马、北京、东京、莫斯科在 [09-15](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-15) 中有名称。图中菱形仅作占位，南北归属也可调整。程序读取时请检查 `cities[].status`，不要把 `placeholder` 用作已确认的建筑落点。
 - 橙色虚线合绘数次行动，分别表示从营地绕访直谷后去巴黎、从营地抵达北岸沿崖向东，以及后来乘筏登岛。没有逐米轨迹。路网与疑似双轨的位置待考，底图的金属纹理、光晕与刻线没有地形含义。
 
-## 美术与后续建模
+## 模型细节与推定
 
-保持平端、封闭的浅灰色圆柱外形，远看只读出整体体量与腰部斑痕。近看用大块低反光金属、深色环槽、少量倒角和细密分缝表现尺度。先让远景剪影、侧光和人眼高度的参照物成立，再增加局部管线与加工痕迹。图中暖金色用于区分构造，青色用于海面与照明。飞船剖开处只用于说明内部。
+船体轴向长约 50 公里，剖面视角移去一段外壳，同时隐藏其内壁上的伦敦和一对灯谷。其余三个视角都会恢复完整船体。浅灰色外壳上的环槽、板缝、切口的多层桁架和机械细节是美术设计。切口仅供观察内部。
+
+两端碗壁深度暂取 4.25 公里。北端扶梯合并细小梯级，南端中央尖塔按 5 公里建模，周围六根小塔暂取 2.35 公里。纽约岛主塔高度暂取 813 米，建筑立面、管网、海面波纹和照明均为视觉推演。模型中只建立了纽约岛、巴黎和伦敦的建筑群，其余四座城保留在展开图上待考。
 
 ## 文件与运行
 
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
-- `map.json` 保存尺寸、布局、镜号和置信度。
+- `index.html` 和 `viewer.js` 管理视角、光照和手势。静止时按需绘制，`cutaway.webp` 是初始视角的渲染图。
+- `model.js` 生成船体、活动剖面、两岸和六道灯谷。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`settlements.js` 生成岛城，`surfaces.js` 生成材质和星空。
+- `vendor/three.module.min.js` 由 Three.js 0.187.0 的 ES 模块构建，附 [MIT 许可证](vendor/three-LICENSE.txt)。所有三维资源均从本站加载。
+- `map.html` 是交互展开图。`map.json` 保存尺寸、布局、镜号和置信度。
 - `chart.js` 计算展开坐标并绘制图版，`engraving.js` 绘制岛城细部，`ground.js` 以固定种子绘制表面底纹。
 - `atlas.js` 管理浏览和 SVG 导出。静态图为中文版导出稿的 WebP 快照。

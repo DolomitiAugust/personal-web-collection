@@ -13,7 +13,7 @@ The site opens in English on the first visit. Choose 中文 or English on any ar
 | [Game Archive](https://dolomitiaugust.github.io/personal-web-collection/games/) | Source code for Zhiyin Run and Mid-Autumn Bobing. [Local setup](games/README.md) |
 | [Spaces Archive](https://dolomitiaugust.github.io/personal-web-collection/spaces/) | [Fourth-floor residence in 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=en#bedrooms-3d) · [Lighting comparison](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/lighting.html?lang=en) · [Bedroom comparison (中文)](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/bedrooms.html) · [Kitchen views](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=en#kitchen) · [Dorm Room 606](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/?lang=en) · [Build notes](spaces/README.md) |
 | [Sheet Music Archive](https://dolomitiaugust.github.io/personal-web-collection/scores/) | Browse scores and practice with a synchronized piano keyboard. [Adding a piece](scores/README.md) |
-| [Rama Unrolled](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) | Map of the inner surface in *Rendezvous with Rama*. [Coordinates and sources](rama/README.md) |
+| [Rama in 3D](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) | Interactive cutaway and [unrolled map](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=en) of the ship in *Rendezvous with Rama*. [Coordinates and sources](rama/README.md) |
 
 ## Run the site locally
 

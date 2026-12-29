@@ -84,17 +84,17 @@
     }
   },
   {
-    "title": "罗摩内部展开图",
+    "title": "罗摩",
     "href": "../rama/",
-    "description": "沿内壁从北端梯脚走到柱面海，放大查看纽约岛的三组环形建筑。",
-    "cover": "../rama/rama-map.webp",
-    "alt": "青色的柱面海横贯两片平原，六条灯带隔海相对",
-    "caption": "《与罗摩相会》 · 内壁展开图",
+    "description": "旋转罗摩的三维剖面，沿中轴看柱面海，或靠近纽约岛的三组环城。",
+    "cover": "../rama/cutaway.webp",
+    "alt": "罗摩圆柱外壳的纵向剖面，露出弯曲的平原、柱面海和纽约岛",
+    "caption": "《与罗摩相会》 · 三维模型与展开图",
     "en": {
-      "title": "Rama Unrolled",
-      "description": "Trace the inner wall from the northern stairs to the Cylindrical Sea and explore the three rings of New York.",
-      "alt": "Six valley lights face each other across the turquoise Cylindrical Sea.",
-      "caption": "Rendezvous with Rama · Inner surface map"
+      "title": "Rama",
+      "description": "Rotate the cutaway, look down the axis of the Cylindrical Sea or explore the three circular complexes of New York.",
+      "alt": "A cutaway of Rama reveals the curved plains, Cylindrical Sea and the island of New York.",
+      "caption": "Rendezvous with Rama · 3D model and map"
     }
   }
 ]

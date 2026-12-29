@@ -11,7 +11,7 @@
 | 游戏作品区 | 原创网页游戏源码归档：像素小鸡跑酷、实时多人联机博饼 | [查看游戏区](games/README.md) |
 | 空间档案馆 | 四楼住宅的室内设计与 606 寝室的实景重建 | [四楼住宅 3D](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/?lang=zh#bedrooms-3d) · [灯光对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/lighting.html?lang=zh) · [卧室对照](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/walnut-house/bedrooms.html) · [606 寝室](https://dolomitiaugust.github.io/personal-web-collection/spaces/scenes/dorm-606/?lang=zh) · [浏览空间馆](https://dolomitiaugust.github.io/personal-web-collection/spaces/?lang=zh) |
 | 乐谱档案馆 | 按曲目整理乐谱、实时跟谱教学网页和配套素材 | [浏览乐谱档案馆](https://dolomitiaugust.github.io/personal-web-collection/scores/) · [收录说明](scores/README.md) |
-| 罗摩内部展开图 | 《与罗摩相会》的内壁地图、城镇和探险路线 | [浏览地图](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [坐标与依据](rama/README.md) |
+| 罗摩 | 《与罗摩相会》的飞船剖面、柱面海和纽约岛 | [三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [内壁展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [坐标与依据](rama/README.md) |
 
 ### 界面语言
 
