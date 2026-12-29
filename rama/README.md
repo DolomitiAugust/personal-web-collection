@@ -1,12 +1,21 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
 三维模型与展开图共用一套坐标。先从「剖面」看内壁如何卷成圆筒，再切到「中轴」，可以看见海水从脚下一直弯到头顶。转身能看到北端的三道扶梯和五层环台。「外壳」合上剖口，北端轴盘旁有三座气闸。「纽约岛」从码头上方看向南岸，三组环城随地面弯曲。
 
 拖动旋转，滚轮或双指缩放。放大后用右键、按住 Shift 拖动或用双指平移。双击或再点一次当前视角可复位。键盘聚焦画面后，用方向键旋转、加减键缩放、0 复位。需要 WebGL 2，无法启用时显示剖面静图。右上角可随时切到展开图。
+
+## 第一人称漫游
+
+点「漫游」从北岸平台出发，视线高出脚下约 1.85 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、巴黎、伦敦、北端大扶梯或南端尖塔。
+
+- 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 加速，E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
+- 触屏用左侧摇杆控制方向，推满加速。在画面上滑动环顾，长按右侧箭头升降。再点「漫游」可回到起点。
+- 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。视点沿地表移动，遇到水面或高差会滑行或升降，允许从建筑上方越过。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体受力、游泳或建筑内部。
+- 位置只留在当前页的内存中。网址的 `#roam` 可直接打开漫游。网页无需另行下载模型文件。
 
 ## 内部展开图
 
@@ -46,15 +55,23 @@ R = 8 km
 
 ## 模型细节与推定
 
-船体轴向长约 50 公里，剖面视角移去一段外壳，同时隐藏其内壁上的伦敦和一对灯谷。其余三个视角都会恢复完整船体。浅灰色外壳上的环槽、板缝、切口的多层桁架和机械细节是美术设计。切口仅供观察内部。
+船体轴向长约 50 公里，剖面视角移去一段外壳，同时隐藏其内壁上的伦敦和一对灯谷。其余四个视角都会恢复完整船体。浅灰色外壳上的环槽、板缝、切口的多层桁架和机械细节是美术设计。切口仅供观察内部。
 
-两端碗壁深度暂取 4.25 公里。北端扶梯合并细小梯级，南端中央尖塔按 5 公里建模，周围六根小塔暂取 2.35 公里。纽约岛主塔高度暂取 813 米，建筑立面、管网、海面波纹和照明均为视觉推演。模型中只建立了纽约岛、巴黎和伦敦的建筑群，其余四座城保留在展开图上待考。
+与分镜核对的尺度包括下列几项。
+
+- [北端通道](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#07-16)长约 500 米。南端暂按相同厚度处理，直筒段以外的碗壁各深 4.5 公里，内腔轴向通长约 49 公里。
+- [北端扶梯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-24)首圈平台周长约 5 公里，宽 10 米，扶手约 1 米高。大扶梯采用连续坡面和踏步纹理，净宽 6 米、踏步间隔 36 厘米为推定。
+- [巴黎](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#14-09)无窗方屋高 35 米。324 栋、约 20 米宽的街道和墙脚圆弧半径均为建模选择。
+- [纽约岛](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-73)环墙顶宽 10 米，向内经坡道和台阶降到 20 米下的街面。[塔高为数百米](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-55)，主塔暂取 500 米，副塔约 336 和 221 米。街面高出海面 67 米为视觉推定。
+
+北岸观景台用于提供近景尺度参照。南端中央尖塔按 5 公里建模，周围六根小塔暂取 2.35 公里。建筑立面、管网、波纹和照明是美术推演。模型中只建立了纽约岛、巴黎和伦敦的建筑群，其余四座城保留在展开图上待考。
 
 ## 文件与运行
 
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。静止时按需绘制，`cutaway.webp` 是初始视角的渲染图。
+- `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 查询网格表面。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
 - `model.js` 生成船体、活动剖面、两岸和六道灯谷。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`settlements.js` 生成岛城，`surfaces.js` 生成材质和星空。
 - `vendor/three.module.min.js` 由 Three.js 0.187.0 的 ES 模块构建，附 [MIT 许可证](vendor/three-LICENSE.txt)。所有三维资源均从本站加载。
 - `map.html` 是交互展开图。`map.json` 保存尺寸、布局、镜号和置信度。

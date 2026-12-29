@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {armour,plain,water,sandwich,randomStream} from './surfaces.js';
-import {settlements} from './settlements.js';
-import {poles} from './poles.js';
+import {settlements} from './settlements.js?v=4';
+import {poles} from './poles.js?v=4';
 import {disks} from './disks.js';
 
 const TAU=2*Math.PI, delta=TAU/192;
@@ -46,9 +46,9 @@ function bracket(parent,name,material,records){
   if(!records.length)return;
   const m=new T.InstancedMesh(new T.BoxGeometry(),material,records.length);
   const transform=new T.Object3D();
-  records.forEach(([x,r,a,l,h,w],i)=>{
+  records.forEach(([x,r,a,l,h,w,tilt=0],i)=>{
     transform.position.set(...point(x,r,a));
-    transform.rotation.set(a,0,0);
+    transform.rotation.set(a+tilt,0,0);
     transform.scale.set(l,h,w);
     transform.updateMatrix();m.setMatrixAt(i,transform.matrix);
   });
@@ -103,20 +103,22 @@ function plainWithLights(parent,s,r,lo,hi,terrain,hardware,lights,angles){
   patch(first,last,edge,hi);
 }
 function trenches(parent,r,x,a,hardware,{length,width,depth}) {
-  const rim=[],bars=[];
+  // 100 m mouth, 40 m depth, banks approximately 60 degrees.
+  const run=depth/Math.tan(Math.PI/3),rim=[],bars=[];
   for(const d of [-1,1]){
-    rim.push([x,r+depth/2,a+d*(width+.012)/(2*r),length,.006+depth,.014]);
-    rim.push([x+d*(length+.006)/2,r+depth/2,a,.012,depth+.008,width+.03]);
-    rim.push([x,r-.008,a+d*.014,length+.16,.025,.13]);
-    bars.push([x,r-.03,a+d*.016,length+.15,.013,.012]);
+    const edge=a+d*(width/2+.005)/r;
+    rim.push([x,r+depth/2,a+d*(width-run)/2/r,length,Math.hypot(run,depth)+.002,.002,-d*Math.PI/6]);
+    rim.push([x+d*(length+.003)/2,r+depth/2,a,.006,depth+.001,width+.003]);
+    rim.push([x,r-.0003,edge,length+.015,.0018,.01]);
+    bars.push([x,r-.0013,edge,length+.015,.00035,.001]);
     for(let i=0;i<=100;i++){
-      rim.push([x+length*(i/100-.5),r-.038,a+d*.014,.016,.034,.13]);
-      if(i%10===0)bars.push([x+length*(i/100-.5),r-.063,a+d*.014,.042,.014,.098]);
+      rim.push([x+length*(i/100-.5),r-.001,edge,.002,.001,.009]);
+      if(i%10===0)bars.push([x+length*(i/100-.5),r-.0015,edge,.004,.001,.008]);
     }
   }
   bracket(parent,'Lamp housings',hardware.iron,rim);
   bracket(parent,'Light well trims',hardware.brass,bars);
-  bracket(parent,'Linear sun',hardware.sun,[[x,r+depth+.005,a,length,.01,width+.006]]);
+  bracket(parent,'Linear sun',hardware.sun,[[x,r+depth+.005,a,length,.01,width-2*run+.004]]);
   const glow=new T.PlaneGeometry(length,1.48);
   // Perpendicular local Y spans the lip of the trench.
   const halo=mesh(parent,'Light spill',glow,hardware.halo);
@@ -153,13 +155,13 @@ function serviceFields(parent,r,s,lo,hi,angles,hardware){
 }
 function landing(parent,location,north,sea,mats){
   const a=location.x/north,x=location.z-20, steps=[],sides=[];
-  for(let i=0;i<72;i++){
-    steps.push([x+.005+i*.0009,north-.036+i*.00126,a,.003,.0014,.007]);
+  // Treads in metres. Continue the last few steps below water level.
+  for(let i=0;i<260;i++){
+    steps.push([x+i*.00031,north+i*.0002,a,.00034,.00024,.0024]);
+    if(i%4===0)for(const d of [-1,1])
+      sides.push([x+i*.00031,north+i*.0002-.00046,a+d*.0012/north,.0001,.00115,.0001]);
   }
-  for(const d of [-1,1]){
-    for(let i=0;i<18;i++)sides.push([x+.006+i*.0036,north-.038+i*.00504,a+d*.00052,.004,.01,.001]);
-  }
-  sides.push([x+.065,sea-.002,a,.018,.004,.012]);
+  sides.push([x+.078,sea-.0004,a,.005,.0006,.004]);
   bracket(parent,'North shore descent',mats.brass,steps);
   bracket(parent,'Landing and guards',mats.iron,sides);
 }
@@ -168,13 +170,13 @@ function cliff(parent,x,r,sea,start,end,mats){
   const wall=surface(parent,'Seawall',mats.section,[[x,r],[x,sea+.003]],start,end,false,
     (_,v,a)=>[a*1.3,(v-r)/d]);
   wall.receiveShadow=true;
-  surface(parent,'Coastal parapet',mats.brass,[[x-s*.077,r],[x-s*.062,r-.034],[x,r-.034],[x,r]],start,end);
-  surface(parent,'Waterline',mats.foam,[[x+s*.006,sea-.013],[x+s*.042,sea-.009]],start,end);
+  surface(parent,'Coastal parapet',mats.brass,[[x-s*.004,r],[x-s*.003,r-.0003],[x,r-.0003],[x,r]],start,end);
+  surface(parent,'Waterline',mats.foam,[[x+s*.0005,sea-.0003],[x+s*.011,sea-.0001]],start,end);
   const b=[],l=[];
   for(let i=start*4+1;i<end*4;i++){
     const a=delta*i/4;
-    b.push([x+s*.005,r+d*.48,a,.022,d*.96,.016]);
-    if(i%7===0)l.push([x+s*.009,r+d*.22,a,.024,.012,.01]);
+    b.push([x+s*.0005,r+d*.48,a,.0014,d*.96,.0016]);
+    if(i%7===0)l.push([x+s*.001,r+d*.22,a,.0016,.0012,.001]);
   }
   bracket(parent,'Seawall joints',mats.iron,b);
   bracket(parent,'Shore beacons',mats.warm,l);

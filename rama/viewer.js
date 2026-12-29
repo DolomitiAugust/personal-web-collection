@@ -1,10 +1,12 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js';
+import {build} from './model.js?v=4';
+import {detail} from './closeup.js';
+import {roaming} from './roam.js';
 import {heavens} from './surfaces.js';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
 const model=await fetch('map.json').then(r=>r.json());
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
 const canvas=renderer.domElement;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.13;
@@ -16,6 +18,7 @@ const camera=new T.PerspectiveCamera(31,1,.015,300);
 const {vessel,open}=build(model);
 const islandTilt=model.island.x/model.projection.referenceRadius-Math.PI;
 scene.add(vessel);
+detail(vessel);
 const vector=(...values)=>new T.Vector3(...values);
 const yUp=vector(0,1,0), origin=vector(0,0,0);
 const light=(hex,intensity,x,y,z)=>{
@@ -45,17 +48,42 @@ document.querySelector('#sky').append(sky);
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
-let mode='section', portrait, width=1,height=1;
+let mode=location.hash==='#roam'?'roam':'section',previous='section';
+let portrait,width=1,height=1;
+const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous)});
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0;
 const center=vector(0,0,0), rotation=new T.Quaternion();
 let queued=false;
 let shiftX=0, shiftY=0, panX=0, panY=0;
-function draw(){
+// Resolve shadows at street scale in the three landing areas. Refresh only
+// when the traveller moves between districts, not at every pointer event.
+let district='';
+function groundLight(){
+  const x=camera.position.x;
+  const key=x< -11?'paris':x< -7?'london':x<3?'quay':'south';
+  if(key===district)return;
+  district=key;
+  const [at,a,span]={
+    paris:[-12,Math.PI,.78],london:[-9.8,1.525,1.1],
+    quay:[0,Math.PI+islandTilt,5.9],south:[0,0,23]
+  }[key];
+  sun.target.position.set(at,7.8*Math.cos(a),7.8*Math.sin(a));
+  sun.position.set(-32,42,13).add(sun.target.position);
+  Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+  sun.shadow.normalBias=.00016;
+  sun.shadow.bias=-.000008;
+  sun.shadow.camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate=true;
+}
+function draw(time){
   queued=false;
   camera.fov=2*Math.atan(Math.tan(baseFov*Math.PI/360)/zoom)*180/Math.PI;
   camera.setViewOffset(width,height,-shiftX*zoom-panX,-shiftY*zoom-panY,width,height);
   camera.quaternion.copy(rotation);
-  if (mode==='island'){
+  if(mode==='roam'){
+    explorer.frame(time);
+    groundLight();
+  }else if(mode==='island'){
     const az=angle0, alt=angle1, {cos,sin}=Math;
     const radial=vector(-cos(az)*cos(alt),sin(alt),sin(az)*cos(alt));
     radial.applyAxisAngle(X,islandTilt);
@@ -103,15 +131,28 @@ function fit(direction,tilt){
   shiftX=-(Math.max(...px)+Math.min(...px))*.5;
   shiftY=(Math.max(...py)+Math.min(...py))*.5;
 }
-function choose(next){
+function choose(next,resizing=false){
+  const walking=next==='roam', switching=mode!==next;
+  if(walking&&switching)previous=mode;
+  if(!resizing){
+    const url=new URL(location.href);
+    if(walking)url.hash='roam';
+    else if(url.hash==='#roam')url.hash='';
+    try{history.replaceState(history.state,'',url);}catch{/* Local file viewer. */}
+  }
+  if(switching){pointers.clear();stage.classList.remove('drag');}
   zoom=1;mode=next;
   panX=panY=shiftX=shiftY=0;
-  const inside=mode==='axis'||mode==='island';
+  const inside=walking||mode==='axis'||mode==='island';
   open(mode==='section');
+  const cap=walking?1450000:3400000;
+  const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
+  if(ratio!==renderer.getPixelRatio())renderer.setPixelRatio(ratio);
+  if(!resizing||explorer.active!==walking)explorer.enable(walking);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
   scene.fog=inside?walls:null;
   sky.hidden=inside;
-  camera.near=inside?.014:.36;
+  camera.near=walking?.00015:inside?.014:.36;
   bounce.intensity=inside?0:.7;
   ambient.intensity=inside?.55:.44;
   sun.intensity=inside?2.12:3.0;
@@ -121,9 +162,14 @@ function choose(next){
   const span=mode==='island'?6.2:23;
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
   sun.shadow.camera.updateProjectionMatrix();
+  district='';
+  sun.position.set(-32,42,13);
+  sun.shadow.normalBias=.0018;sun.shadow.bias=-.00007;
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;
-  if(mode==='axis'){
+  if(walking){
+    baseFov=portrait?87:73;
+  }else if(mode==='axis'){
     center.set(-15,0,0);
     camera.position.copy(center);camera.up.copy(yUp);
     camera.lookAt(17,-.5,0);
@@ -146,10 +192,8 @@ function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h||w===width&&h===height)return;
   width=w;height=h;portrait=width<height*.94;
-  const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3400000/(w*h)));
-  renderer.setPixelRatio(ratio);
   renderer.setSize(w,h,false);camera.aspect=w/h;
-  choose(mode);
+  choose(mode,true);
 }
 function rotate(dx,dy){
   const gain=3/Math.min(width,height)/Math.max(1,zoom*.7);
@@ -180,7 +224,7 @@ function gesture(){
   return {x:(x+u)/2,y:(y+v)/2,d:Math.hypot(x-u,y-v)};
 }
 stage.addEventListener('pointerdown',e=>{
-  if(e.button!==0&&e.button!==2)return;
+  if(mode==='roam'||e.button!==0&&e.button!==2)return;
   stage.focus({preventScroll:true});
   stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
   stage.classList.add('drag');
@@ -198,10 +242,12 @@ stage.addEventListener('lostpointercapture',e=>{
 });
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.addEventListener('wheel',e=>{
+  if(mode==='roam')return;
   e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-200,200)*.0019),e.clientX,e.clientY);
 },{passive:false});
-stage.addEventListener('dblclick',()=>choose(mode));
+stage.addEventListener('dblclick',()=>{if(mode!=='roam')choose(mode);});
 stage.addEventListener('keydown',e=>{
+  if(mode==='roam')return;
   const key=e.key;
   if(key==='0'||key==='Home')choose(mode);
   else if(key==='+'||key==='=')magnify(1.25);
@@ -212,6 +258,7 @@ stage.addEventListener('keydown',e=>{
 });
 for (const button of nav.querySelectorAll('button'))button.onclick=()=>choose(button.dataset.view);
 canvas.addEventListener('webglcontextlost',()=>{
+  explorer.stop();
   document.querySelector('#poster').hidden=false;
   canvas.hidden=nav.hidden=true;
   document.querySelector('#status').hidden=false;
@@ -222,6 +269,7 @@ canvas.addEventListener('webglcontextrestored',()=>{
   canvas.hidden=nav.hidden=false;
   document.querySelector('#poster').hidden=document.querySelector('#status').hidden=true;
 });
+window.addEventListener('hashchange',()=>choose(location.hash==='#roam'?'roam':previous));
 resize();
 stage.append(canvas);
 new ResizeObserver(resize).observe(stage);

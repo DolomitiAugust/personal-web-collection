@@ -14,14 +14,14 @@ const color = key => {
 };
 const polar = (x, y, r, a) => [x + r*Math.cos(a), y + r*Math.sin(a)];
 
-function district(parent, feature, radius) {
+function district(parent, feature, radius, height=h=>h) {
   const meshData = Array.from({length:3}, () => ({positions:[], colors:[], indices:[]}));
   function pool(c) {
     if (c===amber || c===white || c===cyan) return meshData[2];
     return meshData[c===brass || c===gold || c===nickel ? 1 : 0];
   }
   function world([x,y,h]) {
-    const a=(feature.x+x)/8, r=radius-h;
+    const a=(feature.x+x)/8, r=radius-height(h);
     return [feature.z+y-20, r*Math.cos(a), r*Math.sin(a)];
   }
   function vertex(b,p,c) {
@@ -111,38 +111,87 @@ function district(parent, feature, radius) {
     });
     parent.add(group);
   }
-  return {turn,strip,slit,block,pipe,finish};
+  return {turn,strip,slit,block,face,pipe,finish};
 }
 
 function newYork(parent,island,radius) {
-  const {turn,strip,slit,block,pipe,finish}=district(parent,island,radius);
-  const a=island.length/2, b=island.width/2;
-  // Broad quay with an undercut at the water line, an amber strip and a stepped
-  // parapet. Multiple radial subdivisions keep the surface locked to the sea.
-  const deck=.067;
-  const quay=[[a,-.04],[a,.009,basalt],[a-.012,.014,brass],[a-.012,.018,amber],
-    [a-.012,.047,iron],[a-.021,.066,stone],[a-.03,.08,brass],
-    [a-.09,.08,gold],[a-.1,.065,basalt],[a-.16,.065,nickel],
-    [a-.16,.071,stone],[a-.188,.071,pearl],[a-.19,deck,iron]];
-  for(let k=1;k<=17;k++) quay.push([(a-.19)*(1-k/17),deck,iron]);
-  turn(0,0,128,quay,0,tau,b/a);
-  // The northern landing sits at the foot of the central axial boulevard.
-  block(0,-b-.075,.29,.18,-.01,.016,iron,brass);
-  block(.11,-b-.16,.31,.037,.006,.019,basalt,stone);
-  for(const x of [-.028,.028]) block(x,-b-.016,.009,.036,0,.092,brass,gold);
-  for(let k=0;k<10;k++) block(0,-b-.024,.056,.009,.02+k*.006,.022+k*.006,stone,white);
+  // The sea-level datum is inferred. Shot 22-73 fixes the 10 m crest and
+  // 20 m descent to street level. Keep the crest width in physical metres,
+  // including at the narrow ends where a scaled ellipse would be too wide.
+  const deck=.067, crest=deck+.020, width=.010;
+  let heightFactor=1;
+  const {turn,strip,slit,block,face,pipe,finish}=district(parent,island,radius,
+    h=>deck+(h-deck)*heightFactor);
+  const a=island.length/2, b=island.width/2, metric=(radius-crest)/8;
+  const segments=512;
+  function bank(theta,d,h){
+    const u=Math.cos(theta),v=Math.sin(theta);
+    const nx=u/(a*metric), ny=v/b, k=d/Math.hypot(nx,ny);
+    return [a*u-k*nx/metric,b*v-k*ny,h];
+  }
+  const wall=[[0,-.012],[0,.008,basalt],[.001,.011,brass],[.001,.012,amber],
+    [.001,crest-.003,iron],[.001,crest,brass],[.0015,crest,gold],
+    [width+.0005,crest,stone],[width+.001,crest,gold],
+    [width+.001,crest-.002,brass],[width+.001,deck,iron]];
+  for(let i=1;i<wall.length;i++) {
+    strip(segments,wall[i][2],t=>[bank(t*tau,...wall[i-1]),bank(t*tau,...wall[i])]);
+  }
+  // Chords across the short axis do not cut into the cylinder's curvature.
+  strip(segments/2,iron,t=>[bank(t*Math.PI,width+.001,deck),bank(-t*Math.PI,width+.001,deck)]);
+
+  // A small north pier at the mid-island cluster and a human-scale ladder.
+  block(0,-b-.006,.022,.013,-.002,.002,iron,brass);
+  block(.008,-b-.013,.025,.002,.0003,.0025,basalt,stone);
+  for(const side of [-1,1]) {
+    block(side*.00069,-b-.0007,.00012,.0002,.002,crest+.001,brass,gold);
+    block(side*.00069,-b+.0002,.00012,.002,crest+.0009,crest+.001,brass,gold);
+  }
+  for(let j=0;j<266;j++){
+    const h=.002+j*.00032;
+    block(0,-b-.0007,.00132,.000082,h,h+.000053,stone,pearl);
+  }
+  // No original step count is specified. Four descents alternate ramps
+  // and stair flights, each dropping five metres, with level landings.
+  let station=-b+.011, level=crest;
+  const half=.004;
+  function descent(length,drop,tint){
+    const start=station, z=level;
+    station+=length;level-=drop;
+    const at=(side,forward,lower)=>[side*half,forward?station:start,lower?deck-.0001:forward?level:z];
+    const A=at(-1,false), B=at(1,false), C=at(1,true), D=at(-1,true);
+    face(tint,[A,B,C,D]);
+    face(iron,[A,D,at(-1,true,true),at(-1,false,true)]);
+    face(iron,[B,at(1,false,true),at(1,true,true),C]);
+  }
+  for(let j=0;j<4;j++) {
+    if(j%2===1) descent(.028,.005,nickel);
+    else for(let k=0;k<25;k++) {
+      descent(.0004,0,k%5===4?0xb3ae99:stone);
+      face(iron,[[-half,station,level],[half,station,level],
+        [half,station,level-.0002],[-half,station,level-.0002]]);
+      level-=.0002;
+    }
+    descent(.0015,0,brass);
+  }
+  block(0,(station-1.143)/2,.008,-1.143-station,deck,deck+.00013,iron,stone);
   // Narrow inspection piers along the breakwater. Short articulated spans
   // follow the sea instead of taking a straight chord through the deck.
   for(const side of [-1,1]){
     for(let k=0;k<2;k++){
-      const run=[];
+      let run=[];
       for(let i=0;i<=80;i++){
         const phi=.23+(Math.PI-.46)*i/80;
+        if(i===40&&side<0) {
+          pipe(k?brass:nickel,.007,run);
+          run=[];
+          continue;
+        }
         run.push([(a-.33)*Math.cos(phi),side*(b-.19-.022*k)*Math.sin(phi),.09]);
       }
       pipe(k?brass:nickel,.007,run);
     }
     for(let i=1;i<40;i++){
+      if(i===20&&side<0) continue;
       const phi=.23+(Math.PI-.46)*i/40;
       const x=(a-.33)*Math.cos(phi),y=side*(b-.201)*Math.sin(phi);
       block(x,y,.012,.041,deck,.093,basalt,iron);
@@ -167,6 +216,7 @@ function newYork(parent,island,radius) {
   // Longitudinal service ducts follow the inside edge of the breakwater.
   for(const side of [-1,1]) {
     for(let k=0;k<77;k++) {
+      if(side<0&&k===38) continue;
       const angle=(k+.5)*Math.PI/77;
       const xx=(a-.31)*Math.cos(angle), yy=side*(b-.125)*Math.sin(angle);
       const d=.019+.02*(k%3);
@@ -182,23 +232,25 @@ function newYork(parent,island,radius) {
       block(x,0,.003,2*d,.064,.069,dusk,basalt);
     }
   }
-  block(0,-1.304,.038,.347,.068,.085,iron,brass);
+  // The text gives only an order of magnitude. Set the tallest roof
+  // 500 m above the city and scale all three factory profiles together.
+  heightFactor=.500/(.813-deck);
   const fromNorth=-Math.PI/2;
   for (let group=-1;group<=1;group++) {
     const x=2.50*group;
-    turn(x,0,72,[[1.143,.061],[1.143,.077,basalt],[1.119,.085,brass],
+    turn(x,0,144,[[1.143,.061],[1.143,.077,basalt],[1.119,.085,brass],
       [1.091,.085,gold],[1.086,.08,basalt],[.944,.08,dusk],[.6,.08,basalt],
       [.217,.08,iron],[0,.08,basalt]]);
     // Three deep cuts run down to the foundations of each complex.
     for(let wing=0;wing<3;wing++) {
       const base=fromNorth+wing*tau/3;
       const sector=(n,p,gap)=>turn(x,0,n,p,base+gap,base+tau/3-gap);
-      sector(24,[[1.067,.075],[1.059,.121,basalt],[1.046,.158,stone],[1.046,.167,amber],
+      sector(48,[[1.067,.075],[1.059,.121,basalt],[1.046,.158,stone],[1.046,.167,amber],
         [1.042,.188,brass],[1.018,.207,pearl],[.943,.207,stone],[.923,.186,brass],[.923,.075,iron]],.038);
-      sector(18,[[.86,.075],[.85,.192,iron],[.85,.209,brass],[.85,.215,white],
+      sector(36,[[.86,.075],[.85,.192,iron],[.85,.209,brass],[.85,.215,white],
         [.843,.262,stone],[.816,.277,pearl],[.74,.277,nickel],[.733,.265,brass],[.733,.075,basalt]],.065);
-      sector(14,[[.685,.07],[.68,.132,brass],[.672,.148,stone],[.412,.148,iron],[.408,.07,basalt]],.075);
-      sector(12,[[.366,.071],[.363,.152,brass],[.357,.175,stone],[.292,.175,nickel],[.287,.07,iron]],.125);
+      sector(28,[[.685,.07],[.68,.132,brass],[.672,.148,stone],[.412,.148,iron],[.408,.07,basalt]],.075);
+      sector(24,[[.366,.071],[.363,.152,brass],[.357,.175,stone],[.292,.175,nickel],[.287,.07,iron]],.125);
       // Chordal ribs and intermittent light reveal the scale of the ring.
       for(let i=0;i<23;i++) {
         const a=base+.078+i*.088;
@@ -246,7 +298,7 @@ function newYork(parent,island,radius) {
           slit(u,v,k%3?nickel:brass,r*.829,.248,r*.801,h-.081,angle,k%3?.066:.12);
           slit(u,v,k%3?iron:gold,r*.88,h-.063,r*.842,h-.02,angle,.052);
         }
-        turn(u,v,16,[[r,.14],[r,.211,basalt],[r*.82,.248,brass],[r*.79,h-.081,stone],
+        turn(u,v,24,[[r,.14],[r,.211,basalt],[r*.82,.248,brass],[r*.79,h-.081,stone],
           [r*.78,h-.072,amber],[r*.87,h-.062,iron],[r*.83,h-.02,nickel],
           [r*.72,h,gold],[r*.56,h,pearl],[r*.56,h-.022,iron],[0,h-.022,dusk]]);
       }
@@ -266,7 +318,7 @@ function newYork(parent,island,radius) {
         turn(x,0,2,[[.167,.396],[.158,.508,nickel],[.151,.514,gold],[.144,.396,iron]],angle-.06,angle+.06);
       }
     }
-    turn(x,0,48,[[.271,.074],[.265,.201,iron],[.252,.217,gold],[.234,.217,brass],
+    turn(x,0,72,[[.271,.074],[.265,.201,iron],[.252,.217,gold],[.234,.217,brass],
       [.207,.248,stone],[.194,.335,basalt],[.151,.4,brass],[.151,.603,stone],
       [.151,.62,white],[.153,.668,nickel],[.142,.692,gold],[.12,.692,pearl],
       [.113,.704,iron],[.113,.714,amber],[.099,.797,brass],[.084,.813,pearl],
@@ -276,17 +328,47 @@ function newYork(parent,island,radius) {
 }
 
 function paris(parent,city,radius) {
-  const {block,finish}=district(parent,city,radius);
-  for(let i=0;i<15;i++) {
-    const x=(i-7)*.113;
-    block(x,0,.112,1.72,-.004,.005,basalt,iron);
-    for(let j=0;j<15;j++) {
-      const y=(j-7)*.113;
-      block(x,y,.093,.093,.004,.017,brass,brass);
-      block(x,y,.086,.086,.016,.131,nickel,pearl);
-      block(x,y,.064,.064,.131,.133,stone,stone);
-      if(i%3===1 || j%3===1) block(x+.043,y,.002,.067,.101,.105,amber,amber);
+  const {strip,face,finish}=district(parent,city,radius);
+  // Shot 14-09 specifies 35 m high, blank grey blocks. The count,
+  // spacing and one-metre fillet are modelling choices. The central
+  // intersection stays directly in front of Alpha, 8 km from its foot.
+  const count=18, pitch=.055, half=.0175, road=.00125, top=road+.035;
+  const edge=count*pitch/2;
+  strip(count*4,iron,t=>{
+    const x=edge*(2*t-1);
+    return [[x,-edge,road],[x,edge,road]];
+  });
+  // The narrow central groove in each street (14-13 to 14-15).
+  for(let i=1;i<count;i++) {
+    const c=i*pitch-edge, w=.000025;
+    strip(count*4,dusk,t=>{
+      const x=(2*t-1)*edge;
+      return [[x,c-w,road+.000014],[x,c+w,road+.000014]];
+    });
+    face(dusk,[[c-w,-edge,road+.000014],[c+w,-edge,road+.000014],
+      [c+w,edge,road+.000014],[c-w,edge,road+.000014]]);
+  }
+  for(let i=0;i<count;i++) for(let j=0;j<count;j++) {
+    const x=(i+.5)*pitch-edge, y=(j+.5)*pitch-edge;
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+    function corner(k,d,h){
+      const [u,v]=corners[k%4];
+      return [x+u*d,y+v*d,h];
     }
+    for(let k=0;k<4;k++) {
+      // A continuous concave quarter-circle joins each wall to the plain.
+      strip(6,0x838782,t=>{
+        const angle=t*Math.PI/2;
+        const d=half+.001*(1-Math.sin(angle));
+        const h=road+.001*(1-Math.cos(angle));
+        return [corner(k+1,d,h),corner(k,d,h)];
+      });
+      face(0x858887,[corner(k,half,road+.001),corner(k+1,half,road+.001),
+        corner(k+1,half,top-.00014),corner(k,half,top-.00014)]);
+      face(0xb4b5ad,[corner(k,half,top-.00014),corner(k+1,half,top-.00014),
+        corner(k+1,half-.00014,top),corner(k,half-.00014,top)]);
+    }
+    face(0xa8aba5,corners.map((_,k)=>corner(k,half-.00014,top)));
   }
   finish();
 }

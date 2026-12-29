@@ -1,0 +1,169 @@
+import {traveller} from './travel.js';
+import {lookout} from './lookout.js';
+import {makeClearance} from './clearance.js';
+
+const $=id=>document.getElementById(id);
+const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','Space','ShiftLeft','ShiftRight',
+  'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
+  const deck=lookout(model), stick=$('stick'), hint=$('tips'), jump=$('jump');
+  deck.visible=false;scene.add(deck);
+  let pilot,active=false,last=0,held=0,scroll=0;
+  let pan=null,thumb=null,joyX=0,joyY=0;
+  const keys=new Set(),climb=new Map();
+  const pace=$('pace');
+  let lastReading=0;
+  const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
+  function wake(){
+    hint.classList.add('fade');
+    invalidate();
+  }
+  function centerStick(){
+    thumb=null;joyX=joyY=0;
+    stick.firstElementChild.style.transform='';
+  }
+  function stop(){
+    pace.textContent='';lastReading=0;
+    keys.clear();climb.clear();pan=null;last=held=scroll=0;
+    centerStick();
+    stage.classList.remove('drag');
+    for(const b of document.querySelectorAll('[data-rise]'))b.classList.remove('held');
+  }
+  function go(id){
+    stop();
+    pilot.go(id);
+    jump.selectedIndex=0;
+    stage.focus({preventScroll:true});
+    invalidate();
+  }
+  function enable(on){
+    active=on;
+    deck.visible=on;
+    $('controls').hidden=$('places').hidden=!on;
+    if(on){
+      if(!pilot)pilot=traveller(model,makeClearance(model,vessel));
+      hint.classList.remove('fade');
+      stage.setAttribute('aria-describedby','tips');
+      go('shore');
+    }else{
+      stop();
+      stage.removeAttribute('aria-describedby');
+      if(document.pointerLockElement===stage)document.exitPointerLock();
+    }
+  }
+  jump.addEventListener('change',()=>go(jump.value));
+  function frame(time){
+    const dt=last?Math.min(.10,Math.max(0,(time-last)/1000)):1/60;
+    const f=axis('KeyW','KeyS')+joyY, s=axis('KeyD','KeyA')+joyX;
+    const lift=axis('KeyE','KeyQ')+Number(keys.has('Space'))+
+      Array.from(climb.values()).reduce((a,b)=>a+b,0);
+    const turn=axis('ArrowRight','ArrowLeft'), tilt=axis('ArrowUp','ArrowDown');
+    const moving=f||s||lift, distance=Math.max(1,Math.hypot(f,s));
+    // At normal stride the viewer covers 1.6 metres in one second.
+    const boost=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joyX,joyY)>.96;
+    held=moving&&(boost||lift)?held+dt:0;
+    const ramp=Math.min(1,held/2.2);
+    const speed=.0016+(boost?1.05*ramp*ramp:0);
+    const step=dt*speed/distance;
+    const rise=Math.sign(lift)*(.003+(boost?.72:.19)*ramp*ramp);
+    const coast=scroll*(1-Math.exp(-dt*14));
+    scroll-=coast;
+    if(Math.abs(scroll)<.00002)scroll=0;
+    pilot.look(turn*dt*1.36,tilt*dt*1.08);
+    const {x,y,z}=camera.position;
+    const settling=pilot.move(f*step+coast,s*step,rise*dt,dt);
+    pilot.project(camera);
+    if(!moving&&!scroll&&!settling){
+      pace.textContent='';lastReading=0;
+    }else if(!lastReading||time-lastReading>130){
+      const radius=Math.hypot(camera.position.y,camera.position.z).toFixed(2);
+      const rate=Math.hypot(x-camera.position.x,y-camera.position.y,z-camera.position.z)*1000/dt;
+      pace.textContent=rate.toFixed(rate>=10?0:1)+' m/s  ·  '+
+        ArchiveLang.t('距中轴 ','Axis distance ')+radius+' km';
+      lastReading=time;
+    }
+    if(moving||turn||tilt||scroll||settling){last=time;invalidate();}
+    else last=0;
+  }
+  window.addEventListener('keydown',e=>{
+    if(!active||e.metaKey||e.ctrlKey||e.altKey||e.target===jump)return;
+    if(e.code==='Escape'){
+      if(document.pointerLockElement!==stage)exit();
+      return;
+    }
+    if(e.code==='KeyR'||e.code==='Digit0'||e.code==='Home'){
+      if(!e.repeat)go('shore');
+    }else if(codes.has(e.code)){
+      if(e.code==='Space'&&e.target.closest('button,a'))return;
+      keys.add(e.code);
+      if(!e.repeat)wake();
+    }else return;
+    e.preventDefault();
+  });
+  window.addEventListener('keyup',e=>keys.delete(e.code));
+  window.addEventListener('blur',stop);
+  document.addEventListener('visibilitychange',stop);
+  document.addEventListener('pointerlockchange',stop);
+  function look(dx,dy){
+    const gain=1.75/Math.min(stage.clientWidth,stage.clientHeight);
+    pilot.look(dx*gain,-dy*gain);
+    wake();
+  }
+  stage.addEventListener('pointerdown',e=>{
+    if(!active||pan||e.button!==0)return;
+    stage.focus({preventScroll:true});
+    stage.setPointerCapture(e.pointerId);
+    pan={id:e.pointerId,x:e.clientX,y:e.clientY};
+    stage.classList.add('drag');
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!active||pan?.id!==e.pointerId||document.pointerLockElement===stage)return;
+    look(e.clientX-pan.x,e.clientY-pan.y);
+    pan.x=e.clientX;pan.y=e.clientY;
+  });
+  stage.addEventListener('lostpointercapture',e=>{
+    if(pan?.id===e.pointerId){pan=null;stage.classList.remove('drag');}
+  });
+  // Dragging works even on hosts which don't support pointer lock.
+  stage.addEventListener('dblclick',async e=>{
+    if(!active||e.pointerType==='touch'||!stage.requestPointerLock)return;
+    try{await stage.requestPointerLock();}catch{/* Continue with drag to look. */}
+  });
+  document.addEventListener('mousemove',e=>{
+    if(active&&document.pointerLockElement===stage)look(e.movementX,e.movementY);
+  });
+  stage.addEventListener('wheel',e=>{
+    if(!active)return;
+    e.preventDefault();
+    scroll=Math.max(-.42,Math.min(.42,scroll-e.deltaY*(e.deltaMode? .013:.00033)));
+    wake();
+  },{passive:false});
+
+  function steer(e){
+    if(e.pointerId!==thumb)return;
+    const rect=stick.getBoundingClientRect();
+    const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+    const max=rect.width*.34, k=Math.max(max,Math.hypot(x,y));
+    joyX=x/k;joyY=-y/k;
+    stick.firstElementChild.style.transform='translate('+joyX*max+'px,'+(-joyY*max)+'px)';
+    wake();
+  }
+  stick.addEventListener('pointerdown',e=>{
+    if(thumb!==null)return;
+    thumb=e.pointerId;stick.setPointerCapture(thumb);steer(e);
+  });
+  stick.addEventListener('pointermove',steer);
+  stick.addEventListener('lostpointercapture',e=>{if(thumb===e.pointerId)centerStick();});
+  for(const b of document.querySelectorAll('[data-rise]')){
+    b.addEventListener('pointerdown',e=>{
+      b.setPointerCapture(e.pointerId);
+      climb.set(e.pointerId,Number(b.dataset.rise));
+      b.classList.add('held');
+      wake();
+    });
+    b.addEventListener('lostpointercapture',e=>{
+      climb.delete(e.pointerId);b.classList.remove('held');
+    });
+  }
+  return {enable,frame,stop,get active(){return active;}};
+}

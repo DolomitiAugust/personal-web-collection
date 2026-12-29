@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css">
+  <link rel="stylesheet" href="space.css?v=4">
 </head>
 <body>
   <main>
@@ -21,22 +21,49 @@
         <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </a>
       <h1 data-en="Rama">罗摩</h1>
+      <label id="places" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span data-en="Go to">前往</span>
+        <svg class="down" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
+        <select id="jump" aria-label="前往地标" data-en-aria="Go to landmark">
+          <option value="" disabled selected data-en="Go to">前往</option>
+          <option value="shore" data-en="North shore">北岸平台</option>
+          <option value="quay" data-en="New York quay">纽约岛码头</option>
+          <option value="paris" data-en="Paris">巴黎</option>
+          <option value="london" data-en="London">伦敦</option>
+          <option value="north" data-en="North stairway">北端大扶梯</option>
+          <option value="south" data-en="South horns">南端尖塔</option>
+        </select>
+      </label>
       <a class="atlas" data-lang-link href="map.html"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"/></svg><span data-en="Map">展开图</span></a>
       <button id="lang" data-en="中文" aria-label="English" data-en-aria="简体中文">EN</button>
     </header>
+    <section id="controls" aria-label="漫游操作" data-en-aria="First-person controls" hidden>
+      <p id="tips">
+        <span class="keys" data-en="WASD to walk · Drag to look · E / Q to rise or descend · Shift to accelerate">WASD 行走　拖动环顾　E 升 Q 降　Shift 加速</span>
+        <span class="touch" data-en="Stick to move · Push to sprint · Drag to look">轻推行走　推满加速　滑动环顾</span>
+      </p>
+      <output id="pace" aria-live="off"></output>
+      <div id="stick" class="touch" aria-hidden="true"><i></i></div>
+      <div id="height" class="touch">
+        <button type="button" data-rise="1" aria-label="上升" data-en-aria="Rise"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-7-7v15"/></svg></button>
+        <button type="button" data-rise="-1" aria-label="下降" data-en-aria="Descend"><svg viewBox="0 0 24 24"><path d="m5 12 7 7 7-7m-7 7V4"/></svg></button>
+      </div>
+    </section>
     <footer>
       <nav aria-label="视角" data-en-aria="Viewpoint" hidden>
         <button data-view="section" aria-pressed="true" data-en="Cutaway">剖面</button>
         <button data-view="exterior" aria-pressed="false" data-en="Hull">外壳</button>
         <button data-view="axis" aria-pressed="false" data-en="Axis">中轴</button>
         <button data-view="island" aria-pressed="false" data-en="New York">纽约岛</button>
+        <button data-view="roam" aria-pressed="false" data-en="Roam">漫游</button>
       </nav>
       <p id="status" role="status" data-en="Loading model…">正在载入模型…</p>
     </footer>
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js').catch(error=>{
+    import('./viewer.js?v=4').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};
