@@ -7,6 +7,11 @@ function ease(lo,hi,x){
   const t=clamp((x-lo)/(hi-lo));
   return t*t*(3-2*t);
 }
+// A slow shader compile or a dropped frame must not skip a whole scene.
+// On normal displays each landmark costs at most one extra frame.
+export function advance(at,elapsed){
+  return Math.min(phases.length-1,Math.floor(at)+1,at+elapsed/secondsPerPhase);
+}
 export function lighting(at,seconds=0,running=false){
   // The ice breaks before daybreak (ch. 17). Six suns come on together,
   // in under a second. Warm diffuse light follows the cloud tube (ch. 21).
@@ -89,7 +94,7 @@ export function awakening(invalidate,enter){
       last=time;
       if(!reduced.matches)clock+=dt;
       if(running&&inside&&dt>0){
-        at=Math.min(end,at+dt/secondsPerPhase);
+        at=advance(at,dt);
         running=at<end;
         sync(!running);
       }

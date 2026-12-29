@@ -2,7 +2,7 @@
 // and collision mesh as the web viewer. Only canvas painting is stubbed.
 import assert from 'node:assert/strict';
 import * as T from '../vendor/three.module.min.js';
-import {phases,lighting,secondsPerPhase} from '../awakening.js';
+import {phases,lighting,advance,secondsPerPhase} from '../awakening.js';
 import {fieldOfView,radiansPerPixel,axialView,islandOrbit,islandView} from '../optics.js';
 import {build} from '../model.js';
 import {makeClearance} from '../clearance.js';
@@ -11,6 +11,10 @@ import {eye} from '../collision.js';
 import data from '../map.json' with {type:'json'};
 
 assert.deepEqual(phases,['ice','breakup','dawn','mist','cloud','day']);
+assert.equal(advance(0,12),1,'First frame compilation skipped breakup');
+assert.equal(advance(1.3,14),2,'Skipped dawn');
+assert.equal(advance(3,2.5),3.5);
+assert.equal(advance(5,10),5);
 const [ice,broken,dawn,mist,cloud,day]=phases.map((_,i)=>lighting(i));
 assert(ice.ice===1&&ice.power===0&&broken.power===0&&broken.ice<1);
 assert(broken.ice>dawn.ice&&dawn.ice>0&&dawn.power===1&&dawn.blue===1);

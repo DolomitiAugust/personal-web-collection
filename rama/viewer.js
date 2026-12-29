@@ -4,7 +4,7 @@ import {interior} from './interior.js?v=10';
 import {detail} from './closeup.js?v=9';
 import {roaming} from './roam.js?v=10';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
-import {awakening} from './awakening.js?v=10';
+import {awakening} from './awakening.js?v=10.1';
 import {heavens} from './surfaces.js?v=8';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
