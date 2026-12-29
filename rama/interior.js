@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {atmosphere} from './atmosphere.js?v=8';
-import {createPatina,diffuser} from './patina.js?v=8';
+import {createPatina,diffuser} from './patina.js?v=9';
 import {ocean} from './ocean.js?v=8';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
@@ -31,9 +31,11 @@ function finishes(vessel,data){
       m.color.set(0xeae3d9);
       m.metalness=.25;m.roughness=.64;
       type='bowl';
-    }else if(/^(new-york|paris|london)-/.test(n)){
-      type=n.startsWith('paris-')?'paris':'city';
-      m.color.set(type==='paris'?0xccc8c0:0xa19c92);
+    }else if(mesh.userData.district){
+      type=n.endsWith('paving')?'paving':n.startsWith('paris-')?'paris':
+        (n==='new-york-stone'?'sealed':'city');
+      m.color.set(type==='paving'?0xe9daba:type==='paris'?0xccc8c0:0xb1b3b1);
+      if(type==='paving')m.emissive.setRGB(.019,.012,.008);
       m.metalness=n.endsWith('metal')?.55:.22;
       m.roughness=n.endsWith('metal')?.47:.74;
     }else if(m.vertexColors){

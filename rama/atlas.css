@@ -68,7 +68,7 @@ html:lang(en) h1 {letter-spacing:0}
 html:lang(en) #map .region text {font-size:31px;letter-spacing:.035em}
 #map .region:not([data-id]) {pointer-events:none}
 #map image {opacity:.8}
-#map .subtle {opacity:.82}
+#map .settlement {pointer-events:bounding-box}
 #map [data-id=routes] path {vector-effect:non-scaling-stroke;stroke-width:3.5px}
 #map [data-id=routes] path[stroke-dasharray] {stroke-width:2px;stroke-dasharray:6 5}
 #map .technical {display:none}
@@ -93,6 +93,7 @@ figcaption {justify-content:space-between;height:54px;color:var(--muted);font-si
 #detail.top {top:90px;bottom:auto}
 #detail h2 {font:550 21px var(--serif);margin-right:24px}
 #detail p {margin:9px 0;color:#cbd8da;font-size:14px;line-height:1.75}
+#visit {margin-right:22px}
 #detail a {font-size:13px;color:var(--gold)}
 #close {position:absolute;right:8px;top:9px}
 @media (max-aspect-ratio: 9/10) {

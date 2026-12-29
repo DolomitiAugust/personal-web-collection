@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
+import {split} from './body.js?v=7';
 
 const tau=2*Math.PI;
 const series=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -52,8 +53,11 @@ function volume(site,projection,radius,material) {
       const a=start+(end-start)*i/n;
       return profile.map(([r,h])=>vertex(x+r*Math.cos(a),r*Math.sin(a),h));
     });
-    for(let i=1;i<=n;i++) sides(rows[i],rows[i-1]);
-    const a=rows[0],b=rows[n];
+    sweep(rows);
+  }
+  function sweep(rows) {
+    for(let i=1;i<rows.length;i++) sides(rows[i],rows[i-1]);
+    const a=rows[0],b=rows.at(-1);
     for(let i=1;i<a.length-1;i++) {
       triangle(a[0],a[i],a[i+1]);
       triangle(b[0],b[i+1],b[i]);
@@ -68,7 +72,7 @@ function volume(site,projection,radius,material) {
     mesh.castShadow=mesh.receiveShadow=true;
     parent.add(mesh);
   }
-  return {vertex,closed,slab,drum,arc,add};
+  return {vertex,closed,slab,drum,arc,sweep,add};
 }
 
 const floor=.067;
@@ -87,17 +91,18 @@ function island(m,site,radius,ref) {
   // North pier and the slope of the descent, without individual steps.
   m.slab(0,-b-.006,[[.022,.013,-.002],[.022,.013,.002]]);
   m.slab(.008,-b-.013,[[.025,.002,.0003],[.025,.002,.0025]]);
-  m.slab(0,-b+.052,[[.008,.082,floor-.003],[.008,.082,(top+floor)/2,-.020]]);
+  // Symmetric inner ramps. Only the northern wall has an outer pier.
+  for(const s of [-1,1])
+    m.slab(0,s*(b-.049),[[.017,.076,floor-.003],[.017,.076,(top+floor)/2,s*.020]]);
 }
 
 function cluster(m,x) {
   const h=floor;
-  m.drum(x,0,64,[[1.143,h-.005],[1.142,h+.007],[1.119,h+.010]]);
   for(let k=0;k<3;k++) {
     const a=-Math.PI/2+k*tau/3, b=a+tau/3;
     const belt=(outer,inner,height,gap,n)=>m.arc(x,a+gap,b-gap,n,[
-      [outer,h],[outer-.009,h+height-.012],[outer-.022,h+height],
-      [inner+.008,h+height],[inner,h+height-.009],[inner,h]
+      [outer,h-.003],[outer-.009,h+height-.012],[outer-.022,h+height],
+      [inner+.008,h+height],[inner,h+height-.009],[inner,h-.003]
     ]);
     belt(1.067,.923,.101,.038,18);
     belt(.860,.733,.156,.065,14);
@@ -106,11 +111,11 @@ function cluster(m,x) {
       const theta=a+tau/6+offset*.547;
       const r=offset?.081:.124, roof=h+(offset?.221:.336);
       m.drum(x+.548*Math.cos(theta),.548*Math.sin(theta),16,[
-        [r,h],[r,h+.093],[r*.82,h+.121],[r*.76,roof-.019],[r*.66,roof]
+        [r,h-.003],[r,h+.093],[r*.82,h+.121],[r*.76,roof-.019],[r*.66,roof]
       ]);
     }
   }
-  m.drum(x,0,28,[[.271,h],[.255,h+.099],[.194,h+.177],[.152,h+.223],
+  m.drum(x,0,28,[[.271,h-.003],[.255,h+.099],[.194,h+.177],[.152,h+.223],
     [.152,h+.404],[.141,h+.418],[.114,h+.418],[.098,h+.487],[.084,h+.500]]);
 }
 
@@ -132,11 +137,13 @@ function paris(m) {
 }
 
 function london(m) {
-  m.drum(0,0,48,[[.793,-.005],[.789,.012],[.774,.015]]);
   function tank(x,y,r,h) {
-    m.drum(x,y,20,[[r*1.09,.005],[r*1.09,.041],[r,.061],
+    m.drum(x,y,20,[[r*1.09,-.006],[r*1.09,.041],[r,.061],
       [r,h-.023],[r*.88,h],[r*.69,h],[r*.65,h-.012]]);
   }
+  m.drum(-.998,0,24,[[.148,-.003],[.141,.047],[.13,.057],[.066,.057],[.064,.060]]);
+  for(let j=-2;j<=2;j++)
+    m.slab(-.792,j*.033,[[.02,.232,.055,.066],[.02,.232,.077,.066]],-Math.PI/2);
   tank(0,0,.235,.378);
   for(let i=0;i<6;i++) {
     const a=i*tau/6;
@@ -147,6 +154,105 @@ function london(m) {
       m.slab(x,y,[[.244,.033,.111],[.244,.033,.142],[.244,.024,.148]],a);
     }
   }
+}
+
+// Keep the same open streets as in the interior but omit the fittings.
+function rome(m) {
+  for(let petal=0;petal<3;petal++) for(let tier=0;tier<4;tier++) {
+    const middle=[.217,.374,.552,.741][tier], w=[.051,.073,.071,.083][tier];
+    const peak=[.090,.147,.097,.054][tier], reach=[.918,.962,.99,.946][tier];
+    m.sweep(series(17,i=>{
+      const f=i/8-1,a=tau/4+petal*tau/3+f*reach;
+      const k=Math.cos(f*tau/4);
+      const r=middle+(middle-.16)*(.16*k-.12*f*f+.034*f);
+      const h=(peak+.016)*(.68+.32*k);
+      return [[w,-.004],[w-.007,h-.016],[w-.029,h],[-w+.029,h],
+        [-w+.007,h-.016],[-w,-.004]].map(([d,z])=>
+          m.vertex((r+d)*Math.cos(a),(r+d)*Math.sin(a),z));
+    }));
+  }
+}
+
+function beijing(m) {
+  for(let row=-1;row<=1;row++) for(const s of [-1,1]) for(let i=0;i<6;i++) {
+    const x=s*(.081+.136*i+.024*Math.floor(i/3)), w=[.044,.034,.04][i%3];
+    const span=.248-.009*(i%3), top=[.209,.164,.189,.153,.129,.112][i]-(row ? .014 : 0);
+    m.sweep(series(9,j=>{
+      const e=j/4-1;
+      return [[w+.009,-.004],[w-.004,top*.944],[.01,top+.006],[-.01,top+.006],
+        [.004-w,top*.944],[-w-.009,-.004]].map(([d,h])=>
+          m.vertex(x+d,row*.573+e*(span-.17*h)+.036*h,h*(1-.17*e*e+.058*e)));
+    }));
+  }
+}
+
+function moscow(m) {
+  function dome(x,y,r,h,q) {
+    m.closed([[1.04,-.005],[1.04,h*.165],[.994,h*.244],[.93,h*.50],
+      [.723,h*.744],[.385,h*.913],[.114,h]].map(([k,z])=>series(20,i=>
+        m.vertex(x+r*k*Math.cos(i*tau/20),y+r*k*q*Math.sin(i*tau/20),z))));
+  }
+  // Sweep closed sections in the transverse plane across the central street.
+  const arch=(v,r,path)=>m.closed(path.map(([x,h])=>series(8,i=>
+    m.vertex(x,v+r*Math.cos(i*tau/8),h+r*Math.sin(i*tau/8)))));
+  for(const j of [-1,0,1]) {
+    for(const s of [-1,1]) {
+      dome(s*.227,j*.477,.19,j?.119:.146,1.065);
+      dome(s*.573,j*.441,.124,j?.072:.094,1.33);
+      for(const d of [-1,1]) dome(s*.789,j*.441+.104*d,.079,.061,.973);
+      const path=[[.32,.041],[.38,.088],[.425,.098],[.465,.087],[.516,.039]];
+      arch(.46*j,.007,s>0?path:path.reverse().map(([u,h])=>[-u,h]));
+    }
+    const top=j?.126:.173;
+    for(const k of [-1,0,1]) arch(j*.477+k*.0181,k?.008:.011,
+      [[-.161,.053],[-.12,top*.84],[-.066,top],[0,top*1.015],
+        [.066,top],[.12,top*.84],[.161,.053]].map(([x,h])=>[x,h+(k?0:.007)]));
+  }
+}
+
+function tokyo(m) {
+  const footprint=[[.06,-.66],[.56,-1],[.89,-.79],[1,-.29],[.85,.69],[.44,.99],[.04,.57],[0,-.36]];
+  function pair(x,y,w,h,a=0) {
+    const c=Math.cos(a),d=Math.sin(a);
+    for(const s of [-1,1]) {
+      const H=h*(s<0?.827:1);
+      m.closed([[1.18,-.005,0],[.978,.093*H,.021],[.834,.934*H,.98],
+        [.709,.995*H,1]].map(([scale,z,slope])=>{
+        const ring=footprint.map(([u,v])=>{
+          const p=(.583+(u-.43)*scale)*w*s,q=v*scale*w;
+          return m.vertex(x+p*c-q*d,y+p*d+q*c,z+H*slope*(.054*v-.345*u));
+        });
+        return s<0?ring.reverse():ring;
+      }));
+    }
+  }
+  function link(x,y,u,v,h) {
+    const len=Math.hypot(u-x,v-y);
+    m.slab((x+u)/2,(y+v)/2,[[len,.014,h-.004],[len,.014,h+.004]],Math.atan2(v-y,u-x));
+  }
+  for(const [x,y] of [[-.401,-.271],[.401,-.271],[0,.396]]) {
+    pair(x,y,.087,.328);
+    for(const s of [-1,1]) {
+      pair(x+s*.229,y,.061,.195,.21*s);
+      pair(x,y+s*.238,.054,.163);
+      for(const d of [-1,1]) {
+        pair(x+s*.197,y+d*.197,.046,.073+(s===d?.039:0),.54*s);
+        pair(x+s*.32,y+d*.132,.033,.055,-.22*s);
+      }
+      link(x+s*.052,y,x+s*.225,y,.096);
+    }
+    link(x-.051,y,x+.051,y,.16);
+  }
+  for(const s of [-1,1]) {
+    link(s*.213,-.271,s*.372,-.271,.128);
+    link(s*.02,.159,s*.044,.392,.077);
+    for(let i=0;i<3;i++) {
+      pair(.627*s,.194+i*.23,.044,.157-i*.035,.102*s);
+      pair(.753*s,.207+i*.23,.029,.063-i*.007,.45*s);
+      pair((.084+i*.24)*s,-.691,.041,.072+i*.023,.24*s);
+    }
+  }
+  link(-.21,-.271,.21,-.271,.075);
 }
 
 export function cities(data,base,lid) {
@@ -165,10 +271,18 @@ export function cities(data,base,lid) {
     cluster(m,(i-1)*2.5);
     m.add(base,'New York - '+name+' ring complex');
   }
-  const grid=make(data.cities.find(c=>c.id==='paris'),north);
-  paris(grid);
-  grid.add(base,'Paris - Orthogonal blocks');
-  const tanks=make(data.cities.find(c=>c.id==='london'),north);
-  london(tanks);
-  tanks.add(lid,'London - Tank field and paired conduits');
+  const plans={
+    paris:[paris,'Paris - Orthogonal blocks'],
+    london:[london,'London - Tank field and paired conduits'],
+    rome:[rome,'Rome - Three terraced fans'],
+    beijing:[beijing,'Beijing - Blade walls'],
+    moscow:[moscow,'Moscow - Vaults and arches'],
+    tokyo:[tokyo,'Tokyo - Split prisms']
+  };
+  for(const city of data.cities) {
+    const [build,name]=plans[city.id];
+    const m=make(city,city.z<data.sea.centerZ?north:sea-data.sea.southCliff);
+    build(m);
+    m.add((city.x/north-split+tau)%tau<Math.PI?base:lid,name);
+  }
 }

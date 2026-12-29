@@ -24,8 +24,8 @@
     "id": "new-york", "name": ["纽约岛","New York"],
     "x": 26.4, "z": 20, "length": 10, "width": 3, "clusters": 3, "sectorsPerCluster": 3,
     "status": "estimated-pose",
-    "notes": ["海中央一座约 10 × 3 公里的卵形岛。岛上三组环形建筑各分三部。长轴沿环向放置，具体方位和轮廓为推定。","An oval island about 10 × 3 km in the middle of the sea. Each of its three circular complexes divides into thirds. Its outline and orientation around the cylinder are inferred."],
-    "shots": ["09-13","22-56","22-57","23-26"]
+    "notes": ["海中央一座约 10 × 3 公里的卵形岛。三组环形建筑各分三部，弯街之间有短路相连。长轴沿环向放置，具体方位和轮廓为推定。","An oval island about 10 × 3 km in the middle of the sea. Each of its three circular complexes divides into thirds. Short radial roads link the curved streets. Its outline and orientation around the cylinder are inferred."],
+    "shots": ["09-13","22-56","22-57","22-73","23-03","23-26","23-30","23-40","23-48"]
   },
   "stairs": {
     "name": ["北端大扶梯","Northern stairways"],
@@ -45,13 +45,17 @@
   },
   "cities": [
     {"id":"paris", "name":["巴黎","Paris"], "x":25.13274123, "z":8, "status":"inferred",
-      "notes":["从阿尔法梯脚出发约 8 公里。队伍先绕到直谷，再向东到达巴黎。方形街区有分镜依据，城镇中心及范围为推定。","About 8 km from the foot of Alpha. The party turned east from the valley to reach Paris. The grid follows the storyboard, but its centre and footprint are estimates."], "shots":["12-39","13-08","14-08","14-09"]},
+      "notes":["从阿尔法梯脚出发约 8 公里。队伍先绕到直谷，再向东到达巴黎。灰色方楼高约 35 米，外墙密封，街道呈棋盘状，城镇中心及范围为推定。","About 8 km from the foot of Alpha. The party turned east from the valley to reach Paris. Sealed grey blocks about 35 m tall form a street grid. Its centre and footprint are estimates."], "shots":["12-39","13-08","14-08","14-09"]},
     {"id":"london", "name":["伦敦","London"], "x":12.2, "z":10.2, "status":"inferred",
       "notes":["管道将圆筒连到疑似泵站的设施。根据后续撤离至扶梯的路线，暂放在北平原。距岸距离和方位尚未确定。","Pipes connect cylinders to a possible pumping station. The later retreat to the stairs suggests a northern location. Distance and bearing remain open."], "shots":["16-23","42-01","43-01"]},
-    {"id":"rome", "name":["罗马","Rome"], "x":35.75, "z":6.6, "status":"placeholder", "shots":["09-15","16-24"]},
-    {"id":"beijing", "name":["北京","Beijing"], "x":11.75, "z":32.8, "status":"placeholder", "shots":["09-15"]},
-    {"id":"tokyo", "name":["东京","Tokyo"], "x":28.9, "z":30.5, "status":"placeholder", "shots":["09-15"]},
-    {"id":"moscow", "name":["莫斯科","Moscow"], "x":36.8, "z":35, "status":"placeholder", "shots":["09-15","16-24"]}
+    {"id":"rome", "name":["罗马","Rome"], "x":35.75, "z":6.6, "status":"placeholder",
+      "notes":["三组弧形台地围出中央空庭，三条放射状通道通向平原。第九章提到城名，位置和建筑形态为推定。","Three fans of stepped structures enclose an open court. Three radial streets lead to the plain. Chapter 9 gives the name. The location and form are speculative."], "shots":["09-15","16-24"]},
+    {"id":"beijing", "name":["北京","Beijing"], "x":11.75, "z":32.8, "status":"placeholder",
+      "notes":["三列高墙沿中轴排列，两条横街将建筑群分段。第九章提到城名，位置和建筑形态为推定。","Three banks of tall blades flank a central avenue. Two cross streets cut through them. Chapter 9 gives the name. The location and form are speculative."], "shots":["09-15"]},
+    {"id":"tokyo", "name":["东京","Tokyo"], "x":28.9, "z":30.5, "status":"placeholder",
+      "notes":["塔身从中间分开，斜切的塔顶高低错落，高处有桥相连。第九章提到城名，位置和建筑形态为推定。","Split towers rise to slanted crowns at different heights. High bridges link the towers. Chapter 9 gives the name. The location and form are speculative."], "shots":["09-15"]},
+    {"id":"moscow", "name":["莫斯科","Moscow"], "x":36.8, "z":35, "status":"placeholder",
+      "notes":["六座穹顶沿长街相对排列，上方横跨弧形管道。第九章提到城名，位置和建筑形态为推定。","Six vaults face one another across a long avenue spanned by arched conduits. Chapter 9 gives the name. The location and form are speculative."], "shots":["09-15","16-24"]}
   ],
   "landing": {
     "id":"landing", "name":["北岸窄梯","Shore steps"], "x":26.4, "z":15,

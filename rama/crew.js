@@ -5,8 +5,8 @@ import * as T from './vendor/three.module.min.js';
 const chalk=0xfff6e5, ivory=0xe3dfce, putty=0xb9b6aa, ochre=0xff680d;
 const rubber=0x222729, web=0x3d4342, steel=0x828782, trim=0x605e55;
 const V=(...xyz)=>new T.Vector3(...xyz);
-let suit;
-function tailor(){
+let suit,shoreSuit;
+function tailor(vest=false){
   const p=[],rgb=[],faces=[],palette=new Map();
   function vertex(v,tint){
     if(!palette.has(tint))palette.set(tint,new T.Color(tint));
@@ -174,6 +174,44 @@ function tailor(){
   for(let i=0;i<3;i++)box(rubber,-.342,1.347,.045-i*.046,.012,.018,.031);
   hose(steel,.012,[-.242,1.434,-.097],[-.248,1.502,-.089],
     [-.248,1.506,0],[-.248,1.502,.089],[-.242,1.434,.097]);
+  if(vest){
+    // New York landing (23-02, 23-03). A yellow buoyancy collar runs
+    // behind the neck seal and down either side of the control panel.
+    const yellow=0xffcb16, seam=0xc78807, sun=0xffde29;
+    stack(-.142,1.405,0,[
+      [0,.082,.171,seam],[.055,.095,.212,yellow],
+      [.105,.086,.213,sun],[.129,.069,.199,yellow],[.14,.036,.18,seam]
+    ],20,.55);
+    for(const s of [-1,1]){
+      stack(.16,1.158,s*.176,[
+        [0,.064,.052,seam],[.036,.093,.067,yellow],
+        [.102,.086,.062,sun],[.21,.08,.062,yellow],
+        [.256,.077,.061,yellow,-.01],[.302,.068,.058,sun,-.042],
+        [.332,.051,.046,seam,-.072]
+      ],16,.57);
+      stack(.151,1.065,s*.112,[
+        [0,.043,.074,seam],[.012,.077,.096,yellow],
+        [.045,.096,.104,sun],[.111,.106,.109,yellow],
+        [.133,.093,.105,yellow],[.15,.063,.088,seam]
+      ],16,.57);
+      stack(-.146,1.089,s*.183,[
+        [0,.055,.03,seam],[.041,.11,.043,yellow],
+        [.11,.12,.044,yellow],[.183,.094,.042,sun,-.03],
+        [.319,.084,.039,yellow,-.04],[.366,.06,.035,seam,-.026]
+      ],12,.54);
+      // Reflective shoulder patches, welded margins and an inflation pull.
+      hose(yellow,.057,[-.145,1.473,.173*s],[-.02,1.49,.191*s],[.097,1.439,.184*s]);
+      for(const y of [1.341,1.38])box(ivory,.232,y,.176*s,.027,.024,.075);
+      hose(seam,.004,[.205,1.182,s*.237],[.207,1.313,s*.234],[.181,1.415,s*.23]);
+      rod(web,[.208,1.296,.225*s],[.223,1.23,.231*s],.004);
+      box(ochre,.223,1.222,.231*s,.018,.027,.024);
+    }
+    // Continuous cinch with a locking buckle across the twin lower cells.
+    stack(-.043,1.14,0,[[0,.319,.236,rubber],[.034,.319,.236,web]],24,.36);
+    box(steel,.28,1.157,0,.016,.045,.083);
+    box(rubber,.29,1.157,0,.014,.033,.068);
+    box(ochre,.298,1.157,0,.009,.018,.027);
+  }
   // Rigid neck rings and the outer pressure dome.
   stack(.048,1.456,0,[[0,.158,.171,trim],[.021,.171,.173,steel],
     [.036,.171,.173,steel],[.044,.169,.17,rubber],[.066,.166,.168,rubber],
@@ -209,7 +247,7 @@ function tailor(){
   return mesh;
 }
 
-export function surveyor(parent,x,r,a,heading=0){
+export function surveyor(parent,x,r,a,heading=0,vest=false){
   const frame=new T.Group();
   frame.name='Surveyor';
   frame.position.set(x,r*Math.cos(a),r*Math.sin(a));
@@ -218,7 +256,8 @@ export function surveyor(parent,x,r,a,heading=0){
   const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.18});
   // One indexed instance shares exact local geometry with the collision
   // system, which applies the angular frame and converts metres to km.
-  const figure=new T.InstancedMesh(suit??=tailor(),finish,1);
+  const geometry=vest?(shoreSuit??=tailor(true)):(suit??=tailor());
+  const figure=new T.InstancedMesh(geometry,finish,1);
   figure.name='Survey suit';figure.castShadow=figure.receiveShadow=true;
   frame.add(figure);parent.add(frame);
   return frame;

@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {hull} from './body.js?v=7';
-import {cities} from './cities.js';
+import {cities} from './cities.js?v=9';
 import {polar} from './polar.js?v=7';
 
 // The same two subassemblies are used in the viewer and editable model.

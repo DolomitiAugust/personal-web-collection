@@ -14,7 +14,10 @@ export function traveller(data,clearance) {
   const island=data.island.x/R, deck=island+.006;
   const trench=PI+data.lights.relativeToStairsX/R, landing=data.landing.x/R;
   const city=id=>data.cities.find(c=>c.id===id);
-  const paris=city('paris'),london=city('london');
+  const town=(id,u,v,yaw,pitch,lift=0)=>{
+    const c=city(id);
+    return [c.z-20+v,(c.x+u)/R,yaw,pitch,lift];
+  };
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
@@ -31,9 +34,24 @@ export function traveller(data,clearance) {
     sea:[-2.7,island-.93,-1.42,.26,.008],
     cliffs:[4.96,island+.19,1.36,.23],
     plateau:[5.004,island-.32,PI-.16,-.23],
-    quay:[-1.495,island,0,.04],
-    paris:[paris.z-20.0275,paris.x/R,.02,.13],
-    london:[london.z-21.1,london.x/R,0,.15],
+    quay:[-1.491,island,0,-.06],
+    pier:[-1.5005,island+.003/R,-PI/2,.22],
+    southquay:[1.495,island,0,.065],
+    'new-york':[-.892,island+.041/R,-PI/2+.05,.157],
+    plaza:[1.27,island+.82/R,-2.01,.19],
+    paris:town('paris',0,-.0275,.02,.13),
+    london:town('london',0,-.512,.01,.174),
+    rome:town('rome',0,-.29,.185,.32),
+    beijing:town('beijing',0,-.897,.024,.325),
+    moscow:town('moscow',0,-.739,0,.21),
+    tokyo:town('tokyo',0,-.592,.066,.269),
+    'new-york-air':[-2.4,island+.165,.50,-.568,2.02],
+    'paris-air':town('paris',.43,-.719,.51,-.717,.58),
+    'london-air':town('london',.86,-1.16,.57,-.657,.982),
+    'rome-air':town('rome',-.51,-1.16,-.375,-.871,1.38),
+    'beijing-air':town('beijing',-.92,-1.31,-.475,-.793,1.29),
+    'moscow-air':town('moscow',.81,-1.25,.57,-.687,1.05),
+    'tokyo-air':town('tokyo',.88,-1.30,.624,-.566,.8),
     north:[-17.7,PI,PI,.51,4.15],
     stairs:[-24.4667,PI,PI,1.27],
     descent:[-23.13,PI,0,-.42,.012],

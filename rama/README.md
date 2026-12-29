@@ -12,11 +12,11 @@
 
 [在线查看白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [Blender 4.3 可编辑文件](white/Rama-White.blend)
 
-沿轴线将罗摩分成两半，分别从切口看内部。纵剖 A 能看到纽约岛、巴黎、阿尔法扶梯和南端主尖塔。纵剖 B 补齐伦敦、另外两道扶梯和另三座副塔。选「外形」可合上船体，选「尺寸」可正投影对照外径与内径。拖动旋转，滚轮或双指缩放，双击复位。尺寸图中拖动可平移。
+沿轴线将罗摩分成两半，分别从切口看内部。纵剖 A 能看到纽约岛、巴黎、罗马、莫斯科、东京、阿尔法扶梯和南端主尖塔。纵剖 B 补齐伦敦、北京、另外两道扶梯和另三座副塔。选「外形」可合上船体，选「尺寸」可正投影对照外径与内径。拖动旋转，滚轮或双指缩放，双击复位。尺寸图中拖动可平移。
 
 白模和漫游共用 `map.json` 的公里坐标。白模用简化的实体检验体量，岛城省略管线和逐级踏步。尺寸图的 50 公里量到两个端面，北端气闸另向外凸出约 4.5 米。北平原内径按 16 公里，南平原随崖高收窄。两段平原暂按各 15 公里处理。端壁曲率、尖塔高度和城市落点仍为推定。
 
-Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正交场景。两个场景共用 55 个独立网格。在剖面场景中启用「可拆上壳」集合，即可显示另一半。网页直接从参数生成几何，不会请求 Blender 文件。
+Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正交场景。两个场景共用 59 个独立网格。在剖面场景中启用「可拆上壳」集合，即可显示另一半。网页直接从参数生成几何，不会请求 Blender 文件。
 
 ## 第三阶段 · 南北两极
 
@@ -47,9 +47,28 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 [北平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-46)的蓝金色块和[南平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-14)的浅色弧线都贴在地表，近看没有拼缝。[城镇间的两条细线](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-16)保留为地表痕迹。绕过北侧直谷的路线、地块划分、小筏尺寸、服装和队员站位均为推定。平原和海面每圈至少细分为 1,536 段，圆弧与弦的最大高差约 1.7 厘米，靠近端碗的最后 200 米渐变衔接原有网格。
 
+## 第五阶段 · 六座城市与纽约岛
+
+[第九章](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-15)中，探险队给六座城起了地球上的名字。纽约岛另在柱面海中央。在「前往」中选一座城，再打开同一菜单可切换「俯瞰」和「回到街面」。也可在展开图上点地名，选「进入街面」。巴黎和伦敦的建筑有分镜依据，位置为估计。其余四城沿用图上的菱形点位，南北归属也未确定。
+
+| 街面与空中入口 | 识别特征 | 依据 |
+| --- | --- | --- |
+| [巴黎](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=paris#roam) · [俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=paris-air#roam) | 324 栋灰色方楼沿棋盘街道排列。楼高 35 米，墙脚收圆。楼数、间距和圆角半径为估值。 | [14-09](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#14-09) |
+| [伦敦](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=london#roam) · [俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=london-air#roam) | 圆筒之间架有弯管。五根管道在低矮的圆形建筑前转弯汇入，探险队推测它可能是泵站。 | [16-23](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#16-23) |
+| [罗马](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=rome#roam) · [俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=rome-air#roam) | 三组扇形台地逐级抬高，三道缺口通向中间的空庭。 | 建筑与位置均为推演 |
+| [北京](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=beijing#roam) · [俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=beijing-air#roam) | 三排狭长的建筑沿中轴展开，两道横街直通两侧平原。 | 建筑与位置均为推演 |
+| [莫斯科](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=moscow#roam) · [俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=moscow-air#roam) | 六座主穹顶沿长街相对排列，弧形管道跨过街道。 | 建筑与位置均为推演 |
+| [东京](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=tokyo#roam) · [俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=tokyo-air#roam) | 高低不同的双峰塔沿斜面收顶，高架桥在塔间穿过。 | 建筑与位置均为推演 |
+
+**纽约岛**约长 10 公里、宽 3 公里。[从上空看](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=new-york-air#roam)，三组相同的建筑群沿柱面排列，每组分成三部分。[走进环街](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=new-york#roam)，能看到金色路面、蓝灰色塔身和两位穿救生衣的队员。[弯街之间的短路](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#23-26)穿过弧墙的缺口。沿[南部广场](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=plaza#roam)走向岛的两端，空地边缘有[半圆顶的封闭建筑](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#23-48)。建筑功能未确认。
+
+从[码头外梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=pier#roam)可沿墙上行到[北堤入口](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=quay#roam)。下到街面后直走，穿过第一圈弧墙，左转沿弯道经过六组管桥。到环街对面，从缺口向南穿出，登上[南堤](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=southquay#roam)可远望黑崖。两座堤顶之间按这条路线约 4 公里，以每秒 1.6 米走约需 42 分钟。堤顶宽 10 米，内侧台阶与蓝色坡道并排，向街面下降 20 米。外梯 425 级、南北内梯各 100 级是按模型高差与每级 20 厘米推算的。
+
+队员身高 1.85 米，用于比较近处的人与远处的建筑。城间道路、照明、管桥与队员位置均为设计推演。模型只开放街道、广场和建筑外部。网页精模与白模共用位置和单位，白模省略小型附属设施和逐级踏步。
+
 ## 第一人称漫游
 
-点「漫游」从北岸平台出发，视线高出脚下约 1.85 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、巴黎、伦敦、北端大扶梯或南端尖塔。
+点「漫游」从北岸平台出发，视线高出脚下约 1.85 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
 
 - 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 渐进加速，开阔处持续 10 秒达到每秒 120 米。E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
 - 触屏用左侧摇杆控制方向，推满加速。在画面上滑动环顾，长按右侧箭头升降。再点「漫游」可回到当前地标的起点。
@@ -64,7 +83,7 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 图版 01 根据[《与罗摩相会》插画项目](https://github.com/DolomitiAugust/library/tree/main/rama/01-rendezvous-with-rama)的中文改写、分镜与场记整理。横版从上到下依次是北平原、柱面海、南平原，左右边缘接合。竖屏将北端转向左侧，此时上下边缘相接。沿接缝卷起内壁，直谷顺着轴线排列，海水在腰部围成闭环。两端碗壁另需投影，本图只标出北端三道梯脚。
 
-点选地标可查看说明与对应分镜。双击、滚轮或双指缩放，放大后拖动平移。另四座城的临时位置和探险路线只在放大后出现。按 Esc 关闭说明或返回全图。右上角可下载当前语言的完整 SVG，图版保持北端朝上，保留矢量建筑、坐标、比例尺与图例。
+点选地标可查看说明与对应分镜。双击、滚轮或双指缩放，放大后拖动平移。全图直接显示六座城和纽约岛，放大可看探险路线。按 Esc 关闭说明或返回全图。右上角可下载当前语言的完整 SVG，图版保持北端朝上，保留矢量建筑、坐标、比例尺与图例。
 
 ## 坐标与尺寸
 
@@ -102,7 +121,7 @@ R = 8 km
 
 ## 模型细节与推定
 
-船体轴向长约 50 公里，剖面视角移去一段外壳，同时隐藏其内壁上的伦敦和一对灯谷。其余四个视角都会恢复完整船体。浅灰色外壳上的环槽、板缝、切口的多层桁架和机械细节是美术设计。切口仅供观察内部。
+船体轴向长约 50 公里，剖面视角移去一段外壳，同时隐藏其内壁上的伦敦、北京和一对灯谷。其余四个视角都会恢复完整船体。浅灰色外壳上的环槽、板缝、切口的多层桁架和机械细节是美术设计。切口仅供观察内部。
 
 与分镜核对的尺度包括下列几项。
 
@@ -111,7 +130,7 @@ R = 8 km
 - [巴黎](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#14-09)无窗方屋高 35 米。324 栋、约 20 米宽的街道和墙脚圆弧半径均为建模选择。
 - [纽约岛](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-73)环墙顶宽 10 米，向内经坡道和台阶降到 20 米下的街面。[塔高为数百米](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-55)，主塔暂取 500 米，副塔约 336 和 221 米。街面高出海面 67 米为视觉推定。
 
-北岸观景台用于提供近景尺度参照。建筑立面、管网、波纹和照明是美术推演。模型中只建立了纽约岛、巴黎和伦敦的建筑群，其余四座城保留在展开图上待考。
+北岸观景台用于提供近景尺度参照。建筑立面、管网、波纹和照明是美术推演。六座城市与纽约岛都可在街面和空中观察。
 
 ## 文件与运行
 
@@ -120,8 +139,9 @@ R = 8 km
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。靠近海面时播放细浪，切到后台或系统开启「减少动态效果」时停播，其余场景按需绘制。`cutaway.webp` 是初始视角的渲染图。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
 - `interior.js` 在进入和退出漫游时切换材质。`patina.js` 生成表面纹理，`ocean.js` 计算水面反射，`atmosphere.js` 根据视线深度计算空气散射、接触阴影与光晕。纹理在内存中生成，退出漫游会释放离屏渲染缓冲。
-- `white.html` 为白模入口，`white/` 下的 `body.js`、`cities.js` 与 `polar.js` 分别生成分段船体、城市与两极构筑物。用 Node.js 24 在本目录依次执行 `node tests/movement.mjs`、`node tests/north.mjs`、`node tests/poles.mjs`、`node tests/coast.mjs` 可复测移动、气闸往返、环台、尖角碰撞、两岸高差、直谷、窄梯往返和海面一整圈的衔接。
-- `model.js` 生成船体、活动剖面和两片平原。`coast.js` 生成两岸和窄梯，`valleys.js` 生成六道直谷，`raft.js` 和 `crew.js` 生成小筏和科考队员。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`settlements.js` 生成岛城，`surfaces.js` 生成材质和星空。
+- `white.html` 为白模入口，`white/` 下的 `body.js`、`cities.js` 与 `polar.js` 分别生成分段船体、城市与两极构筑物。用 Node.js 24 在本目录依次执行 `node tests/movement.mjs`、`node tests/north.mjs`、`node tests/poles.mjs`、`node tests/coast.mjs`、`node tests/cities.mjs`、`node tests/quays.mjs` 可复测移动、气闸往返、环台、尖角碰撞、两岸高差、直谷、窄梯往返、海面一整圈的衔接、六城入口、纽约岛环街和堤岸通行。
+- `model.js` 生成船体、活动剖面和两片平原。`coast.js` 生成两岸和窄梯，`valleys.js` 生成六道直谷，`raft.js` 和 `crew.js` 生成小筏和科考队员。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`surfaces.js` 生成材质和星空。
+- `settlements.js` 生成巴黎、伦敦和纽约岛，`terraces.js` 生成罗马和北京，`spires.js` 生成莫斯科和东京，`quays.js` 生成北侧码头、堤岸台阶和坡道。
 - `north.js`、`north-gallery.js` 和 `north-metal.js` 生成阿尔法气闸、通道和头灯照明。`discharge.js` 在选中南极放电视角时生成电弧。
 - `vendor/three.module.min.js` 由 Three.js 0.187.0 的 ES 模块构建，附 [MIT 许可证](vendor/three-LICENSE.txt)。所有三维资源均从本站加载。
 - `map.html` 是交互展开图。`map.json` 保存尺寸、布局、镜号和置信度。

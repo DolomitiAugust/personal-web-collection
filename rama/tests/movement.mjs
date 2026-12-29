@@ -99,7 +99,11 @@ function read(){
   return current;
 }
 function reset(id) {
-  home=areas[id];pilot.go(id);pilot.project(cam);
+  home=areas[id];pilot.go(id);
+  // The north entrance view starts 4 m nearer the steps. Keep the
+  // original pier and stair sweeps anchored at the centre of the crest.
+  if(id==='quay')pilot.move(-.004,0,0,.1);
+  pilot.project(cam);
   const view=cam.getWorldDirection(new T.Vector3());
   const yaw=Math.atan2(view.y*Math.sin(home.a0)-view.z*Math.cos(home.a0),view.x);
   pilot.look(-yaw,0);

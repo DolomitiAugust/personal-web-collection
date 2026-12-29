@@ -1,10 +1,10 @@
 import * as T from './vendor/three.module.min.js';
 import {armour,plain,water,sandwich,randomStream} from './surfaces.js?v=8';
-import {surveyor} from './crew.js';
+import {surveyor} from './crew.js?v=9';
 import {raft} from './raft.js';
 import {shoreline} from './coast.js';
 import {trenches} from './valleys.js';
-import {settlements} from './settlements.js?v=8';
+import {settlements} from './settlements.js?v=9';
 import {poles} from './poles.js?v=7';
 import {disks} from './disks.js?v=7';
 import {approach} from './north.js';
@@ -215,7 +215,25 @@ export function build(data) {
   const towns=group(interior,'Settlements');
   settlements(towns,data);
   towns.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true;}});
-  lid.add(towns.getObjectByName('london'));
+  // The cut crosses the uninhabited gaps. Move complete cities with
+  // their section of the cylinder, including the southern settlements.
+  for(const city of data.cities){
+    const a=city.x/north;
+    const site=towns.getObjectByName(city.id);
+    if(a>start*delta&&a<end*delta)lid.add(site);
+    // Keep the boots on the actual street chords, clear of the centre line.
+    if(city.id==='paris')
+      surveyor(site.parent,city.z-20-.0155,north-.00125,(city.x+.0038)/north,.16);
+    if(city.id==='london'){
+      const b=(city.x-.004)/north, da=delta/8;
+      const ground=north*Math.cos(da/2)/Math.cos(b%da-da/2);
+      surveyor(site.parent,city.z-20-.497,ground,b,-.3);
+    }
+  }
+  // On the island the expedition wears flotation vests (23-02).
+  for(const [u,v,heading] of [[.054,-.888,-1.5],[.065,-.897,-1.73]]){
+    surveyor(interior,v,sea-.067,(data.island.x+u)/north,heading,true);
+  }
   poles(interior,data);
   approach(interior);
   function open(value){lid.visible=!value;section.visible=value;}

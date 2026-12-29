@@ -1,11 +1,11 @@
-import {chart,geometry,U} from './chart.js?v=2';
+import {chart,geometry,U} from './chart.js?v=9';
 import {paint} from './ground.js';
 
 const $=id=>document.getElementById(id), clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
 const {t}=ArchiveLang;
 const svg=$('map'), stage=$('stage'), panel=$('detail');
 const portrait=matchMedia('(max-aspect-ratio: 9/10)');
-const model=await fetch('map.json').then(r=>r.json());
+const model=await fetch('map.json?v=9').then(r=>r.json());
 const geo=geometry(model), {W,H,N,S}=geo;
 const pigment=paint(W,H,N,S);
 const places={sea:model.sea, 'new-york':model.island, stairs:model.stairs,
@@ -27,6 +27,12 @@ function showNote(id,clientY){
   $('note').textContent=f.notes?t(...f.notes):t(
     '第九章列出了这个地名。城镇在哪一侧、离海多远尚未确定。菱形只用于预留位置。',
     'Chapter 9 names this town. Its hemisphere and distance from the shore are not specified. The diamond is a placeholder.');
+  const visit=$('visit');
+  visit.hidden=f!==model.island&&!model.cities.includes(f);
+  if(!visit.hidden){
+    visit.href=ArchiveLang.url('./?start='+id+'#roam');
+    visit.textContent=t('进入街面 ↗','Walk the streets ↗');
+  }
   const shot=id==='new-york'?'22-56':f.shots[0];
   $('source').href=library+'#'+shot;
   $('source').textContent=t('分镜 ','Shot ')+shot+' ↗';
@@ -44,6 +50,8 @@ function render(){
     chart(model,geo,pigment,t,{portrait:rotate})+'</g>';
   svg.style.setProperty('--upright',rotate?'90deg':'0deg');
   for(const pin of svg.querySelectorAll('[data-id]')){
+    const site=places[pin.dataset.id];
+    if(site===model.island||model.cities.includes(site))pin.classList.add('settlement');
     pin.setAttribute('tabindex','0');
     pin.setAttribute('role','button');
     pin.setAttribute('aria-label',t(...places[pin.dataset.id].name));

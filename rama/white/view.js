@@ -1,11 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
-import {blockout} from './model.js?v=7';
+import {blockout} from './model.js?v=9';
 import {split} from './body.js?v=7';
 import {studio} from './studio.js';
 
 const stage=document.querySelector('#stage'),nav=document.querySelector('nav');
 const ruler=document.querySelector('#ruler');
-const model=await fetch('./map.json').then(r=>r.json());
+const model=await fetch('./map.json?v=9').then(r=>r.json());
 const {vessel,base,lid}=blockout(model);
 const renderer=new T.WebGLRenderer({alpha:false,antialias:false});
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,185);

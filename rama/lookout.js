@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {surveyor} from './crew.js';
+import {surveyor} from './crew.js?v=9';
 import {randomStream} from './surfaces.js';
 
 // A three-metre sheet of rolled steel. Roughness, oxide and punched recesses

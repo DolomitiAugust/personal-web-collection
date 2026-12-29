@@ -34,7 +34,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./white/view.js?v=7').catch(error=>{
+    import('./white/view.js?v=9').catch(error=>{
       console.error(error);
       const status=document.querySelector('[role=status]');
       const message=()=>{status.textContent=ArchiveLang.t('无法显示白模，请使用支持 WebGL 2 的浏览器','This model requires WebGL 2')};

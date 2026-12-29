@@ -1,12 +1,12 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=8';
-import {interior} from './interior.js?v=8';
-import {detail} from './closeup.js?v=8';
-import {roaming} from './roam.js?v=8';
+import {build} from './model.js?v=9';
+import {interior} from './interior.js?v=9';
+import {detail} from './closeup.js?v=9';
+import {roaming} from './roam.js?v=9';
 import {heavens} from './surfaces.js?v=8';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
-const model=await fetch('map.json').then(r=>r.json());
+const model=await fetch('map.json?v=9').then(r=>r.json());
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
 const canvas=renderer.domElement;
 renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -60,26 +60,44 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 reduceMotion.addEventListener('change',invalidate);
 document.addEventListener('visibilitychange',invalidate);
 let shiftX=0, shiftY=0, panX=0, panY=0;
-// Resolve shadows at street scale in the three landing areas. Refresh only
-// when the traveller moves between districts, not at every pointer event.
+// Use the position around the cylinder as well as the axial coordinate.
+// Rome and Paris share a latitude but are over ten km apart. Tilt the
+// local key light into the city's frame, even on the far side of Rama.
+const districts=model.cities.map(c=>{
+  const a=c.x/model.projection.referenceRadius, x=c.z-20;
+  const r=model.projection.referenceRadius+(x<0?0:model.sea.northCliff-model.sea.southCliff);
+  return {id:c.id,x,a,r,span:c.id==='paris'?.84:1.41};
+});
 let district='';
 function groundLight(){
-  const x=camera.position.x;
-  const key=x< -16?'north':x>14?'horns':x< -11?'paris':x< -7?'london':x<3?'quay':'south';
+  const {x,y,z}=camera.position;
+  const aCam=Math.atan2(z,y);
+  const city=districts.find(d=>Math.abs(d.x-x)<2.3&&Math.cos(aCam-d.a)>.955&&Math.hypot(y,z)>4.5);
+  // Concentrate the shadow map on the ring the visitor is walking in.
+  const offset=Math.atan2(Math.sin(aCam-islandTilt-Math.PI),Math.cos(aCam-islandTilt-Math.PI));
+  const ring=Math.max(-1,Math.min(1,Math.round(offset*model.projection.referenceRadius/2.5)));
+  const onIsland=Math.abs(x)<1.7&&Math.abs(offset)<.63&&Math.hypot(y,z)>7.3;
+  const key=onIsland?'ring'+ring:city?.id||(x< -16?'north':x>14?'horns':x<3?'quay':'south');
   if(key===district)return;
   district=key;
-  const [at,a,span]={
+  const [at,a,span]=onIsland?[0,Math.PI+islandTilt+ring*2.5/8,1.9]:city?[city.x,city.a,city.span]:{
     north:[-22,0,8.6],horns:[22,0,8.6],
-    paris:[-12,Math.PI,.78],london:[-9.8,1.525,1.1],
     quay:[0,Math.PI+islandTilt,5.9],south:[0,0,23]
   }[key];
-  const pole=key==='north'||key==='horns', distance=pole?0:7.8;
+  const pole=key==='north'||key==='horns';
+  const distance=city?city.r-.08:pole?0:7.8;
   rim.intensity=pole?2.28:1.27;
   rim.position.set(key==='horns'?0:-16,3,20);
-  sun.shadow.camera.near=key==='north'?23:pole?10:2;
+  // Exclude remote structures on the opposite wall from local shadows.
+  sun.shadow.camera.near=city||onIsland?25:key==='north'?23:pole?10:2;
   sun.shadow.camera.far=pole?44:100;
   sun.target.position.set(at,distance*Math.cos(a),distance*Math.sin(a));
-  sun.position.set(key==='horns'?-7:21,14,-14).add(sun.target.position);
+  sun.position.set(key==='horns'?-7:21,14,-14);
+  if(city||onIsland){
+    sun.position.applyAxisAngle(X,a-Math.PI);
+    rim.position.applyAxisAngle(X,a-Math.PI);
+  }
+  sun.position.add(sun.target.position);
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
   sun.shadow.normalBias=.00016;
   sun.shadow.bias=-.000008;
@@ -89,6 +107,9 @@ function groundLight(){
 function draw(time){
   queued=false;
   camera.fov=2*Math.atan(Math.tan(baseFov*Math.PI/360)/zoom)*180/Math.PI;
+  // Keep each town readable as a single plan, including on narrow screens.
+  if(mode==='roam'&&explorer.airborneView)
+    camera.fov=Math.max(61,Math.min(116,360/Math.PI*Math.atan(.67/camera.aspect)));
   // Keep all six satellite tips in frame on narrow phones.
   if(mode==='roam'&&portrait&&explorer.panorama)
     camera.fov=Math.max(baseFov,Math.min(108,360/Math.PI*Math.atan(.52/camera.aspect)));

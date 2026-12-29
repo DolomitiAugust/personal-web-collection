@@ -14,7 +14,7 @@
   <main>
     <div id="sky" aria-hidden="true"></div>
     <div id="stage" tabindex="0" aria-label="罗摩三维模型，拖动旋转，滚轮缩放" data-en-aria="Rama in 3D. Drag to rotate and scroll to zoom.">
-      <img src="cutaway.webp?v=8" alt="罗摩的三维剖面" data-en-alt="Cutaway view of Rama" id="poster">
+      <img src="cutaway.webp?v=9" alt="罗摩的三维剖面" data-en-alt="Cutaway view of Rama" id="poster">
     </div>
     <header>
       <a class="back" data-lang-link href="../archives/" title="返回档案馆" data-en-title="Archive directory" aria-label="返回档案馆" data-en-aria="Archive directory">
@@ -27,28 +27,47 @@
         <svg class="down" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
         <select id="jump" aria-label="前往地标" data-en-aria="Go to landmark">
           <option value="" disabled selected data-en="Go to">前往</option>
-          <option value="shore" data-en="North shore">北岸平台</option>
-          <option value="blue" data-en="Below the north cliff">北崖下方</option>
-          <option value="steps" data-en="North steps · 50 m drop">北岸窄梯 · 高差 50 米</option>
-          <option value="raft" data-en="Raft · Resolution">决心号小筏</option>
-          <option value="sea" data-en="Cylindrical Sea · 10 km across">柱面海 · 宽 10 公里</option>
-          <option value="cliffs" data-en="South cliff · 500 m high">南岸黑崖 · 高 500 米</option>
-          <option value="plateau" data-en="South cliff top">南岸崖顶</option>
-          <option value="plain" data-en="Northern plain">北平原上空</option>
-          <option value="valley" data-en="Valley rim · 40 m drop">直谷边缘 · 深 40 米</option>
-          <option value="floor" data-en="Valley floor · 10 km long">直谷谷底 · 长 10 公里</option>
-          <option value="quay" data-en="New York quay">纽约岛码头</option>
-          <option value="paris" data-en="Paris">巴黎</option>
-          <option value="london" data-en="London">伦敦</option>
-          <option value="alpha" data-en="Alpha airlock">阿尔法气闸</option>
-          <option value="gallery" data-en="500 m passage">五百米长廊</option>
-          <option value="threshold" data-en="North portal">北端出口</option>
-          <option value="north" data-en="North Pole">北极全景</option>
-          <option value="stairs" data-en="First terrace">第一环台</option>
-          <option value="descent" data-en="North stairway">北端大扶梯</option>
-          <option value="south" data-en="South Pole">南极全景</option>
-          <option value="horn" data-en="Beside the Great Horn">大角近旁</option>
-          <option value="discharge" data-en="Discharge · still">放电瞬间</option>
+          <option id="altitude" value="altitude" hidden></option>
+          <optgroup label="六座城市" data-zh-label="六座城市" data-en-label="Six towns">
+            <option value="paris" data-en="Paris">巴黎</option>
+            <option value="london" data-en="London">伦敦</option>
+            <option value="rome" data-en="Rome">罗马</option>
+            <option value="beijing" data-en="Beijing">北京</option>
+            <option value="moscow" data-en="Moscow">莫斯科</option>
+            <option value="tokyo" data-en="Tokyo">东京</option>
+          </optgroup>
+          <optgroup label="纽约岛" data-zh-label="纽约岛" data-en-label="New York">
+            <option value="pier" data-en="Outer steps">外堤石阶</option>
+            <option value="quay" data-en="North embankment">北堤入口</option>
+            <option value="new-york" data-en="New York · Ring streets">纽约岛 · 环街</option>
+            <option value="plaza" data-en="South apron">南部广场</option>
+            <option value="southquay" data-en="South embankment">南堤远望</option>
+          </optgroup>
+          <optgroup label="平原与柱面海" data-zh-label="平原与柱面海" data-en-label="Plains and sea">
+            <option value="shore" data-en="North shore">北岸平台</option>
+            <option value="blue" data-en="Below the north cliff">北崖下方</option>
+            <option value="steps" data-en="North steps · 50 m drop">北岸窄梯 · 高差 50 米</option>
+            <option value="raft" data-en="Raft · Resolution">决心号小筏</option>
+            <option value="sea" data-en="Cylindrical Sea · 10 km across">柱面海 · 宽 10 公里</option>
+            <option value="cliffs" data-en="South cliff · 500 m high">南岸黑崖 · 高 500 米</option>
+            <option value="plateau" data-en="South cliff top">南岸崖顶</option>
+            <option value="plain" data-en="Northern plain">北平原上空</option>
+            <option value="valley" data-en="Valley rim · 40 m drop">直谷边缘 · 深 40 米</option>
+            <option value="floor" data-en="Valley floor · 10 km long">直谷谷底 · 长 10 公里</option>
+          </optgroup>
+          <optgroup label="北极" data-zh-label="北极" data-en-label="North Pole">
+            <option value="alpha" data-en="Alpha airlock">阿尔法气闸</option>
+            <option value="gallery" data-en="500 m passage">五百米长廊</option>
+            <option value="threshold" data-en="North portal">北端出口</option>
+            <option value="north" data-en="North Pole">北极全景</option>
+            <option value="stairs" data-en="First terrace">第一环台</option>
+            <option value="descent" data-en="North stairway">北端大扶梯</option>
+          </optgroup>
+          <optgroup label="南极" data-zh-label="南极" data-en-label="South Pole">
+            <option value="south" data-en="South Pole">南极全景</option>
+            <option value="horn" data-en="Beside the Great Horn">大角近旁</option>
+            <option value="discharge" data-en="Discharge · still">放电瞬间</option>
+          </optgroup>
         </select>
       </label>
       <a class="white" data-lang-link href="white.html" aria-label="整体白模" data-en-aria="White model">
@@ -82,7 +101,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=8').catch(error=>{
+    import('./viewer.js?v=9').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

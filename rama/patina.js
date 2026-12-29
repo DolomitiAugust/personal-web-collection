@@ -87,6 +87,8 @@ const settings={
   city:      [1536,1.00,.93,.033],
   plain:     [3072, .00,.65,.000],
   paris:     [1536, .00,.38,.000],
+  sealed:    [1024, .00,.58,.000],
+  paving:    [3072, .00,.75,.000],
   bowl:      [ 768, .65,.71,.032],
   machinery: [4096, .95,.83,.014]
 };
@@ -156,7 +158,8 @@ const paths=`
   float s=abs(vFinishWorld.x)-5.;
   float theta=atan(vFinishWorld.z,vFinishWorld.y);
   float arc=mod(theta,6.28318530718)*8.;
-  float d=abs(s-.73-.37*cos(theta*3.+.4));
+  float belt=.73+.37*cos(theta*3.+.4);
+  float d=abs(s-belt);
   if(vFinishWorld.x<0.){
     vec2 corner=vec2(s-11.75,arc-24.382741);
     if(arc<12.2)d=1.;
@@ -166,6 +169,14 @@ const paths=`
       d=abs(s-4.8-3.85*(1.-cos(t)))*inversesqrt(1.+slope*slope);
     }else if(corner.x>0.)d=abs(length(corner)-.75);
     else d=length(vec2(min(s-7.,0.),arc-25.132741));
+    // Continue to the provisional location of Rome. On the far plain,
+    // run three spurs off the shore road without crossing the light wells.
+    float t=clamp((arc-25.132741)/10.617259,0.,1.);
+    d=min(d,length(vec2(arc-mix(25.132741,35.75,t),s-7.-1.4*t*t*(3.-2.*t))));
+  }else{
+    d=min(d,length(vec2(arc-11.75,s-clamp(s,belt,7.8))));
+    d=min(d,length(vec2(arc-28.9,s-clamp(s,belt,5.5))));
+    d=min(d,length(vec2(arc-36.8,s-clamp(s,belt,10.))));
   }
   float aa=max(.0001,.6*fwidth(d));
   float path=1.-smoothstep(.015-aa,.015+aa,d);
@@ -178,14 +189,47 @@ const paths=`
 }
 `;
 
+// Three identical sets of concentric roads, joined by radial lanes.
+// Distances are measured on the unrolled street plan (km). Antialias the
+// bronze inlay separately so that it disappears before the street itself.
+const paving=`
+{
+  float u=mod(atan(vFinishWorld.z,vFinishWorld.y),6.28318530718)*8.-islandOrigin;
+  vec2 p=vec2(u-2.5*clamp(floor(u*.4+.5),-1.,1.),vFinishWorld.x);
+  float r=length(p);
+  float ring=min(abs(r-.892),min(abs(r-1.108),abs(r-.695)));
+  float spoke=abs(sin(6.*atan(p.y,p.x)))*r/6.;
+  float lane=min(ring,max(spoke,max(.649-r,r-1.108)));
+  lane=min(lane,max(abs(u),1.108-abs(p.y)));
+  float aa=max(.000018,.65*fwidth(lane));
+  float band=1.-smoothstep(.014-aa,.014+aa,lane);
+  float verge=1.-smoothstep(.025-aa,.025+aa,lane);
+  float seam=1.-smoothstep(.00024-aa,.00024+aa,abs(lane-.0105));
+  float glint=1.-smoothstep(.00009-aa,.00009+aa,abs(lane-.0108));
+  float channel=1.-smoothstep(.0018-aa,.0018+aa,abs(lane-.016));
+  float shade=smoothstep(.023,.035,abs(r-.892))*(1.-smoothstep(.14,.23,abs(r-.892)));
+  vec3 tint=mix(vec3(.64,.69,.77),vec3(1.26,1.4,1.57),band*.77+verge*.23);
+  tint*=1.-.51*shade-.35*channel;
+  tint*=1.+(1.85*glint-.87*seam)*(1.-smoothstep(.0002,.001,aa));
+  diffuseColor.rgb*=tint;
+  roughnessFactor=clamp(roughnessFactor-.22*band-.14*seam,.26,.95);
+}
+`;
+
 // In the cutaway there is no atmosphere pass. Bake a soft pool of light
 // around each trench in the same world coordinates as its luminous floor.
-export function atlasPlain(material){
-  material.customProgramCacheKey=()=>'rama-atlas-plain';
+export function atlasPlain(material,island=false){
+  material.customProgramCacheKey=()=>island?'rama-atlas-paving':'rama-atlas-plain';
   material.onBeforeCompile=shader=>{
     const header='varying vec3 vFinishWorld;\n';
     shader.vertexShader=header+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vFinishWorld=position;');
+    if(island){
+      shader.uniforms.islandOrigin={value:material.userData.origin};
+      shader.fragmentShader=header+'uniform float islandOrigin;\n'+shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+paving);
+      return;
+    }
     shader.fragmentShader=header+shader.fragmentShader.replace('#include <normal_fragment_maps>',
       '#include <normal_fragment_maps>\n'+paths+`
       {
@@ -205,8 +249,12 @@ export function createPatina() {
   return function apply(material,type){
     const [count,joint,weather,relief]=settings[type]||settings.city;
     const profile=new THREE.Vector4(count/(16*Math.PI),joint,weather,relief);
-    material.customProgramCacheKey=()=>type==='plain'?'rama-plain':'rama-patina-1';
+    material.customProgramCacheKey=()=>type==='plain'?'rama-plain':type==='paving'?'rama-paving':'rama-patina-1';
     material.onBeforeCompile=shader=>{
+      if(type==='paving'){
+        shader.uniforms.islandOrigin={value:material.userData.origin};
+        shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader;
+      }
       shader.uniforms.finishTile={value:tile};
       shader.uniforms.finishSettings={value:profile};
       shader.vertexShader='varying vec3 vFinishWorld;\n'+shader.vertexShader
@@ -214,7 +262,7 @@ export function createPatina() {
           '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
       shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n'+finish+(type==='plain'?paths:''));
+          '#include <normal_fragment_maps>\n'+finish+(type==='plain'?paths:type==='paving'?paving:''));
     };
     material.needsUpdate=true;
   };

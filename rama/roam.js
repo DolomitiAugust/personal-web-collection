@@ -1,5 +1,5 @@
-import {traveller} from './travel.js?v=8';
-import {lookout} from './lookout.js?v=8';
+import {traveller} from './travel.js?v=9';
+import {lookout} from './lookout.js?v=9';
 import {makeClearance} from './clearance.js?v=8';
 import {discharge} from './discharge.js';
 
@@ -14,6 +14,21 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   let start=new URL(location.href).searchParams.get('start');
   const pace=$('pace');
   let lastReading=0;
+  const aerial=$('altitude');
+  const settlements=[...model.cities,model.island];
+  const islandStops=['pier','quay','southquay','plaza'];
+  function localize(){
+    const {t}=ArchiveLang;
+    for(const g of jump.querySelectorAll('optgroup'))g.label=t(g.dataset.zhLabel,g.dataset.enLabel);
+    const id=islandStops.includes(start)?'new-york':start?.replace(/-air$/,'');
+    const spot=settlements.find(c=>c.id===id);
+    aerial.hidden=aerial.disabled=!spot;
+    if(!spot)return;
+    const above=start.endsWith('-air');
+    aerial.value=id+(above?'':'-air');
+    aerial.textContent=above?t('回到街面','Street level'):t('俯瞰','Fly above ')+t(...spot.name);
+  }
+  window.addEventListener('archive-language',localize);
   const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
   function wake(){
     hint.classList.add('fade');
@@ -37,6 +52,9 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     if(camera.aspect<.65){
       if(id==='shore')pilot.look(.13,0);
       if(id==='floor')pilot.look(-.055,0);
+      if(id==='paris')pilot.look(-.122,0);
+      if(id==='london')pilot.look(.077,.083);
+      if(id==='new-york')pilot.look(.012,.019);
     }
     if(id!==start){
       start=id;
@@ -50,6 +68,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       scene.add(flash);
     }
     if(flash)flash.visible=id==='discharge';
+    localize();
     jump.selectedIndex=0;
     stage.focus({preventScroll:true});
     invalidate();
@@ -64,7 +83,9 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       if(!pilot)pilot=traveller(model,makeClearance(model,vessel,deck));
       hint.classList.remove('fade');
       stage.setAttribute('aria-describedby','tips');
-      go(Array.from(jump.options).some(o=>o.value&&o.value===start)?start:'shore');
+      const known=Array.from(jump.options).some(o=>o!==aerial&&o.value&&o.value===start)||
+        settlements.some(c=>c.id+'-air'===start);
+      go(known?start:'shore');
     }else{
       stop();
       stage.removeAttribute('aria-describedby');
@@ -196,6 +217,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     });
   }
   return {enable,frame,stop,get active(){return active;},
+    get airborneView(){return start?.endsWith('-air');},
     get panorama(){return start==='north'||start==='south'||start==='discharge';}
   };
 }

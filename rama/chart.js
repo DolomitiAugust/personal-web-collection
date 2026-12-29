@@ -145,13 +145,13 @@ export function chart(data,geo,texture,t,screen=null) {
       (!inferred?circle(4,gold):'')+
       (screen?name(upright?65:(l?-1:1)*37,0,t(...c.name),inferred?25:21,inferred?'#fff0cb':'#e4dfcf',upright?'':'class="'+(l?'r':'l')+'"'):
       label((l?-1:1)*(inferred?34:24),9,t(...c.name),27,'#fff0cb','class="ink '+(l?'r':'l')+'"'))));
-    return screen&&!inferred?'<g class="technical subtle">'+contents+'</g>':contents;
+    return contents;
   }).join('');
   if(screen) {
     const region=(x,y,text)=>g(x,y,name(0,0,text,34,'#f3ecda'),'class="region"');
-    const areas=region(W*.665,upright?N/2:N*.32,t('北部平原','North Plain'))+
+    const areas=region(W*(upright?.914:.32),upright?N/2:N*.245,t('北部平原','North Plain'))+
       point('sea',region(W*(upright ? .79 : .235),(N+S)/2,t('柱面海',upright?'Sea':'Cylindrical Sea')))+
-      region(W*.332,(S+H)/2,t('南部平原','South Plain'));
+      region(W*(upright?.914:.32),upright?(S+H)/2:H-N*.19,t('南部平原','South Plain'));
     return defs+backdrop+stairSymbols+lights+areas+
       '<g class="technical">'+route+landing+'</g>'+ny+cities;
   }
