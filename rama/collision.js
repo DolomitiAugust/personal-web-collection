@@ -2,7 +2,8 @@ import {Matrix4,Vector3} from './vendor/three.module.min.js';
 
 // All lengths are in kilometres. The extent above the eye also encloses the
 // corners of the near clipping plane for every gaze direction.
-export const eye=.00185, radius=.00032;
+// Sightline inside a 1.85 m pressure suit, measured from the soles.
+export const eye=.00168, radius=.00032;
 const halfHeight=(eye+radius)*.5, centre=eye-halfHeight;
 
 // Reuse the rendered triangles. Bake the instanced transforms once, including

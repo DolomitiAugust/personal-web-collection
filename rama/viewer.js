@@ -1,8 +1,10 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=9';
-import {interior} from './interior.js?v=9';
+import {build} from './model.js?v=10';
+import {interior} from './interior.js?v=10';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=9';
+import {roaming} from './roam.js?v=10';
+import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
+import {awakening} from './awakening.js?v=10';
 import {heavens} from './surfaces.js?v=8';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
@@ -22,7 +24,8 @@ scene.add(vessel);
 detail(vessel);
 const cabin=interior(renderer,vessel,model);
 const vector=(...values)=>new T.Vector3(...values);
-const yUp=vector(0,1,0), origin=vector(0,0,0);
+const meridian=Math.PI+model.lights.relativeToStairsX/model.projection.referenceRadius;
+const origin=vector(0,0,0);
 const light=(hex,intensity,x,y,z)=>{
   const sun=new T.DirectionalLight(hex,intensity);
   sun.position.set(x,y,z);scene.add(sun);return sun;
@@ -44,17 +47,42 @@ for(const x of [-17,0,17]){
   const l=new T.PointLight(0xc0e7ff,120,25,2);
   l.position.set(x,0,0);scene.add(l);cores.push(l);
 }
-const walls=new T.FogExp2(0x527786,.017);
 const sky=heavens();
 document.querySelector('#sky').append(sky);
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
-let mode=location.hash==='#roam'?'roam':'section',previous='section';
+const query=new URL(location.href).searchParams;
+let mode=location.hash==='#roam'?'roam':query.get('view')==='island'?'island':
+  query.get('view')==='axis'||query.has('light')?'axis':'section',previous='section';
+const timeline=awakening(invalidate,()=>choose('axis'));
+// The party's lamp is fixed to the helmet. Dimensions are kilometres.
+// A broad penumbra and short range preserve the unlit distance.
+const torch=new T.SpotLight(0xffdeb0,0,.16,.58,.78,1.16);
+scene.add(torch,torch.target);
+function relight(state){
+  const {power,blue,cloud,flare}=state;
+  const pole=district==='north'||district==='horns';
+  const energy=(1-.37*cloud)*(1+.44*flare);
+  sun.intensity=.063+3.987*power*energy;
+  sun.color.setRGB(1-.56*blue,.74+.025*blue,.434+1.04*blue);
+  rim.intensity=.092+power*(pole?2.25:1.24);
+  rim.color.setRGB(.49-.28*blue,.637+.017*blue,1.);
+  ambient.color.setRGB(.43-.21*blue,.58-.057*blue,.65+.35*blue);
+  ambient.groundColor.setRGB(.224-.094*blue,.25+.026*blue,.28+.20*blue);
+  ambient.intensity=.178+power*(.362+.28*cloud);
+  cores.forEach((l,i)=>{
+    l.intensity=.34+power*(i===1?24:65)*(1+.33*blue);
+    l.color.setRGB(.53-.23*blue,.8-.056*blue,1.);
+  });
+  torch.intensity=(1-power)*.017;
+  torch.position.copy(camera.position);
+  camera.getWorldDirection(torch.target.position).add(camera.position);
+}
 let portrait,width=1,height=1;
 const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous)});
-let distance=1, baseFov, zoom=1, angle0=0, angle1=0;
-const center=vector(0,0,0), rotation=new T.Quaternion();
+let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
+const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 reduceMotion.addEventListener('change',invalidate);
@@ -86,7 +114,7 @@ function groundLight(){
   }[key];
   const pole=key==='north'||key==='horns';
   const distance=city?city.r-.08:pole?0:7.8;
-  rim.intensity=pole?2.28:1.27;
+
   rim.position.set(key==='horns'?0:-16,3,20);
   // Exclude remote structures on the opposite wall from local shadows.
   sun.shadow.camera.near=city||onIsland?25:key==='north'?23:pole?10:2;
@@ -107,41 +135,34 @@ function groundLight(){
 function draw(time){
   queued=false;
   camera.fov=2*Math.atan(Math.tan(baseFov*Math.PI/360)/zoom)*180/Math.PI;
-  // Keep each town readable as a single plan, including on narrow screens.
-  if(mode==='roam'&&explorer.airborneView)
-    camera.fov=Math.max(61,Math.min(116,360/Math.PI*Math.atan(.67/camera.aspect)));
-  // Keep all six satellite tips in frame on narrow phones.
-  if(mode==='roam'&&portrait&&explorer.panorama)
-    camera.fov=Math.max(baseFov,Math.min(108,360/Math.PI*Math.atan(.52/camera.aspect)));
   camera.setViewOffset(width,height,-shiftX*zoom-panX,-shiftY*zoom-panY,width,height);
   camera.quaternion.copy(rotation);
   if(mode==='roam'){
     explorer.frame(time);
     groundLight();
   }else if(mode==='island'){
-    const az=angle0, alt=angle1, {cos,sin}=Math;
-    const radial=vector(-cos(az)*cos(alt),sin(alt),sin(az)*cos(alt));
-    radial.applyAxisAngle(X,islandTilt);
-    camera.position.copy(center).addScaledVector(radial,distance);
-    const r=Math.hypot(camera.position.y,camera.position.z);
-    if(r>7.12){camera.position.y*=7.12/r;camera.position.z*=7.12/r;}
-    camera.up.set(0,Math.cos(islandTilt),Math.sin(islandTilt));
-    camera.lookAt(center);
-    if(portrait)camera.rotateZ(-1.37);
-  } else if(mode==='axis'){
-    camera.position.copy(center);
+    islandView(camera,model,angle0,angle1,distance);
+  }else if(mode==='axis'){
+    axialView(camera,angle0,angle1,meridian);
   } else {
     camera.position.set(0,0,distance).applyQuaternion(rotation);
   }
   clearTimeout(waveFrame);
-  if(mode==='roam'){
-    const waves=!reduceMotion.matches&&Math.abs(camera.position.x)<model.sea.width/2+.5;
-    cabin.waterTime(waves?time*.001:0);
-    if(waves&&!document.hidden&&!queued)waveFrame=setTimeout(invalidate,50);
+  const inside=mode==='roam'||mode==='axis'||mode==='island';
+  const state=timeline.frame(time);
+  if(inside){
+    if(mode!=='roam')groundLight();
+    relight(state);
+    const motion=state.cloud||state.mist||(state.ice<1&&Math.abs(camera.position.x)<model.sea.width/2+.5);
+    if(!document.hidden&&!queued){
+      if(timeline.playing)invalidate();
+      else if(motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
+    }
   }
-  cabin.render(scene,camera);
+  cabin.render(scene,camera,state,mode==='roam');
   if(!ready&&!renderer.getContext().isContextLost()){
     ready=true;
+    document.getElementById("light").hidden=false;
     stage.classList.add('ready');nav.hidden=false;
     document.querySelector('#poster').hidden=true;
     document.querySelector('#status').hidden=true;
@@ -153,7 +174,7 @@ function invalidate(){
 // Fit both end rims, allowing for the perspective gained at the near end.
 function fit(direction,tilt){
   camera.position.copy(direction);
-  camera.up.copy(yUp);
+  camera.up.copy(Y);
   camera.lookAt(origin);
   const axis=X.clone().applyQuaternion(camera.quaternion.clone().invert());
   camera.rotateZ(Math.atan2(axis.y,axis.x)-tilt);
@@ -183,22 +204,28 @@ function choose(next,resizing=false){
   if(walking&&switching)previous=mode;
   if(!resizing){
     const url=new URL(location.href);
+    if(next==='axis'||next==='island')url.searchParams.set('view',next);
+    else url.searchParams.delete('view');
     if(walking)url.hash='roam';
     else if(url.hash==='#roam')url.hash='';
     try{history.replaceState(history.state,'',url);}catch{/* Local file viewer. */}
   }
   if(switching){pointers.clear();stage.classList.remove('drag');}
-  zoom=1;mode=next;
-  panX=panY=shiftX=shiftY=0;
+  if(!resizing)adjusted=false;
+  if(!adjusted){zoom=1;panX=panY=0;}
+  shiftX=shiftY=0;
+  mode=next;
   const inside=walking||mode==='axis'||mode==='island';
   open(mode==='section');
-  cabin.enable(walking);
+  timeline.enable(inside);
+  cabin.enable(inside);
+  torch.intensity=0;
   const cap=walking?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
   if(resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
   if(!resizing||explorer.active!==walking)explorer.enable(walking);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
-  scene.fog=inside&&!walking?walls:null;
+  scene.fog=null;
   sky.hidden=inside;
   camera.near=walking?.00015:inside?.014:.36;
   bounce.intensity=inside?0:.7;
@@ -208,7 +235,7 @@ function choose(next,resizing=false){
   sun.intensity=inside?2.12:3.0;
   sun.color.set(inside?0xffe6c6:0xffebd2);
   rim.intensity=inside?1.08:2.55;
-  cores.forEach((l,i)=>l.intensity=inside?(i===1?126:180):88);
+  cores.forEach(l=>{l.intensity=88;l.color.set(0xc0e7ff);});
   const span=mode==='island'?6.2:23;
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
   district='';
@@ -218,26 +245,10 @@ function choose(next,resizing=false){
   sun.shadow.normalBias=.0018;sun.shadow.bias=-.00007;
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;
-  if(walking){
-    baseFov=portrait?76:52;
-    sun.color.set(0xffdfb0);sun.intensity=4.05;
-    rim.color.set(0xbad3e1);rim.intensity=1.27;
-    rim.position.set(-16,3,20);
-    ambient.color.set(0xafc8d2);ambient.groundColor.set(0x828991);
-    ambient.intensity=.54;
-    cores.forEach((l,i)=>l.intensity=i===1?24:65);
-  }else if(mode==='axis'){
-    center.set(-15,0,0);
-    camera.position.copy(center);camera.up.copy(yUp);
-    camera.lookAt(17,-.5,0);
-    rotation.copy(camera.quaternion);
-    baseFov=portrait?109:88;
-  }else if(mode==='island'){
-    const R=model.projection.referenceRadius+model.sea.northCliff-.38;
-    center.set(model.island.z-20,-R,0).applyAxisAngle(X,islandTilt);
-    angle0=portrait?.25:.095;angle1=.49;
-    distance=portrait?8:6.6;
-    baseFov=portrait?86:Math.max(61,2*Math.atan(6.6/(distance*camera.aspect))*180/Math.PI);
+  if(inside){
+    baseFov=fieldOfView(camera.aspect);
+    if(!adjusted&&mode==='axis'){angle0=0;angle1=-.105;}
+    if(!adjusted&&mode==='island')[angle0,angle1,distance]=islandOrbit(camera.aspect);
   }else{
     baseFov=31;
     fit(mode==='section'?vector(-.735,1,.59):vector(-.92,.31,1),
@@ -248,30 +259,37 @@ function choose(next,resizing=false){
 function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h||w===width&&h===height)return;
+  // Keep a manually composed view across viewport and toolbar changes.
+  panX*=w/width;panY*=h/height;
   width=w;height=h;portrait=width<height*.94;
   camera.aspect=w/h;
   choose(mode,true);
 }
 function rotate(dx,dy){
-  const gain=3/Math.min(width,height)/Math.max(1,zoom*.7);
+  const gaze=radiansPerPixel(camera,height);
+  adjusted=mode==='axis'||mode==='island';
   if(mode==='island'){
-    const roll=portrait?-1.37:0;
-    angle0-=(dx*Math.cos(roll)+dy*Math.sin(roll))*gain;
-    angle1=clamp(angle1+(dy*Math.cos(roll)-dx*Math.sin(roll))*gain,.19,1.45);
+    angle0-=dx*gaze;
+    angle1=clamp(angle1+dy*gaze,.21,1.405);
+  }else if(mode==='axis'){
+    angle0-=dx*gaze;
+    angle1=clamp(angle1+dy*gaze,-1.49,1.49);
   }else{
-    const sign=mode==='axis'?1:-1;
-    rotation.multiply(new T.Quaternion().setFromAxisAngle(Y,sign*dx*gain));
-    rotation.multiply(new T.Quaternion().setFromAxisAngle(X,sign*dy*gain));
+    const gain=3/Math.min(width,height)/Math.max(1,zoom*.7);
+    rotation.multiply(new T.Quaternion().setFromAxisAngle(Y,-dx*gain));
+    rotation.multiply(new T.Quaternion().setFromAxisAngle(X,-dy*gain));
     rotation.normalize();
   }
   invalidate();
 }
 // Track the point under the mouse or pinch centre while zooming.
 function magnify(factor,x=width/2,y=height/2,dx=0,dy=0){
-  const next=clamp(zoom*factor,.7,mode==='axis'?6:16);
+  const indoor=mode==='axis'||mode==='island';
+  const next=clamp(zoom*factor,indoor?1:.7,indoor?5:16);
   const ratio=next/zoom, limit=Math.max(0,next-1)/2;
   panX=clamp(panX*ratio+(1-ratio)*(x-width/2)+dx,-width*limit,width*limit);
   panY=clamp(panY*ratio+(1-ratio)*(y-height/2)+dy,-height*limit,height*limit);
+  if(indoor&&next>1)adjusted=true;
   zoom=next;
   invalidate();
 }

@@ -1,10 +1,10 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
-三维模型与展开图共用一套坐标。先从「剖面」看内壁如何卷成圆筒，再切到「中轴」，可以看见海水从脚下一直弯到头顶。转身能看到北端的三道扶梯和五层环台。「外壳」合上剖口，北端轴盘旁有三座气闸。「纽约岛」从码头上方看向南岸，三组环城随地面弯曲。
+三维模型与展开图共用一套坐标。先从「剖面」看内壁如何卷成圆筒，再切到「中轴」，可以看见海水从脚下一直弯到头顶。转身能看到北端的三道扶梯和五层环台。「外壳」合上剖口，北端轴盘旁有三座气闸。「纽约岛」可以绕岛观察三组环城如何随海面弯曲。
 
 拖动旋转，滚轮或双指缩放。放大后用右键、按住 Shift 拖动或用双指平移。双击或再点一次当前视角可复位。键盘聚焦画面后，用方向键旋转、加减键缩放、0 复位。需要 WebGL 2，无法启用时显示剖面静图。右上角可随时切到展开图。
 
@@ -66,16 +66,37 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 队员身高 1.85 米，用于比较近处的人与远处的建筑。城间道路、照明、管桥与队员位置均为设计推演。模型只开放街道、广场和建筑外部。网页精模与白模共用位置和单位，白模省略小型附属设施和逐级踏步。
 
+## 第六阶段 · 光照与罗摩的苏醒
+
+[从中轴观看苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake)约需 25 秒。点右上角的日出图标可播放、暂停、拖动时间或直接选一幕。中轴、纽约岛和漫游共用这条时间线。系统开启「减少动态效果」时，演示链接停在黎明，可以手动选看。切到剖面和外壳时暂停演示，恢复展示用光。
+
+| 时刻与观察点 | 画面与分镜依据 |
+|---|---|
+| [冰封 · 探照灯旁](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=lamps&light=ice#roam) | 阿尔法出口旁的两台[探照灯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-13)照向柱面海。漫游时头灯只照亮近处。 |
+| [破冰 · 海面上空](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=icefield&light=breakup#roam) | [冰盖在黑暗中破裂](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-21)，光斑下能看到裂缝、水面和浪沫。 |
+| [黎明 · 中轴](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=dawn) | [不到一秒的黎明](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-53)照亮整艘船。[六道长约 10 公里的灯谷](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-23)朝对面筒壁射出蓝白色扇形光束。 |
+| [起雾 · 中轴远望](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=eye&light=mist#roam) | [雾柱](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-55)从海面升起，顶部沿旋转方向弯曲。 |
+| [云筒 · 中轴](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud) | [风暴之后](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-05)，云层在中轴四周合拢成直径约 5 至 6 公里的空心筒，光线转暖。 |
+| [白昼 · 北岸平台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day#roam) | 云雾散去，露出[绿色的海水与蓝金色平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-46)。 |
+
+演示压缩了故事中的时间。分镜没有写明六道灯谷逐条点亮的顺序，这里让它们同时亮起。探照灯的位置、光色与天气过渡为视觉推演。冰裂、浪沫及云雾由着色器生成，海面高度和碰撞面保持不变。
+
+### 观察位置与比例
+
+[中轴](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&view=axis)、[纽约岛](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&view=island)和漫游共用直线透视。默认对角视场最多 90°，16∶9 时水平约 82°、垂直约 52°，竖屏垂直视场最多 74°。这是平面屏幕上对人眼正前方视野的近似，周边景物需转头观察。滚轮放大中轴和岛景时缩小视场，漫游时滚轮移动身体。
+
+中轴处没有自然的上下方向，用阿尔法一侧的灯谷标定下方。离开轴线后，头顶朝向中轴。纽约岛在宽屏上横向展开，竖屏沿岛的长轴望去。取景只改变观察位置和朝向，船体保持长 50 公里、外径 20 公里，纽约岛沿曲面量约 10 × 3 公里。
+
 ## 第一人称漫游
 
-点「漫游」从北岸平台出发，视线高出脚下约 1.85 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
+点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
 
 - 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 渐进加速，开阔处持续 10 秒达到每秒 120 米。E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
 - 触屏用左侧摇杆控制方向，推满加速。在画面上滑动环顾，长按右侧箭头升降。再点「漫游」可回到当前地标的起点。
 - 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。碰撞范围随当地重力方向转动，宽约 64 厘米，允许跨上约 23 厘米以内的小台阶。遇到墙面和护栏会停下或贴边滑动。升空越过障碍时要给脚下留出足够空间，下落会停在首先接触的表面。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体受力、游泳或建筑内部。
 - 漫游坐标只存在当前页的内存中。网址的 `#roam` 可直接打开漫游，`start` 参数记录所选地标。页面不自动下载 Blender 文件。
 
-漫游视角用斜射的暖光与冷色反光表现筒壁的弧度。站在北岸可以对照脚下的钢板、柱面海里的倒影和远处的尖塔。巴黎保留无窗、连续的墙面，纽约岛和伦敦的构筑物可近看金属接缝与格栅。雾、灯光和材质为美术推演。灯谷、崖壁和岛岸的倒影采用几何近似计算。
+白昼的漫游视角用斜射的暖光与冷色反光表现筒壁的弧度。站在北岸可以对照脚下的钢板、柱面海里的倒影和远处的尖塔。巴黎保留无窗、连续的墙面，纽约岛和伦敦的构筑物可近看金属接缝与格栅。雾、灯光和材质为美术推演。灯谷、崖壁和岛岸的倒影采用几何近似计算。
 
 ## 内部展开图
 
@@ -136,9 +157,10 @@ R = 8 km
 
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
-- `index.html` 和 `viewer.js` 管理视角、光照和手势。靠近海面时播放细浪，切到后台或系统开启「减少动态效果」时停播，其余场景按需绘制。`cutaway.webp` 是初始视角的渲染图。
+- `index.html` 和 `viewer.js` 管理视角、光照和手势。`optics.js` 处理视场和镜头朝向。苏醒、云雾和近海细浪按需更新，切到后台时暂停。`cutaway.webp` 是初始视角的渲染图。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
-- `interior.js` 在进入和退出漫游时切换材质。`patina.js` 生成表面纹理，`ocean.js` 计算水面反射，`atmosphere.js` 根据视线深度计算空气散射、接触阴影与光晕。纹理在内存中生成，退出漫游会释放离屏渲染缓冲。
+- `awakening.js` 控制时间线，`searchlight.js` 和 `shafts.js` 生成灯架和光束。`node tests/awakening.mjs` 检查灯光时序、三处新落点、眼高、朝向与多种画幅下的岛屿投影。
+- `interior.js` 在进入和退出内部视角时切换材质。`patina.js` 生成表面纹理，`ocean.js` 计算水面反射，`atmosphere.js` 根据视线深度计算空气散射、接触阴影与光晕。纹理在内存中生成，回到剖面或外壳会释放离屏渲染缓冲。
 - `white.html` 为白模入口，`white/` 下的 `body.js`、`cities.js` 与 `polar.js` 分别生成分段船体、城市与两极构筑物。用 Node.js 24 在本目录依次执行 `node tests/movement.mjs`、`node tests/north.mjs`、`node tests/poles.mjs`、`node tests/coast.mjs`、`node tests/cities.mjs`、`node tests/quays.mjs` 可复测移动、气闸往返、环台、尖角碰撞、两岸高差、直谷、窄梯往返、海面一整圈的衔接、六城入口、纽约岛环街和堤岸通行。
 - `model.js` 生成船体、活动剖面和两片平原。`coast.js` 生成两岸和窄梯，`valleys.js` 生成六道直谷，`raft.js` 和 `crew.js` 生成小筏和科考队员。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`surfaces.js` 生成材质和星空。
 - `settlements.js` 生成巴黎、伦敦和纽约岛，`terraces.js` 生成罗马和北京，`spires.js` 生成莫斯科和东京，`quays.js` 生成北侧码头、堤岸台阶和坡道。

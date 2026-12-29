@@ -39,6 +39,44 @@ function spectrum() {
   return texture;
 }
 
+// A periodic field of fracture planes. Store distance to a nearby fracture,
+// thickness of the parent slab and the bearing of its edge. Both sides of a
+// lead retreat from the same fault as the pack breaks up (17-18 to 17-26).
+function packIce() {
+  const size=512, cells=12;
+  let state=17726;
+  const random=()=>((state=Math.imul(1664525,state)+1013904223)>>>0)/4294967296;
+  const seeds=Array.from({length:cells*cells},()=>[random(),random(),random()]);
+  const data=new Uint8ClampedArray(size*size*4);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const x=(i+.5)*cells/size,y=(j+.5)*cells/size;
+    const col=Math.floor(x),row=Math.floor(y);
+    let first=9,second=9,px,py,qx,qy,height;
+    for(let b=row-1;b<=row+1;b++)for(let a=col-1;a<=col+1;a++){
+      const seed=seeds[(a+cells)%cells+cells*((b+cells)%cells)];
+      const u=a+.035+.93*seed[0]-x,v=b+.035+.93*seed[1]-y;
+      const d=u*u+v*v;
+      if(d<first){
+        second=first;qx=px;qy=py;
+        first=d;px=u;py=v;height=seed[2];
+      }else if(d<second){second=d;qx=u;qy=v;}
+    }
+    const k=4*(i+size*j),dx=qx-px,dy=qy-py;
+    const scale=1/Math.sqrt(dx*dx+dy*dy);
+    data[k]=255*(second-first)*scale;
+    data[k+1]=255*height;
+    data[k+2]=127.5*(1+dx*scale);
+    data[k+3]=127.5*(1+dy*scale);
+  }
+  const map=new T.DataTexture(new Uint8Array(data.buffer),size,size);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.generateMipmaps=true;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.anisotropy=4;
+  map.needsUpdate=true;
+  return map;
+}
+
 const vertexShader=`
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -61,7 +99,8 @@ const fragmentShader=`
   varying vec3 vViewPosition;
   varying vec3 seaPoint;
   varying vec2 seaUV;
-  uniform sampler2D slopes;
+  uniform sampler2D slopes,packMap;
+  uniform float ice,power,blue;
   uniform float seaRadius;
   uniform vec4 island;
   uniform vec2 firstLight;
@@ -76,6 +115,64 @@ const fragmentShader=`
     return vec3(dot(w.xy,normalize(along)),dot(w.xy,normalize(across)),w.z);
   }
   float square(float x) { return x*x; }
+  // The expedition's searchlights catch the breaking ice before dawn.
+  // Distances in the tangent plane are km. Keep the footprints fixed on
+  // the surface as the visitor looks up at the far side of the cylinder.
+  float searchlight(vec2 p) {
+    vec2 a=(p-vec2(-3.61,.13))/vec2(1.18,.42);
+    vec2 b=(p-vec2(-2.42,-5.76))/vec2(1.09,.52);
+    a.y+=a.x*.42;
+    b.y-=b.x*.55;
+    float r=min(dot(a,a),dot(b,b));
+    return .58*exp(-.88*r)+.42*(1.-smoothstep(.38,1.24,r));
+  }
+
+  vec3 pack(vec3 water,vec2 q,vec2 local,float shore,float facing,float shadow,float specular,float lamps) {
+    // Two interlocking scales of floes and two finer scales of clear,
+    // refrozen cracks. Whole numbers of periods along the circumference.
+    vec2 warp=texture2D(slopes,q*vec2(1.4,7.)).xy-.5;
+    vec2 shear=texture2D(slopes,q*vec2(6.4,32.)).xy-.5;
+    vec2 chips=texture2D(slopes,q*vec2(55.,278.)).xy-.5;
+    vec2 uv=q*vec2(1.61,8.)+warp*.014+shear*.0028;
+    vec4 slab=texture2D(packMap,vec2(uv.x-uv.y*.75,uv.y+uv.x*.75));
+    vec4 flake=texture2D(packMap,q*vec2(10.3,52.)+warp*.05+shear*.017+chips*.004);
+    vec4 frost=texture2D(packMap,vec2(q.x*93.+q.y*197.,q.y*470.-q.x*39.)+chips*.018);
+    vec4 veins=texture2D(packMap,q*vec2(1390.,7032.));
+    // The sheet fails beneath a searchlight. A broken ring of foam
+    // spreads from the opening (17-21), before the lamps come on.
+    float retreat=1.-ice;
+    vec2 vent=local-vec2(-2.42,-5.76);
+    float r=length(vent*vec2(1.06,.93))+.31*warp.x+.13*shear.y+.045*chips.y;
+    float front=r-retreat*1.28;
+    float surge=smoothstep(.18,.55,ice)*(1.-smoothstep(.68,.98,ice));
+    float froth=1.-smoothstep(.008,.134,abs(front+.043+.024*shear.x));
+    float wake=1.-smoothstep(.002,.037,abs(front+.129+.08*warp.y));
+    float tip=1.-smoothstep(.04,.13,frost.r);
+    float wash=smoothstep(-.36,.56,1.35*chips.x+.78*shear.y+frost.g-.37);
+    // Open leads expose dark blue water, with brighter windward crests.
+    water*=mix(vec3(1.),vec3(.34,.39,1.68)*(.9+chips.x),surge);
+    water+=vec3(.59,.91,1.47)*(froth+.62*wake)*(wash+.28*tip)*surge;
+    // A few bright remnants linger along the island after daybreak.
+    float lead=.019+retreat*.24+max(0.,.5-ice)*(.84+1.28*smoothstep(.05,.85,shore));
+    lead+=surge*((1.-smoothstep(-.18,.01,front))*1.02+warp.x*.27+shear.y*.09);
+    lead+=retreat*(.37*(.5-slab.g)+.21*(.5-flake.g)+.105*shear.x+.065*chips.y);
+    float d=min(slab.r-lead,.27*flake.r+.172*(slab.g-.37)+.035*ice-.053*retreat);
+    float w=clamp(fwidth(d)*.67,.005,.069);
+    float cover=mix(smoothstep(-w,w,d),1.,smoothstep(.71,1.,ice))*smoothstep(0.,.075,ice);
+    float rim=(1.-smoothstep(.0,.03+w,abs(d-.004)))*smoothstep(0.,.075,ice);
+    float fractures=tip*.38+
+                    (1.-smoothstep(.01,.064,veins.r))*.33;
+    float thickness=.59+.58*slab.g+.23*(flake.g-.5)+.18*(frost.g-.5);
+    float bloom=clamp(.36+warp.y*.85+.6*shear.x+.58*chips.x,0.,1.);
+    vec3 sheet=mix(vec3(.092,.31,.48),vec3(.57,.79,.89),bloom);
+    sheet*=thickness*(1.-fractures)*(.82+.14*veins.g+.25*(1.-facing));
+    sheet+=vec3(.69,.89,.96)*(rim*(.5+.28*(slab.b-slab.a))+.22*fractures*frost.g);
+    sheet*=1.-shadow*.27-.52*rim*smoothstep(.68,1.,ice);
+    sheet+=vec3(.58,.81,1.)*(.15*specular*power+.17*lamps)*(1.-shadow);
+    water+=vec3(.46,.64,.72)*rim*retreat*(.42+chips.x);
+    return mix(water,sheet,cover);
+  }
+
   void main() {
     #include <logdepthbuf_fragment>
     vec3 eye=normalize(cameraPosition-seaPoint);
@@ -92,7 +189,8 @@ const fragmentShader=`
     // Average the unresolved glints at grazing incidence. The close
     // ripples still perturb both the skyline and the specular lobe.
     float flattening=1.-smoothstep(.015,.20,dot(up,eye));
-    slope*=1.-.31*flattening;
+    float breakup=4.*ice*(1.-ice);
+    slope*=(1.-.31*flattening)*(1.+breakup*.82);
     vec3 n=normalize(up+vec3(slope.x,0.,0.)+east*slope.y);
     vec3 reflection=reflect(-eye,n);
     float elevation=dot(reflection,up);
@@ -113,10 +211,10 @@ const fragmentShader=`
     // Only a few metres of the illuminated surface contribute to the body
     // colour. At low incidence the reflected wall and sky dominate.
     float illumination=.42+.58*sun+.27*swell.z+.15*chop.z;
-    vec3 body=vec3(.037,.135,.081)*illumination;
+    vec3 body=mix(vec3(.037,.135,.081),vec3(.017,.139,.31),blue*power)*illumination;
     float sunlight=saturate(dot(reflection,lightDir));
     vec3 environment=mix(vec3(.028,.060,.059),vec3(.149,.192,.18),square(sunlight));
-    environment+=vec3(.35,.46,.51)*lamps;
+    environment+=mix(vec3(.35,.46,.51),vec3(.32,.78,1.35),blue)*lamps*power;
     environment+=vec3(.06,.086,.095)*(1.-smoothstep(.0,.30,abs(elevation-.15)));
     // Silvery rim of the far bowl, broken up by wind ripples.
     float haze=1.-smoothstep(.0,.149,abs(elevation-.272));
@@ -155,14 +253,21 @@ const fragmentShader=`
     // Broad reflected light plus a narrow, much hotter glint. At a
     // distance texture filtering removes subpixel capillary waves.
     float specular=3.8*square(.0027/(1.0027-sunlight))+.27*square(.035/(1.035-sunlight));
-    colour+=vec3(1.,.90,.76)*specular*sun*(1.-shadow);
+    colour+=vec3(1.,.90,.76)*specular*sun*(1.-shadow)*power;
     float edge=1.-smoothstep(0.,.12,shore);
     colour*=1.-.32*edge;
     // Wind-whipped white tips and a thin broken wash, not a surf beach.
     float crest=.75*chop.z+ripple.z+.75*fine.z+.45*capillary.z;
     float wash=1.-smoothstep(.0001,.0032+.002*chop.z,shore);
     float foam=wash*smoothstep(.06,.54,crest)+smoothstep(.55,.81,crest);
-    colour+=vec3(.37,.43,.38)*foam;
+    colour+=vec3(.37,.43,.38)*(foam+breakup*smoothstep(.32,.86,crest));
+    if(ice>0.)colour=pack(colour,q,local,bank,facing,shadow,specular,lamps*power);
+    if(power<1.){
+      vec3 beam=vec3(1.52,.76,.26)*searchlight(local);
+      vec3 dark=(vec3(.019,.035,.068)+beam)*(colour+.087*foam*(1.-ice));
+      colour=mix(dark,colour,power);
+    }
+    colour*=mix(vec3(1.),vec3(.69,.96,1.24),blue*power);
     gl_FragColor=vec4(colour,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -176,7 +281,9 @@ export function ocean(model) {
     name:'Cylindrical Sea · water',
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
-      slopes:{value:spectrum()}, seaRadius:{value:R+model.sea.northCliff},
+      slopes:{value:spectrum()}, packMap:{value:packIce()},
+      ice:{value:0},power:{value:1},blue:{value:0},
+      seaRadius:{value:R+model.sea.northCliff},
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
       island:{value:new T.Vector4(model.island.x/(2*Math.PI*R),2*Math.PI*R,
         model.island.width/2,model.island.length/2)},

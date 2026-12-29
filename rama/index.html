@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css?v=6">
+  <link rel="stylesheet" href="space.css?v=10">
 </head>
 <body>
   <main>
@@ -28,6 +28,11 @@
         <select id="jump" aria-label="前往地标" data-en-aria="Go to landmark">
           <option value="" disabled selected data-en="Go to">前往</option>
           <option id="altitude" value="altitude" hidden></option>
+          <optgroup label="苏醒" data-zh-label="苏醒" data-en-label="Awakening">
+            <option value="eye" data-en="Central axis">中轴远望</option>
+            <option value="lamps" data-en="Searchlights">探照灯旁</option>
+            <option value="icefield" data-en="Above the ice">海面上空</option>
+          </optgroup>
           <optgroup label="六座城市" data-zh-label="六座城市" data-en-label="Six towns">
             <option value="paris" data-en="Paris">巴黎</option>
             <option value="london" data-en="London">伦敦</option>
@@ -70,6 +75,28 @@
           </optgroup>
         </select>
       </label>
+      <div id="light" hidden>
+        <button id="light-open" aria-expanded="false" aria-controls="light-panel" title="光照与罗摩的苏醒" data-en-title="Light and the awakening of Rama">
+          <svg viewBox="0 0 24 24"><path d="M2 17h20M6 21h12M5.5 14a6.5 6.5 0 1 1 13 0M12 2v2M2 7l2 1.5M22 7l-2 1.5"/></svg>
+          <span id="light-name">苏醒</span>
+        </button>
+        <div id="light-panel" hidden>
+          <div class="light-row">
+            <button id="play" aria-label="播放罗摩的苏醒">
+              <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </button>
+            <input id="timescale" type="range" min="0" max="5" step=".01" value="5" aria-label="罗摩苏醒进度" data-en-aria="Awakening timeline">
+          </div>
+          <div class="phase-row">
+            <button data-phase="ice" data-en="Ice">冰封</button>
+            <button data-phase="breakup" data-en="Thaw">破冰</button>
+            <button data-phase="dawn" data-en="Dawn">黎明</button>
+            <button data-phase="mist" data-en="Mist">起雾</button>
+            <button data-phase="cloud" data-en="Cloud">云筒</button>
+            <button data-phase="day" data-en="Day">白昼</button>
+          </div>
+        </div>
+      </div>
       <a class="white" data-lang-link href="white.html" aria-label="整体白模" data-en-aria="White model">
         <svg viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10"/></svg><span data-en="White model">白模</span>
       </a>
@@ -101,7 +128,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=9').catch(error=>{
+    import('./viewer.js?v=10').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

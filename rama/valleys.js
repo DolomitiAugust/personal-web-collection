@@ -55,6 +55,7 @@ const fragmentShader=`
   #include <logdepthbuf_pars_fragment>
   centroid varying vec3 p, eyeRay, face;
   uniform sampler2D grain;
+  uniform float power,blue;
   uniform vec3 bounds;
   uniform vec2 observer;
   void main(){
@@ -104,6 +105,17 @@ const fragmentShader=`
       colour*=rough*(.82+.18*smoothstep(.0,5.,bounds.x-abs(p.x)));
       colour+=ice*farView*(.36+uplight);
     #endif
+    // Before dawn the diffuser is opaque milk glass. In the
+    // search party's lamp its mineral details are still visible.
+    float cone=smoothstep(.02,.91,1.-length(eyeRay-rangeKm*vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z))/max(rangeKm,.000001));
+    float light=1./(1.+rangeKm*rangeKm*5600.);
+    #ifdef DIFFUSER
+      vec3 asleep=vec3(.016,.022,.029)+light*(.17+.59*cone)*vec3(1.,.79,.52);
+      asleep*=subsurface*(1.-.31*f);
+    #else
+      vec3 asleep=rough*(vec3(.004,.007,.010)+light*(.035+.24*cone)*vec3(1.,.73,.45));
+    #endif
+    colour=mix(asleep,colour*mix(vec3(1.),vec3(.54,1.06,1.85),blue),power);
     gl_FragColor=vec4(colour,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -149,13 +161,14 @@ export function trenches(parent,r,x,a,{length,width,depth},observer){
       }
     }
   }
+  const power={value:1},blue={value:0};
   function emit(name,defines={}){
     const geo=new T.BufferGeometry();
     for(const [attr,data] of [['position',positions],['normal',normals],['section',coords]])
       geo.setAttribute(attr,new T.Float32BufferAttribute(data,3));
     geo.setIndex(faces.slice());
     const mat=new T.ShaderMaterial({vertexShader,fragmentShader,defines,side:T.DoubleSide,
-      uniforms:{bounds:{value:bounds},observer:{value:observer??new T.Vector2(10000,0)},grain:{value:grain??=mineral()}}});
+      uniforms:{power,blue,bounds:{value:bounds},observer:{value:observer??new T.Vector2(10000,0)},grain:{value:grain??=mineral()}}});
     const mesh=new T.Mesh(geo,mat);
     mesh.name=name;
     parent.add(mesh);
@@ -184,7 +197,7 @@ export function trenches(parent,r,x,a,{length,width,depth},observer){
   // A thin atmospheric bloom, visible only at a distance. The close
   // camera sees the real opening and the post-processed luminous floor.
   const halo=new T.Mesh(new T.PlaneGeometry(length,.94),new T.ShaderMaterial({
-    transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{power,blue},
     vertexShader:`
       #include <common>
       #include <logdepthbuf_pars_vertex>
@@ -202,11 +215,12 @@ export function trenches(parent,r,x,a,{length,width,depth},observer){
       #include <logdepthbuf_pars_fragment>
       varying vec2 vUv;
       varying vec3 ray;
+      uniform float power,blue;
       void main(){
         #include <logdepthbuf_fragment>
         float k=exp(-12.*abs(vUv.y-.5));
         k*=smoothstep(.0,.026,min(vUv.x,1.-vUv.x))*smoothstep(.25,2.,length(ray));
-        gl_FragColor=vec4(.48,.73,1.,.25*k);
+        gl_FragColor=vec4(mix(vec3(.48,.73,1.),vec3(.18,.61,1.),blue),power*(.25+.36*blue)*k);
       }`
   }));
   halo.name='Light spill';

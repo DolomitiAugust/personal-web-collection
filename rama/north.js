@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {gallery} from './north-gallery.js';
+import {searchlights} from './searchlight.js?v=10';
 import {finish} from './north-metal.js';
 
 // All dimensions in this assembly are metres. The datum is the back of
@@ -181,6 +182,7 @@ export function approach(parent){
   }
   threshold(fixed);
   fixed.build();
+  hub.userData.searchlights=searchlights(hub);
   hub.userData.align=x=>{
     for(const rotor of rotors){
       const offset=(x+25)*1000-rotor.position.x;

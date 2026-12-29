@@ -1,5 +1,5 @@
-import {limits} from './clearance.js?v=8';
-import {eye,radius} from './collision.js?v=7';
+import {limits} from './clearance.js?v=10';
+import {eye,radius} from './collision.js?v=10';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
 // frame rotates with the local surface, including while flying.
@@ -21,6 +21,9 @@ export function traveller(data,clearance) {
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
+    eye:[-23.96,trench,0,-.105,0,.135],
+    lamps:[-24.4511,PI-.027,.20,-.104],
+    icefield:[-3.94,island-7.90/R,-1.045,-.316,1.09],
     alpha:[-24.999,PI,0,.065],
     gallery:[-24.963,PI,0,.04],
     threshold:[-24.4607,PI,0,.058],
@@ -76,7 +79,7 @@ export function traveller(data,clearance) {
     if(orbit){r=orbit;return;}
     // Settle the entire footprint, even when the centre falls in a seam.
     // A radial query here would find the roof, before it finds the floor.
-    const inPassage=['alpha','gallery','threshold'].includes(id);
+    const inPassage=['alpha','gallery','threshold','lamps'].includes(id);
     const floor=inPassage ? .0607 : id==='stairs' ? 5/tau : clearance(x,a);
     r=floor-eye-(lift||.004);
     if(!lift)vertical(-.008);

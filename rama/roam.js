@@ -1,6 +1,7 @@
-import {traveller} from './travel.js?v=9';
+import {radiansPerPixel} from './optics.js?v=10';
+import {traveller} from './travel.js?v=10';
 import {lookout} from './lookout.js?v=9';
-import {makeClearance} from './clearance.js?v=8';
+import {makeClearance} from './clearance.js?v=10';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
@@ -156,7 +157,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   document.addEventListener('visibilitychange',stop);
   document.addEventListener('pointerlockchange',stop);
   function look(dx,dy){
-    const gain=1.75/Math.min(stage.clientWidth,stage.clientHeight);
+    const gain=radiansPerPixel(camera,stage.clientHeight);
     pilot.look(dx*gain,-dy*gain);
     wake();
   }
@@ -216,8 +217,5 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,get active(){return active;},
-    get airborneView(){return start?.endsWith('-air');},
-    get panorama(){return start==='north'||start==='south'||start==='discharge';}
-  };
+  return {enable,frame,stop,get active(){return active;}};
 }

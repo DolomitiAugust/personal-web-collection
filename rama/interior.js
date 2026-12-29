@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=8';
+import {atmosphere} from './atmosphere.js?v=10';
 import {createPatina,diffuser} from './patina.js?v=9';
-import {ocean} from './ocean.js?v=8';
+import {ocean} from './ocean.js?v=10';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -54,35 +54,53 @@ function finishes(vessel,data){
       changes.push([mesh,old,cache.get(old),mesh.castShadow,mesh.receiveShadow]);
     });
   }
-  return on=>{
+  const dark=[];
+  for(const m of cache.values())if(m.isMeshBasicMaterial||m.emissive){
+    const c=m.isMeshBasicMaterial?m.color:m.emissive;
+    dark.push([c,c.clone()]);
+  }
+  return {light(power){
+    for(const [c,original] of dark)c.copy(original).multiplyScalar(power);
+  },swap(on){
     for(const [o,old,walk,cast,receive] of changes){
       o.material=on?walk:old;
       const solid=on&&walk.isMeshStandardMaterial;
       o.castShadow=cast||solid&&/horn|conduits|plates|grilles|terraces/.test(o.name);
       o.receiveShadow=receive||solid;
     }
-  };
+  }};
 }
 
 export function interior(renderer,vessel,model){
   const water=vessel.getObjectByName('Cylindrical Sea');
   const approach=vessel.getObjectByName('Alpha passage');
-  let swap,air,enabled=false;
+  const lamps=[];
+  vessel.traverse(o=>{if(o.name==='Linear sun')lamps.push(o.material.uniforms);});
+  const rig=approach.userData.searchlights;
+  let surface,air,enabled=false;
   return {
     enable(on){
       if(enabled===on)return;
       if(on){
-        swap??=finishes(vessel,model);
-        air??=atmosphere(renderer,model);
+        surface??=finishes(vessel,model);
+        air??=atmosphere(renderer,model,rig);
       }else air.release();
-      swap(on);
+      surface.swap(on);
+      if(!on)for(const u of lamps){u.power.value=1;u.blue.value=0;}
       enabled=on;
     },
-    waterTime(seconds){water.material.uniforms.seconds.value=seconds;},
-    render(scene,camera){
-      approach.visible=enabled&&camera.position.x< -22.5;
+    render(scene,camera,state,walking){
+      approach.visible=walking&&camera.position.x< -22.5;
       if(approach.visible)approach.userData.align(camera.position.x);
-      if(enabled)air.render(scene,camera);
+      if(enabled){
+        const {power,blue}=state;
+        for(const u of lamps){u.power.value=power;u.blue.value=blue;}
+        surface.light(power);
+        rig.setPower(power);
+        const waterUniforms=water.material.uniforms;
+        for(const key of ['power','blue','ice','seconds'])waterUniforms[key].value=state[key];
+        air.render(scene,camera,state);
+      }
       else renderer.render(scene,camera);
     }
   };

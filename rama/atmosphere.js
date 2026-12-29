@@ -1,3 +1,4 @@
+import {shafts} from './shafts.js?v=10';
 import * as T from './vendor/three.module.min.js';
 import {randomStream} from './surfaces.js';
 
@@ -27,8 +28,17 @@ function chamber(data){
     // Distance measured along the beam and across its spreading penumbra.
     const [sy,sz]=troughs[2], fall=(sy-y+z-sz)*.5, side=(y-sy+z-sz)*.707;
     const sheet=Math.exp(-((side/(.35+.195*Math.max(0,fall)))**2)-Math.max(0,fall)*.14)*sat(fall+.6);
-    let dyz=Infinity;
-    for(const [a,b] of troughs)dyz=Math.min(dyz,(y-a)**2+(z-b)**2);
+    // Six fan beams (18-23). Resolve the radial and perpendicular
+    // distances in each lamp's own frame. The narrow bright spine and
+    // the penumbra both widen as the fan passes through the axis.
+    let dyz=Infinity,fan=0;
+    for(const [a,b] of troughs){
+      dyz=Math.min(dyz,(y-a)**2+(z-b)**2);
+      const h=Math.max(0,7.8-(a*y+b*z)/7.8);
+      const lateral=(z*a-y*b)/7.8;
+      const width=.16+h*.235,off=lateral/width;
+      fan+=(.51*Math.exp(-off*off)+.49*Math.exp(-14*off*off))/(1+.14*h);
+    }
     for(let i=0;i<nx;i++){
       const p=4*(i+nx*(j+n*k)),x=50*((i+.5)/nx-.5),ax=Math.abs(x);
       const dx=Math.max(0,edge-ax,ax-edge-data.lights.length);
@@ -43,15 +53,84 @@ function chamber(data){
       const beam=sat(.49+g*1.25);
       const mist=noise(.43*x+z*.22,(r-6)*2.3)+.46*noise(x*1.2+z,.9*y-z);
       const marine=Math.exp(-.026*x*x)*Math.exp(-((r-7.7)**2)*1.4);
-      field[p]=255*sat(.064+.68*lamp+.047*beam+.068*mist);
+      const fans=fan/(1+dx*dx*.73);
+      field[p]=255*sat(.064+.45*lamp+.047*beam+.068*mist+fans*(.37+.36*beam));
       field[p+1]=255*sat(.016+.32*beam**3+.14*lamp+.16*marine*beam+1.9*rays);
-      field[p+2]=255*sat(.19+.90*beam+.27*lamp+.52*rays);
+      // The light reaching the facing wall follows the same footprint
+      // as the fan in the air, including its two axial falloffs.
+      field[p+2]=255*sat(.18+.80*beam+.24*lamp+.52*rays+.7*fans);
       field[p+3]=255*sat(.35+marine*.32+mist*(.19+.25*marine));
     }
   }
   const map=new T.Data3DTexture(new Uint8Array(field.buffer),nx,n,n);
   map.format=T.RGBAFormat;map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
   return map;
+}
+
+// Tileable, band-limited turbulence. The finer scales erode the outline
+// of each bank without paying for a noise function at every ray step.
+function vapourNoise(){
+  const n=64,seed=randomStream(1892),size=n*n*n;
+  const cells=Float32Array.from({length:size},()=>seed()-.5);
+  const bytes=new Uint8ClampedArray(size);
+  function octave(i,j,k,s){
+    const r=n/s, m=r-1,x=i/s|0,y=j/s|0,z=k/s|0;
+    const u=i/s-x,v=j/s-y,w=k/s-z;
+    const x1=(x+1)&m,y1=(y+1)&m,z1=(z+1)&m;
+    const a=x+y*n+z*n*n,b=x1+y*n+z*n*n,d=(y1-y)*n,e=(z1-z)*n*n;
+    const line=t=>cells[a+t]*(1-u)+cells[b+t]*u;
+    return (line(0)*(1-v)+line(d)*v)*(1-w)+(line(e)*(1-v)+line(e+d)*v)*w;
+  }
+  for(let k=0;k<n;k++)for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const a=i+n*(j+n*k);
+    bytes[a]=128+196*octave(i,j,k,8)+113*octave(i,j,k,4)+68*octave(i,j,k,2)+36*cells[a];
+  }
+  const noise=volumeTexture(bytes,n,n,n);
+  noise.wrapR=noise.wrapS=noise.wrapT=T.RepeatWrapping;
+  return noise;
+}
+function volumeTexture(bytes,nx,ny,nz){
+  const tex=new T.Data3DTexture(new Uint8Array(bytes.buffer),nx,ny,nz);
+  tex.format=T.RedFormat;
+  tex.minFilter=tex.magFilter=T.LinearFilter;
+  tex.needsUpdate=true;
+  return tex;
+}
+
+// 18-55…59. Seed slender plumes on the sea, never on the island. In
+// the rotating frame a rising parcel leads the wall. All crests bend
+// the same way, then spread. Cache the envelope at ~105 m resolution.
+function steam(data){
+  const nx=96,n=160,bytes=new Uint8ClampedArray(nx*n*n),random=randomStream(8116);
+  const R=data.projection.referenceRadius,sea=R+data.sea.northCliff;
+  const xScale=nx/data.sea.width,scale=n/(2*sea);
+  const tau=Math.PI*2;
+  for(let j=0;j<75;j++){
+    const x=j===73?-2.25:j===74?-2.09:(random()-.5)*(data.sea.width-1.1);
+    const a=j===73?3.17:j===74?3.485:tau*(j+random())/73;
+    const l=R*Math.acos(Math.cos(a-data.island.x/R));
+    if(Math.hypot(l/(data.island.length*.5),x/(data.island.width*.5))<1.08)continue;
+    const height=1.5+random()*3.6,drift=.2+random()*.3,tilt=random()-.5;
+    const width=j>=73?.132:.141+.127*random();
+    for(let h=0;h<height;h+=.05){
+      const t=h/height,theta=a+drift*t*t*(.4+.6*t)+.013*Math.sin(5*h+j);
+      const cx=nx*.5-.5+xScale*(x+tilt*t*t+.08*Math.cos(h*3+j));
+      const cy=n*.5-.5+scale*(sea-h)*Math.cos(theta);
+      const cz=n*.5-.5+scale*(sea-h)*Math.sin(theta);
+      const r=scale*width*(.78+t*1.92+.16*Math.sin(h*6+j));
+      const density=Math.min(1,(1-t)*3, .42+t*2)*250;
+      for(let k=Math.max(0,Math.ceil(cz-r));k<n&&k<=cz+r;k++)
+        for(let v=Math.max(0,Math.ceil(cy-r));v<n&&v<=cy+r;v++){
+          const d=(v-cy)**2+(k-cz)**2;
+          for(let i=Math.max(0,Math.ceil(cx-r));i<nx&&i<=cx+r;i++){
+            const id=i+nx*(v+n*k);
+            const value=1-(d+(i-cx)**2)/(r*r);
+            if(value>0)bytes[id]=Math.max(bytes[id],density*value*value);
+          }
+        }
+    }
+  }
+  return volumeTexture(bytes,nx,n,n);
 }
 
 const vertexShader=`
@@ -65,8 +144,12 @@ const fragmentShader=`
 uniform sampler2D lit,depth;
 uniform highp sampler3D air;
 uniform mat4 eye;
-uniform vec2 px, slope;
+uniform vec2 px, slope, lensShift;
 uniform float logFar;
+uniform highp sampler3D turbulence,steamMap;
+uniform vec3 wind;
+uniform vec2 lightAxis;
+uniform float power,blue,mist,cloud,flare;
 varying vec2 uvScreen;
 const vec3 mainDir=normalize(vec3(21.,14.,-14.));
 float hash(vec2 p){
@@ -79,7 +162,7 @@ float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 // in the same draw. In view space, -z equals the perspective divisor.
 vec3 surface(vec2 uv){
   float z=exp2(texture2D(depth,uv).x*logFar)-1.;
-  return vec3((2.*uv-1.)*slope,-1.)*z;
+  return vec3((2.*uv-1.+lensShift)*slope,-1.)*z;
 }
 float contact(vec3 p,float jitter){
   vec3 normal=cross(dFdx(p),dFdy(p));
@@ -101,6 +184,109 @@ float contact(vec3 p,float jitter){
 vec4 volume(vec3 p){
   return texture(air,p/vec3(50.,18.,18.)+.5);
 }
+#ifdef WEATHER
+// Clip integration to the actual depth and the slab of rising steam or
+// the cylindrical cloud wall. Integrate opacity with distance, so the
+// layer remains traversable and only occludes geometry behind it.
+vec4 weather(vec3 dir,float km,float jitter){
+  const vec4 emptyAir=vec4(0.,0.,0.,1.);
+  vec3 origin=eye[3].xyz;
+  float start=0.,end=km;
+  if(cloud==0.){
+    if(abs(dir.x)>.00001){
+      vec2 slab=(vec2(-5.,5.)-origin.x)/dir.x;
+      start=max(0.,min(slab.x,slab.y));
+      end=min(end,max(slab.x,slab.y));
+    }else if(abs(origin.x)>5.)return emptyAir;
+  }else if(mist==0.){
+    float a=dot(dir.yz,dir.yz);
+    float b=dot(dir.yz,origin.yz);
+    float c=dot(origin.yz,origin.yz)-20.25;
+    float d=b*b-a*c;
+    if(d<0.)return emptyAir;
+    if(a>.000001){
+      start=max(0.,(-b-sqrt(d))/a);
+      end=min(end,(-b+sqrt(d))/a);
+    }
+  }
+  if(end<=start)return emptyAir;
+  float stride=(end-start)/64.;
+  float transmit=1.;
+  vec3 glow=vec3(0.);
+  // 21-06…08. An open core runs the length of the ship. Wind advects
+  // the volume around the axis, never across the camera's image plane.
+  mat2 spin=mat2(wind.x,-wind.y,wind.y,wind.x);
+  // Let steam rise from the sea first. Once the clouds have started
+  // forming, the crests disperse in place rather than sinking again.
+  float front=8.05-(.23+5.42*smoothstep(0.,1.,mist+1.5*cloud));
+  for(int j=0;j<64;j++){
+    float t=start+(float(j)+.5+(jitter-.5)*.93)*stride;
+    vec3 p=origin+dir*t;
+    float r=length(p.yz);
+    vec3 q=vec3(p.x,spin*p.yz);
+    float plume=0.;
+    float tube=0.;
+    if(cloud>0.&&r>1.5&&r<4.5){
+      // A ragged hollow core; the condensation front wanders with eddies.
+      float swell=texture(turbulence,q*vec3(.076,.144,.144)).r-.5;
+      float delta=abs(r-3.08+swell*1.55);
+      tube=cloud*(1.-smoothstep(.12,.76,delta))*(1.-smoothstep(18.,24.,abs(p.x)));
+    }
+    if(mist>0.&&abs(p.x)<5.&&r>2.3){
+      plume=mist*texture(steamMap,p/vec3(10.,16.1,16.1)+.5).r;
+      plume*=smoothstep(front-.3,front+.3,r);
+      q.x+=wind.z;
+    }
+    if(tube+plume<.005)continue;
+    float grain=texture(turbulence,q*vec3(.25,.36,.36)).r-.5;
+    float edge=texture(turbulence,q.yzx*1.2).r-.5;
+    float cover=tube*max(0.,.64+grain*3.7+edge*1.76)+plume*max(0.,1.55+grain*2.2+edge*2.);
+    float extinction=1.-exp(-stride*(cover*.85+plume*.9));
+    vec4 lamp=volume(p);
+    float shade=clamp(.84-1.23*grain+.37*edge+.25*lamp.b,.28,1.38);
+    vec3 incident=mix(vec3(.23,.27,.32),vec3(.31,.51,.67),blue);
+    // cos(3*azimuth) brings out the three lamp sectors through the mist.
+    vec2 n=p.yz/r;
+    float azimuth=dot(n,lightAxis);
+    float sector=max(0.,(4.*azimuth*azimuth-3.)*azimuth);
+    float gold=sector*sector*(.37+lamp.r);
+    incident+=mix(vec3(1.,.73,.43),vec3(.18,.62,1.),blue)*(lamp.r+.18*lamp.g+gold);
+    glow+=transmit*extinction*incident*shade*exp(-.042*t);
+    transmit*=1.-extinction;
+    if(transmit<.012)break;
+  }
+  return vec4(glow,transmit);
+}
+void main(){
+  vec3 p=surface(uvScreen);
+  // Interleaved offsets distribute samples across each neighbourhood.
+  float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  gl_FragColor=weather(mat3(eye)*normalize(p),length(p),jitter);
+}
+#else
+uniform sampler2D weatherMap;
+uniform vec2 weatherSize;
+// Integrate the slowly varying weather at half resolution. Reconstruct
+// the RGB radiance and transmittance independently of surface colour.
+// Reject samples across depth edges to keep rails and crew in silhouette.
+vec3 resolveWeather(vec3 sceneAir){
+  vec2 centre=uvScreen*weatherSize;
+  float front=texture2D(depth,uvScreen).r;
+  vec4 total=vec4(0.);
+  float weight=0.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec2 pos=floor(centre)+vec2(x,y)+.5;
+    vec2 uv=pos/weatherSize;
+    float dz=(texture2D(depth,uv).r-front)*logFar;
+    vec2 d=pos-centre;
+    float w=exp2(-1.56*dot(d,d))/(1.+260.*dz*dz);
+    total+=texture2D(weatherMap,uv)*w;
+    weight+=w;
+  }
+  if(weight<.003)return sceneAir;
+  return (total.rgb+total.a*sceneAir)/weight;
+}
+${shafts}
 vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   float phase=max(0.,dot(worldRay,mainDir));
   vec3 ray=worldRay*lengthKm;
@@ -108,8 +294,8 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   color*=mix(.32+.85*here.b,1.,smoothstep(.5,2.,luma(color)));
   vec3 glow=vec3(0.);
   float transmit=1.;
-  vec3 cool=vec3(.13,.245,.33);
-  vec3 warm=vec3(.64,.42,.221)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
+  vec3 cool=mix(vec3(.13,.245,.33),vec3(.19,.58,1.17),blue);
+  vec3 warm=mix(vec3(.64,.42,.221),vec3(.14,.27,.46),blue)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
   for(int j=0;j<16;j++){
     float t=(float(j)+.5+(jitter-.5)*.38)/16.;
     vec4 sampleAir=volume(eye[3].xyz+ray*t);
@@ -125,7 +311,14 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   float low=smoothstep(floorR-.28,floorR,length(nearAir.yz));
   float veil=low*(.09*(1.-exp(-lengthKm*3.))+.155*(1.-exp(-lengthKm*.33)));
   vec3 dust=mix(vec3(.066,.10,.122),vec3(.235,.154,.078),phase*phase);
-  return mix(color*transmit+glow,dust,veil);
+  dust=mix(dust,vec3(.046,.133,.24),blue);
+  // Dark adaptation preserves just the silhouette of the opposite
+  // wall. Keep the dormant fans completely out of the night sky.
+  vec3 night=vec3(.004,.009,.017)*(1.-transmit);
+  vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust*mix(.03,1.,power),veil);
+  if(mist+cloud>.001)sceneAir=resolveWeather(sceneAir);
+  if(power<1.)sceneAir+=(1.-power)*surveyBeams(eye[3].xyz,worldRay,lengthKm);
+  return sceneAir;
 }
 vec3 glare(float level){
   vec3 c=textureLod(lit,uvScreen,level).rgb;
@@ -140,18 +333,22 @@ void main(){
   float ao=contact(pos,jitter);
   base*=mix(ao,1.,smoothstep(.22,1.,luma(base)));
   vec3 c=scatter(base,dir,length(pos),jitter);
-  c+=.036*glare(2.5)+.055*glare(4.)+.077*glare(5.5);
+  vec3 bloom=.036*glare(2.5)+.055*glare(4.)+.077*glare(5.5);
+  c+=bloom*(1.-.64*cloud);
+  // A soft, bounded halo at ignition leaves nearby silhouettes legible.
+  c+=flare*(vec3(.036,.084,.145)+min(bloom*.7,vec3(.31)))*smoothstep(.0,.36,length(pos));
   c*=1.-.21*dot(ndc,ndc);
   c=mix(vec3(luma(c)),c,.81);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   gl_FragColor.rgb=gl_FragColor.rgb*.99+vec3(.012,.016,.019)+.016*(jitter-.5);
-}`;
+}
+#endif
+`;
 
-// Only the roaming camera allocates a depth target. The regular atlas
-// views keep their original materials, lights and direct rendering path.
-export function atmosphere(renderer,model){
+// Interior views share a single HDR render target and the same volume.
+export function atmosphere(renderer,model,rig){
   const highRange=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
   // A multisampling limit does not guarantee that the float attachment
   // and depth buffer share that sample count. Avoid extra buffers on touch.
@@ -164,23 +361,42 @@ export function atmosphere(renderer,model){
   }
   const size=new T.Vector2();
   const lightField=chamber(model);
+  const angle=model.stairs.angles[0]*Math.PI/180+model.lights.relativeToStairsX/model.projection.referenceRadius;
   const output=new T.WebGLRenderTarget(1,1,{
     type:highRange?T.HalfFloatType:T.UnsignedByteType,
     minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true,
     depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),
     samples
   });
+  const weatherTarget=new T.WebGLRenderTarget(1,1,{
+    type:highRange?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false,
+    minFilter:T.NearestFilter,magFilter:T.NearestFilter
+  });
   const uniforms={
+    weatherMap:{value:weatherTarget.texture},weatherSize:{value:new T.Vector2()},
+    lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
+    lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
+    turbulence:{value:null},steamMap:{value:null},wind:{value:new T.Vector3()},
+    power:{value:1},blue:{value:0},mist:{value:0},cloud:{value:0},flare:{value:0},
     lit:{value:output.texture},depth:{value:output.depthTexture},air:{value:lightField},
-    eye:{value:null},logFar:{value:0},px:{value:new T.Vector2()},slope:{value:new T.Vector2()}
+    eye:{value:null},logFar:{value:0},px:{value:new T.Vector2()},slope:{value:new T.Vector2()},lensShift:{value:new T.Vector2()}
   };
   const tri=new T.BufferGeometry();
   tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
   const post=new T.Mesh(tri,new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false}));
+  const vapour=new T.Mesh(tri,new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,
+    defines:{WEATHER:1},depthTest:false,depthWrite:false}));
+  vapour.frustumCulled=false;
   const lens=new T.Camera();
   post.frustumCulled=false;
   return {
-    render(scene,camera){
+    render(scene,camera,state={}){
+      for(const name of ['power','blue','mist','cloud','flare'])
+        uniforms[name].value=state[name]??(name==='power'?1:0);
+      if(state.mist||state.cloud)uniforms.turbulence.value??=vapourNoise();
+      if(state.mist)uniforms.steamMap.value??=steam(model);
+      const t=state.seconds||0;
+      uniforms.wind.value.set(Math.cos(.014*t),Math.sin(.014*t),.041*t);
       renderer.getDrawingBufferSize(size);
       output.setSize(size.x,size.y);
       renderer.setRenderTarget(output);
@@ -191,8 +407,19 @@ export function atmosphere(renderer,model){
       uniforms.px.value.set(1/size.x,1/size.y);
       const proj=camera.projectionMatrix.elements;
       uniforms.slope.value.set(1/proj[0],1/proj[5]);
+      // Reconstruct off-centre rays too, so zooming toward a fingertip
+      // keeps the shafts and wisps registered with the geometry.
+      uniforms.lensShift.value.set(proj[8],proj[9]);
+      if(uniforms.mist.value+uniforms.cloud.value>.001){
+        const half=uniforms.weatherSize.value;
+        half.copy(size).multiplyScalar(.5).ceil();
+        weatherTarget.setSize(half.x,half.y);
+        renderer.setRenderTarget(weatherTarget);
+        renderer.render(vapour,lens);
+        renderer.setRenderTarget(null);
+      }
       renderer.render(post,lens);
     },
-    release(){output.dispose();}
+    release(){output.dispose();weatherTarget.dispose();}
   };
 }
