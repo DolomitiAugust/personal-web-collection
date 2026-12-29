@@ -150,6 +150,7 @@ uniform highp sampler3D turbulence,steamMap;
 uniform vec3 wind;
 uniform vec2 lightAxis;
 uniform float power,blue,mist,cloud,flare;
+uniform vec4 signal;
 varying vec2 uvScreen;
 const vec3 mainDir=normalize(vec3(21.,14.,-14.));
 float hash(vec2 p){
@@ -317,7 +318,26 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   vec3 night=vec3(.004,.009,.017)*(1.-transmit);
   vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust*mix(.03,1.,power),veil);
   if(mist+cloud>.001)sceneAir=resolveWeather(sceneAir);
-  if(power<1.)sceneAir+=(1.-power)*surveyBeams(eye[3].xyz,worldRay,lengthKm);
+  if(signal.w>0.){
+    // Integrate inverse square scattering from the moving source along
+    // the visible segment of the ray. Fold in a small soft core for the
+    // finite optical resolution. The near rail masks the direct glare.
+    vec3 centre=signal.xyz-eye[3].xyz;
+    float along=dot(centre,worldRay);
+    float offset=length(centre-along*worldRay);
+    float r=sqrt(offset*offset+.00035);
+    float density=(atan(lengthKm-along,r)+atan(along,r))/r;
+    vec3 light=vec3(.63,.86,1.);
+    sceneAir+=light*signal.w*.0042*density;
+    if(along>0.&&along<lengthKm){
+      float angle=offset/along;
+      float width=max(.0029,2.2*px.y*slope.y);
+      float core=9.*exp(-angle*angle/(width*width));
+      float haze=1.85/(1.+angle*angle*5800.);
+      sceneAir+=signal.w*(vec3(1.,.99,.91)*core+light*haze);
+    }
+  }
+  if(signal.w<0.&&power<1.)sceneAir+=(1.-power)*surveyBeams(eye[3].xyz,worldRay,lengthKm);
   return sceneAir;
 }
 vec3 glare(float level){
@@ -378,6 +398,7 @@ export function atmosphere(renderer,model,rig){
     lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     turbulence:{value:null},steamMap:{value:null},wind:{value:new T.Vector3()},
     power:{value:1},blue:{value:0},mist:{value:0},cloud:{value:0},flare:{value:0},
+    signal:{value:new T.Vector4(0,0,0,-1)},
     lit:{value:output.texture},depth:{value:output.depthTexture},air:{value:lightField},
     eye:{value:null},logFar:{value:0},px:{value:new T.Vector2()},slope:{value:new T.Vector2()},lensShift:{value:new T.Vector2()}
   };
@@ -390,7 +411,8 @@ export function atmosphere(renderer,model,rig){
   const lens=new T.Camera();
   post.frustumCulled=false;
   return {
-    render(scene,camera,state={}){
+    render(scene,camera,state={},pulse){
+      uniforms.signal.value.copy(pulse);
       for(const name of ['power','blue','mist','cloud','flare'])
         uniforms[name].value=state[name]??(name==='power'?1:0);
       if(state.mist||state.cloud)uniforms.turbulence.value??=vapourNoise();

@@ -101,6 +101,7 @@ const fragmentShader=`
   varying vec2 seaUV;
   uniform sampler2D slopes,packMap;
   uniform float ice,power,blue;
+  uniform vec4 signal;
   uniform float seaRadius;
   uniform vec4 island;
   uniform vec2 firstLight;
@@ -262,7 +263,14 @@ const fragmentShader=`
     float foam=wash*smoothstep(.06,.54,crest)+smoothstep(.55,.81,crest);
     colour+=vec3(.37,.43,.38)*(foam+breakup*smoothstep(.32,.86,crest));
     if(ice>0.)colour=pack(colour,q,local,bank,facing,shadow,specular,lamps*power);
-    if(power<1.){
+    if(signal.w>=0.){
+      // There are no searchlights yet. The axial source strikes the
+      // unbroken ice at a grazing angle, a dim band beyond the plain.
+      vec3 toLight=signal.xyz-seaPoint;
+      float d=length(toLight);
+      float lit=max(0.,dot(up,toLight)/d)*signal.w*98./(1.+d*d);
+      colour*=vec3(.002,.004,.006)+vec3(.54,.74,.88)*lit;
+    }else if(power<1.){
       vec3 beam=vec3(1.52,.76,.26)*searchlight(local);
       vec3 dark=(vec3(.019,.035,.068)+beam)*(colour+.087*foam*(1.-ice));
       colour=mix(dark,colour,power);
@@ -282,7 +290,7 @@ export function ocean(model) {
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
       slopes:{value:spectrum()}, packMap:{value:packIce()},
-      ice:{value:0},power:{value:1},blue:{value:0},
+      ice:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
       island:{value:new T.Vector4(model.island.x/(2*Math.PI*R),2*Math.PI*R,

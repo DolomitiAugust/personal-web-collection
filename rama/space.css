@@ -280,3 +280,54 @@ header {z-index:2}
   #folio .guide-row a,#folio button {min-height:34px}
   #folio:has(#earlier:not([hidden])) #subject {font-size:14px}
 }
+
+/* The optional landing replaces the ordinary controls while it runs. */
+#land {
+  position:absolute;left:50%;transform:translateX(-50%);gap:8px;
+  bottom:max(calc(env(safe-area-inset-bottom) + 52px),calc(4.5vh + 48px));
+  padding:0 16px;white-space:nowrap;font-size:14px;letter-spacing:.09em;
+  color:var(--gold);text-shadow:0 1px 5px #000;
+}
+#land svg {width:15px;fill:currentColor}
+#land:hover {color:white}
+main:has(#markings:not([hidden]),#folio:not([hidden]),#guide:not([hidden])) #land,
+main:has(#journey:not([hidden])) :is(header,footer,#controls,#spin,#land) {display:none}
+#journey {position:absolute;inset:0;pointer-events:none;user-select:none;text-shadow:0 1px 5px #000}
+#shade {position:absolute;inset:0;background:#020406;opacity:0}
+.route-head,.route-foot {position:absolute;left:var(--pad);right:var(--pad);display:flex}
+.route-head {top:max(env(safe-area-inset-top),clamp(18px,4.8vh,56px));justify-content:space-between}
+#leg {font:500 clamp(20px,2.1vw,30px)/1.45 var(--serif);letter-spacing:.1em}
+#measure {font-size:13px;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#f1d7ad;margin-top:4px}
+html:lang(en) :is(#leg,#land,#measure) {letter-spacing:.025em}
+#leave {align-self:flex-start;margin:-6px -10px 0 0}
+#leave svg {width:22px;height:22px}
+.route-foot {bottom:max(env(safe-area-inset-bottom),clamp(16px,4.5vh,54px));flex-direction:column;align-items:center;gap:18px}
+main:has(#guide:not([hidden]),#light-panel:not([hidden])) #return-flare {visibility:hidden}
+#return-flare {
+  position:absolute;bottom:max(calc(env(safe-area-inset-bottom) + 104px),calc(4.5vh + 100px));
+  left:50%;transform:translateX(-50%);z-index:1;padding:0 10px;
+  color:var(--gold);font-size:13px;width:max-content;max-width:45vw;
+  background:#080f15c9;border-radius:6px;text-shadow:0 1px 4px #000;
+}
+#throw {border:1px solid #f6d29c80;padding:0 22px;color:var(--gold);background:#090e15bf;border-radius:24px;font-size:15px;letter-spacing:.08em}
+#throw:hover {background:#ebcca6;color:#141514}
+.transport {display:flex;width:min(100%,540px);align-items:center;gap:clamp(8px,2vw,22px)}
+#roll svg {width:20px;height:20px;fill:currentColor;stroke:none}
+#roll[data-playing=true] path:first-child,#roll[data-playing=false] path+path {display:none}
+#track {position:relative;display:flex;flex:1;min-width:0;align-items:center}
+#track i {position:absolute;width:1px;height:8px;background:#ffffff99;pointer-events:none}
+#seek {
+  appearance:none;pointer-events:auto;width:100%;height:44px;min-width:0;cursor:pointer;margin:0;
+  background:linear-gradient(to right,var(--gold) var(--progress),#d3e2ea68 var(--progress)) no-repeat center/100% 2px
+}
+#seek::-webkit-slider-thumb {appearance:none;width:10px;height:10px;background:#ffdfad;border-radius:50%}
+#seek::-moz-range-thumb {width:10px;height:10px;border:none;background:#ffdfad;border-radius:50%}
+#take {font-size:14px;white-space:nowrap;letter-spacing:.06em;text-shadow:inherit}
+@media(max-height:540px) {
+  #land {bottom:44px;font-size:13px}
+  .route-head {top:max(env(safe-area-inset-top),12px)}
+  .route-foot {bottom:max(env(safe-area-inset-bottom),6px);gap:6px}
+  #measure {margin-top:0;font-size:12px}
+  #leg {font-size:18px}
+  #throw {font-size:14px;min-height:40px}
+}

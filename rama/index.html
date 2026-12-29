@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css?v=12">
+  <link rel="stylesheet" href="space.css?v=13">
 </head>
 <body>
   <main>
@@ -166,6 +166,35 @@
       <a class="atlas" aria-label="展开图" data-en-aria="Map" data-lang-link href="map.html"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"/></svg><span data-en="Map">展开图</span></a>
       <button id="lang" data-en="中文" aria-label="English" data-en-aria="简体中文">EN</button>
     </header>
+    <button id="land" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 11 7-11 7Z"/></svg>
+      <span data-en="Land on Rama">登陆罗摩</span>
+    </button>
+    <button id="return-flare" hidden data-en="Throw from the platform">在平台掷出照明弹</button>
+    <section id="journey" hidden aria-label="登陆罗摩" data-en-aria="Land on Rama">
+      <div id="shade"></div>
+      <div class="route-head">
+        <div>
+          <p id="leg" aria-live="polite"></p>
+          <p id="measure"></p>
+        </div>
+        <button id="leave" aria-label="结束登陆，返回剖面" data-en-aria="End landing and return to cutaway">
+          <svg viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></svg>
+        </button>
+      </div>
+      <div class="route-foot">
+        <button id="throw" hidden></button>
+        <div class="transport">
+          <button id="roll">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7Z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <div id="track">
+            <input id="seek" type="range" min="0" step=".01" value="0" aria-label="登陆进度" data-en-aria="Landing timeline">
+          </div>
+          <button id="take"></button>
+        </div>
+      </div>
+    </section>
     <button id="spin" aria-pressed="false" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10a7.5 7.5 0 1 0-1 6M19 4v6h-6"/></svg>
       <span></span>
@@ -196,7 +225,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=12').catch(error=>{
+    import('./viewer.js?v=13').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

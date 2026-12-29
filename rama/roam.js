@@ -1,5 +1,5 @@
 import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=11';
+import {traveller} from './travel.js?v=13';
 import {eye} from './collision.js?v=10';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -79,16 +79,16 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     stage.classList.remove('drag');
     for(const b of document.querySelectorAll('[data-rise]'))b.classList.remove('held');
   }
-  function go(id){
+  function go(id,resume=false){
     stop();
     flight=id==='zero'||flights.includes(id)?flying(id,model,clearance):null;
     if(flight?.bicycle&&!modelPlane){modelPlane=dragonfly();scene.add(modelPlane.craft);}
     if(modelPlane)modelPlane.craft.visible=!!flight?.bicycle;
     if(flight)flight.project(camera,modelPlane,0);
-    else {pilot.go(id,camera.aspect);pilot.project(camera);}
+    else {if(!resume)pilot.go(id,camera.aspect);pilot.project(camera);}
     hint.classList.remove('fade');
     // Keep the near figure in frame on tall phones, without moving it.
-    if(!flight&&camera.aspect<.65){
+    if(!resume&&!flight&&camera.aspect<.65){
       if(id==='shore')pilot.look(.13,0);
       if(id==='floor')pilot.look(-.055,0);
       if(id==='paris')pilot.look(-.122,0);
@@ -111,24 +111,38 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     stage.focus({preventScroll:true});
     invalidate();
   }
-  function enable(on,destination){
+  let following=false;
+  function prepare(){
+    if(pilot)return;
+    deck=lookout(model);scene.add(deck);
+    clearance=makeClearance(model,vessel,deck);
+    pilot=traveller(model,clearance);
+  }
+  function guidePassage(metres,heading,elevation){
+    if(!following){
+      prepare();
+      deck.visible=false;
+      pilot.go('alpha');
+      following=true;
+    }
+    pilot.follow(metres,heading,elevation);
+    pilot.project(camera);
+  }
+  function enable(on,destination,resume=false){
     active=on;
-    if(on&&!deck){deck=lookout(model);scene.add(deck);}
+    if(on)prepare();
     if(deck)deck.visible=on;
     if(!on&&flash)flash.visible=false;
     if(!on&&modelPlane)modelPlane.craft.visible=false;
     $('controls').hidden=$('places').hidden=!on;
     if(on){
-      if(!pilot){
-        clearance=makeClearance(model,vessel,deck);
-        pilot=traveller(model,clearance);
-      }
       hint.classList.remove('fade');
       stage.setAttribute('aria-describedby','tips');
       if(destination)start=destination;
       const known=Array.from(jump.options).some(o=>o!==aerial&&o.value&&o.value===start)||
         settlements.some(c=>c.id+'-air'===start);
-      go(known?start:'shore');
+      go(known?start:'shore',resume&&following);
+      following=false;
     }else{
       stop();
       stage.removeAttribute('aria-describedby');
@@ -297,7 +311,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,get active(){return active;},
+  return {enable,frame,stop,guidePassage,get active(){return active;},
     get waterfall(){return active&&start==='waterfall';},
     get airborne(){return active&&!!flight;}};
 }

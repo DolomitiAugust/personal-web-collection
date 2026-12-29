@@ -60,6 +60,7 @@ const fragmentShader=`
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D steel;
+uniform vec4 signal;
 varying vec3 local, pos, normalW, tint, beam;
 void main(){
   #include <logdepthbuf_fragment>
@@ -103,8 +104,10 @@ void main(){
   float streak=pow(max(.0,reflected.y),12.);
   vec3 reflectedGlow=vec3(1.,.71,.43)*locks*streak*(.04+.34*nearby);
   vec3 sunDir=normalize(vec3(21.,14.,-14.));
+  if(signal.w>0.)sunDir=normalize(signal.xyz-pos);
   float diffuse=max(0.,dot(sunDir,n));
   vec3 sun=vec3(1.,.79,.56)*exitLight*(.23+1.22*diffuse);
+  if(signal.w>=0.)sun=vec3(.72,.85,1.)*exitLight*signal.w*(.13+3.2*diffuse);
   float brushed=pow(front,max(2.,6./rough));
   float rimEdge=pow(1.-front,4.);
   vec3 col=base*(ambient+rim+sun+2.35*helmet*cold);
@@ -120,5 +123,5 @@ void main(){
 
 export function finish(){
   return new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,
-    uniforms:{steel:{value:alloy()}}});
+    uniforms:{steel:{value:alloy()},signal:{value:new T.Vector4(0,0,0,-1)}}});
 }

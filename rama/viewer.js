@@ -1,12 +1,15 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=12';
-import {interior} from './interior.js?v=10';
+import {build} from './model.js?v=13';
+import {interior} from './interior.js?v=13';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=12';
+import {roaming} from './roam.js?v=13';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
-import {awakening} from './awakening.js?v=12';
+import {stars} from './starlight.js?v=13';
+import {landing} from './landing.js?v=13';
+import {stops,outer} from './passage.js?v=13';
+import {awakening,lighting} from './awakening.js?v=12';
 import {guide,sceneFrom} from './guide.js?v=12';
 import {approach} from './approach.js?v=12';
 import {heavens} from './surfaces.js?v=8';
@@ -57,11 +60,16 @@ document.querySelector('#sky').append(sky);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
-let opening=sceneFrom(query);
+const route=query.get('landing');
+let opening=Object.hasOwn(stops,route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
-const timeline=awakening(invalidate,()=>choose('axis'),()=>tour.dismiss());
+let manual,starfield;
+const returnFlare=document.getElementById('return-flare');
+returnFlare.onclick=()=>choose('landing',false,{route:'flare',fire:true});
+function depart(){manual=null;tour.dismiss();}
+const timeline=awakening(invalidate,()=>choose('axis'),depart);
 // The party's lamp is fixed to the helmet. Dimensions are kilometres.
 // A broad penumbra and short range preserve the unlit distance.
 const torch=new T.SpotLight(0xffdeb0,0,.16,.58,.78,1.16);
@@ -89,7 +97,7 @@ function relight(state){
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
 let portrait,width=1,height=1;
-const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart:()=>tour.dismiss()});
+const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart});
 const tour=guide({model,choose,stop:explorer.stop});
 window.addEventListener('archive-language',invalidate);
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
@@ -97,6 +105,10 @@ const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const spin=rotationControl(reduceMotion,invalidate);
+const trip=landing({camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
+  enter:()=>choose('landing',false,{route:'1',run:true}),
+  exit:()=>choose('section'),take:entry=>choose('roam',false,{...entry,landed:true})
+});
 let falls;
 reduceMotion.addEventListener('change',invalidate);
 document.addEventListener('visibilitychange',invalidate);
@@ -145,13 +157,52 @@ function groundLight(){
   sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate=true;
 }
+// The light direction stays constant during the descent. Use a tighter
+// shadow frustum near the hub, then resolve the sliding doors in metres.
+function orbitLight({range,at}){
+  const band=range>1?'hull':range>.032?'hub':'hatch';
+  if(band===district&&at<outer-2.65)return;
+  district=band;
+  const near=band==='hatch',far=band==='hull';
+  const span=near?.017:far?29:.19;
+  const scale=far?32:1;
+  sun.target.position.set(far?0:-25,near?-.062:0,0);
+  sun.position.set(-scale,-1.45*scale,.96*scale).add(sun.target.position);
+  Object.assign(sun.shadow.camera,{near:far?2:.2,far:far?110:5,left:-span,right:span,top:span,bottom:-span});
+  sun.shadow.normalBias=span*.0008;
+  sun.shadow.bias=-.00004;
+  sun.shadow.camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate=true;
+}
 function draw(time){
   queued=false;
+  if(mode==='landing'&&trip.playing){
+    // A close inspection of one frame should not crop the next shot.
+    zoom=1;panX=panY=0;adjusted=false;
+  }
+  camera.far=300;
   camera.fov=2*Math.atan(Math.tan(baseFov*Math.PI/360)/zoom)*180/Math.PI;
   camera.setViewOffset(width,height,-shiftX*zoom-panX,-shiftY*zoom-panY,width,height);
   camera.quaternion.copy(rotation);
   const phase=spin.frame(time);
-  if(mode==='roam'){
+  const shot=mode==='landing'?trip.frame(time):null;
+  if(shot){
+    open(false,!shot.inside?'hull':shot.metres<534?'passage':null);
+    sky.hidden=true;
+    if(!shot.inside)starfield??=stars(scene);
+    cabin.enable(shot.inside);
+    bounce.intensity=shot.inside?0:.7;
+    if(!shot.inside){
+      if(!['hull','hub','hatch'].includes(district)){
+        ambient.color.set(0xdcf3ff);ambient.groundColor.set(0x788a9d);ambient.intensity=.44;
+        rim.color.set(0x9acfff);rim.position.set(8,3,-50);rim.intensity=2.55;
+        sun.color.set(0xffebd2);sun.intensity=3;
+        cores.forEach(l=>{l.intensity=88;l.color.set(0xc0e7ff);});
+        torch.intensity=0;
+      }
+      orbitLight(shot);
+    }
+  }else if(mode==='roam'){
     explorer.frame(time);
     groundLight();
   }else if(focus){
@@ -168,8 +219,21 @@ function draw(time){
     camera.position.set(0,0,distance).applyQuaternion(rotation);
   }
   clearTimeout(waveFrame);
-  const inside=mode==='roam'||mode==='axis'||mode==='island';
-  const state=timeline.frame(time);
+  const inside=shot?.inside||mode==='roam'||mode==='axis'||mode==='island';
+  const state=shot?lighting(0):timeline.frame(time);
+  if(shot||manual){
+    state.landing=true;
+    state.signal=shot?shot.signal:manual.signal;
+    if(manual&&manual.signal!=null&&manual.signal<20&&!document.hidden){
+      if(manual.time!=null)manual.signal+=Math.min(.25,(time-manual.time)/1000);
+      manual.time=time;
+      invalidate();
+    }
+  }
+  if(starfield)starfield(camera,shot);
+  returnFlare.hidden=!(manual&&(manual.signal==null||manual.signal>=20)&&
+    camera.position.x>=-24.456&&camera.position.x<=-24.448&&
+    Math.hypot(camera.position.y+.059,camera.position.z)<.003);
   const showFalls=inside&&(state.cloud>.001||explorer.waterfall);
   if(showFalls&&!falls){falls=waterfall(model);scene.add(falls.group);}
   if(falls){
@@ -186,11 +250,12 @@ function draw(time){
       else if(motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
     }
   }
-  cabin.render(scene,camera,state,mode==='roam');
+  cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
   tour.draw(camera,width,height);
   if(!ready&&!renderer.getContext().isContextLost()){
     ready=true;
     document.getElementById("light").hidden=document.getElementById("guide-open").hidden=false;
+    document.getElementById('land').hidden=mode!=='section';
     stage.classList.add('ready');nav.hidden=false;
     document.querySelector('#poster').hidden=true;
     document.querySelector('#status').hidden=true;
@@ -229,10 +294,17 @@ function fit(direction,tilt){
 }
 function choose(next,resizing=false,entry){
   const walking=next==='roam', switching=mode!==next;
-  if(walking&&switching)previous=mode;
+  if(walking&&switching)previous=mode==='landing'?'section':mode;
+  document.getElementById('land').hidden=!ready||next!=='section';
   if(!resizing){
     const url=new URL(location.href);
+    trip.close();
+    manual=entry?.landed?{signal:entry.signal}:null;
     tour.select(entry,url);
+    if(next==='landing'){
+      trip.start(stops[entry.route],entry.run||!reduceMotion.matches,entry.fire);
+      url.searchParams.set('landing',entry.route);
+    }else url.searchParams.delete('landing');
     focus=entry?.focus;
     if(focus)url.searchParams.set('focus',focus);
     else url.searchParams.delete('focus');
@@ -254,12 +326,12 @@ function choose(next,resizing=false,entry){
   const inside=walking||mode==='axis'||mode==='island';
   open(mode==='section');
   timeline.enable(inside,entry?.id?'day':entry?.light);
-  cabin.enable(inside);
+  if(mode!=='landing')cabin.enable(inside);
   torch.intensity=0;
-  const cap=walking?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
+  const cap=walking||mode==='landing'?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
   if(!ready||resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
-  if(!resizing||explorer.active!==walking)explorer.enable(walking,entry?.start);
+  if(!resizing||explorer.active!==walking)explorer.enable(walking,entry?.start,entry?.resume);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
   scene.fog=null;
   sky.hidden=inside;
@@ -281,7 +353,9 @@ function choose(next,resizing=false,entry){
   sun.shadow.normalBias=.0018;sun.shadow.bias=-.00007;
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;
-  if(focus){
+  if(mode==='landing'){
+    baseFov=fieldOfView(camera.aspect);
+  }else if(focus){
     baseFov=fieldOfView(camera.aspect);
     if(!adjusted)angle0=angle1=0;
     const close=focus==='wheel',span=close?.006:.15;
@@ -314,6 +388,7 @@ function resize(){
 }
 function rotate(dx,dy){
   const gaze=radiansPerPixel(camera,height);
+  if(mode==='landing'){trip.look(dx*gaze,-dy*gaze);return;}
   adjusted=!!focus||mode==='axis'||mode==='island';
   if(focus){
     angle0=clamp(angle0-dx*gaze,-1,1);
@@ -334,7 +409,8 @@ function rotate(dx,dy){
 }
 // Track the point under the mouse or pinch centre while zooming.
 function magnify(factor,x=width/2,y=height/2,dx=0,dy=0){
-  const indoor=!!focus||mode==='axis'||mode==='island';
+  if(mode==='landing')trip.pause();
+  const indoor=!!focus||mode==='axis'||mode==='island'||mode==='landing';
   const next=clamp(zoom*factor,indoor?1:.7,indoor?5:16);
   const ratio=next/zoom, limit=Math.max(0,next-1)/2;
   panX=clamp(panX*ratio+(1-ratio)*(x-width/2)+dx,-width*limit,width*limit);
@@ -371,6 +447,7 @@ stage.addEventListener('wheel',e=>{
   e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-200,200)*.0019),e.clientX,e.clientY);
 },{passive:false});
 function resetView(){
+  if(mode==='landing')trip.reset();
   adjusted=false;
   choose(mode,true);
 }
@@ -388,7 +465,9 @@ stage.addEventListener('keydown',e=>{
 for (const button of nav.querySelectorAll('button'))button.onclick=()=>choose(button.dataset.view);
 canvas.addEventListener('webglcontextlost',()=>{
   explorer.stop();
-  tour.hide();
+  trip.pause();tour.hide();
+  if(mode==='landing')document.getElementById('journey').hidden=true;
+  document.getElementById('land').hidden=true;
   document.querySelector('#poster').hidden=false;
   canvas.hidden=nav.hidden=true;
   document.querySelector('#status').hidden=false;
@@ -396,7 +475,9 @@ canvas.addEventListener('webglcontextlost',()=>{
 canvas.addEventListener('webglcontextrestored',()=>{
   renderer.shadowMap.needsUpdate=true;
   invalidate();
+  document.getElementById('land').hidden=mode!=='section';
   document.getElementById('guide-open').hidden=false;
+  if(mode==='landing')document.getElementById('journey').hidden=false;
   canvas.hidden=nav.hidden=false;
   document.querySelector('#poster').hidden=document.querySelector('#status').hidden=true;
 });

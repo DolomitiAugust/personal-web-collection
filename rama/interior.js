@@ -1,7 +1,8 @@
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=10';
+import {atmosphere} from './atmosphere.js?v=13';
 import {createPatina,diffuser} from './patina.js?v=9';
-import {ocean} from './ocean.js?v=10';
+import {surveyFlare} from './flare.js?v=13';
+import {ocean} from './ocean.js?v=13';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -77,6 +78,12 @@ export function interior(renderer,vessel,model){
   const lamps=[];
   vessel.traverse(o=>{if(o.name==='Linear sun')lamps.push(o.material.uniforms);});
   const rig=approach.userData.searchlights;
+  const searchlights=['Searchlight housings','Searchlight lenses'].map(n=>approach.getObjectByName(n));
+  const flare=surveyFlare(vessel);
+  approach.traverse(o=>{
+    const uniform=o.material?.uniforms?.signal;
+    if(uniform)uniform.value=flare.pulse;
+  });
   let surface,air,enabled=false;
   return {
     enable(on){
@@ -89,7 +96,9 @@ export function interior(renderer,vessel,model){
       if(!on)for(const u of lamps){u.power.value=1;u.blue.value=0;}
       enabled=on;
     },
-    render(scene,camera,state,walking){
+    render(scene,camera,state,walking,fill){
+      flare.sample(state);
+      for(const mesh of searchlights)mesh.visible=!state.landing;
       approach.visible=walking&&camera.position.x< -22.5;
       if(approach.visible)approach.userData.align(camera.position.x);
       if(enabled){
@@ -99,7 +108,8 @@ export function interior(renderer,vessel,model){
         rig.setPower(power);
         const waterUniforms=water.material.uniforms;
         for(const key of ['power','blue','ice','seconds'])waterUniforms[key].value=state[key];
-        air.render(scene,camera,state);
+        waterUniforms.signal.value.copy(flare.pulse);
+        flare.illuminate(fill,()=>air.render(scene,camera,state,flare.pulse));
       }
       else renderer.render(scene,camera);
     }

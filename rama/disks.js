@@ -202,14 +202,20 @@ function bunker() {
   wall(1.7,TAU*R-.8);
   wall(.9,1.7,.65,1.6);
   wall(.9,1.7,2.4,3.35);
-  // Paired curved shells, shown almost closed. A recessed surface behind
-  // them remains visible through the two seams and around the perimeter.
-  // The lining laps the reveals even when looking along the wall.
-  band([.32,4.82],[3.79,4.82],dark);
-  for(const [lo,hi] of [[-.77,-.018],[.018,.77]]){
-    band([.68,4.86],[.73,4.91],rim,lo,hi);
-    band([.73,4.91],[3.27,4.91],0x83857f,lo,hi);
-    band([3.27,4.91],[3.32,4.86],light,lo,hi);
+  // A recessed vestibule behind the two leaves. The pressure seal
+  // at the back stays closed while the outer door opens.
+  band([.32,4.69],[3.79,4.69],dark,.8,TAU*R-.8);
+  band([.65,4.92],[.65,3.02],rim,-.8,.8);
+  band([3.35,3.02],[3.35,4.92],rim,-.8,.8);
+  band([.64,3.02],[3.36,3.02],0x100f0e,-.82,.82);
+  for(const side of [-1,1]){
+    const t=side*.8/R;
+    for(const [inner,outer,c] of [[3.02,4.5,0x252322],[4.5,4.6,rim],[4.6,4.84,dark],[4.84,R,light]]){
+      const start=positions.length/3;
+      for(const h of [.65,3.35])for(const r of [inner,outer])
+        vertex([-h,r*Math.cos(t),r*Math.sin(t)],c);
+      for(const i of side>0?[0,2,1,2,3,1]:[1,2,0,1,3,2])indices.push(start+i);
+    }
   }
 
   // The rimless six-spoke handle sits 0.5 m beside the door (05-12,
@@ -255,12 +261,23 @@ function bunker() {
     }
     left=right;
   }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  g.setIndex(indices);g.computeVertexNormals();
-  return g;
+  function geometry(){
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(indices.slice());g.computeVertexNormals();
+    positions.length=colors.length=indices.length=uv.length=0;
+    return g;
+  }
+  const body=geometry();
+  const doors=[[-.77,-.018],[.018,.77]].map(([lo,hi])=>{
+    band([.68,4.86],[.73,4.91],rim,lo,hi);
+    band([.73,4.91],[3.27,4.91],0x83857f,lo,hi);
+    band([3.27,4.91],[3.32,4.86],light,lo,hi);
+    return geometry();
+  });
+  return {body,doors};
 }
 
 // Use one grain tile for the three locks and another for the landing disc.
@@ -313,13 +330,30 @@ function access(group) {
   hatch(-.002,.05,.05,.003,gap);
   hatch(.001,.05,.05,.0018,trim);
   hatch(.0028,.048,.047,.0012,plate);
-  const geometry=bunker();
+  const {body,doors}=bunker();
   const wall=brushing(false);
   const grey=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.64,metalness:.32,
     map:wall,roughnessMap:wall,bumpMap:wall,bumpScale:.0000011});
+  grey.side=THREE.DoubleSide;
   for (let i=0; i<3; ++i) {
     const a=(i*2+1)*Math.PI/3;
-    const lock=new THREE.Mesh(geometry,grey);
+    const lock=new THREE.Mesh(body,grey);
+    const leaves=doors.map((geometry,k)=>{
+      const leaf=new THREE.Mesh(geometry,grey);
+      leaf.name='Outer hatch '+(k+1);
+      leaf.castShadow=leaf.receiveShadow=true;
+      lock.add(leaf);
+      return leaf;
+    });
+    if(i===1)lock.userData.open=value=>{
+      // Slide both leaves around the drum inside the stationary skin.
+      const recess=1-.13/4.91*THREE.MathUtils.smoothstep(value,0,.18);
+      const sweep=THREE.MathUtils.smoothstep(value,.18,1)*.8/4.92;
+      leaves.forEach((leaf,k)=>{
+        leaf.scale.set(1,recess,recess);
+        leaf.rotation.x=k?sweep:-sweep;
+      });
+    };
     lock.name='North lock '+(i+1);
     lock.castShadow=lock.receiveShadow=true;
     lock.rotation.x=a;

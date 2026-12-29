@@ -208,6 +208,14 @@ export function traveller(data,clearance) {
     if(walking&&!grounded)launch(dx/Math.max(.001,dt),arc/Math.max(.001,dt),0);
     return tossed;
   }
+  // Guided passage and manual travel use the same swept footprint.
+  // Looking to the side must not steer the guide off the central aisle.
+  function follow(metres,heading,elevation){
+    yaw=0;
+    move(-25+metres/1000-x,0,0,0);
+    yaw=heading;
+    pitch=elevation;
+  }
   function project(camera) {
     const c=cos(a),s=sin(a),f=cos(yaw)*cos(pitch),right=sin(yaw)*cos(pitch),up=sin(pitch);
     camera.position.set(x,r*c,r*s);
@@ -219,5 +227,5 @@ export function traveller(data,clearance) {
     if(camera.near!==near) {camera.near=near;camera.updateProjectionMatrix();}
   }
   go('shore');
-  return {go,look,move,project,jump,get grounded(){return grounded;}};
+  return {go,look,move,project,jump,follow,get grounded(){return grounded;}};
 }

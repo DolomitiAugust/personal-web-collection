@@ -1,6 +1,6 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [登陆罗摩](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=1) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
@@ -127,6 +127,18 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 复制地址栏即可分享场景。比如 [第 21 章的第一个场景](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&chapter=21) 使用 `chapter=21`，指定 [第 48 幅](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=21-48) 则用 `shot=21-48`。链接恢复所选预设，不记录个人在场景中的移动轨迹。
 
+## 第九阶段 · 登陆罗摩
+
+[从太空接近](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=1) · [阿尔法气闸内](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=airlock) · [五百米长廊](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=gallery) · [北极出口](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=exit) · [掷出照明弹](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=flare)
+
+在剖面下方点「登陆罗摩」。从距北端约 280 公里处接近，跟随船体同步自转，越过直径 100 米的圆盘，停在阿尔法气闸前。外门沿弧形舱壁滑开，短暂暗场后，视线转向船内。穿过三道转筒，在头灯下走完五百米长廊，再穿过三道转筒抵达平台。
+
+- **接管**　在画面上拖动可暂停环顾，滚轮或双指缩放，双击复位。进度条支持前后定位。点播放或在画面上按空格继续，右上角的关闭按钮和 Esc 都能返回剖面。系统开启「减少动态效果」时，直接链接会停在起始帧，播放时保留手动环顾。
+- **漫游**　在太空中选择「舱内漫游」可直接从阿尔法入口开始。在舱内选择「自由漫游」或按移动键会接管当前位置和朝向。自行走到出口平台也能从投掷点切回照明弹场景。与普通漫游一样，地址栏只保存邻近的预设落点。
+- **投掷**　画面会停在黑暗的出口。点「掷出照明弹」或按空格。冷白的光短暂照出北端环台、扶梯、平原和柱面海的冰带，南端仍在暗处。光熄灭后可以再掷一次，或点播放重走全程。漫游时可用「苏醒」调节时间。
+
+从开始到平台约 86.5 秒，投掷段约 20 秒，不计等候和低帧率延长的时间。船体、长廊、环台均保持原模型的尺度。接近和长廊中段压缩了时间，穿过转筒时速度约为每秒 1.6 米。弧门的回缩量、舱内外衔接和镜头轨迹属于展示设计，外门与第一道转筒之间采用转场。照明弹投出速度取每秒 20 米，将约两分钟的等待压缩为约五秒，在距平台约 2.4 公里处点亮。亮度和燃烧时间是视觉推演。参照[第 4 章的北端盘](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#04-13)、[外门](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#05-30)、[转筒](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#07-10)和[第 8 章的照明弹](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#08-16)。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
@@ -198,6 +210,7 @@ R = 8 km
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。`optics.js` 处理视场和镜头朝向。苏醒、云雾和近海细浪按需更新，切到后台时暂停。`cutaway.webp` 是初始视角的渲染图。
+- `landing.js` 控制登陆过程，`inbound.js` 和 `starlight.js` 处理抵近镜头与星空，`passage.js` 定义长廊中的速度和视线。`flare.js` 驱动手套、投掷物、引信和局部光源。用 `node tests/inbound.mjs`、`node tests/landing.mjs`、`node tests/flare.mjs` 检查外部间距与开门、平台通行、倒放定位、视角接管和照明弹轨迹。
 - `guide.js` 串联地标、章节、插画与展开图。`landmarks.js` 按剖口边界计算标注可见性，`chapters.js` 保存中英文场景和镜号，`approach.js` 控制北端盘和手轮的近景。用 `node tests/guide.mjs` 可核对链接解析、地点、时段、剖口遮挡和近景轨道。
 - `mechanics.js` 与 `spin.js` 计算自由运动与自转，`cascade.js` 生成水流，`dragonfly.js`、`flight.js`、`airframe.js` 分别负责机体、操纵和空中防碰撞。运行 `node tests/physics.mjs` 和 `node tests/airframe.mjs` 可复测跳跃、贴壁滑动、失重、巡航和机翼安全距离。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。

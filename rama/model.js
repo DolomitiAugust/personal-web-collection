@@ -6,8 +6,8 @@ import {shoreline} from './coast.js';
 import {trenches} from './valleys.js?v=10';
 import {settlements} from './settlements.js?v=9';
 import {poles} from './poles.js?v=7';
-import {disks} from './disks.js?v=12';
-import {approach} from './north.js?v=10';
+import {disks} from './disks.js?v=13';
+import {approach} from './north.js?v=13';
 
 const TAU=2*Math.PI, delta=TAU/192;
 const point=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
@@ -200,9 +200,11 @@ export function build(data) {
   cutWall(section,hardware.section,end*delta,-1,north,south,sea,hardware);
   const lights=data.lights;
   const angles=data.stairs.angles.map(degrees=>degrees*TAU/360+lights.relativeToStairsX/north);
+  let coverCount;
   for(const [outside,inside,lo,hi] of [[shell,interior,end,start+192],[lid,lid,start,end]]){
     surface(outside,'Outer barrel',outer,arc,lo,hi,true);
     panels(outside,lo,hi,hardware);
+    if(outside===lid)coverCount=lid.children.length;
     for(const s of [-1,1]){
       let R=s<0?north:south;
       plainWithLights(inside,s,R,lo,hi,terrain,data,angles);
@@ -235,8 +237,20 @@ export function build(data) {
     surveyor(interior,v,sea-.067,(data.island.x+u)/north,heading,true);
   }
   poles(interior,data);
-  approach(interior);
-  function open(value){lid.visible=!value;section.visible=value;}
+  const passage=approach(interior);
+  // Avoid drawing kilometres of hidden terrain during the arrival.
+  // Visibility never removes surfaces from the collision index.
+  const occupied=[...interior.children.filter(o=>o!==passage),...lid.children.slice(coverCount)];
+  let isolated=false;
+  function open(value,zone){
+    lid.visible=!value;
+    section.visible=value;
+    const alone=zone==='hull'||zone==='passage';
+    if(alone!==isolated){
+      for(const item of occupied)item.visible=!alone;
+      isolated=alone;
+    }
+  }
   open(true);
   return {vessel,open,lid,section,interior,shell};
 }
