@@ -53,6 +53,7 @@ export function makeClearance(data,vessel,deck) {
     });
     return Number.isFinite(best)?best:ground(x,angle);
   }
+  clearance.each=each;
   clearance.cast=sweeper(each);
   return clearance;
 }

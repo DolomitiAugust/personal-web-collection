@@ -1,4 +1,7 @@
-import {limits} from './clearance.js?v=10';
+import {Vector3} from './vendor/three.module.min.js';
+import {cascadeView,cascadePortrait} from './cascade.js?v=11';
+import {coast} from './mechanics.js?v=11';
+import {limits} from './clearance.js?v=11';
 import {eye,radius} from './collision.js?v=10';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
@@ -21,6 +24,8 @@ export function traveller(data,clearance) {
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
+    leap:[-24.469,PI+.019,.28,-.17],
+    waterfall:cascadeView,
     eye:[-23.96,trench,0,-.105,0,.135],
     lamps:[-24.4511,PI-.027,.20,-.104],
     icefield:[-3.94,island-7.90/R,-1.045,-.316,1.09],
@@ -62,7 +67,9 @@ export function traveller(data,clearance) {
     horn:[23.2,PI+.8,PI+.2,.11,0,.72],
     discharge:[15.55,PI+.27,0,.28,0,2.75]
   };
-  let x,a,r,yaw,pitch,walking,grounded,fallSpeed;
+  let x,a,r,yaw,pitch,walking,grounded;
+  const velocity=new Vector3(),point=new Vector3();
+  let tossed=false;
   function vertical(d,minUp=-1) {
     d=Math.min(d,r-minR);
     if(!d)return false;
@@ -72,15 +79,15 @@ export function traveller(data,clearance) {
     r-=Math.sign(d)*Math.max(0,Math.abs(d)*contact.time-floorSkin);
     return true;
   }
-  function go(id) {
-    const [X,A,Y,P,lift=0,orbit]=locations[id]||locations.shore;
+  function go(id,aspect=1) {
+    const [X,A,Y,P,lift=0,orbit]=id==='waterfall'&&aspect<.91?cascadePortrait:locations[id]||locations.shore;
     x=X;a=wrap(A);yaw=Y;pitch=P;
-    walking=grounded=!lift&&!orbit;fallSpeed=0;
+    walking=grounded=!lift&&!orbit;tossed=false;
     if(orbit){r=orbit;return;}
     // Settle the entire footprint, even when the centre falls in a seam.
     // A radial query here would find the roof, before it finds the floor.
     const inPassage=['alpha','gallery','threshold','lamps'].includes(id);
-    const floor=inPassage ? .0607 : id==='stairs' ? 5/tau : clearance(x,a);
+    const floor=inPassage ? .0607 : id==='stairs'||id==='leap' ? 5/tau : clearance(x,a);
     r=floor-eye-(lift||.004);
     if(!lift)vertical(-.008);
   }
@@ -134,10 +141,60 @@ export function traveller(data,clearance) {
       }else grounded=support;
     }
   }
+  // Launch with a fixed impulse, not a fixed height. Preserve the
+  // walker's tangential velocity and let the hull rotate underneath.
+  function launch(dx,arc,speed){
+    const scale=Math.min(1,.005/Math.max(.00001,Math.hypot(dx,arc)));
+    velocity.set(dx*scale,-speed*cos(a)-arc*scale*sin(a),-speed*sin(a)+arc*scale*cos(a));
+    grounded=false;tossed=true;
+  }
+  function jump(forward=0,side=0){
+    if(!grounded)return false;
+    launch(forward*cos(yaw)-side*sin(yaw),-forward*sin(yaw)-side*cos(yaw),.00235);
+    return true;
+  }
+  function ballistic(dt){
+    // Integrate once per substep. After a glancing impact, sweep the
+    // remaining time with the in-plane velocity instead of sticking to
+    // the wall while the next impulse drives the body back into it.
+    point.set(x,r*cos(a),r*sin(a));
+    coast(point,velocity,dt);
+    for(let attempt=0;attempt<4;attempt++){
+      const c=cos(a),s=sin(a);
+      const dx=point.x-x,arc=point.z*c-point.y*s,dr=r-point.y*c-point.z*s;
+      const h=cast(x,a,r,dx,arc,dr);
+      const t=h.time===1?1:Math.max(0,h.time-floorSkin/Math.max(1e-9,Math.hypot(dx,arc,dr)));
+      const X=clamp(x+t*dx,limits[0],limits[1]);
+      const A=wrap(a+Math.atan2(t*arc,r-t*dr)),D=Math.hypot(t*arc,r-t*dr);
+      if(cast(X,A,D,0,0,0).time===0){
+        // A rotating corner may graze a wall just past the chord.
+        velocity.set(0,0,0);
+        if(dr<0&&vertical(-.000003,.55)===true)grounded=true;
+        break;
+      }
+      x=X;a=A;r=D;
+      if(h.time===1)break;
+      const normalX=h.x,ny=-s*h.side-c*h.up,nz=c*h.side-s*h.up;
+      const inward=Math.min(0,velocity.x*normalX+velocity.y*ny+velocity.z*nz);
+      velocity.x-=inward*normalX;velocity.y-=inward*ny;velocity.z-=inward*nz;
+      if(h.up>.55&&dr<0){grounded=true;break;}
+      dt*=1-h.time;
+      point.set(x,r*cos(a),r*sin(a)).addScaledVector(velocity,dt);
+      // Restore a small gap along the normal during the next *swept*
+      // segment. Tangential motion rotates the corners nearer the wall.
+      point.x+=normalX*wallSkin;point.y+=ny*wallSkin;point.z+=nz*wallSkin;
+    }
+    if(grounded)tossed=false;
+  }
   function move(forward,side,up,dt) {
     const dx=forward*cos(yaw)-side*sin(yaw);
     const arc=clamp(-forward*sin(yaw)-side*cos(yaw),-dt*r*.62,dt*r*.62);
-    if(up!==0){walking=grounded=false;fallSpeed=0;}
+    if(up!==0){walking=grounded=tossed=false;}
+    if(tossed){
+      const parts=Math.max(1,Math.ceil(dt*90));
+      for(let i=0;i<parts&&tossed;i++)ballistic(dt/parts);
+      return tossed;
+    }
     // Continuous casts handle thin faces at any speed. Chunks bound just
     // the change in gravity direction and the width of each tree query.
     const parts=Math.max(1,Math.ceil(Math.abs(dx)/.025),Math.ceil(Math.abs(arc)/(.0012*Math.max(minR,r-up))));
@@ -148,12 +205,8 @@ export function traveller(data,clearance) {
     }
     // Leave the low-gravity lip in free flight until the visitor descends.
     if(!grounded&&x< -24.4&&r<.12)walking=false;
-    if(walking&&!grounded){
-      fallSpeed=Math.min(.065,fallSpeed+.007*dt);
-      grounded=vertical(-fallSpeed*dt);
-    }
-    if(grounded)fallSpeed=0;
-    return walking&&!grounded;
+    if(walking&&!grounded)launch(dx/Math.max(.001,dt),arc/Math.max(.001,dt),0);
+    return tossed;
   }
   function project(camera) {
     const c=cos(a),s=sin(a),f=cos(yaw)*cos(pitch),right=sin(yaw)*cos(pitch),up=sin(pitch);
@@ -166,5 +219,5 @@ export function traveller(data,clearance) {
     if(camera.near!==near) {camera.near=near;camera.updateProjectionMatrix();}
   }
   go('shore');
-  return {go,look,move,project};
+  return {go,look,move,project,jump,get grounded(){return grounded;}};
 }

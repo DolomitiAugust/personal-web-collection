@@ -1,6 +1,6 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
@@ -87,13 +87,41 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 中轴处没有自然的上下方向，用阿尔法一侧的灯谷标定下方。离开轴线后，头顶朝向中轴。纽约岛在宽屏上横向展开，竖屏沿岛的长轴望去。取景只改变观察位置和朝向，船体保持长 50 公里、外径 20 公里，纽约岛沿曲面量约 10 × 3 公里。
 
+## 第七阶段 · 自转与物理系统
+
+从[外壳](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&view=exterior)看，罗摩以星空为背景，[每 240 秒转一圈](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#04-03)。在[中轴](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&view=axis)点「观察自转」，视线对准北端至南端的轴线，看六道灯谷和陆地缓慢转过。再点一次可暂停。开启「减少动态效果」时，两处都要手动开始。漫游时观察者与船体共转，脚下的地面保持稳定。
+
+### 试一下同样的一跳
+
+在[北岸平台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=shore#roam)站定，按空格或点「跳跃」。再去[第一环台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=leap#roam)，原地重复一次。下表用相同的起跳速度 2.35 米/秒计算，忽略空气阻力。向前跳时会保留步速，可能越过平台。按 E 或 Q 可以接管长时间的下落。
+
+| 起跳地点 | 离轴半径 | 当地重力 | 上升高度 | 滞空时间 | 随转方向的落点偏移 |
+|---|---:|---:|---:|---:|---:|
+| 北岸平台 | 8 公里 | 0.559 g | 0.50 米 | 0.86 秒 | 约 1.5 厘米 |
+| 第一环台 | 约 796 米 | 0.056 g | 5.03 米 | 8.53 秒 | 约 1.51 米 |
+
+- [中轴失重](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=zero#roam)从轴线上静止出发。轻按 W，松开后会继续飘。WASD、E 和 Q 施加推力，空格或「制动」消去相对速度。可横穿中轴。参考 [08-25](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#08-25) 与 [25-21](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#25-21)。
+- [第五环台的瀑布](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=waterfall&light=cloud#roam)从云底向外落，逐渐落后于转动的筒壁。与向轴心起跳的人相比，水的偏转方向相反。依据 [21-47](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-47) 至 [21-54](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-54)，云底位置与出流速度为建模估计。主水束从离轴 3.07 公里处以每秒 71 米流出，沿壁偏移约 6.5 公里。水束按弹道推进，水雾、飞沫为视觉模拟。
+
+旋转正向按三维模型的北端到南端为 +X，采用右手定则，与[雾柱的弯向](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-58)和[扶梯的位移](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-26)一致。对静止于船体的物体，重力读数为 ω²r / 9.80665，r 用米，ω 为 2π / 240 弧度每秒。自由运动时先换算到惯性系，再把位置和速度变回共转系，因而包含科里奥利偏转。普通漫游的升降仍有悬停辅助。
+
+### 骑上蜻蜓号
+
+[沿中轴起飞](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [阿尔法试飞](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=fly-test#roam) · [飞越柱面海](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=fly-sea#roam) · [接近大角](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=fly-horn#roam)
+
+选「前往」可以切换起点。相机位于座椅上，拖动只转头，可以低头看踏板或侧看薄膜机翼。按 W 开始持续蹬踏，S 停蹬滑行，A、D 转向，E、Q 调整俯仰，按住 Shift 加速。空格可起飞、暂停和继续，R 重置当前起点。触屏用左侧摇杆前推蹬踏、后拉滑行、左右转向，推满加速，右手控制升降与暂停。
+
+运动参照[中轴悬停](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#25-25)、[试飞](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#25-29)、[越海](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-10)和[接近大角](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-22)。巡航约 20 公里/小时，冲刺约 30 公里/小时。离轴越远，停蹬后越容易下沉。升力随相对气流速度的平方增大，承载上限按[平原重量的一半](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#25-26)推定。操纵响应、空气阻力与配平采用简化模型。
+
+[蜻蜓号的座椅、操纵杆、风向带和尾舵](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#25-07)参照第二十五章绘本，翼展暂取 13.2 米。以驾驶员视点为中心，沿整段路径扫过半径 7 米的球，覆盖翼尖和尾舵。接近实体时会提前停住，留出转向余量。失重漂浮时保护半径为 1.8 米，地面行走与跳跃使用随当地重力方向转动的人体碰撞盒。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
 
-- 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 渐进加速，开阔处持续 10 秒达到每秒 120 米。E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
+- 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 渐进加速，开阔处持续 10 秒达到每秒 120 米。E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。地面漫游时 R 回北岸，第一环台跳跃、瀑布、失重与蜻蜓号使用 R 回到各自的起点。
 - 触屏用左侧摇杆控制方向，推满加速。在画面上滑动环顾，长按右侧箭头升降。再点「漫游」可回到当前地标的起点。
-- 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。碰撞范围随当地重力方向转动，宽约 64 厘米，允许跨上约 23 厘米以内的小台阶。遇到墙面和护栏会停下或贴边滑动。升空越过障碍时要给脚下留出足够空间，下落会停在首先接触的表面。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体受力、游泳或建筑内部。
+- 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。碰撞范围随当地重力方向转动，宽约 64 厘米，允许跨上约 23 厘米以内的小台阶。遇到墙面和护栏会停下或贴边滑动。升空越过障碍时要给脚下留出足够空间，下落会停在首先接触的表面。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体损伤、游泳或建筑内部。
 - 漫游坐标只存在当前页的内存中。网址的 `#roam` 可直接打开漫游，`start` 参数记录所选地标。页面不自动下载 Blender 文件。
 
 白昼的漫游视角用斜射的暖光与冷色反光表现筒壁的弧度。站在北岸可以对照脚下的钢板、柱面海里的倒影和远处的尖塔。巴黎保留无窗、连续的墙面，纽约岛和伦敦的构筑物可近看金属接缝与格栅。雾、灯光和材质为美术推演。灯谷、崖壁和岛岸的倒影采用几何近似计算。
@@ -158,6 +186,7 @@ R = 8 km
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。`optics.js` 处理视场和镜头朝向。苏醒、云雾和近海细浪按需更新，切到后台时暂停。`cutaway.webp` 是初始视角的渲染图。
+- `mechanics.js` 与 `spin.js` 计算自由运动与自转，`cascade.js` 生成水流，`dragonfly.js`、`flight.js`、`airframe.js` 分别负责机体、操纵和空中防碰撞。运行 `node tests/physics.mjs` 和 `node tests/airframe.mjs` 可复测跳跃、贴壁滑动、失重、巡航和机翼安全距离。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
 - `awakening.js` 控制时间线，`searchlight.js` 和 `shafts.js` 生成灯架和光束。`node tests/awakening.mjs` 检查灯光时序、三处新落点、眼高、朝向与多种画幅下的岛屿投影。
 - `interior.js` 在进入和退出内部视角时切换材质。`patina.js` 生成表面纹理，`ocean.js` 计算水面反射，`atmosphere.js` 根据视线深度计算空气散射、接触阴影与光晕。纹理在内存中生成，回到剖面或外壳会释放离屏渲染缓冲。

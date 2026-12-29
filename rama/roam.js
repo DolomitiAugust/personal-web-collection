@@ -1,15 +1,19 @@
 import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=10';
+import {traveller} from './travel.js?v=11';
+import {eye} from './collision.js?v=10';
+import {earthG} from './mechanics.js?v=11';
+import {flying,flights} from './flight.js?v=11';
+import {dragonfly} from './dragonfly.js?v=11';
 import {lookout} from './lookout.js?v=9';
-import {makeClearance} from './clearance.js?v=10';
+import {makeClearance} from './clearance.js?v=11';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
-const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','Space','ShiftLeft','ShiftRight',
+const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight',
   'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   const stick=$('stick'), hint=$('tips'), jump=$('jump');
-  let deck,pilot,flash,active=false,last=0,held=0,scroll=0;
+  let deck,pilot,clearance,flight,modelPlane,flash,active=false,last=0,held=0,scroll=0;
   let pan=null,thumb=null,joyX=0,joyY=0;
   const keys=new Set(),climb=new Map();
   let start=new URL(location.href).searchParams.get('start');
@@ -18,7 +22,36 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   const aerial=$('altitude');
   const settlements=[...model.cities,model.island];
   const islandStops=['pier','quay','southquay','plaza'];
+  const action=$('action');
+  const gText=r=>earthG(r).toFixed(r<1.5?3:2)+' g';
+  function actionName(){
+    const {t}=ArchiveLang;
+    const label=!flight?t('跳跃','Jump'):!flight.bicycle?t('制动','Stop'):
+      !flight.active?t('起飞','Fly'):flight.paused?t('继续','Play'):t('暂停','Hold');
+    if(action.textContent!==label)action.textContent=label;
+    action.hidden=!flight&&!pilot?.grounded;
+  }
+  function instructions(){
+    const {t}=ArchiveLang;
+    const keys=hint.querySelector('.keys'),touch=hint.querySelector('.touch');
+    if(flight?.bicycle){
+      keys.textContent=t('W 蹬踏　S 滑行　A D 转向　E Q 升降　空格暂停　拖动环顾',
+        'W pedal · S glide · A/D steer · E/Q climb/dive · Space pause · Drag to look');
+      touch.textContent=t('前推蹬踏　后拉滑行　左右转向　滑动环顾','Push to pedal · Pull to glide · Drag to look');
+    }else if(flight){
+      keys.textContent=t('失重　WASD 推进　E Q 升降　空格制动　拖动环顾','Weightless · WASD impulse · E/Q up/down · Space brake');
+      touch.textContent=t('失重　摇杆推进　松手漂浮','Push to accelerate · Release to drift');
+    }else{
+      const g=pilot?.grounded?gText(Math.hypot(camera.position.y,camera.position.z)+eye)+'　':'';
+      keys.textContent=pilot?.grounded?g+t('WASD 行走　拖动环顾　空格跳跃　E Q 升降　Shift 加速',
+        'WASD walk · Drag to look · Space jump · E/Q up/down · Shift boost'):
+        t('WASD 移动　拖动环顾　E Q 升降　Shift 加速','WASD move · Drag to look · E/Q up/down · Shift boost');
+      touch.textContent=g+t('轻推行走　推满加速　滑动环顾','Stick to move · Drag to look');
+    }
+    actionName();
+  }
   function localize(){
+    instructions();
     const {t}=ArchiveLang;
     for(const g of jump.querySelectorAll('optgroup'))g.label=t(g.dataset.zhLabel,g.dataset.enLabel);
     const id=islandStops.includes(start)?'new-york':start?.replace(/-air$/,'');
@@ -48,9 +81,14 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   }
   function go(id){
     stop();
-    pilot.go(id);
+    flight=id==='zero'||flights.includes(id)?flying(id,model,clearance):null;
+    if(flight?.bicycle&&!modelPlane){modelPlane=dragonfly();scene.add(modelPlane.craft);}
+    if(modelPlane)modelPlane.craft.visible=!!flight?.bicycle;
+    if(flight)flight.project(camera,modelPlane,0);
+    else {pilot.go(id,camera.aspect);pilot.project(camera);}
+    hint.classList.remove('fade');
     // Keep the near figure in frame on tall phones, without moving it.
-    if(camera.aspect<.65){
+    if(!flight&&camera.aspect<.65){
       if(id==='shore')pilot.look(.13,0);
       if(id==='floor')pilot.look(-.055,0);
       if(id==='paris')pilot.look(-.122,0);
@@ -79,9 +117,13 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     if(on&&!deck){deck=lookout(model);scene.add(deck);}
     if(deck)deck.visible=on;
     if(!on&&flash)flash.visible=false;
+    if(!on&&modelPlane)modelPlane.craft.visible=false;
     $('controls').hidden=$('places').hidden=!on;
     if(on){
-      if(!pilot)pilot=traveller(model,makeClearance(model,vessel,deck));
+      if(!pilot){
+        clearance=makeClearance(model,vessel,deck);
+        pilot=traveller(model,clearance);
+      }
       hint.classList.remove('fade');
       stage.setAttribute('aria-describedby','tips');
       const known=Array.from(jump.options).some(o=>o!==aerial&&o.value&&o.value===start)||
@@ -94,15 +136,46 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     }
   }
   jump.addEventListener('change',()=>go(jump.value));
+  function perform(){
+    if(!active)return;
+    if(flight)flight.action();
+    else{
+      const f=axis('KeyW','KeyS')+joyY,s=axis('KeyD','KeyA')+joyX;
+      const stride=.0016/Math.max(1,Math.hypot(f,s));
+      if(!pilot.jump(f*stride,s*stride))return;
+    }
+    actionName();lastReading=0;
+    wake();
+  }
+  action.onclick=perform;
   function frame(time){
     const dt=last?Math.min(.10,Math.max(0,(time-last)/1000)):1/60;
     const f=axis('KeyW','KeyS')+joyY, s=axis('KeyD','KeyA')+joyX;
-    const lift=axis('KeyE','KeyQ')+Number(keys.has('Space'))+
+    const lift=axis('KeyE','KeyQ')+
       Array.from(climb.values()).reduce((a,b)=>a+b,0);
     const turn=axis('ArrowRight','ArrowLeft'), tilt=axis('ArrowUp','ArrowDown');
     const moving=f||s||lift, distance=Math.max(1,Math.hypot(f,s));
     // At normal stride the viewer covers 1.6 metres in one second.
     const boost=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joyX,joyY)>.96;
+    if(flight){
+      flight.look(turn*dt*1.36,tilt*dt*1.08);
+      const running=flight.move(dt,f,Math.max(-1,Math.min(1,s)),Math.sign(lift),boost);
+      flight.project(camera,modelPlane,dt);
+      actionName();
+      if(!lastReading||time-lastReading>130||!running){
+        const r=Math.hypot(camera.position.y,camera.position.z);
+        const speed=flight.velocity.length()*(flight.bicycle?3600:1000);
+        const {t}=ArchiveLang;
+        const status=flight.contact?t('已避障 · 转向或重选起点','Obstacle · Turn or restart'):
+          flight.paused?t('已暂停','Paused'):speed.toFixed(1)+(flight.bicycle?' km/h':' m/s');
+        pace.textContent=hint.classList.contains('fade')?
+          status+'　·　'+gText(r)+'　·　'+t('距轴 ','Axis ')+r.toFixed(2)+' km':'';
+        lastReading=time;
+      }
+      if(running||turn||tilt||moving){last=time;invalidate();}
+      else last=0;
+      return;
+    }
     held=moving&&(boost||lift)?held+dt:0;
     // Preserve a human stride on short presses. It takes ten seconds of
     // sustained acceleration to reach the long-distance flight speed.
@@ -125,13 +198,14 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     pilot.look(turn*dt*1.36,tilt*dt*1.08);
     const settling=pilot.move(f*step+coast,s*step,rise*dt,dt);
     pilot.project(camera);
+    actionName();
     if(!moving&&!scroll&&!settling){
       pace.textContent='';lastReading=0;
     }else if(!lastReading||time-lastReading>130){
-      const radius=Math.hypot(camera.position.y,camera.position.z).toFixed(2);
+      const radius=Math.hypot(camera.position.y,camera.position.z);
       const rate=Math.hypot(x-camera.position.x,y-camera.position.y,z-camera.position.z)*1000/dt;
-      pace.textContent=rate.toFixed(rate>=10?0:1)+' m/s  ·  '+
-        ArchiveLang.t('距中轴 ','Axis distance ')+radius+' km';
+      pace.textContent=rate.toFixed(rate>=10?0:1)+' m/s  ·  '+gText(radius+(pilot.grounded?eye:0))+'  ·  '+
+        ArchiveLang.t('距中轴 ','Axis distance ')+radius.toFixed(2)+' km';
       lastReading=time;
     }
     if(moving||turn||tilt||scroll||settling){last=time;invalidate();}
@@ -144,9 +218,11 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       return;
     }
     if(e.code==='KeyR'||e.code==='Digit0'||e.code==='Home'){
-      if(!e.repeat)go('shore');
+      if(!e.repeat)go(flight||start==='leap'||start==='waterfall'?start:'shore');
+    }else if(e.code==='Space'){
+      if(e.target.closest?.('button,a,input'))return;
+      if(!e.repeat)perform();
     }else if(codes.has(e.code)){
-      if(e.code==='Space'&&e.target.closest('button,a'))return;
       keys.add(e.code);
       if(!e.repeat)wake();
     }else return;
@@ -158,7 +234,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   document.addEventListener('pointerlockchange',stop);
   function look(dx,dy){
     const gain=radiansPerPixel(camera,stage.clientHeight);
-    pilot.look(dx*gain,-dy*gain);
+    (flight||pilot).look(dx*gain,-dy*gain);
     wake();
   }
   stage.addEventListener('pointerdown',e=>{
@@ -187,6 +263,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   stage.addEventListener('wheel',e=>{
     if(!active)return;
     e.preventDefault();
+    if(flight)return;
     scroll=Math.max(-.012,Math.min(.012,scroll-e.deltaY*(e.deltaMode?.0006:.000016)));
     wake();
   },{passive:false});
@@ -217,5 +294,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,get active(){return active;}};
+  return {enable,frame,stop,get active(){return active;},
+    get waterfall(){return active&&start==='waterfall';},
+    get airborne(){return active&&!!flight;}};
 }

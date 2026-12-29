@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css?v=10">
+  <link rel="stylesheet" href="space.css?v=11">
 </head>
 <body>
   <main>
@@ -28,6 +28,17 @@
         <select id="jump" aria-label="前往地标" data-en-aria="Go to landmark">
           <option value="" disabled selected data-en="Go to">前往</option>
           <option id="altitude" value="altitude" hidden></option>
+          <optgroup label="自转与重力" data-zh-label="自转与重力" data-en-label="Rotation and gravity">
+            <option value="leap" data-en="First landing · Low gravity">第一环台 · 低重力跳跃</option>
+            <option value="waterfall" data-en="Fifth landing · Waterfall">第五环台 · 弯曲的瀑布</option>
+            <option value="zero" data-en="Free drift on the axis">中轴 · 失重漂浮</option>
+          </optgroup>
+          <optgroup label="蜻蜓号" data-zh-label="蜻蜓号" data-en-label="Dragonfly">
+            <option value="dragonfly" data-en="Dragonfly · Launch">蜻蜓号 · 中轴起飞</option>
+            <option value="fly-test" data-en="Test flight · Alpha">阿尔法试飞</option>
+            <option value="fly-sea" data-en="Cross the Cylindrical Sea">飞越柱面海</option>
+            <option value="fly-horn" data-en="Approach the Great Horn">接近大角</option>
+          </optgroup>
           <optgroup label="苏醒" data-zh-label="苏醒" data-en-label="Awakening">
             <option value="eye" data-en="Central axis">中轴远望</option>
             <option value="lamps" data-en="Searchlights">探照灯旁</option>
@@ -103,14 +114,19 @@
       <a class="atlas" data-lang-link href="map.html"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"/></svg><span data-en="Map">展开图</span></a>
       <button id="lang" data-en="中文" aria-label="English" data-en-aria="简体中文">EN</button>
     </header>
+    <button id="spin" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10a7.5 7.5 0 1 0-1 6M19 4v6h-6"/></svg>
+      <span></span>
+    </button>
     <section id="controls" aria-label="漫游操作" data-en-aria="First-person controls" hidden>
       <p id="tips">
-        <span class="keys" data-en="WASD to walk · Drag to look · E / Q to rise or descend · Shift to accelerate">WASD 行走　拖动环顾　E 升 Q 降　Shift 加速</span>
-        <span class="touch" data-en="Stick to move · Push to sprint · Drag to look">轻推行走　推满加速　滑动环顾</span>
+        <span class="keys"></span>
+        <span class="touch"></span>
       </p>
       <output id="pace" aria-live="off"></output>
       <div id="stick" class="touch" aria-hidden="true"><i></i></div>
       <div id="height" class="touch">
+        <button id="action" type="button"></button>
         <button type="button" data-rise="1" aria-label="上升" data-en-aria="Rise"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-7-7v15"/></svg></button>
         <button type="button" data-rise="-1" aria-label="下降" data-en-aria="Descend"><svg viewBox="0 0 24 24"><path d="m5 12 7 7 7-7m-7 7V4"/></svg></button>
       </div>
@@ -128,7 +144,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=10.1').catch(error=>{
+    import('./viewer.js?v=11').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

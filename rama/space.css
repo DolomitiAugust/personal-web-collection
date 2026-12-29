@@ -65,6 +65,21 @@ nav button[aria-pressed=true]::after {content:'';position:absolute;bottom:0;left
 #tips,#pace {position:absolute;bottom:var(--base);left:0;right:0;text-align:center;font-size:14px;letter-spacing:.035em;color:#fff6e7;text-shadow:0 1px 4px #000,0 0 10px #000}
 #tips {transition:opacity .35s}
 #tips.fade {opacity:0;transition:none}
+#spin {
+  position:absolute;bottom:max(calc(env(safe-area-inset-bottom) + 48px),calc(4.5vh + 40px));
+  left:50%;transform:translateX(-50%);font-size:13px;gap:6px;white-space:nowrap;
+  text-shadow:0 1px 5px #000;color:#eee9df;
+}
+#spin svg {width:16px;height:16px}
+#spin[aria-pressed=true] svg {color:var(--gold)}
+#action {font-size:13px;letter-spacing:0}
+#height {align-items:center}
+#pace,#tips {margin:0;line-height:1.4}
+@media(max-height:380px) {
+  #height {gap:5px!important}
+  #height button {min-height:40px;min-width:40px;height:40px!important;width:40px!important}
+  #spin {bottom:44px}
+}
 #pace {font-size:13px;font-variant-numeric:tabular-nums}
 #stage.ready:has(~ #controls:not([hidden]))::after {background:linear-gradient(#000a,transparent 19%,transparent 72%,#000b)}
 .touch {display:none}

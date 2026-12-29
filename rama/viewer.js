@@ -2,7 +2,9 @@ import * as T from './vendor/three.module.min.js';
 import {build} from './model.js?v=10';
 import {interior} from './interior.js?v=10';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=10';
+import {roaming} from './roam.js?v=11';
+import {rotationControl} from './spin.js?v=11';
+import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {awakening} from './awakening.js?v=10.1';
 import {heavens} from './surfaces.js?v=8';
@@ -53,7 +55,7 @@ document.querySelector('#sky').append(sky);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
-let mode=location.hash==='#roam'?'roam':query.get('view')==='island'?'island':
+let mode=location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section',previous='section';
 const timeline=awakening(invalidate,()=>choose('axis'));
 // The party's lamp is fixed to the helmet. Dimensions are kilometres.
@@ -72,10 +74,13 @@ function relight(state){
   ambient.groundColor.setRGB(.224-.094*blue,.25+.026*blue,.28+.20*blue);
   ambient.intensity=.178+power*(.362+.28*cloud);
   cores.forEach((l,i)=>{
-    l.intensity=.34+power*(i===1?24:65)*(1+.33*blue);
+    // The axial fill lights stand in for extended sources. Bound their
+    // near-field gain when the bicycle passes the nominal point source.
+    const d2=camera.position.distanceToSquared(l.position);
+    l.intensity=(.34+power*(i===1?24:65)*(1+.33*blue))*Math.min(1,d2/16);
     l.color.setRGB(.53-.23*blue,.8-.056*blue,1.);
   });
-  torch.intensity=(1-power)*.017;
+  torch.intensity=(1-power)*(explorer.airborne?.0008:.017);
   torch.position.copy(camera.position);
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
@@ -85,6 +90,8 @@ let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
 const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const spin=rotationControl(reduceMotion,invalidate);
+let falls;
 reduceMotion.addEventListener('change',invalidate);
 document.addEventListener('visibilitychange',invalidate);
 let shiftX=0, shiftY=0, panX=0, panY=0;
@@ -137,24 +144,36 @@ function draw(time){
   camera.fov=2*Math.atan(Math.tan(baseFov*Math.PI/360)/zoom)*180/Math.PI;
   camera.setViewOffset(width,height,-shiftX*zoom-panX,-shiftY*zoom-panY,width,height);
   camera.quaternion.copy(rotation);
+  const phase=spin.frame(time);
   if(mode==='roam'){
     explorer.frame(time);
     groundLight();
   }else if(mode==='island'){
     islandView(camera,model,angle0,angle1,distance);
   }else if(mode==='axis'){
-    axialView(camera,angle0,angle1,meridian);
+    axialView(camera,angle0,angle1,meridian-phase);
   } else {
+    if(mode==='exterior'&&vessel.rotation.x!==phase){
+      vessel.rotation.x=phase;
+      renderer.shadowMap.needsUpdate=true;
+    }
     camera.position.set(0,0,distance).applyQuaternion(rotation);
   }
   clearTimeout(waveFrame);
   const inside=mode==='roam'||mode==='axis'||mode==='island';
   const state=timeline.frame(time);
+  const showFalls=inside&&(state.cloud>.001||explorer.waterfall);
+  if(showFalls&&!falls){falls=waterfall(model);scene.add(falls.group);}
+  if(falls){
+    falls.group.visible=showFalls;
+    if(showFalls)falls.update(state,explorer.waterfall);
+  }
+  if(spin.playing&&!document.hidden)waveFrame=setTimeout(invalidate,33);
   if(inside){
     if(mode!=='roam')groundLight();
     relight(state);
-    const motion=state.cloud||state.mist||(state.ice<1&&Math.abs(camera.position.x)<model.sea.width/2+.5);
-    if(!document.hidden&&!queued){
+    const motion=showFalls||state.mist||(state.ice<1&&Math.abs(camera.position.x)<model.sea.width/2+.5);
+    if(!document.hidden&&!queued&&!spin.playing){
       if(timeline.playing)invalidate();
       else if(motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
     }
@@ -204,7 +223,7 @@ function choose(next,resizing=false){
   if(walking&&switching)previous=mode;
   if(!resizing){
     const url=new URL(location.href);
-    if(next==='axis'||next==='island')url.searchParams.set('view',next);
+    if(next==='axis'||next==='island'||next==='exterior')url.searchParams.set('view',next);
     else url.searchParams.delete('view');
     if(walking)url.hash='roam';
     else if(url.hash==='#roam')url.hash='';
@@ -215,6 +234,8 @@ function choose(next,resizing=false){
   if(!adjusted){zoom=1;panX=panY=0;}
   shiftX=shiftY=0;
   mode=next;
+  spin.select(mode,resizing);
+  if(mode!=='exterior')vessel.rotation.x=0;
   const inside=walking||mode==='axis'||mode==='island';
   open(mode==='section');
   timeline.enable(inside);
