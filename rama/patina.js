@@ -85,7 +85,7 @@ function makeTile() {
 // Paris has a satin finish without visible construction joints.
 const settings={
   city:      [1536,1.00,.93,.033],
-  plain:     [3072, .68,.90,.018],
+  plain:     [3072, .00,.65,.000],
   paris:     [1536, .00,.38,.000],
   bowl:      [ 768, .65,.71,.032],
   machinery: [4096, .95,.83,.014]

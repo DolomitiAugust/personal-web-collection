@@ -1,0 +1,48 @@
+:root {
+  --ink:#efece6;
+  --pad:clamp(18px,3.5vw,70px);
+  --accent:#ffcd98;
+  font:16px/1.5 var(--sans);
+  color:var(--ink);
+  background:#222630;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,p {margin:0}
+main,#stage,#ruler,#stage canvas {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#stage {outline:none;touch-action:none;cursor:grab;user-select:none}
+#stage:active {cursor:grabbing}
+#ruler {pointer-events:none;fill:#ebeae6;font:13px var(--mono);text-anchor:middle}
+#ruler path {fill:none;stroke:#babec2;stroke-width:.8}
+#ruler .inner {fill:#292e34}
+#ruler .inner path {stroke:#41474b}
+header,footer {position:absolute;display:flex;align-items:center;left:var(--pad);right:var(--pad);pointer-events:none}
+header {top:max(env(safe-area-inset-top),clamp(14px,3.2vh,42px));gap:clamp(16px,1.9vw,32px)}
+h1 {font:500 clamp(26px,2.5vw,42px)/1.15 var(--serif);letter-spacing:.19em}
+html:lang(en) h1 {letter-spacing:.04em}
+header span {border-left:1px solid #d4d4d450;padding-left:clamp(16px,1.9vw,32px);letter-spacing:.08em;font-size:15px}
+a,button {font:inherit;letter-spacing:.04em;text-decoration:none;color:inherit;cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:40px;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible {outline:1px solid var(--accent);outline-offset:3px}
+a:hover,button:hover,button[aria-pressed=true] {color:var(--accent)}
+.walk {margin-left:auto;font-size:15px}
+#lang {font-size:14px;margin-right:-8px}
+.back {margin-left:-10px}
+.back svg {width:23px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+footer {bottom:max(env(safe-area-inset-bottom),clamp(15px,4.4vh,60px));justify-content:center}
+nav {display:flex;gap:clamp(30px,5vw,76px)}
+nav button {position:relative;letter-spacing:.1em;padding:0 6px}
+nav button[aria-pressed=true]::after {content:'';position:absolute;bottom:0;left:5px;right:5px;height:1.5px;background:currentColor}
+html:lang(en) :is(nav button,header span){letter-spacing:.025em}
+@media(max-width:600px){
+  header {gap:10px}
+  header span {padding-left:10px;font-size:14px}
+  nav button {font-size:15px;padding:0 2px}
+  nav {gap:clamp(12px,4.7vw,22px)}
+  #ruler {font-size:12px}
+}
+@media(max-height:540px){
+  header {top:max(env(safe-area-inset-top),4px)}
+  footer {bottom:max(env(safe-area-inset-bottom),6px)}
+  h1 {font-size:22px}
+  nav button {font-size:14px}
+}

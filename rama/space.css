@@ -27,7 +27,10 @@ a:focus-visible,button:focus-visible {outline:1px solid var(--gold);outline-offs
 svg {fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round;width:19px;height:19px}
 .back {margin-left:-10px}
 .back svg{width:23px;height:23px}
-.atlas {margin-left:auto;gap:10px;font-size:15px}
+.atlas,.white {margin-left:auto;gap:10px;font-size:15px}
+#places:not([hidden])~.white {display:none}
+#places[hidden]~.atlas {margin-left:0}
+@media(max-width:540px){.white span{display:none}.white{min-width:27px}}
 #lang {font-size:14px;margin-right:-8px}
 nav {display:flex;gap:clamp(28px,4.5vw,86px)}
 nav button {position:relative;padding:0 4px;font-size:16px;letter-spacing:.11em;text-shadow:0 1px 4px #000,0 0 16px #000}

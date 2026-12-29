@@ -1,6 +1,6 @@
-import {traveller} from './travel.js?v=5';
+import {traveller} from './travel.js?v=6';
 import {lookout} from './lookout.js?v=5';
-import {makeClearance} from './clearance.js';
+import {makeClearance} from './clearance.js?v=6';
 
 const $=id=>document.getElementById(id);
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','Space','ShiftLeft','ShiftRight',
@@ -41,7 +41,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     if(deck)deck.visible=on;
     $('controls').hidden=$('places').hidden=!on;
     if(on){
-      if(!pilot)pilot=traveller(model,makeClearance(model,vessel));
+      if(!pilot)pilot=traveller(model,makeClearance(model,vessel,deck));
       hint.classList.remove('fade');
       stage.setAttribute('aria-describedby','tips');
       go('shore');

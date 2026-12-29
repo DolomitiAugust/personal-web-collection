@@ -1,16 +1,20 @@
-import {limits} from './clearance.js';
+import {limits} from './clearance.js?v=6';
+import {eye,radius} from './collision.js?v=6';
 
-// Kilometres. Local up points at the spindle. Facing south (+X), a right
-// step travels towards decreasing angle, not towards a fixed world axis.
+// Kilometres. Facing +X, physical right is decreasing angle. The body
+// frame rotates with the local surface, including while flying.
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
-const {cos,sin,PI}=Math, tau=2*PI, eye=.00185;
+const {cos,sin,PI}=Math, tau=2*PI;
 const wrap=a=>a-tau*Math.floor((a+PI)/tau);
+const stepHeight=.00023, wallSkin=.000003, floorSkin=.0000001;
+const minR=.18;
 
-export function traveller(data,clearance){
+export function traveller(data,clearance) {
   const R=data.projection.referenceRadius;
   const island=data.island.x/R, deck=island+.006;
   const city=id=>data.cities.find(c=>c.id===id);
   const paris=city('paris'),london=city('london');
+  const cast=clearance.cast;
   // x, angle, heading, pitch, optional initial altitude above the surface
   const locations={
     shore:[-4.987,deck,-.035,.12],
@@ -20,62 +24,93 @@ export function traveller(data,clearance){
     north:[-23.13,PI,0,-.42,.012],
     south:[16.9,island,0,.605,2.65]
   };
-  let x,a,r,yaw,pitch,walking;
-  function bounds(x,a){
-    const min=Math.max(.18,clearance.minRadius(x)+.008);
-    let max=clearance(x,a);
-    if(x>=-5.0115&&x<=-4.9745&&Math.abs(wrap(a-deck))<.0154/R)
-      max=Math.min(max,R);
-    return [min,max-eye];
+  let x,a,r,yaw,pitch,walking,grounded,fallSpeed;
+  function vertical(d) {
+    d=Math.min(d,r-minR);
+    if(!d)return false;
+    const contact=cast(x,a,r,0,0,d);
+    if(contact.time===1){r-=d;return false;}
+    r-=Math.sign(d)*Math.max(0,Math.abs(d)*contact.time-floorSkin);
+    return true;
   }
-  function go(id){
+  function go(id) {
     const [X,A,Y,P,lift=0]=locations[id]||locations.shore;
-    x=X;a=A;yaw=Y;pitch=P;
-    const [min,max]=bounds(x,a);
-    r=Math.max(min,max-lift);walking=!lift;
+    x=X;a=wrap(A);yaw=Y;pitch=P;
+    walking=grounded=!lift;fallSpeed=0;
+    // Settle the entire footprint, even when the centre falls in a seam.
+    r=clearance(x,a)-eye-(lift||.004);
+    if(!lift)vertical(-.008);
   }
-  function look(dx,dy){
+  function look(dx,dy) {
     yaw=wrap(yaw+dx);pitch=clamp(pitch+dy,-1.546,1.546);
   }
-  // In walking mode, track the ground, stepping up faces and easing the
-  // descent. Once elevated, keep the radius until the user lands again.
-  function move(forward,side,up,dt){
-    const dx=forward*cos(yaw)-side*sin(yaw);
-    const maxArc=dt*r*.62;
-    const arc=clamp(forward*sin(yaw)+side*cos(yaw),-maxArc,maxArc);
-    const length=Math.hypot(dx,arc);
-    const steps=Math.max(1,Math.ceil(length/.003));
-    let climbing=false;
-    if(up>0)walking=false;
-    for(let i=0;i<steps;i++){
-      const X=clamp(x+dx/steps,limits[0],limits[1]);
-      const A=wrap(a-arc/(steps*r));
-      const [min,max]=bounds(X,A);
-      if(max<min)break;
-      const climb=(.0016*dt+length*1.65+Math.max(0,up))/steps;
-      // A cliff or a facade should not teleport the eye to its roof.
-      if(r>max+climb && length>0){
-        r=Math.max(min,r-climb);
-        climbing=true;
-        continue;
+  function slide(dx,arc,canClimb) {
+    let rise=0;
+    for(let attempt=0;attempt<4;attempt++){
+      dx=clamp(x+dx,limits[0],limits[1])-x;
+      if(Math.abs(dx)+Math.abs(arc)<1e-10)break;
+      const angle=arc/r;
+      // Sweep the chord in the current frame, then rotate into the next.
+      const dy=(r-rise)*sin(angle), dz=rise+(r-rise)*(1-cos(angle));
+      const h=cast(x,a,r,dx,dy,dz);
+      const impact=dx*h.x+dy*h.side+dz*h.up;
+      const t=h.time===1?1:Math.max(0,h.time-wallSkin/Math.max(1e-12,-impact));
+      const X=x+dx*t, A=wrap(a+Math.atan2(dy*t,r-dz*t)), D=Math.hypot(r-dz*t,dy*t);
+      // The swept box is fixed during the chord. Verify its final rotated
+      // pose before committing so a corner cannot turn into a thin wall.
+      if(t>0 && dy!==0 && cast(X,A,D,0,0,0).time===0)break;
+      x=X;a=A;r=D;
+      if(h.time===1)break;
+      dx*=1-t;arc*=1-t;rise*=1-t;
+      if(canClimb && h.up>.62) {
+        const push=Math.min(0,dx*h.x+arc*h.side+rise*h.up);
+        dx-=push*h.x;arc-=push*h.side;rise-=push*h.up;
+      } else {
+        // Steep faces block the inward component, never becoming a ramp.
+        const horizontal=h.x*h.x+h.side*h.side;
+        if(horizontal<1e-10)break;
+        const push=Math.min(0,dx*h.x+arc*h.side)/horizontal;
+        dx-=push*h.x;arc-=push*h.side;rise=0;
       }
-      x=X;a=A;
-      r=clamp(r-up/steps,min,max);
-      if(up<0&&r>=max-1e-7)walking=true;
     }
-    if(walking&&!climbing){
-      const [,ground]=bounds(x,a);
-      r=Math.min(ground,r+dt*Math.min(.4,.0025+(ground-r)*1.3));
-      if(ground-r>.00001)return true;
-      r=ground;
-    }
-    return false;
   }
-  function project(camera){
+  function stride(dx,arc) {
+    // Lift only on solid ground, check the ceiling first, then settle
+    // through a downward cast. A rail taller than the step budget stays solid.
+    const before=r;
+    if(grounded)vertical(stepHeight);
+    const lift=before-r;
+    slide(dx,arc,grounded);
+    if(lift>0)grounded=vertical(-lift-stepHeight);
+  }
+  function move(forward,side,up,dt) {
+    const dx=forward*cos(yaw)-side*sin(yaw);
+    const arc=clamp(-forward*sin(yaw)-side*cos(yaw),-dt*r*.62,dt*r*.62);
+    if(up!==0){walking=grounded=false;fallSpeed=0;}
+    // Continuous casts handle thin faces at any speed. Chunks bound just
+    // the change in gravity direction and the width of each tree query.
+    const parts=Math.max(1,Math.ceil(Math.abs(dx)/.025),Math.ceil(Math.abs(arc)/(.0012*Math.max(minR,r-up))));
+    for(let i=0;i<parts;i++){
+      if(up>0)vertical(up/parts);
+      if(dx||arc)stride(dx/parts,arc/parts);
+      if(up<0)walking=grounded=vertical(up/parts);
+    }
+    if(walking&&!grounded){
+      fallSpeed=Math.min(.065,fallSpeed+.007*dt);
+      grounded=vertical(-fallSpeed*dt);
+    }
+    if(grounded)fallSpeed=0;
+    return walking&&!grounded;
+  }
+  function project(camera) {
     const c=cos(a),s=sin(a),f=cos(yaw)*cos(pitch),right=sin(yaw)*cos(pitch),up=sin(pitch);
     camera.position.set(x,r*c,r*s);
     camera.up.set(0,-c,-s);
     camera.lookAt(x+f,r*c+right*s-c*up,r*s-right*c-s*up);
+    // Keep the full near plane within the head, even on ultrawide screens.
+    const slope=Math.tan(camera.fov*PI/360)/camera.zoom;
+    const near=Math.min(.00015,(radius-wallSkin)/Math.sqrt(1+slope*slope*(1+camera.aspect**2)));
+    if(camera.near!==near) {camera.near=near;camera.updateProjectionMatrix();}
   }
   go('shore');
   return {go,look,move,project};

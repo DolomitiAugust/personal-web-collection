@@ -1,6 +1,6 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
@@ -8,13 +8,23 @@
 
 拖动旋转，滚轮或双指缩放。放大后用右键、按住 Shift 拖动或用双指平移。双击或再点一次当前视角可复位。键盘聚焦画面后，用方向键旋转、加减键缩放、0 复位。需要 WebGL 2，无法启用时显示剖面静图。右上角可随时切到展开图。
 
+## 第二阶段 · 整体白模
+
+[在线查看白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [Blender 4.3 可编辑文件](white/Rama-White.blend)
+
+沿轴线将罗摩分成两半，分别从切口看内部。纵剖 A 能看到纽约岛、巴黎、阿尔法扶梯和南端主尖塔。纵剖 B 补齐伦敦、另外两道扶梯和另三座副塔。选「外形」可合上船体，选「尺寸」可正投影对照外径与内径。拖动旋转，滚轮或双指缩放，双击复位。尺寸图中拖动可平移。
+
+白模和漫游共用 `map.json` 的公里坐标。白模用简化的实体检验体量，岛城省略管线和逐级踏步。尺寸图的 50 公里量到两个端面，北端气闸另向外凸出约 32 米。北平原内径按 16 公里，南平原随崖高收窄。两段平原暂按各 15 公里处理。端壁曲率、尖塔高度和城市落点仍为推定。
+
+Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正交场景。两个场景共用 55 个独立网格。在剖面场景中启用「可拆上壳」集合，即可显示另一半。网页直接从参数生成几何，不会请求 Blender 文件。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，视线高出脚下约 1.85 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、巴黎、伦敦、北端大扶梯或南端尖塔。
 
 - 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 加速，E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
 - 触屏用左侧摇杆控制方向，推满加速。在画面上滑动环顾，长按右侧箭头升降。再点「漫游」可回到起点。
-- 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。视点沿地表移动，遇到水面或高差会滑行或升降，允许从建筑上方越过。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体受力、游泳或建筑内部。
+- 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。碰撞范围随当地重力方向转动，宽约 64 厘米，允许跨上约 23 厘米以内的小台阶。遇到墙面和护栏会停下或贴边滑动。升空越过障碍时要给脚下留出足够空间，下落会停在首先接触的表面。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体受力、游泳或建筑内部。
 - 位置只留在当前页的内存中。网址的 `#roam` 可直接打开漫游。网页无需另行下载模型文件。
 
 漫游视角用斜射的暖光与冷色反光表现筒壁的弧度。站在北岸可以对照脚下的钢板、柱面海里的倒影和远处的尖塔。巴黎保留无窗、连续的墙面，纽约岛和伦敦的构筑物可近看金属接缝与格栅。雾、灯光和材质为美术推演。海面波纹保持静止，灯谷与岛岸的倒影随视线变化，采用几何近似计算。
@@ -49,6 +59,12 @@ R = 8 km
 
 同一角度在图中共用一列。三维建模时用局部半径 r 恢复高差。若水面半径为 r₀，两个崖顶分别取 r₀ − 0.05 和 r₀ − 0.50 公里。本版暂取北平原、水面和南平原半径分别为 8、8.05 和 7.55 公里。在 Three.js 场景中，将上述坐标按 (Z, X, Y) 的顺序排列，长轴沿场景 X 轴，北极在负方向。
 
+## 参照核对
+
+[第 9 章](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-03)把内腔概称为长 50 公里、宽 16 公里。结合第 7 章的北端通道，模型把 50 公里设为外长，端盖厚度按两端各 500 米估算，得到内腔长约 49 公里。真实尺寸的精度受分镜描述限制。[第 15 章](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#15-06)提到探险队走过的平原没有接缝，漫游保留连续的地表，钢板接缝用于另设的观景台和构筑物。
+
+两个公开项目提供了环形海和旋转空间的其他表现方式。[The Vessel from Afar 的配置](https://github.com/gildsonrj/vesselfromafar/blob/3a0d0b51cf383bc6b1c2dfdba93538c7fb89cac0/src/config.js)将舰长设为约 25 公里，平原半径为 3895.6 米。[Rama Simulator 的配置](https://github.com/vitojph/rama-simulator/blob/090ac0eacc02811ce7b6227003094234a705ae7b/src/config.js)采用 1200 米的长度与 320 米的平原半径。这两组数值用于各自的互动场景。本项目的尺寸仍取自分镜和上表列出的推算，未引入第三方模型。
+
 ## 位置置信度
 
 - 巴黎距离阿尔法梯脚约 8 公里，位于探访的直谷东侧。伦敦可据后段撤离路线推测在北平原。这两座城的中心点和大小均有不确定性。见 [12-39](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#12-39)、[14-08](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#14-08)、[16-23](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#16-23) 和[分镜表](https://github.com/DolomitiAugust/library/blob/main/rama/01-rendezvous-with-rama/storyboard.md) 42-01、43-01。
@@ -73,8 +89,9 @@ R = 8 km
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。静止时按需绘制，`cutaway.webp` 是初始视角的渲染图。
-- `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 查询网格表面。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
+- `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
 - `interior.js` 在进入和退出漫游时切换材质。`patina.js` 生成表面纹理，`ocean.js` 计算水面反射，`atmosphere.js` 根据视线深度计算空气散射、接触阴影与光晕。纹理在内存中生成，退出漫游会释放离屏渲染缓冲。
+- `white.html` 为白模入口，`white/` 下的 `body.js`、`cities.js` 与 `polar.js` 分别生成分段船体、城市与两极构筑物。用 Node.js 24 在本目录执行 `node tests/movement.mjs` 可复测漫游防穿模。
 - `model.js` 生成船体、活动剖面、两岸和六道灯谷。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`settlements.js` 生成岛城，`surfaces.js` 生成材质和星空。
 - `vendor/three.module.min.js` 由 Three.js 0.187.0 的 ES 模块构建，附 [MIT 许可证](vendor/three-LICENSE.txt)。所有三维资源均从本站加载。
 - `map.html` 是交互展开图。`map.json` 保存尺寸、布局、镜号和置信度。

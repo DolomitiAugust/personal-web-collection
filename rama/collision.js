@@ -1,0 +1,175 @@
+import {Matrix4,Vector3} from './vendor/three.module.min.js';
+
+// All lengths are in kilometres. The extent above the eye also encloses the
+// corners of the near clipping plane for every gaze direction.
+export const eye=.00185, radius=.00032;
+const halfHeight=(eye+radius)*.5, centre=eye-halfHeight;
+
+// Reuse the rendered triangles. Bake the instanced transforms once, including
+// tilted valley banks and the lookout's metre-to-kilometre parent transform.
+function geometry(groups) {
+  const sources=[],matrix=new Matrix4(),vertex=new Vector3();
+  const ignore=new Set(['Light spill','Outer barrel','Hull interlocks','Perimeter joints','Peripheral marks']);
+  for(const group of groups) {
+    group.updateWorldMatrix(true,true);
+    group.traverse(m=>{
+      if(!m.isMesh||ignore.has(m.name))return;
+      const attr=m.geometry.attributes.position, index=m.geometry.index.array;
+      if(!m.isInstancedMesh) {
+        sources.push({p:attr.array,f:index});
+        return;
+      }
+      const p=new Float32Array(attr.count*m.count*3);
+      const f=new Uint32Array(index.length*m.count);
+      for(let i=0;i<m.count;i++) {
+        m.getMatrixAt(i,matrix);
+        matrix.premultiply(m.matrixWorld);
+        for(let j=0;j<attr.count;j++)
+          vertex.fromBufferAttribute(attr,j).applyMatrix4(matrix).toArray(p,(i*attr.count+j)*3);
+        for(let j=0;j<index.length;j++)f[i*index.length+j]=i*attr.count+index[j];
+      }
+      sources.push({p,f});
+    });
+  }
+  return sources;
+}
+
+// A static AABB tree in vessel space. The index includes faces parallel to a
+// radial ray: end walls, deck edges and building facades are solid too.
+export function spatialIndex(groups) {
+  const sources=geometry(groups);
+  const n=sources.reduce((s,g)=>s+g.f.length/3,0);
+  const order=new Uint32Array(n), bounds=new Float32Array(n*6);
+  const ids=new Uint32Array(n);
+  let count=0;
+  sources.forEach(({p,f},m)=>{
+    for(let k=0;k<f.length;k+=3) {
+      const a=f[k]*3,b=f[k+1]*3,c=f[k+2]*3;
+      for(let d=0;d<3;d++) {
+        bounds[count*6+d]=Math.min(p[a+d],p[b+d],p[c+d]);
+        bounds[count*6+d+3]=Math.max(p[a+d],p[b+d],p[c+d]);
+      }
+      ids[count]=(m<<20)|k;
+      order[count]=count++;
+    }
+  });
+  const levels=[];
+  function split(lo,hi,depth) {
+    const id=levels.length;
+    const box=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+    for(let i=lo;i<hi;i++){
+      const t=order[i]*6;
+      for(let d=0;d<3;d++){
+        box[d]=Math.min(box[d],bounds[t+d]);
+        box[d+3]=Math.max(box[d+3],bounds[t+d+3]);
+      }
+    }
+    levels.push(box);
+    // Partition by the longest extent, avoiding pathological one-sided splits.
+    if(hi-lo>12&&depth<28) {
+      let d=0;
+      if(box[4]-box[1]>box[3]-box[0])d=1;
+      if(box[5]-box[2]>box[d+3]-box[d])d=2;
+      const mid=box[d]+box[d+3];
+      let cut=lo;
+      for(let j=lo;j<hi;j++){
+        const key=order[j], p=6*key+d;
+        if(bounds[p]+bounds[p+3]<mid){
+          order[j]=order[cut];order[cut++]=key;
+        }
+      }
+      if(cut===lo||cut===hi)cut=(lo+hi)>>>1;
+      box[6]=split(lo,cut,depth+1);
+      box[7]=split(cut,hi,depth+1);
+    } else {
+      box[6]=~lo;box[7]=hi;
+    }
+    return id;
+  }
+  split(0,n,0);
+  for(let i=0;i<n;i++)order[i]=ids[order[i]];
+  const nodes=new Float32Array(8*levels.length);
+  for(let i=0;i<levels.length;i++)nodes.set(levels[i],i*8);
+  return query(nodes,order,sources);
+}
+
+function query(nodes,order,sources) {
+  const stack=new Int32Array(32);
+  return function each(x0,y0,z0,x1,y1,z1,visit) {
+    let size=1;stack[0]=0;
+    while(size){
+      const k=stack[--size]*8;
+      if(nodes[k]>x1||nodes[k+3]<x0||nodes[k+1]>y1||nodes[k+4]<y0||
+          nodes[k+2]>z1||nodes[k+5]<z0)continue;
+      const a=nodes[k+6],b=nodes[k+7];
+      if(a>=0){
+        stack[size++]=a;stack[size++]=b;
+      }else for(let j=~a;j<b;j++){
+        const key=order[j],g=sources[key>>>20],k=key&0xfffff;
+        visit(g.p,g.f[k]*3,g.f[k+1]*3,g.f[k+2]*3);
+      }
+    }
+  };
+}
+
+// Continuous separating-axis test against a gravity-aligned body box. Each
+// axis gives the interval in time that the projections overlap. Intersect
+// all 13 intervals, retaining the earliest hit over all nearby triangles.
+export function sweeper(each) {
+  let x,y,z,c,s,dx,dy,dz;
+  let ax,ay,az,bx,by,bz,cx,cy,cz;
+  let enter,exit,nx,ny,nz,result;
+
+  function axis(u,v,w) {
+    const a=ax*u+ay*v+az*w,b=bx*u+by*v+bz*w,d=cx*u+cy*v+cz*w;
+    const distance=(Math.abs(u)+Math.abs(v))*radius+Math.abs(w)*halfHeight;
+    if(distance<1e-19)return true;
+    const min=Math.min(a,b,d)-distance,max=Math.max(a,b,d)+distance;
+    const velocity=u*dx+v*dy+w*dz;
+    if(Math.abs(velocity)<distance*1e-12)return min<0&&max>0;
+    const start=(velocity>0?min:max)/velocity;
+    const end=(velocity>0?max:min)/velocity;
+    if(end<exit)exit=end;
+    if(start>enter){
+      enter=start;
+      const sign=velocity>0?-1:1;
+      nx=u*sign;ny=v*sign;nz=w*sign;
+    }
+    return enter<exit;
+  }
+  function edge(u,v,w) {
+    return axis(0,w,-v)&&axis(-w,0,u)&&axis(v,-u,0);
+  }
+  function triangle(p,i,j,k){
+    ax=p[i]-x;bx=p[j]-x;cx=p[k]-x;
+    ay=(p[i+2]-z)*c-(p[i+1]-y)*s;
+    by=(p[j+2]-z)*c-(p[j+1]-y)*s;
+    cy=(p[k+2]-z)*c-(p[k+1]-y)*s;
+    az=-(p[i+1]-y)*c-(p[i+2]-z)*s;
+    bz=-(p[j+1]-y)*c-(p[j+2]-z)*s;
+    cz=-(p[k+1]-y)*c-(p[k+2]-z)*s;
+    enter=-Infinity;exit=result.time;
+    if(!axis(1,0,0)||!axis(0,1,0)||!axis(0,0,1))return;
+    const u=bx-ax,v=by-ay,w=bz-az,l=cx-ax,m=cy-ay,n=cz-az;
+    if(!axis(v*n-w*m,w*l-u*n,u*m-v*l))return;
+    if(!edge(u,v,w)||!edge(l,m,n)||!edge(cx-bx,cy-by,cz-bz))return;
+    if(dx===0&&dy===0&&dz===0){result.time=0;return;}
+    if(enter< -1e-8||enter>=result.time)return;
+    const len=Math.sqrt(nx*nx+ny*ny+nz*nz);
+    result.time=Math.max(0,enter);
+    result.x=nx/len;result.side=ny/len;result.up=nz/len;
+  }
+  // Local coordinates are longitudinal, increasing angle, and towards the axis.
+  return function cast(X,angle,r,U,V,W) {
+    c=Math.cos(angle);s=Math.sin(angle);
+    x=X;y=(r+centre)*c;z=(r+centre)*s;
+    dx=U;dy=V;dz=W;
+    const endY=y-dy*s-dz*c,endZ=z+dy*c-dz*s;
+    const hy=halfHeight*Math.abs(c)+radius*Math.abs(s);
+    const hz=halfHeight*Math.abs(s)+radius*Math.abs(c);
+    result={time:1,x:0,side:0,up:0};
+    each(Math.min(x,x+dx)-radius,Math.min(y,endY)-hy,Math.min(z,endZ)-hz,
+         Math.max(x,x+dx)+radius,Math.max(y,endY)+hy,Math.max(z,endZ)+hz,triangle);
+    return result;
+  };
+}

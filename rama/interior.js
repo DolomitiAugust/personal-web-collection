@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {atmosphere} from './atmosphere.js';
-import {createPatina,diffuser} from './patina.js';
+import {createPatina,diffuser} from './patina.js?v=6';
 import {ocean} from './ocean.js';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
@@ -31,9 +31,11 @@ function finishes(vessel,data){
     m.emissiveMap=null;
     let type='machinery';
     if(n.endsWith('plain')){
-      m.color.set(0xb4b3a9);
+      // The long traverse to the cliff is described as seamless (15-06).
+      m.map=m.bumpMap=null;
+      m.color.set(0x817f77);
       m.emissive.setRGB(.004,.006,.007);
-      m.metalness=.34;m.bumpScale=.012;
+      m.metalness=.28;m.roughness=.77;
       type='plain';
     }else if(n==='Bowl cladding'){
       m.color.set(0xeae3d9);

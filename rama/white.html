@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title data-en="Rama · White model">罗摩 · 整体白模</title>
+  <link rel="icon" href="icon.svg">
+  <script src="../assets/language.js"></script>
+  <link rel="stylesheet" href="../assets/type.css">
+  <link rel="stylesheet" href="white/style.css">
+</head>
+<body>
+  <main>
+    <div id="stage" tabindex="0" aria-label="整体白模，拖动旋转，滚轮缩放，双击复位" data-en-aria="White model. Drag to rotate. Scroll to zoom. Double click to reset."></div>
+    <svg id="ruler" aria-hidden="true"></svg>
+    <header>
+      <a class="back" data-lang-link href="./" aria-label="返回三维模型" data-en-aria="Back to the 3D model">
+        <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </a>
+      <h1 data-en="Rama">罗摩</h1>
+      <span data-en="White model">整体白模</span>
+      <a class="walk" href="./#roam" data-lang-link data-en="Roam">漫游</a>
+      <button id="lang" data-en="中文" aria-label="English" data-en-aria="简体中文">EN</button>
+    </header>
+    <footer>
+      <nav hidden aria-label="白模视角" data-en-aria="White model views">
+        <button data-view="section" data-en="Half A">纵剖 A</button>
+        <button data-view="reverse" data-en="Half B">纵剖 B</button>
+        <button data-view="hull" data-en="Hull">外形</button>
+        <button data-view="profile" data-en="Dimensions">尺寸</button>
+      </nav>
+      <p role="status" data-en="Loading model…">正在载入模型…</p>
+    </footer>
+  </main>
+  <script>
+    document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
+    import('./white/view.js').catch(error=>{
+      console.error(error);
+      const status=document.querySelector('[role=status]');
+      const message=()=>{status.textContent=ArchiveLang.t('无法显示白模，请使用支持 WebGL 2 的浏览器','This model requires WebGL 2')};
+      message();addEventListener('archive-language',message);
+    });
+  </script>
+</body>
+</html>

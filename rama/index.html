@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css?v=4">
+  <link rel="stylesheet" href="space.css?v=6">
 </head>
 <body>
   <main>
@@ -35,6 +35,9 @@
           <option value="south" data-en="South horns">南端尖塔</option>
         </select>
       </label>
+      <a class="white" data-lang-link href="white.html" aria-label="整体白模" data-en-aria="White model">
+        <svg viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10"/></svg><span data-en="White model">白模</span>
+      </a>
       <a class="atlas" data-lang-link href="map.html"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"/></svg><span data-en="Map">展开图</span></a>
       <button id="lang" data-en="中文" aria-label="English" data-en-aria="简体中文">EN</button>
     </header>
@@ -63,7 +66,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=5').catch(error=>{
+    import('./viewer.js?v=6').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

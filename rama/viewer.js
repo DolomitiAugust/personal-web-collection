@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 import {build} from './model.js?v=4';
-import {interior} from './interior.js';
+import {interior} from './interior.js?v=6';
 import {detail} from './closeup.js';
-import {roaming} from './roam.js?v=5';
+import {roaming} from './roam.js?v=6';
 import {heavens} from './surfaces.js';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
