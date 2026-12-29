@@ -1,7 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 import {build} from './model.js?v=4';
+import {interior} from './interior.js';
 import {detail} from './closeup.js';
-import {roaming} from './roam.js';
+import {roaming} from './roam.js?v=5';
 import {heavens} from './surfaces.js';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
@@ -19,6 +20,7 @@ const {vessel,open}=build(model);
 const islandTilt=model.island.x/model.projection.referenceRadius-Math.PI;
 scene.add(vessel);
 detail(vessel);
+const cabin=interior(renderer,vessel,model);
 const vector=(...values)=>new T.Vector3(...values);
 const yUp=vector(0,1,0), origin=vector(0,0,0);
 const light=(hex,intensity,x,y,z)=>{
@@ -53,7 +55,7 @@ let portrait,width=1,height=1;
 const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous)});
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0;
 const center=vector(0,0,0), rotation=new T.Quaternion();
-let queued=false;
+let queued=false,ready=false;
 let shiftX=0, shiftY=0, panX=0, panY=0;
 // Resolve shadows at street scale in the three landing areas. Refresh only
 // when the traveller moves between districts, not at every pointer event.
@@ -68,7 +70,7 @@ function groundLight(){
     quay:[0,Math.PI+islandTilt,5.9],south:[0,0,23]
   }[key];
   sun.target.position.set(at,7.8*Math.cos(a),7.8*Math.sin(a));
-  sun.position.set(-32,42,13).add(sun.target.position);
+  sun.position.set(21,14,-14).add(sun.target.position);
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
   sun.shadow.normalBias=.00016;
   sun.shadow.bias=-.000008;
@@ -98,7 +100,13 @@ function draw(time){
   } else {
     camera.position.set(0,0,distance).applyQuaternion(rotation);
   }
-  renderer.render(scene,camera);
+  cabin.render(scene,camera);
+  if(!ready&&!renderer.getContext().isContextLost()){
+    ready=true;
+    stage.classList.add('ready');nav.hidden=false;
+    document.querySelector('#poster').hidden=true;
+    document.querySelector('#status').hidden=true;
+  }
 }
 function invalidate(){
   if(!queued){queued=true;requestAnimationFrame(draw);}
@@ -145,15 +153,18 @@ function choose(next,resizing=false){
   panX=panY=shiftX=shiftY=0;
   const inside=walking||mode==='axis'||mode==='island';
   open(mode==='section');
-  const cap=walking?1450000:3400000;
+  cabin.enable(walking);
+  const cap=walking?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
-  if(ratio!==renderer.getPixelRatio())renderer.setPixelRatio(ratio);
+  if(resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
   if(!resizing||explorer.active!==walking)explorer.enable(walking);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
-  scene.fog=inside?walls:null;
+  scene.fog=inside&&!walking?walls:null;
   sky.hidden=inside;
   camera.near=walking?.00015:inside?.014:.36;
   bounce.intensity=inside?0:.7;
+  ambient.color.set(0xdcf3ff);ambient.groundColor.set(0x788a9d);
+  rim.color.set(0x9acfff);rim.position.set(8,3,-50);
   ambient.intensity=inside?.55:.44;
   sun.intensity=inside?2.12:3.0;
   sun.color.set(inside?0xffe6c6:0xffebd2);
@@ -168,7 +179,13 @@ function choose(next,resizing=false){
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;
   if(walking){
-    baseFov=portrait?87:73;
+    baseFov=portrait?80:61;
+    sun.color.set(0xffdfb0);sun.intensity=4.05;
+    rim.color.set(0xbad3e1);rim.intensity=1.27;
+    rim.position.set(-16,3,20);
+    ambient.color.set(0xafc8d2);ambient.groundColor.set(0x828991);
+    ambient.intensity=.54;
+    cores.forEach((l,i)=>l.intensity=i===1?24:65);
   }else if(mode==='axis'){
     center.set(-15,0,0);
     camera.position.copy(center);camera.up.copy(yUp);
@@ -192,7 +209,7 @@ function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h||w===width&&h===height)return;
   width=w;height=h;portrait=width<height*.94;
-  renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.aspect=w/h;
   choose(mode,true);
 }
 function rotate(dx,dy){
@@ -273,8 +290,3 @@ window.addEventListener('hashchange',()=>choose(location.hash==='#roam'?'roam':p
 resize();
 stage.append(canvas);
 new ResizeObserver(resize).observe(stage);
-requestAnimationFrame(()=>{
-  stage.classList.add('ready');nav.hidden=false;
-  document.querySelector('#poster').hidden=true;
-  document.querySelector('#status').hidden=true;
-});

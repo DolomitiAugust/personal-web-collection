@@ -13,12 +13,12 @@ export function traveller(data,clearance){
   const paris=city('paris'),london=city('london');
   // x, angle, heading, pitch, optional initial altitude above the surface
   const locations={
-    shore:[-4.987,deck,0,.145],
+    shore:[-4.987,deck,-.035,.12],
     quay:[-1.495,island,0,.04],
     paris:[paris.z-20.0275,paris.x/R,.02,.13],
     london:[london.z-21.1,london.x/R,0,.15],
-    north:[-23.13,PI,0,-.365,.012],
-    south:[16.9,island,0,.505,2.65]
+    north:[-23.13,PI,0,-.42,.012],
+    south:[16.9,island,0,.605,2.65]
   };
   let x,a,r,yaw,pitch,walking;
   function bounds(x,a){

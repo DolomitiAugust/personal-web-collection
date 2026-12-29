@@ -1,14 +1,13 @@
-import {traveller} from './travel.js';
-import {lookout} from './lookout.js';
+import {traveller} from './travel.js?v=5';
+import {lookout} from './lookout.js?v=5';
 import {makeClearance} from './clearance.js';
 
 const $=id=>document.getElementById(id);
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','Space','ShiftLeft','ShiftRight',
   'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
-  const deck=lookout(model), stick=$('stick'), hint=$('tips'), jump=$('jump');
-  deck.visible=false;scene.add(deck);
-  let pilot,active=false,last=0,held=0,scroll=0;
+  const stick=$('stick'), hint=$('tips'), jump=$('jump');
+  let deck,pilot,active=false,last=0,held=0,scroll=0;
   let pan=null,thumb=null,joyX=0,joyY=0;
   const keys=new Set(),climb=new Map();
   const pace=$('pace');
@@ -38,7 +37,8 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   }
   function enable(on){
     active=on;
-    deck.visible=on;
+    if(on&&!deck){deck=lookout(model);scene.add(deck);}
+    if(deck)deck.visible=on;
     $('controls').hidden=$('places').hidden=!on;
     if(on){
       if(!pilot)pilot=traveller(model,makeClearance(model,vessel));
