@@ -75,9 +75,11 @@ function access(parent,material,cap){
     m.name=name;parent.add(m);
   }
   port(0,0,.05,.05,.004,'Axial hatch');
+  // Ch. 4, shot 16: three low, 10 m diameter bunkers. The 58 m
+  // offset aligns the three internal portals (about 100 m apart).
   for(let j=0;j<3;j++){
     const a=(2*j+1)*pi/3;
-    port(.116*Math.cos(a),.116*Math.sin(a),.041,.034,.032,'Airlock '+(j+1));
+    port(.058*Math.cos(a),.058*Math.sin(a),.005,.00435,.0045,'Airlock '+(j+1));
   }
 }
 

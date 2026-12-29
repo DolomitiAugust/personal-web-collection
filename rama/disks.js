@@ -141,36 +141,139 @@ function disk(sign, profile) {
   return mesh;
 }
 
-// The 100 m axial hatch and three low rounded locks are the only structures
-// above the north face. The south end is entirely unoccupied.
+// Low cylindrical bunker at the edge of the axial disc (04-13, 04-16).
+// Work in metres around local -X. Only the 10 m diameter is given.
+// The split leaves and the operating wheel face away from the disc.
+function bunker() {
+  const positions=[], colors=[], indices=[];
+  const metal=0x92928d, light=0xbab9ae, rim=0x635f56, dark=0x242526;
+  function vertex(p,c){
+    colors.push(...new THREE.Color(c).toArray());
+    positions.push(...p);
+    return positions.length/3-1;
+  }
+  // Follow the wall between two [height, radius] sections. Each course
+  // shares normals along its circumference and breaks them at the lip.
+  const R=4.92;
+  function band(a,b,c,lo=-.8,hi=TAU*R-.8,chord=false){
+    // Match the edges of the door and handle in every full ring.
+    const cuts=[lo,...[.8,.9,1.7].filter(t=>lo<t&&t<hi),hi];
+    const arc=[lo];
+    for(let n=1;n<cuts.length;n++){
+      const start=cuts[n-1],len=cuts[n]-start,steps=Math.ceil(len*4);
+      for(let i=1;i<=steps;i++)arc.push(start+len*i/steps);
+    }
+    let i,j;
+    for(let k=0;k<arc.length;k++){
+      const t=arc[k]/R;
+      const at=([h,r])=>{
+        if(chord&&(h===1.6||h===2.4))r*=Math.cos(.4/R)/Math.cos(t-1.3/R);
+        return vertex([-h,r*Math.cos(t),r*Math.sin(t)],c);
+      };
+      const u=at(a),v=(b[1]||!k)?at(b):j;
+      if(k){
+        if(a[1])indices.push(i,j,u);
+        if(b[1])indices.push(u,j,v);
+      }
+      i=u;j=v;
+    }
+  }
+  const profile=[[0,5],[.13,5,dark],[.21,R,light],[.29,R,rim],
+    [.31,4.86,dark],[.35,4.86,dark],[.37,R,rim],[.65,R,metal],
+    [3.35,R],[3.57,R,metal],[3.6,4.85,dark],[3.64,4.85,dark],
+    [3.68,R,light],[3.9,4.89,metal],[4.15,4.74,metal],
+    [4.38,4.49,metal],[4.5,4.15,light],[4.5,0,metal]];
+  for(let k=1;k<profile.length;k++){
+    const p=profile[k];
+    if(p[2])band(profile[k-1],p,p[2]);
+  }
+  const wall=(lo,hi,start=.65,end=3.35)=>band([start,R],[end,R],metal,lo,hi,true);
+  wall(.8,.9);
+  wall(1.7,TAU*R-.8);
+  wall(.9,1.7,.65,1.6);
+  wall(.9,1.7,2.4,3.35);
+  // Paired curved shells, shown almost closed. A recessed surface behind
+  // them remains visible through the two seams and around the perimeter.
+  band([.60,4.84],[3.40,4.84],dark,-.84,.84);
+  for(const [lo,hi] of [[-.77,-.018],[.018,.77]]){
+    band([.68,4.86],[.73,4.91],rim,lo,hi);
+    band([.73,4.91],[3.27,4.91],0x83857f,lo,hi);
+    band([3.27,4.91],[3.32,4.86],light,lo,hi);
+  }
+
+  // The rimless six-spoke handle sits 0.5 m beside the door (05-12,
+  // 05-29). Its six finger slots continue beyond the ends of the spokes.
+  const a=1.30/R,face=R*Math.cos(.40/R),w=R*Math.sin(.40/R);
+  function point(x,h,d){
+    const r=face+d;
+    return [-2-h,r*Math.cos(a)-x*Math.sin(a),r*Math.sin(a)+x*Math.cos(a)];
+  }
+  function patch(pts,c){
+    const [i,j,k,l]=pts.map(p=>vertex(p,c));
+    indices.push(i,j,k,i,k,l);
+  }
+  // Back the socket seam so oblique views cannot see through the wall.
+  patch([point(-.44,-.44,-.06),point(-.44,.44,-.06),
+    point(.44,.44,-.06),point(.44,-.44,-.06)],metal);
+  for(let k=0;k<6;k++){
+    const t=k*TAU/6;
+    const p=(u,v,d)=>point(u*Math.cos(t)-v*Math.sin(t),u*Math.sin(t)+v*Math.cos(t),d);
+    const strip=(u0,u1,v0,v1,d,c)=>patch([p(u0,v0,d),p(u0,v1,d),p(u1,v1,d),p(u1,v0,d)],c);
+    strip(.055,.357,-.047,.047,-.042,dark);
+    strip(.055,.284,-.023,.023,-.004,light);
+    for(const v of [-.024,.024]){
+      const s=Math.sign(v);
+      patch([p(.056,v,-.004),p(.056,v+s*.013,-.04),p(.285,v+s*.013,-.04),p(.285,v,-.004)],rim);
+    }
+  }
+  // A shallow dished escutcheon. The outer square follows the ends
+  // of the chord in the wall and transitions to a round socket.
+  for(let k=0;k<48;k++){
+    function ring(i,level){
+      const t=i*TAU/48,u=Math.cos(t),v=Math.sin(t);
+      if(level===5){
+        const q=1/Math.max(Math.abs(u),Math.abs(v));
+        return point(w*u*q,.4*v*q,0);
+      }
+      const [r,d]=[[0,-.003],[.068,-.003],[.08,-.044],[.367,-.044],[.38,0]][level];
+      return point(u*r,v*r,d);
+    }
+    const hub=[ring(k,0),ring(k+1,1),ring(k,1)].map(p=>vertex(p,rim));
+    indices.push(...hub);
+    for(let j=1;j<5;j++)
+      patch([ring(k,j),ring(k+1,j),ring(k+1,j+1),ring(k,j+1)],[0,light,rim,light,metal][j]);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  g.setIndex(indices);g.computeVertexNormals();
+  return g;
+}
+
 function access(group) {
   const trim = new THREE.MeshStandardMaterial({color:0x6e6658, metalness:.45, roughness:.5});
   const plate = new THREE.MeshStandardMaterial({color:0xb8b1a0, metalness:.24, roughness:.57});
   const gap = new THREE.MeshStandardMaterial({color:0x242727, roughness:.83});
-  const pin = new THREE.MeshBasicMaterial({color:0xffd9a3});
-  function turret(y,z) {
-    return (x,r0,r1,h,mat) => {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,48),mat);
-      mesh.rotation.z = Math.PI/2;
-      mesh.position.set(-25 - x - h/2,y,z);
-      group.add(mesh);
-    };
+  function hatch(x,r0,r1,h,mat) {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,96),mat);
+    mesh.rotation.z = Math.PI/2;
+    mesh.position.x=-25-x-h/2;
+    mesh.name='Axial hatch';
+    group.add(mesh);
   }
-  const hatch = turret(0,0);
-  hatch(-.002,.055,.055,.003,gap);
+  hatch(-.002,.05,.05,.003,gap);
   hatch(.001,.05,.05,.0018,trim);
-  hatch(.0028,.048,.047,.001,plate);
+  hatch(.0028,.048,.047,.0012,plate);
+  const geometry=bunker();
+  const grey=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,metalness:.31});
   for (let i=0; i<3; ++i) {
-    const a = (i*2+1)*Math.PI/3;
-    const lock = turret(.116 * Math.cos(a), .116 * Math.sin(a));
-    lock(-.002,.041,.039,.005,gap);
-    lock(.003,.039,.037,.006,trim);
-    lock(.009,.037,.037,.018,plate);
-    lock(.027,.037,.033,.004,trim);
-    lock(.031,.033,.031,.001,plate);
-    lock(.032,.009,.009,.0008,trim);
-    lock(.0328,.008,.008,.0007,gap);
-    lock(.0335,.001,.001,.001,pin);
+    const a=(i*2+1)*Math.PI/3;
+    const lock=new THREE.Mesh(geometry,grey);
+    lock.name='North lock '+(i+1);
+    lock.rotation.x=a;
+    lock.scale.setScalar(.001);
+    lock.position.set(-25,.058*Math.cos(a),.058*Math.sin(a));
+    group.add(lock);
   }
 }
 

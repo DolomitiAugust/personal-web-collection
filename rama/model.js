@@ -1,8 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {armour,plain,water,sandwich,randomStream} from './surfaces.js';
 import {settlements} from './settlements.js?v=4';
-import {poles} from './poles.js?v=4';
-import {disks} from './disks.js';
+import {poles} from './poles.js?v=7';
+import {disks} from './disks.js?v=7';
+import {approach} from './north.js';
 
 const TAU=2*Math.PI, delta=TAU/192;
 const point=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
@@ -274,6 +275,7 @@ export function build(data) {
   towns.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true;}});
   lid.add(towns.getObjectByName('london'));
   poles(interior,data);
+  approach(interior);
   function open(value){lid.visible=!value;section.visible=value;}
   open(true);
   return {vessel,open,lid,section,interior,shell};

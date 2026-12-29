@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=4';
-import {interior} from './interior.js?v=6';
+import {build} from './model.js?v=7';
+import {interior} from './interior.js?v=7';
 import {detail} from './closeup.js';
-import {roaming} from './roam.js?v=6';
+import {roaming} from './roam.js?v=7';
 import {heavens} from './surfaces.js';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
@@ -62,15 +62,21 @@ let shiftX=0, shiftY=0, panX=0, panY=0;
 let district='';
 function groundLight(){
   const x=camera.position.x;
-  const key=x< -11?'paris':x< -7?'london':x<3?'quay':'south';
+  const key=x< -16?'north':x>14?'horns':x< -11?'paris':x< -7?'london':x<3?'quay':'south';
   if(key===district)return;
   district=key;
   const [at,a,span]={
+    north:[-22,0,8.6],horns:[22,0,8.6],
     paris:[-12,Math.PI,.78],london:[-9.8,1.525,1.1],
     quay:[0,Math.PI+islandTilt,5.9],south:[0,0,23]
   }[key];
-  sun.target.position.set(at,7.8*Math.cos(a),7.8*Math.sin(a));
-  sun.position.set(21,14,-14).add(sun.target.position);
+  const pole=key==='north'||key==='horns', distance=pole?0:7.8;
+  rim.intensity=pole?2.28:1.27;
+  rim.position.set(key==='horns'?0:-16,3,20);
+  sun.shadow.camera.near=key==='north'?23:pole?10:2;
+  sun.shadow.camera.far=pole?44:100;
+  sun.target.position.set(at,distance*Math.cos(a),distance*Math.sin(a));
+  sun.position.set(key==='horns'?-7:21,14,-14).add(sun.target.position);
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
   sun.shadow.normalBias=.00016;
   sun.shadow.bias=-.000008;
@@ -80,6 +86,9 @@ function groundLight(){
 function draw(time){
   queued=false;
   camera.fov=2*Math.atan(Math.tan(baseFov*Math.PI/360)/zoom)*180/Math.PI;
+  // Keep all six satellite tips in frame on narrow phones.
+  if(mode==='roam'&&portrait&&explorer.panorama)
+    camera.fov=Math.max(baseFov,Math.min(108,360/Math.PI*Math.atan(.52/camera.aspect)));
   camera.setViewOffset(width,height,-shiftX*zoom-panX,-shiftY*zoom-panY,width,height);
   camera.quaternion.copy(rotation);
   if(mode==='roam'){
@@ -172,9 +181,10 @@ function choose(next,resizing=false){
   cores.forEach((l,i)=>l.intensity=inside?(i===1?126:180):88);
   const span=mode==='island'?6.2:23;
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
-  sun.shadow.camera.updateProjectionMatrix();
   district='';
   sun.position.set(-32,42,13);
+  sun.shadow.camera.near=2;sun.shadow.camera.far=100;
+  sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.0018;sun.shadow.bias=-.00007;
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;

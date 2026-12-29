@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {blockout} from './model.js';
-import {split} from './body.js';
+import {blockout} from './model.js?v=7';
+import {split} from './body.js?v=7';
 import {studio} from './studio.js';
 
 const stage=document.querySelector('#stage'),nav=document.querySelector('nav');

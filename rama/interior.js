@@ -56,7 +56,7 @@ function finishes(vessel,data){
   }
   for(const name of ['Interior','Removable arc']){
     vessel.getObjectByName(name).traverse(mesh=>{
-      if(!mesh.isMesh)return;
+      if(!mesh.isMesh||mesh.material.isShaderMaterial)return;
       const old=mesh.material;
       if(!cache.has(old))cache.set(old,finish(mesh));
       changes.push([mesh,old,cache.get(old),mesh.castShadow,mesh.receiveShadow]);
@@ -73,6 +73,7 @@ function finishes(vessel,data){
 }
 
 export function interior(renderer,vessel,model){
+  const approach=vessel.getObjectByName('Alpha passage');
   let swap,air,enabled=false;
   return {
     enable(on){
@@ -85,6 +86,8 @@ export function interior(renderer,vessel,model){
       enabled=on;
     },
     render(scene,camera){
+      approach.visible=enabled&&camera.position.x< -22.5;
+      if(approach.visible)approach.userData.align(camera.position.x);
       if(enabled)air.render(scene,camera);
       else renderer.render(scene,camera);
     }

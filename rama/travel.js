@@ -1,5 +1,5 @@
-import {limits} from './clearance.js?v=6';
-import {eye,radius} from './collision.js?v=6';
+import {limits} from './clearance.js?v=7';
+import {eye,radius} from './collision.js?v=7';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
 // frame rotates with the local surface, including while flying.
@@ -7,7 +7,7 @@ const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 const {cos,sin,PI}=Math, tau=2*PI;
 const wrap=a=>a-tau*Math.floor((a+PI)/tau);
 const stepHeight=.00023, wallSkin=.000003, floorSkin=.0000001;
-const minR=.18;
+const minR=.008;
 
 export function traveller(data,clearance) {
   const R=data.projection.referenceRadius;
@@ -15,30 +15,42 @@ export function traveller(data,clearance) {
   const city=id=>data.cities.find(c=>c.id===id);
   const paris=city('paris'),london=city('london');
   const cast=clearance.cast;
-  // x, angle, heading, pitch, optional initial altitude above the surface
+  // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
+    alpha:[-24.999,PI,0,.065],
+    gallery:[-24.963,PI,0,.04],
+    threshold:[-24.4607,PI,0,.058],
     shore:[-4.987,deck,-.035,.12],
     quay:[-1.495,island,0,.04],
     paris:[paris.z-20.0275,paris.x/R,.02,.13],
     london:[london.z-21.1,london.x/R,0,.15],
-    north:[-23.13,PI,0,-.42,.012],
-    south:[16.9,island,0,.605,2.65]
+    north:[-17.7,PI,PI,.51,4.15],
+    stairs:[-24.4667,PI,PI,1.27],
+    descent:[-23.13,PI,0,-.42,.012],
+    south:[16.4,island,0,.605,2.65],
+    horn:[23.2,PI+.8,PI+.2,.11,0,.72],
+    discharge:[15.55,PI+.27,0,.28,0,2.75]
   };
   let x,a,r,yaw,pitch,walking,grounded,fallSpeed;
-  function vertical(d) {
+  function vertical(d,minUp=-1) {
     d=Math.min(d,r-minR);
     if(!d)return false;
     const contact=cast(x,a,r,0,0,d);
     if(contact.time===1){r-=d;return false;}
+    if(contact.up<minUp)return null;
     r-=Math.sign(d)*Math.max(0,Math.abs(d)*contact.time-floorSkin);
     return true;
   }
   function go(id) {
-    const [X,A,Y,P,lift=0]=locations[id]||locations.shore;
+    const [X,A,Y,P,lift=0,orbit]=locations[id]||locations.shore;
     x=X;a=wrap(A);yaw=Y;pitch=P;
-    walking=grounded=!lift;fallSpeed=0;
+    walking=grounded=!lift&&!orbit;fallSpeed=0;
+    if(orbit){r=orbit;return;}
     // Settle the entire footprint, even when the centre falls in a seam.
-    r=clearance(x,a)-eye-(lift||.004);
+    // A radial query here would find the roof, before it finds the floor.
+    const inPassage=['alpha','gallery','threshold'].includes(id);
+    const floor=inPassage ? .0607 : id==='stairs' ? 5/tau : clearance(x,a);
+    r=floor-eye-(lift||.004);
     if(!lift)vertical(-.008);
   }
   function look(dx,dy) {
@@ -77,11 +89,19 @@ export function traveller(data,clearance) {
   function stride(dx,arc) {
     // Lift only on solid ground, check the ceiling first, then settle
     // through a downward cast. A rail taller than the step budget stays solid.
-    const before=r;
+    const before=r,startX=x,startAngle=a;
     if(grounded)vertical(stepHeight);
     const lift=before-r;
     slide(dx,arc,grounded);
-    if(lift>0)grounded=vertical(-lift-stepHeight);
+    if(lift>0){
+      // In the off-axis passage a downward sweep can graze a vertical
+      // wall. Repeating a step onto that wall would lift us every frame.
+      const support=vertical(-lift-stepHeight,.55);
+      if(support===null){
+        x=startX;a=startAngle;r=before;
+        slide(dx,arc,false);
+      }else grounded=support;
+    }
   }
   function move(forward,side,up,dt) {
     const dx=forward*cos(yaw)-side*sin(yaw);
@@ -95,6 +115,8 @@ export function traveller(data,clearance) {
       if(dx||arc)stride(dx/parts,arc/parts);
       if(up<0)walking=grounded=vertical(up/parts);
     }
+    // Leave the low-gravity lip in free flight until the visitor descends.
+    if(!grounded&&x< -24.4&&r<.12)walking=false;
     if(walking&&!grounded){
       fallSpeed=Math.min(.065,fallSpeed+.007*dt);
       grounded=vertical(-fallSpeed*dt);

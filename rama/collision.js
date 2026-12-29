@@ -13,7 +13,9 @@ function geometry(groups) {
   for(const group of groups) {
     group.updateWorldMatrix(true,true);
     group.traverse(m=>{
-      if(!m.isMesh||ignore.has(m.name))return;
+      // Rotor skins turn outside the protected path. Their fixed full-height
+      // staves and end frames bound the aisle for every shaft angle.
+      if(!m.isMesh||m.userData.rotor||ignore.has(m.name))return;
       const attr=m.geometry.attributes.position, index=m.geometry.index.array;
       if(!m.isInstancedMesh) {
         sources.push({p:attr.array,f:index});

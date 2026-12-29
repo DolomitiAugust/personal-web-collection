@@ -131,13 +131,14 @@ function machining() {
 function panels({wall, trim, glow, at, meridian, north}) {
   const colours = [0x536568,0x5c6c6d,0x536366,0x596970,0x506064,0x56686a];
   const profile = [];
-  const rows = 10;
+  const rows = north ? 10 : 6;
   for (let j=0; j<rows; j++) {
     const a = end*j/rows, b = end*(j+1)/rows;
     const group = j<2 ? 16 : j<6 ? 8 : 4;
     // Offset the panel joints from one course to the next.
     const tint = i => {
       const k = Math.floor((i+(j%2)*group/2)/group);
+      if(!north)return [0x4b4c4c,0x4f5152,0x484a4e][(k+j)%3];
       return colours[(j*7 + k*5 + Math.floor(k/3))%colours.length];
     };
     for (let i=0; i<4; i++) {
@@ -152,6 +153,9 @@ function panels({wall, trim, glow, at, meridian, north}) {
     }
   }
   profile.push(meridian(end));
+  // The flat northern hub replaces the tip of the bowl, so that the
+  // passage physically crosses the plate and its collision mesh.
+  if(north)profile[0]=[.0031,.101,steel,0];
   turn(wall,at,profile);
 
   // Recessed outer collar with interrupted inlays. Keep the actual joint
@@ -170,7 +174,7 @@ function panels({wall, trim, glow, at, meridian, north}) {
     lip(edge-.014,.017)]);
 
   // Raised meridional panel seams, interrupted as they cross the walkways.
-  const starts = north ? [.58, .81] : [.23, .64];
+  const starts = north ? [.58, .81] : [.78, 1.24];
   for (let k=0; k<24; k++) {
     const a = (k+.5)*tau/24;
     const lo = starts[k%2], hi = edge-.045;
@@ -221,54 +225,136 @@ function northEnd({trim, glow, at, meridian, R}, angles, part) {
     // Local up is radial. The flat deck extends 10 metres parallel to X.
     const inner=h+back, outer=inner+width;
     turn(trim,at,[
-      meridian(u-.002,0,graphite),[inner,r-.001,steel],
-      [inner,r,satin],[outer,r,brass],
-      [outer,r+.001,graphite],[h+.008,r+.004,joint],
+      meridian(u-.002,0,graphite),[inner-.0007,r-.001,steel],
+      [inner,r,graphite],[inner+.00025,r,brass],[inner+.00033,r,satin],
+      [outer-.0008,r,joint],[outer-.00073,r,steel],[outer-.00026,r,brass],
+      [outer,r,silver],[outer+.0001,r+.0002,steel],
+      [outer+.0001,r+.0009,graphite],[outer-.00025,r+.0012,steel],
+      [outer-.00025,r+.0017,graphite],[h+.008,r+.004,joint],
       meridian(u+.005)
     ]);
-    turn(glow,at,[[outer+.0001,r+.0002,i => i%16<2 ? amber:null],[outer+.0001,r+.0008]]);
+    turn(glow,at,[[outer+.00013,r+.0002,i => i%16<2 ? amber:null],[outer+.00013,r+.0008]]);
   }
   // The access platform stays behind the first landing along X. Its three
   // openings are 100 m apart on the face of the same shallow hub (08-13).
-  turn(trim,at,[[.0031,0,graphite],[.0031,.101,steel],[.0048,.107,satin],
+  // Cut a real 6 × 5.4 m doorway through the Alpha plate. The other
+  // two airlocks are closed. Keep the plate continuous round every jamb.
+  const rim=Array.from({length:96},(_,i)=>{
+    const a=tau*i/96;
+    return new THREE.Vector2(.101*cos(a),.101*sin(a));
+  });
+  const slot=[[-.0607,-.003],[-.0607,.003],[-.0553,.003],[-.0553,-.003]]
+    .map(([y,z])=>new THREE.Vector2(y,z));
+  const verts=[...rim,...slot].map(v=>[-poleX+.0031,v.x,v.y]);
+  for(const [a,b,c] of THREE.ShapeUtils.triangulateShape(rim,[slot]))
+    trim.face(verts[a],verts[b],verts[c],null,graphite);
+  turn(trim,at,[[.0031,.101,steel],[.0048,.107,satin],
     [.0048,.118,graphite],[.0037,.127,0x4d6165],[.0037,.155,brass],
     [.0038,.165,graphite],[.0028,.175,joint],[.0045,.2,steel],[0,.204]],96);
   for (const a of angles) {
-    const port=frame(-1,0,.058,a);
-    turn(trim,port,[[.0032,0,joint],[.0032,.016,brass],[.0044,.018,satin],
-      [.0044,.022,graphite],[.0031,.028]],24);
-    turn(glow,port,[[.00445,.018,amber],[.00445,.020]],24);
+    if(Math.abs(a-Math.PI)>1e-6)closedPort(trim,glow,frame(-1,0,.058,a));
+    ladder(trim,at,meridian,R,a);
     stairs(trim,treads,at,meridian,R,a);
   }
   treads.mesh(part,'Ladder and stair treads',treadMaterial());
+}
+
+// Both sealed outlets project as far as Alpha's inner mouth. A nested
+// pressure casing covers the three cells and terminates in a blind iris.
+function closedPort(trim,glow,port) {
+  const profile=[
+    [44.26,0,joint],[44.26,.39,brass],[44.45,.46,steel],
+    [44.45,.74,graphite],[44.14,.82,i=>i%16===0?joint:i%16<3?steel:0x415359],
+    [44.07,3.39,brass],[44.11,3.47,joint],[44.11,3.61,steel],
+    [44.35,3.78,graphite],[44.35,4.24,brass],[44.11,4.3,silver],
+    [44.11,4.65,steel],[43.88,4.65,joint],[43.88,4.54,graphite],
+    [36,4.54,brass],[36,4.67,steel],[35.4,4.67,joint]
+  ];
+  for(let x=35;x>=17;x-=6)profile.push([x,4.42,steel],[x,4.55,satin],
+    [x-.36,4.55,graphite],[x-.36,4.42,i=>i%8===0?joint:0x334249]);
+  profile.push([14,4.42,joint],[14,4.82,steel],[12.8,4.82,graphite],
+    [12.8,5.15,brass],[11.7,5.19,satin],[11.65,5.42,steel],
+    [10.7,5.42,graphite],[10.7,5.58,graphite],[3.1,5.58]);
+  const local=([x,r],theta)=>port([x*metre,r*metre],theta);
+  turn(trim,local,profile,48);
+  turn(glow,local,[[44.13,4.37,amber],[44.13,4.42,null],
+    [44.37,3.9,i=>i%16<3?amber:null],[44.37,4.07]],48);
+}
+
+// 10-22 places rung 700 about 50 metres above the first terrace. Fit
+// 750 separate grips between its inner edge and the hub, on paired rails
+// bedded into the wall. The pitch and the cross sections are inferred.
+function ladder(trim,at,meridian,R,a) {
+  const start=.064, count=750, run=landings[0]-start;
+  const height=r=>Math.max(.0058,meridian(asin(r/R))[0]+back);
+  const pt=(h,r,w)=>at([h,r],a+w*metre/r);
+  // Strip dimensions in metres relative to each rail's crown. The deep
+  // sloping root runs into the cladding even at the raised hub collar.
+  const profile=[[-.34,0,joint],[-.34,.75,steel],[.09,.75,silver],
+    [.14,.79,brass],[.14,.92,satin],[.06,.98,graphite],[-.12,.98,steel],
+    [-.12,1.46,graphite],[-.64,1.68,joint],[-6,2.4]];
+  for(let j=0;j<48;j++){
+    const r=start+run*j/48,s=start+run*(j+1)/48;
+    const h=height(r),k=height(s);
+    for(const sign of [-1,1]){
+      const rail=(x,y,[d,w])=>pt(x+d*metre,y,sign*w);
+      for(let i=1;i<profile.length;i++){
+        const p=profile[i-1],q=profile[i];
+        const v=[rail(h,r,p),rail(k,s,p),rail(k,s,q),rail(h,r,q)];
+        trim.face(...(sign>0?v:v.reverse()),p[2]);
+        if((j===0||j===47)&&p[1]!==q[1]){
+          const end=(d,w)=>j===0?rail(h,r,[d,w]):rail(k,s,[d,w]);
+          const cap=[end(-6,p[1]),end(...p),end(...q),end(-6,q[1])];
+          if(q[0]===-6)cap.pop();
+          if((sign>0)!==(j===0))cap.reverse();
+          trim.face(cap[0],cap[1],cap[2],cap[3],steel);
+        }
+      }
+    }
+  }
+  for(let j=0;j<count;j++){
+    const r=start+run*(j+.5)/count,h=height(r);
+    // Chamfer the sunward edge. The flat underside is visible through
+    // the quarter-metre gap between each grip and the backing plate.
+    const ends=[[-.072,-.039,steel],[.006,-.039,silver],[.025,-.021,
+      j%25===24?brass:satin],[.025,.039,steel],[-.072,.039,graphite]];
+    const edge=([d,b],w)=>pt(h+d*metre,r+b*metre,w);
+    for(let i=0;i<ends.length;i++){
+      const p=ends[i],q=ends[(i+1)%ends.length];
+      trim.face(edge(p,-.76),edge(q,-.76),edge(q,.76),edge(p,.76),p[2]);
+    }
+  }
 }
 
 function stairs(trim,treads,at,meridian,R,a) {
   // Widths are arc lengths. The stair clear width is estimated at 6 m,
   // narrowing to a 1.5 m ladder from the access hub to the first terrace.
   const pt = (p,w) => at(p,a+w/p[1]);
-  const levels=[.2,...landings,R];
+  const levels=[...landings,R];
   for (let k=0;k<levels.length-1;k++) {
     const start=asin(levels[k]/R), stop=asin(levels[k+1]/R), last=k===levels.length-2;
     const n=Math.ceil((stop-start)/.008);
-    const half=(k ? 3 : .75)*metre;
-    const pitch=(k ? .36 : .31)*metre;
+    const half=3*metre, pitch=.36*metre;
     function section(t) {
       const u=start+(stop-start)*t, base=meridian(u);
       const [h,r]=base;
       // Match the landings exactly. At the foot, ease back onto the plain.
-      const lead=k ? back+width : .0032;
+      const lead=back+width;
       const run=h+lead*(1-t)+(last ? 0 : back*t);
       const rise=last ? .0038*Math.min(1,t*8,(end-u)/.035) : 0;
       const walk=[run,r-rise];
-      const rail=[run,walk[1]-(k ? 1 : .08)*metre];
-      return {base,walk,rail};
+      // A rail displaced only towards the axis would disappear into the
+      // steep first flight. Extrude along the local surface normal.
+      const nx=R*cos(u),nr=depth*sin(u),scale=metre/hypot(nx,nr);
+      const offset=d=>[run+d*nx*scale,walk[1]-d*nr*scale];
+      return {base,walk,rail:offset(1),lip:offset(.91),toe:offset(.14),
+        flange:offset(-.14),shoulder:offset(-.62)};
     }
     let prev=section(0), phase=0;
     for (let j=1;j<=n;j++) {
       const next=section(j/n), p=prev.walk, q=next.walk;
       const v=phase+hypot(q[0]-p[0],q[1]-p[1])/(8*pitch);
-      treads.face(pt(p,-half),pt(q,-half),pt(q,half),pt(p,half),k ? silver : steel);
+      treads.face(pt(p,-half),pt(q,-half),pt(q,half),pt(p,half),silver);
       treads.uv.push(0,phase,0,v,1,v,1,phase);
       phase=v%1;
       for (const side of [-1,1]) {
@@ -278,67 +364,116 @@ function stairs(trim,treads,at,meridian,R,a) {
           if (side===1) trim.face(a,b,c,d,colour);
           else trim.face(d,c,b,a,colour);
         };
-        const rim=half+.1*metre;
-        edge('walk',half,'rail',half,steel);
-        edge('rail',half,'rail',rim,brass);
+        const rim=half+.22*metre;
+        edge('walk',half,'toe',half,steel);
+        edge('toe',half,'lip',half+.044*metre,graphite);
+        edge('lip',half+.044*metre,'lip',half,brass);
+        edge('lip',half,'rail',half,steel);
+        edge('rail',half,'rail',rim,0xd1b488);
         edge('rail',rim,'walk',rim,graphite);
-        edge('walk',rim,'walk',rim+.45*metre,satin);
-        edge('walk',rim+.45*metre,'base',half+(k ? .004 : .001),joint);
+        if(j===1||j===n){
+          // Seal the handrail at every landing while leaving the full
+          // central tread and the transverse deck unobstructed.
+          const end=j===1?prev:next;
+          const vertex=(level,w)=>pt(end[level],side*w);
+          const cap=(lo,near,hi,far,c)=>{
+            const v=[vertex(lo,near),vertex(hi,far),vertex(hi,rim),vertex(lo,rim)];
+            trim.face(...((side>0)===(j===1)?v:v.reverse()),c);
+          };
+          cap('walk',half,'toe',half,steel);
+          cap('toe',half,'lip',half+.044*metre,graphite);
+          cap('lip',half,'rail',half,brass);
+        }
+        edge('walk',rim,'walk',rim+.44*metre,silver);
+        edge('walk',rim+.44*metre,'flange',.0043,steel);
+        edge('flange',.0043,'flange',.0056,brass);
+        edge('flange',.0056,'shoulder',.006,graphite);
+        edge('shoulder',.006,'shoulder',.009,j%8===1?steel:0x405156);
+        edge('shoulder',.009,'base',.013,joint);
       }
       prev=next;
     }
   }
 }
 
-// One high central horn and six smaller horns. The latter point along the
-// local inward normal. Collar diameters, ribbing and finish are inferred.
-function horn(trim,glow,at,height,radius,segments) {
-  const stripe = i => [0x899999,0x8a979a,0x687b80,0x607578,0x64777a,0x506368][i%6];
-  const flutes = i => i%3 ? 0x4f6267 : graphite;
-  const knot = (h,r,c) => [h*height,r*radius,c];
-  turn(trim,at,[
-    knot(1,0,silver),knot(.96,.046,satin),knot(.77,.135,stripe),
-    knot(.43,.347,stripe),knot(.285,.488,steel),knot(.28,.51,brass),
-    knot(.271,.52,graphite),knot(.266,.5,flutes),knot(.173,.681,steel),
-    knot(.168,.744,satin),knot(.161,.77,joint),knot(.146,.77,brass),
-    knot(.137,.77,graphite),knot(.124,.79,flutes),knot(.076,.997,satin),
-    knot(.07,1.09,steel),knot(.055,1.12,joint),knot(.034,1.13,graphite),
-    knot(.034,1.30,brass),knot(.041,1.34,0x55676b),knot(.041,1.50,satin),
-    knot(.035,1.56,graphite),knot(.01,1.63,joint),knot(0,1.68)
-  ],segments);
-  turn(glow,at,[
-    knot(.985,.021,amber),knot(.975,.033,null),
-    knot(.155,.774,amber),knot(.151,.774,null),
-    knot(.042,1.39,i => i%6<4 ? amber:null),knot(.042,1.45)
-  ],segments);
-
-  // Tapered fins with a highlighted cutting edge at the foot of each horn.
-  for (let k=0;k<6;k++) {
-    const a=tau*k/6;
-    const top=at(knot(.38,.38),a), edge=at(knot(.155,.97),a);
-    const foot=at(knot(.04,1.25),a);
-    for (const s of [-1,1]) {
-      const heel=at(knot(.042,.83),a+s*.118);
-      const neck=at(knot(.177,.64),a+s*.08);
-      if (s<0) {
-        trim.face(top,neck,edge,null,steel);
-        trim.face(neck,heel,foot,edge,graphite);
-      } else {
-        trim.face(top,edge,neck,null,satin);
-        trim.face(edge,foot,heel,neck,steel);
+// The South Pole has no stairways. A fluted taper with a quiet unbroken
+// tip grows out of six folded buttresses. Heights, radii and machining
+// are interpretations. The closed silhouette follows the white model.
+function horn(trim,at,height,radius,segments) {
+  const black=0x161b20, nickel=0x948d81, pale=0xa2aaad, oxide=0x614f42;
+  const p=(h,r)=>[h*height,r*radius];
+  // Each third sector rises out of a groove. The ribs gradually disappear
+  // below the solid tip. Real folds catch light even at grazing angles.
+  const strakes=[
+    [1,0,0,pale],[.992,.015,0,nickel],[.96,.046,0,pale],
+    [.928,.061,.001,satin],[.77,.135,.01,satin],[.61,.224,.018,steel],
+    [.43,.347,.029,steel],[.33,.438,.036,graphite],[.286,.488,.018,joint],
+    [.28,.51,0]
+  ];
+  let previous;
+  for(const [h,r,rise,colour] of strakes){
+    const ring=Array.from({length:segments},(_,i)=>{
+      const offset=[0,.18,1,1,.94,.14][i%6];
+      return at(p(h,r+rise*offset),tau*i/segments);
+    });
+    if(previous){
+      const [v,tint]=previous;
+      for(let i=0;i<segments;i++){
+        const j=(i+1)%segments;
+        const ink=h>=.96?tint:[joint,graphite,tint,tint,steel,black][i%6];
+        if(h===.992)
+          trim.face(v[i],ring[i],ring[j],null,ink);
+        else trim.face(v[i],ring[i],ring[j],v[j],ink);
       }
     }
+    previous=[ring,colour];
   }
+  const gill=i=>[steel,graphite,joint,black,joint,satin][i%6];
+  // Shoulder seals, a recessed insulating neck and a wide basal socket.
+  // Bury the skirt in the curved lining, including between its facets.
+  turn(trim,at,[
+    [.28,.51,nickel],[.278,.526,brass],[.275,.527,black],[.274,.513,graphite],
+    [.268,.513,steel],[.265,.501,joint],[.262,.533,gill],[.177,.675,black],
+    [.173,.681,satin],[.17,.744,steel],[.166,.753,oxide],[.164,.775,black],
+    [.161,.776,nickel],[.157,.776,joint],[.155,.713,gill],[.142,.715,black],
+    [.139,.793,steel],[.132,.799,graphite],[.13,.766,gill],[.082,.962,black],
+    [.076,.997,nickel],[.071,1.06,steel],[.067,1.063,black],[.066,1.024,joint],
+    [.059,1.026,nickel],[.056,1.102,graphite],[.051,1.13,joint],[.034,1.13,black],
+    [.034,1.30,oxide],[.041,1.34,steel],[.041,1.398,black],[.035,1.4,joint],
+    [.035,1.46,satin],[.043,1.49,graphite],[.037,1.56,steel],[.012,1.63,black],
+    [.009,1.674,graphite],[-.012,1.68]
+  ].map(([h,r,ink])=>[...p(h,r),ink]),segments);
+
+  // Folded skirts and narrow radial vanes. The roots intersect the socket.
+  function vane(a,points,edge){
+    let last;
+    for(const [h,r,root,width] of points){
+      const row=[at(p(h,root),a-width),at(p(h,r),a-width*.18),
+                 at(p(h,r),a+width*.18),at(p(h,root),a+width)];
+      if(last)for(let j=0;j<3;j++)
+        trim.face(last[j],row[j],row[j+1],last[j+1],[graphite,edge,steel][j]);
+      last=row;
+    }
+  }
+  for(let k=0;k<6;k++){
+    const a=tau*k/6;
+    vane(a,[[.46,.30,.29,.024],[.342,.505,.39,.052],[.174,.972,.596,.105],
+      [.083,1.172,.864,.11],[.056,1.389,.98,.124],[.032,1.485,1.11,.116]],nickel);
+    for(let j=1;j<6;j++)vane(a+j*tau/36,[[.129,.754,.726,.014],
+      [.092,.971,.856,.025],[.071,1.085,.94,.033],[.05,1.114,.99,.037]],j===3?nickel:steel);
+  }
+  return at(p(1,0),0);
 }
 
-function southEnd({trim,glow,at,meridian,R}) {
-  horn(trim,glow,at,5,.53,72);
-  const r = 3.34, u=asin(r/R), [h]=meridian(u);
-  const tilt = Math.atan2(depth*sin(u),R*cos(u));
+function southEnd({trim,at,meridian,R},part) {
+  const tips=[horn(trim,at,5,.53,96)];
+  const r=3.34, u=asin(r/R),[h]=meridian(u);
+  const tilt=Math.atan2(depth*sin(u),R*cos(u));
   for (let i=0;i<6;i++) {
     const az=(i+.5)*tau/6;
-    horn(trim,glow,frame(1,h,r,az,tilt),2.35,.28,36);
+    tips.push(horn(trim,frame(1,h,r,az,tilt),2.35,.28,48));
   }
+  part.userData.tips=tips;
 }
 
 export function poles(interior,data) {
@@ -357,7 +492,7 @@ export function poles(interior,data) {
     const ctx={north,R,wall,trim,glow,at:frame(side),meridian:bowl(R)};
     panels(ctx);
     if (north) northEnd(ctx,angles,part);
-    else southEnd(ctx);
+    else southEnd(ctx,part);
     wall.mesh(part,'Bowl cladding',skin);
     trim.mesh(part,north ? 'Three stairways and five terraces' : 'Great horn and six satellites',alloy);
     glow.mesh(part,'Amber inlays',inlay);

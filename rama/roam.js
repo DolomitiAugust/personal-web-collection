@@ -1,15 +1,17 @@
-import {traveller} from './travel.js?v=6';
+import {traveller} from './travel.js?v=7';
 import {lookout} from './lookout.js?v=5';
-import {makeClearance} from './clearance.js?v=6';
+import {makeClearance} from './clearance.js?v=7';
+import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','Space','ShiftLeft','ShiftRight',
   'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   const stick=$('stick'), hint=$('tips'), jump=$('jump');
-  let deck,pilot,active=false,last=0,held=0,scroll=0;
+  let deck,pilot,flash,active=false,last=0,held=0,scroll=0;
   let pan=null,thumb=null,joyX=0,joyY=0;
   const keys=new Set(),climb=new Map();
+  let start=new URL(location.href).searchParams.get('start');
   const pace=$('pace');
   let lastReading=0;
   const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
@@ -31,6 +33,18 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   function go(id){
     stop();
     pilot.go(id);
+    if(id!==start){
+      start=id;
+      const url=new URL(location.href);
+      if(id==='shore')url.searchParams.delete('start');
+      else url.searchParams.set('start',id);
+      try{history.replaceState(history.state,'',url);}catch{/* Local file viewer. */}
+    }
+    if(id==='discharge'&&!flash){
+      flash=discharge(vessel.getObjectByName('South bowl').userData.tips);
+      scene.add(flash);
+    }
+    if(flash)flash.visible=id==='discharge';
     jump.selectedIndex=0;
     stage.focus({preventScroll:true});
     invalidate();
@@ -39,12 +53,13 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     active=on;
     if(on&&!deck){deck=lookout(model);scene.add(deck);}
     if(deck)deck.visible=on;
+    if(!on&&flash)flash.visible=false;
     $('controls').hidden=$('places').hidden=!on;
     if(on){
       if(!pilot)pilot=traveller(model,makeClearance(model,vessel,deck));
       hint.classList.remove('fade');
       stage.setAttribute('aria-describedby','tips');
-      go('shore');
+      go(Array.from(jump.options).some(o=>o.value&&o.value===start)?start:'shore');
     }else{
       stop();
       stage.removeAttribute('aria-describedby');
@@ -63,14 +78,21 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     const boost=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joyX,joyY)>.96;
     held=moving&&(boost||lift)?held+dt:0;
     const ramp=Math.min(1,held/2.2);
-    const speed=.0016+(boost?1.05*ramp*ramp:0);
+    const {x,y,z}=camera.position;
+    const inside=x< -24.44&&Math.abs(z)<.006&&Math.abs(y+.058)<.006;
+    const station=(camera.position.x+25)*1000;
+    // Slow to walking pace in a drum. Accelerate in the long, straight
+    // gallery and decelerate smoothly approaching either bank of locks.
+    const run=Math.max(0,Math.min(1,(station-18)/48,(518-station)/48));
+    const fast=inside?.0028+.047*run:1.05;
+    const speed=.0016+(boost?fast*ramp*ramp:0);
     const step=dt*speed/distance;
-    const rise=Math.sign(lift)*(.003+(boost?.72:.19)*ramp*ramp);
-    const coast=scroll*(1-Math.exp(-dt*14));
-    scroll-=coast;
+    const rise=Math.sign(lift)*(inside?.003:.003+(boost?.72:.19)*ramp*ramp);
+    const delta=scroll*(1-Math.exp(-dt*14));
+    const coast=inside?Math.sign(delta)*Math.min(Math.abs(delta),dt*(fast+.002)):delta;
+    scroll-=delta;
     if(Math.abs(scroll)<.00002)scroll=0;
     pilot.look(turn*dt*1.36,tilt*dt*1.08);
-    const {x,y,z}=camera.position;
     const settling=pilot.move(f*step+coast,s*step,rise*dt,dt);
     pilot.project(camera);
     if(!moving&&!scroll&&!settling){
@@ -165,5 +187,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,get active(){return active;}};
+  return {enable,frame,stop,get active(){return active;},
+    get panorama(){return start==='north'||start==='south'||start==='discharge';}
+  };
 }

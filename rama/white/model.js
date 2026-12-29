@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.min.js';
-import {hull} from './body.js';
+import {hull} from './body.js?v=7';
 import {cities} from './cities.js';
-import {polar} from './polar.js';
+import {polar} from './polar.js?v=7';
 
 // The same two subassemblies are used in the viewer and editable model.
 export function blockout(data){

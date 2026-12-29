@@ -31,8 +31,15 @@
           <option value="quay" data-en="New York quay">纽约岛码头</option>
           <option value="paris" data-en="Paris">巴黎</option>
           <option value="london" data-en="London">伦敦</option>
-          <option value="north" data-en="North stairway">北端大扶梯</option>
-          <option value="south" data-en="South horns">南端尖塔</option>
+          <option value="alpha" data-en="Alpha airlock">阿尔法气闸</option>
+          <option value="gallery" data-en="500 m passage">五百米长廊</option>
+          <option value="threshold" data-en="North portal">北端出口</option>
+          <option value="north" data-en="North Pole">北极全景</option>
+          <option value="stairs" data-en="First terrace">第一环台</option>
+          <option value="descent" data-en="North stairway">北端大扶梯</option>
+          <option value="south" data-en="South Pole">南极全景</option>
+          <option value="horn" data-en="Beside the Great Horn">大角近旁</option>
+          <option value="discharge" data-en="Discharge · still">放电瞬间</option>
         </select>
       </label>
       <a class="white" data-lang-link href="white.html" aria-label="整体白模" data-en-aria="White model">
@@ -66,7 +73,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=6').catch(error=>{
+    import('./viewer.js?v=7').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

@@ -1,7 +1,7 @@
-import {spatialIndex,sweeper} from './collision.js?v=6';
-import {poleX,bowlDepth} from './poles.js?v=4';
+import {spatialIndex,sweeper} from './collision.js?v=7';
+import {poleX,bowlDepth} from './poles.js?v=7';
 
-export const limits=[-poleX+.02,poleX-.15];
+export const limits=[-25,poleX-.15];
 const tau = Math.PI * 2;
 
 const tip=poleX-5;

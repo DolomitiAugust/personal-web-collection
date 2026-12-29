@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 
-import {split as cut} from './body.js';
+import {split as cut} from './body.js?v=7';
 
 const tau = 2 * Math.PI, sector = tau / 192;
 const levels = [5 / tau, 1.86, 3, 3.5, 4];
@@ -48,7 +48,7 @@ function landing(x, r, start) {
 
 function flight(pole, depth, R, k) {
   const last = k === levels.length;
-  const lo = Math.asin((levels[k-1] ?? .2) / R);
+  const lo = Math.asin((levels[k-1] ?? .064) / R);
   const hi = Math.asin((levels[k] ?? R) / R);
   const half = k ? .003 : .00075, heel = k ? .007 : .00175;
   // Follow the same 32 chords as the bowl, inserting the exact landings.
