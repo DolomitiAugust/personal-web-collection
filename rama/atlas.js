@@ -5,43 +5,87 @@ const $=id=>document.getElementById(id), clamp=(v,l,h)=>Math.min(h,Math.max(l,v)
 const {t}=ArchiveLang;
 const svg=$('map'), stage=$('stage'), panel=$('detail');
 const portrait=matchMedia('(max-aspect-ratio: 9/10)');
+// Referrers omit the fragment. Restore a known roaming stop only when
+// returning to the model in this directory, never to an external page.
+const home=new URL('./',location.href);
+if(document.referrer){
+  const from=new URL(document.referrer);
+  if(from.origin===home.origin&&(from.pathname===home.pathname||from.pathname===home.pathname+'index.html')){
+    home.search=from.search;
+    if(home.searchParams.has('start')&&!home.searchParams.has('view'))home.hash='roam';
+    document.querySelector('header a[data-lang-link]').href=ArchiveLang.url(home);
+  }
+}
 const model=await fetch('map.json?v=9').then(r=>r.json());
 const geo=geometry(model), {W,H,N,S}=geo;
 const pigment=paint(W,H,N,S);
 const places={sea:model.sea, 'new-york':model.island, stairs:model.stairs,
   lights:model.lights, routes:model.routes, landing:model.landing};
 for (const c of model.cities) places[c.id]=c;
+// Towns and New York already use the same ID in both views.
+const visits={
+  sea:['sea','前往海面','Visit the sea'],
+  lights:['valley','前往谷缘','Valley rim'],
+  stairs:['descent','前往大扶梯','Stairway'],
+  landing:['steps','前往窄梯','Shore steps'],
+  routes:['plain','俯瞰北平原','North Plain']
+};
 const library='https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/';
 let active=null, lastPin=null, zoom=1, cx=W/2, cy=H/2, drag=null;
 const fingers=new Map();
 
+function mark(id){
+  active=id;
+  for(const pin of svg.querySelectorAll('[data-id]'))
+    pin.setAttribute('aria-pressed',String(pin.dataset.id===id));
+  const url=new URL(location.href);
+  if(id)url.searchParams.set('place',id);
+  else url.searchParams.delete('place');
+  if(url.href!==location.href){
+    try{history.replaceState(history.state,'',url);}catch{/* Local file viewer. */}
+  }
+}
 function closeNote(){
-  active=null;
+  if(active)mark(null);
   panel.hidden=true;
 }
 function showNote(id,clientY){
-  if(active===id){closeNote();return;}
-  active=id;
+  mark(id);
   const f=places[id];
   $('name').textContent=t(...f.name);
   $('note').textContent=f.notes?t(...f.notes):t(
     '第九章列出了这个地名。城镇在哪一侧、离海多远尚未确定。菱形只用于预留位置。',
     'Chapter 9 names this town. Its hemisphere and distance from the shore are not specified. The diamond is a placeholder.');
   const visit=$('visit');
-  visit.hidden=f!==model.island&&!model.cities.includes(f);
-  if(!visit.hidden){
-    visit.href=ArchiveLang.url('./?start='+id+'#roam');
-    visit.textContent=t('进入街面 ↗','Walk the streets ↗');
-  }
+  const [start,zh,en]=visits[id]||[id,'进入街面','Walk the streets'];
+  visit.href=ArchiveLang.url('./?start='+start+'#roam');
+  visit.textContent=t(zh,en)+' ↗';
   const shot=id==='new-york'?'22-56':f.shots[0];
   $('source').href=library+'#'+shot;
   $('source').textContent=t('分镜 ','Shot ')+shot+' ↗';
-  const bounds=stage.getBoundingClientRect();
-  panel.classList.toggle('top',clientY>bounds.top+bounds.height/2);
+  if(clientY!=null){
+    const bounds=stage.getBoundingClientRect();
+    panel.classList.toggle('top',clientY>bounds.top+bounds.height/2);
+  }
   panel.hidden=false;
 }
-function render(){
-  closeNote();
+function locate(id){
+  // The valley and stair symbols repeat. Select Alpha's pair and keep
+  // the shore steps and route at a scale where both are drawn.
+  const f=places[id];
+  const [x,y]={
+    sea:[W/2,H/2],stairs:geo.targets.alpha,
+    lights:[geo.valleys[1],N-U*(model.lights.shoreGap+model.lights.length/2)],
+    routes:[geo.stairs[1],N/2]
+  }[id]||[f.x*U,f.z*U];
+  zoom=id==='sea'?1:id==='routes'||id==='lights'?1.8:id==='new-york'?2:2.8;
+  cx=x-(portrait.matches ? .2*W/zoom : 0);
+  cy=y+(portrait.matches ? 0 : .2*H/zoom);
+  view();
+  panel.classList.remove('top');
+  showNote(id);
+}
+function render(recenter){
   $('hint').textContent=matchMedia('(pointer:coarse)').matches?
     t('点选地标 · 双指缩放','Tap a place · Pinch to zoom'):
     t('点选地标 · 双击放大','Select · Double-click to zoom');
@@ -56,7 +100,11 @@ function render(){
     pin.setAttribute('role','button');
     pin.setAttribute('aria-label',t(...places[pin.dataset.id].name));
   }
-  view();
+  if(recenter&&active)locate(active);
+  else {
+    view();
+    if(active)showNote(active);
+  }
 }
 function view(){
   const w=W/zoom,h=H/zoom;
@@ -126,7 +174,7 @@ function finish(e){
     const [,z]=at(e.clientX,e.clientY);
     const id=drag.id || (z>=N&&z<=S?'sea':null);
     lastPin=id;
-    if(id)showNote(id,e.clientY);
+    if(id&&id!==active)showNote(id,e.clientY);
     else closeNote();
   }
   drag=null;stage.classList.remove('drag');
@@ -149,8 +197,11 @@ window.addEventListener('keydown',e=>{
   if(!stage.contains(e.target))return;
   if(e.target.dataset.id && (e.key==='Enter'||e.key===' ')){
     e.preventDefault();
-    showNote(e.target.dataset.id,e.target.getBoundingClientRect().top);
-    if(active)$('source').focus({preventScroll:true});
+    if(active===e.target.dataset.id)closeNote();
+    else {
+      locate(e.target.dataset.id);
+      $('visit').focus({preventScroll:true});
+    }
     return;
   }
   if(e.key==='+'||e.key==='=')scale(1.5);
@@ -165,8 +216,8 @@ window.addEventListener('keydown',e=>{
     closeNote();view();
   }
 });
-window.addEventListener('archive-language',render);
-portrait.addEventListener('change',render);
+window.addEventListener('archive-language',()=>render(false));
+portrait.addEventListener('change',()=>render(true));
 new ResizeObserver(view).observe(stage);
 
 // Export the full sheet with embedded styles and wash, even when zoomed.
@@ -192,5 +243,7 @@ $('export').onclick=()=>{
   const a=document.createElement('a');a.href=url;a.download='rama-'+ArchiveLang.current+'.svg';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 };
-render();
+const requested=new URL(location.href).searchParams.get('place');
+if(Object.hasOwn(places,requested))active=requested;
+render(true);
 $('fallback').remove();$('export').disabled=false;

@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 
 const TAU = Math.PI * 2;
 const STEPS = 192;
+const landingRadius = .16;
 
 // One piece of weathered alloy. Seams become visible at short range, while
 // the surface reads as a nearly unbroken plane from approach distance.
@@ -81,7 +82,11 @@ function alloy(north) {
     }
   }
   if (north) {
-    arc(.136, .104, '#292a2c75');
+    // The approach view resolves the centre at much higher density.
+    // Keep this coarse layer uniform under the detailed landing surface.
+    c.fillStyle='#908f89';
+    c.beginPath();c.arc(0,0,.285,0,TAU);c.fill();
+    arc(.287,.009,'#242624aa');
     for (const r of [1.04, 4.55, 8.20, 9.52]) {
       arc(r, .024, '#4c4c47');
       arc(r - .012, .01, '#e5d8bf');
@@ -138,6 +143,7 @@ function disk(sign, profile) {
     map: alloy(sign < 0), vertexColors: true, metalness: .24, roughness: .64
   }));
   mesh.name = sign < 0 ? 'North end plate' : 'South end plate';
+  mesh.receiveShadow=sign<0;
   return mesh;
 }
 
@@ -145,11 +151,15 @@ function disk(sign, profile) {
 // Work in metres around local -X. Only the 10 m diameter is given.
 // The split leaves and the operating wheel face away from the disc.
 function bunker() {
-  const positions=[], colors=[], indices=[];
+  const positions=[], colors=[], indices=[], uv=[];
   const metal=0x92928d, light=0xbab9ae, rim=0x635f56, dark=0x242526;
+  const tint=new THREE.Color();
   function vertex(p,c){
-    colors.push(...new THREE.Color(c).toArray());
+    tint.set(c).toArray(colors,colors.length);
     positions.push(...p);
+    const [x,y,z]=p;
+    if(x<= -4.15)uv.push(y/4,z/4);
+    else uv.push(Math.atan2(z,y)*16/TAU,-x/2);
     return positions.length/3-1;
   }
   // Follow the wall between two [height, radius] sections. Each course
@@ -194,7 +204,8 @@ function bunker() {
   wall(.9,1.7,2.4,3.35);
   // Paired curved shells, shown almost closed. A recessed surface behind
   // them remains visible through the two seams and around the perimeter.
-  band([.60,4.84],[3.40,4.84],dark,-.84,.84);
+  // The lining laps the reveals even when looking along the wall.
+  band([.32,4.82],[3.79,4.82],dark);
   for(const [lo,hi] of [[-.77,-.018],[.018,.77]]){
     band([.68,4.86],[.73,4.91],rim,lo,hi);
     band([.73,4.91],[3.27,4.91],0x83857f,lo,hi);
@@ -208,68 +219,109 @@ function bunker() {
     const r=face+d;
     return [-2-h,r*Math.cos(a)-x*Math.sin(a),r*Math.sin(a)+x*Math.cos(a)];
   }
-  function patch(pts,c){
-    const [i,j,k,l]=pts.map(p=>vertex(p,c));
-    indices.push(i,j,k,i,k,l);
-  }
-  // Back the socket seam so oblique views cannot see through the wall.
-  patch([point(-.44,-.44,-.06),point(-.44,.44,-.06),
-    point(.44,.44,-.06),point(.44,-.44,-.06)],metal);
-  for(let k=0;k<6;k++){
-    const t=k*TAU/6;
-    const p=(u,v,d)=>point(u*Math.cos(t)-v*Math.sin(t),u*Math.sin(t)+v*Math.cos(t),d);
-    const strip=(u0,u1,v0,v1,d,c)=>patch([p(u0,v0,d),p(u0,v1,d),p(u1,v1,d),p(u1,v0,d)],c);
-    strip(.055,.357,-.047,.047,-.042,dark);
-    strip(.055,.284,-.023,.023,-.004,light);
-    for(const v of [-.024,.024]){
-      const s=Math.sign(v);
-      patch([p(.056,v,-.004),p(.056,v+s*.013,-.04),p(.285,v+s*.013,-.04),p(.285,v,-.004)],rim);
+  // Sweep one profile through all six lobes. Intersect each ray with
+  // a hub, straight sides and a rounded tip. The housing, deep slots
+  // and bevels meet along shared edges without an outer wheel rim.
+  const N=6*48;
+  function section(i){
+    const t=i*TAU/N, u=Math.cos(t), v=Math.sin(t);
+    const angle=t-TAU/6*Math.round(i*6/N);
+    const c=Math.cos(angle), s=Math.abs(Math.sin(angle));
+    function lobe(hub,tip,width){
+      if(tip*s<width)return tip*c+Math.sqrt(width*width-(tip*s)**2);
+      return Math.max(hub,width/s);
     }
+    const slot=lobe(.093,.316,.043), spoke=lobe(.066,.26,.024);
+    return [
+      [0,0],
+      [slot+.005,0,metal],[slot,-.005,light],[slot-.004,-.042,rim],
+      [spoke,-.042,dark],[spoke,-.006,rim],[spoke-.004,-.002,light],
+      [.061,-.002,0xc3c6c4],[.056,0,light],[0,0,0xaaa9a0]
+    ].map(([r,d,color],j)=>{
+      if(j)return [point(r*u,r*v,d),color];
+      const scale=1/Math.max(Math.abs(u),Math.abs(v));
+      return [point(scale*w*u,scale*.4*v,0)];
+    });
   }
-  // A shallow dished escutcheon. The outer square follows the ends
-  // of the chord in the wall and transitions to a round socket.
-  for(let k=0;k<48;k++){
-    function ring(i,level){
-      const t=i*TAU/48,u=Math.cos(t),v=Math.sin(t);
-      if(level===5){
-        const q=1/Math.max(Math.abs(u),Math.abs(v));
-        return point(w*u*q,.4*v*q,0);
-      }
-      const [r,d]=[[0,-.003],[.068,-.003],[.08,-.044],[.367,-.044],[.38,0]][level];
-      return point(u*r,v*r,d);
+  let left=section(0);
+  for(let k=1;k<=N;k++){
+    const right=section(k);
+    for(let j=1;j<left.length;j++){
+      const color=left[j][1];
+      const i=vertex(left[j-1][0],color), n=vertex(right[j-1][0],color);
+      const m=vertex(left[j][0],color);
+      indices.push(i,m,n);
+      if(j<left.length-1)indices.push(n,m,vertex(right[j][0],color));
     }
-    const hub=[ring(k,0),ring(k+1,1),ring(k,1)].map(p=>vertex(p,rim));
-    indices.push(...hub);
-    for(let j=1;j<5;j++)
-      patch([ring(k,j),ring(k+1,j),ring(k+1,j+1),ring(k,j+1)],[0,light,rim,light,metal][j]);
+    left=right;
   }
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setIndex(indices);g.computeVertexNormals();
   return g;
 }
 
+// Use one grain tile for the three locks and another for the landing disc.
+// Machining follows concentric arcs on the lid and runs across the door.
+function brushing(round){
+  const size=512, data=new Uint8ClampedArray(size*size*4);
+  let seed=1984;
+  const rnd=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296-.5;
+  const rows=Float32Array.from({length:size},rnd);
+  for(let i=0;i<size*size;i++){
+    const x=i%size,y=Math.floor(i/size);
+    const r=round?Math.hypot(x-256,y-256):y;
+    const wear=6*Math.sin(TAU*(x+3*y)/size)+3*Math.cos(TAU*(3*x-y)/size);
+    const tone=211+rows[Math.floor(r)]*18+(rnd()+rnd())*30+wear;
+    const groove=round&&(Math.abs(r-227)<1||Math.abs(r-220)<1||Math.abs(r-41)<1);
+    const value=groove?tone*.47:tone;
+    data[4*i]=data[4*i+1]=data[4*i+2]=value;
+    data[4*i+3]=255;
+  }
+  const map=new THREE.DataTexture(new Uint8Array(data.buffer),size,size);
+  map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
+  return map;
+}
+
 function access(group) {
   const trim = new THREE.MeshStandardMaterial({color:0x6e6658, metalness:.45, roughness:.5});
-  const plate = new THREE.MeshStandardMaterial({color:0xb8b1a0, metalness:.24, roughness:.57});
+  const lid=brushing(true);
+  // Separate UVs resolve the landing zone at 62.5 cm/texel. The centre
+  // and the rest of the plate meet along the same 192 radial divisions.
+  const deck=new THREE.Mesh(new THREE.CircleGeometry(landingRadius,STEPS),
+    new THREE.MeshStandardMaterial({color:0x939590,metalness:.24,roughness:.72,map:lid}));
+  deck.name='North landing surface';
+  deck.rotation.y=-Math.PI/2;
+  deck.position.x=-25;
+  deck.receiveShadow=true;
+  group.add(deck);
+  const plate = new THREE.MeshStandardMaterial({color:0xb8b1a0, metalness:.34, roughness:.65,
+    map:lid,roughnessMap:lid,bumpMap:lid,bumpScale:.000055});
   const gap = new THREE.MeshStandardMaterial({color:0x242727, roughness:.83});
   function hatch(x,r0,r1,h,mat) {
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,96),mat);
     mesh.rotation.z = Math.PI/2;
     mesh.position.x=-25-x-h/2;
     mesh.name='Axial hatch';
+    mesh.castShadow=mesh.receiveShadow=true;
     group.add(mesh);
   }
   hatch(-.002,.05,.05,.003,gap);
   hatch(.001,.05,.05,.0018,trim);
   hatch(.0028,.048,.047,.0012,plate);
   const geometry=bunker();
-  const grey=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,metalness:.31});
+  const wall=brushing(false);
+  const grey=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.64,metalness:.32,
+    map:wall,roughnessMap:wall,bumpMap:wall,bumpScale:.0000011});
   for (let i=0; i<3; ++i) {
     const a=(i*2+1)*Math.PI/3;
     const lock=new THREE.Mesh(geometry,grey);
     lock.name='North lock '+(i+1);
+    lock.castShadow=lock.receiveShadow=true;
     lock.rotation.x=a;
     lock.scale.setScalar(.001);
     lock.position.set(-25,.058*Math.cos(a),.058*Math.sin(a));
@@ -284,7 +336,7 @@ export function disks(group) {
     [9.768,24.964,.96], [9.86,24.86,1.13]
   ];
   group.add(disk(-1, [
-    [0,25], [1.47,25,.99], [1.483,24.984,.42], [1.512,24.984,.15],
+    [landingRadius,25], [1.47,25,.99], [1.483,24.984,.42], [1.512,24.984,.15],
     [1.525,25,1.24], [3.45,25,1], [3.467,24.994,.66], [3.491,24.994,.46],
     [3.509,25,1.15], [5.56,25,.98], [5.585,24.977,.46], [5.639,24.977,.12],
     [5.669,24.995,.81], [5.75,24.995,.6], [5.768,25,1.29], [7.50,25,1.01],

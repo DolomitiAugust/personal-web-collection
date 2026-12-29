@@ -24,7 +24,7 @@ export function lighting(at,seconds=0,running=false){
   return {ice:clamp(ice),power,blue,mist,cloud,flare,seconds};
 }
 
-export function awakening(invalidate,enter){
+export function awakening(invalidate,enter,depart){
   const $=id=>document.getElementById(id);
   const menu=$('light'),button=$('light-open'),panel=$('light-panel');
   const steps=Array.from(panel.querySelectorAll('[data-phase]'));
@@ -63,6 +63,7 @@ export function awakening(invalidate,enter){
     }
   }
   function seek(value,run=false){
+    depart();
     at=value;running=run;last=null;
     if(!inside)enter();
     sync();invalidate();
@@ -82,7 +83,13 @@ export function awakening(invalidate,enter){
   reduced.addEventListener('change',()=>{if(reduced.matches&&running)seek(Math.round(at));});
   sync(false);
   return {
-    enable(active){
+    enable(active,phase){
+      if(phase&&active){
+        inside=true;
+        at=phases.indexOf(phase);running=false;last=null;
+        sync();
+        return;
+      }
       if(active===inside)return;
       inside=active;
       if(!active)running=false;

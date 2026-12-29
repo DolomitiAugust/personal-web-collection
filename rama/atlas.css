@@ -60,8 +60,8 @@ html:lang(en) h1 {letter-spacing:0}
 #stage.zoom {cursor:grab}
 #stage.drag,#stage.drag .poi {cursor:grabbing}
 #map .poi:focus {outline:none}
-#map .poi:focus-visible text,#map .poi:hover text {fill:#fff0b9}
-#map .poi:focus-visible {filter:drop-shadow(0 0 5px #ffdd89)}
+#map .poi:is(:focus-visible,:hover,[aria-pressed=true]) text {fill:#fff0b9}
+#map .poi:is(:focus-visible,[aria-pressed=true]) {filter:drop-shadow(0 0 5px #ffdd89)}
 #map .letter {transform:rotate(var(--upright)) scale(var(--type));pointer-events:visiblePainted}
 #map .letter text {font-family:var(--sans);font-weight:500;letter-spacing:.035em;paint-order:stroke;stroke:#0b1d24a1;stroke-width:3.2px;stroke-linejoin:round}
 #map .region text {font:500 35px var(--serif);letter-spacing:.15em;stroke-width:1.7px}
@@ -94,7 +94,7 @@ figcaption {justify-content:space-between;height:54px;color:var(--muted);font-si
 #detail h2 {font:550 21px var(--serif);margin-right:24px}
 #detail p {margin:9px 0;color:#cbd8da;font-size:14px;line-height:1.75}
 #visit {margin-right:22px}
-#detail a {font-size:13px;color:var(--gold)}
+#detail a {font-size:13px;color:var(--gold);white-space:nowrap}
 #close {position:absolute;right:8px;top:9px}
 @media (max-aspect-ratio: 9/10) {
   main {--ratio:.795775;width:min(94vw,calc((100svh - 130px)*var(--ratio)))}
@@ -110,12 +110,22 @@ figcaption {justify-content:space-between;height:54px;color:var(--muted);font-si
   html:lang(en) #map .letter:not(.region .letter) text{font-size:23px}
   html:lang(en) #hint{max-width:60%}
 }
+@media(max-width:420px),(max-height:540px) and (orientation:landscape) {
+  #detail,#detail.top {padding:12px 16px}
+  #detail h2{font-size:17px}
+  #detail p{font-size:13px;margin:5px 0;line-height:1.55}
+}
+@media(max-width:360px) and (max-aspect-ratio:4/7) {
+  main:has(#detail:not(.top,[hidden])) figcaption {margin-top:42px}
+}
 @media(max-height:540px) and (orientation:landscape) {
   main {width:min(92vw,calc((100svh - 90px)*var(--ratio)))}
   header {height:46px}
   h1 {font-size:18px}
   figcaption {height:40px;font-size:11px}
-  #detail,#detail.top {top:50px;bottom:auto;right:2%;max-height:calc(100svh - 98px);overflow:auto;width:96%;padding:12px 16px}
-  #detail h2{font-size:17px}
-  #detail p{font-size:13px;margin:3px 0}
+  #detail,#detail.top {top:50px;bottom:auto;right:2%;max-height:calc(100svh - 98px);overflow:auto;width:96%}
+}
+@media(max-height:540px) and (min-width:560px) and (orientation:landscape) {
+  main:has(#detail:not([hidden])) {margin-right:40vw;width:min(56vw,calc((100svh - 90px)*var(--ratio)))}
+  main:has(#detail:not([hidden])) #detail {left:calc(100% + 2vw);right:auto;top:50%;transform:translateY(-50%);width:min(38vw,360px);max-height:94svh}
 }

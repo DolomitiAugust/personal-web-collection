@@ -1,6 +1,6 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
@@ -115,6 +115,18 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 [蜻蜓号的座椅、操纵杆、风向带和尾舵](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#25-07)参照第二十五章绘本，翼展暂取 13.2 米。以驾驶员视点为中心，沿整段路径扫过半径 7 米的球，覆盖翼尖和尾舵。接近实体时会提前停住，留出转向余量。失重漂浮时保护半径为 1.8 米，地面行走与跳跃使用随当地重力方向转动的人体碰撞盒。
 
+## 第八阶段 · 交互式展示
+
+[剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [北端圆盘](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=04-16) · [阿尔法手轮](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=05-12) · [横弯的瀑布](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=21-48) · [纽约岛的三座环城](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=22-56) · [飞越柱面海](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=26-07)
+
+**导览 → 结构** 收录 13 个地点。选一个地点可以直接在白昼进入漫游。也可以点「剖面标注」，转动或放大船体，点选引线旁的名称查看说明。标注锚定在模型上，会随镜头移动。剖口外被船壳挡住的地标、随剖面移走的城市，以及画面太挤时让出的标注，仍可从列表进入。点击底部「收起标注」恢复干净的剖面。
+
+**导览 → 章节** 从插画阅读页已经发布的前 27 章里，选出 22 章的 35 个场景，范围从初见船身到南极放电。第 1、2、6、11、20 章没有单独安排机位。每一项按分镜号定位，带出观察方向、漫游落点或对应时段。用左右箭头逐场切换，「看插画」在新标签页打开对应画幅。点标题折叠说明，关闭说明仍可自由观察。手动切换视角、漫游起点或光照后退出章节导览。
+
+第四章与第五章沿用五十公里船身上的同一套北端几何。镜头依次靠近直径一百米的圆盘和阿尔法气闸的手轮。拖动可沿有限弧线环视，滚轮或双指缩放，双击复位，点「外壳」退回全景。手轮与六条指槽的细部尺寸为推定，手轮仅作静态展示。第七章可从气闸内开始穿行。
+
+复制地址栏即可分享场景。比如 [第 21 章的第一个场景](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&chapter=21) 使用 `chapter=21`，指定 [第 48 幅](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=21-48) 则用 `shot=21-48`。链接恢复所选预设，不记录个人在场景中的移动轨迹。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
@@ -132,7 +144,7 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 
 图版 01 根据[《与罗摩相会》插画项目](https://github.com/DolomitiAugust/library/tree/main/rama/01-rendezvous-with-rama)的中文改写、分镜与场记整理。横版从上到下依次是北平原、柱面海、南平原，左右边缘接合。竖屏将北端转向左侧，此时上下边缘相接。沿接缝卷起内壁，直谷顺着轴线排列，海水在腰部围成闭环。两端碗壁另需投影，本图只标出北端三道梯脚。
 
-点选地标可查看说明与对应分镜。双击、滚轮或双指缩放，放大后拖动平移。全图直接显示六座城和纽约岛，放大可看探险路线。按 Esc 关闭说明或返回全图。右上角可下载当前语言的完整 SVG，图版保持北端朝上，保留矢量建筑、坐标、比例尺与图例。
+点选地标可查看说明与对应分镜，也可由展开图的 12 处地标进入三维。用 [纽约岛](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh&place=new-york) 这样的链接能在打开图时直接定位。双击、滚轮或双指缩放，放大后拖动平移。全图直接显示六座城和纽约岛，放大可看探险路线。按 Esc 关闭说明或返回全图。右上角可下载当前语言的完整 SVG，图版保持北端朝上，保留矢量建筑、坐标、比例尺与图例。
 
 ## 坐标与尺寸
 
@@ -186,6 +198,7 @@ R = 8 km
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
 - `index.html` 和 `viewer.js` 管理视角、光照和手势。`optics.js` 处理视场和镜头朝向。苏醒、云雾和近海细浪按需更新，切到后台时暂停。`cutaway.webp` 是初始视角的渲染图。
+- `guide.js` 串联地标、章节、插画与展开图。`landmarks.js` 按剖口边界计算标注可见性，`chapters.js` 保存中英文场景和镜号，`approach.js` 控制北端盘和手轮的近景。用 `node tests/guide.mjs` 可核对链接解析、地点、时段、剖口遮挡和近景轨道。
 - `mechanics.js` 与 `spin.js` 计算自由运动与自转，`cascade.js` 生成水流，`dragonfly.js`、`flight.js`、`airframe.js` 分别负责机体、操纵和空中防碰撞。运行 `node tests/physics.mjs` 和 `node tests/airframe.mjs` 可复测跳跃、贴壁滑动、失重、巡航和机翼安全距离。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
 - `awakening.js` 控制时间线，`searchlight.js` 和 `shafts.js` 生成灯架和光束。`node tests/awakening.mjs` 检查灯光时序、三处新落点、眼高、朝向与多种画幅下的岛屿投影。

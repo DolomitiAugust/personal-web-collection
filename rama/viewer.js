@@ -1,12 +1,14 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=10';
+import {build} from './model.js?v=12';
 import {interior} from './interior.js?v=10';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=11';
+import {roaming} from './roam.js?v=12';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
-import {awakening} from './awakening.js?v=10.1';
+import {awakening} from './awakening.js?v=12';
+import {guide,sceneFrom} from './guide.js?v=12';
+import {approach} from './approach.js?v=12';
 import {heavens} from './surfaces.js?v=8';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
@@ -55,9 +57,11 @@ document.querySelector('#sky').append(sky);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
-let mode=location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
-  query.get('view')==='axis'||query.has('light')?'axis':'section',previous='section';
-const timeline=awakening(invalidate,()=>choose('axis'));
+let opening=sceneFrom(query);
+let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
+  query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
+let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
+const timeline=awakening(invalidate,()=>choose('axis'),()=>tour.dismiss());
 // The party's lamp is fixed to the helmet. Dimensions are kilometres.
 // A broad penumbra and short range preserve the unlit distance.
 const torch=new T.SpotLight(0xffdeb0,0,.16,.58,.78,1.16);
@@ -85,7 +89,9 @@ function relight(state){
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
 let portrait,width=1,height=1;
-const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous)});
+const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart:()=>tour.dismiss()});
+const tour=guide({model,choose,stop:explorer.stop});
+window.addEventListener('archive-language',invalidate);
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
 const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
@@ -148,6 +154,8 @@ function draw(time){
   if(mode==='roam'){
     explorer.frame(time);
     groundLight();
+  }else if(focus){
+    approach(camera,focus,angle0,angle1);
   }else if(mode==='island'){
     islandView(camera,model,angle0,angle1,distance);
   }else if(mode==='axis'){
@@ -179,9 +187,10 @@ function draw(time){
     }
   }
   cabin.render(scene,camera,state,mode==='roam');
+  tour.draw(camera,width,height);
   if(!ready&&!renderer.getContext().isContextLost()){
     ready=true;
-    document.getElementById("light").hidden=false;
+    document.getElementById("light").hidden=document.getElementById("guide-open").hidden=false;
     stage.classList.add('ready');nav.hidden=false;
     document.querySelector('#poster').hidden=true;
     document.querySelector('#status').hidden=true;
@@ -218,11 +227,17 @@ function fit(direction,tilt){
   shiftX=-(Math.max(...px)+Math.min(...px))*.5;
   shiftY=(Math.max(...py)+Math.min(...py))*.5;
 }
-function choose(next,resizing=false){
+function choose(next,resizing=false,entry){
   const walking=next==='roam', switching=mode!==next;
   if(walking&&switching)previous=mode;
   if(!resizing){
     const url=new URL(location.href);
+    tour.select(entry,url);
+    focus=entry?.focus;
+    if(focus)url.searchParams.set('focus',focus);
+    else url.searchParams.delete('focus');
+    if(!walking)url.searchParams.delete('start');
+    if(!walking&&next!=='axis'&&next!=='island')url.searchParams.delete('light');
     if(next==='axis'||next==='island'||next==='exterior')url.searchParams.set('view',next);
     else url.searchParams.delete('view');
     if(walking)url.hash='roam';
@@ -234,21 +249,21 @@ function choose(next,resizing=false){
   if(!adjusted){zoom=1;panX=panY=0;}
   shiftX=shiftY=0;
   mode=next;
-  spin.select(mode,resizing);
+  spin.select(focus?'detail':mode,resizing);
   if(mode!=='exterior')vessel.rotation.x=0;
   const inside=walking||mode==='axis'||mode==='island';
   open(mode==='section');
-  timeline.enable(inside);
+  timeline.enable(inside,entry?.id?'day':entry?.light);
   cabin.enable(inside);
   torch.intensity=0;
   const cap=walking?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
-  if(resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
-  if(!resizing||explorer.active!==walking)explorer.enable(walking);
+  if(!ready||resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
+  if(!resizing||explorer.active!==walking)explorer.enable(walking,entry?.start);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
   scene.fog=null;
   sky.hidden=inside;
-  camera.near=walking?.00015:inside?.014:.36;
+  camera.near=focus?.00008:walking?.00015:inside?.014:.36;
   bounce.intensity=inside?0:.7;
   ambient.color.set(0xdcf3ff);ambient.groundColor.set(0x788a9d);
   rim.color.set(0x9acfff);rim.position.set(8,3,-50);
@@ -266,7 +281,17 @@ function choose(next,resizing=false){
   sun.shadow.normalBias=.0018;sun.shadow.bias=-.00007;
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;
-  if(inside){
+  if(focus){
+    baseFov=fieldOfView(camera.aspect);
+    if(!adjusted)angle0=angle1=0;
+    const close=focus==='wheel',span=close?.006:.15;
+    sun.target.position.set(-25,close?-.06273:0,0);
+    sun.position.set(-26,close?-1.5:2.75,.96);
+    Object.assign(sun.shadow.camera,{near:.2,far:5,left:-span,right:span,top:span,bottom:-span});
+    sun.shadow.normalBias=span*.0009;
+    sun.shadow.bias=-.00004;
+    sun.shadow.camera.updateProjectionMatrix();
+  }else if(inside){
     baseFov=fieldOfView(camera.aspect);
     if(!adjusted&&mode==='axis'){angle0=0;angle1=-.105;}
     if(!adjusted&&mode==='island')[angle0,angle1,distance]=islandOrbit(camera.aspect);
@@ -284,12 +309,16 @@ function resize(){
   panX*=w/width;panY*=h/height;
   width=w;height=h;portrait=width<height*.94;
   camera.aspect=w/h;
-  choose(mode,true);
+  choose(mode,!opening,opening);
+  opening=null;
 }
 function rotate(dx,dy){
   const gaze=radiansPerPixel(camera,height);
-  adjusted=mode==='axis'||mode==='island';
-  if(mode==='island'){
+  adjusted=!!focus||mode==='axis'||mode==='island';
+  if(focus){
+    angle0=clamp(angle0-dx*gaze,-1,1);
+    angle1=clamp(angle1+dy*gaze,-.54,.54);
+  }else if(mode==='island'){
     angle0-=dx*gaze;
     angle1=clamp(angle1+dy*gaze,.21,1.405);
   }else if(mode==='axis'){
@@ -305,7 +334,7 @@ function rotate(dx,dy){
 }
 // Track the point under the mouse or pinch centre while zooming.
 function magnify(factor,x=width/2,y=height/2,dx=0,dy=0){
-  const indoor=mode==='axis'||mode==='island';
+  const indoor=!!focus||mode==='axis'||mode==='island';
   const next=clamp(zoom*factor,indoor?1:.7,indoor?5:16);
   const ratio=next/zoom, limit=Math.max(0,next-1)/2;
   panX=clamp(panX*ratio+(1-ratio)*(x-width/2)+dx,-width*limit,width*limit);
@@ -341,11 +370,15 @@ stage.addEventListener('wheel',e=>{
   if(mode==='roam')return;
   e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-200,200)*.0019),e.clientX,e.clientY);
 },{passive:false});
-stage.addEventListener('dblclick',()=>{if(mode!=='roam')choose(mode);});
+function resetView(){
+  adjusted=false;
+  choose(mode,true);
+}
+stage.addEventListener('dblclick',()=>{if(mode!=='roam')resetView();});
 stage.addEventListener('keydown',e=>{
   if(mode==='roam')return;
   const key=e.key;
-  if(key==='0'||key==='Home')choose(mode);
+  if(key==='0'||key==='Home')resetView();
   else if(key==='+'||key==='=')magnify(1.25);
   else if(key==='-')magnify(.8);
   else if(key.startsWith('Arrow'))rotate((key==='ArrowRight')*26-(key==='ArrowLeft')*26,(key==='ArrowDown')*26-(key==='ArrowUp')*26);
@@ -355,6 +388,7 @@ stage.addEventListener('keydown',e=>{
 for (const button of nav.querySelectorAll('button'))button.onclick=()=>choose(button.dataset.view);
 canvas.addEventListener('webglcontextlost',()=>{
   explorer.stop();
+  tour.hide();
   document.querySelector('#poster').hidden=false;
   canvas.hidden=nav.hidden=true;
   document.querySelector('#status').hidden=false;
@@ -362,6 +396,7 @@ canvas.addEventListener('webglcontextlost',()=>{
 canvas.addEventListener('webglcontextrestored',()=>{
   renderer.shadowMap.needsUpdate=true;
   invalidate();
+  document.getElementById('guide-open').hidden=false;
   canvas.hidden=nav.hidden=false;
   document.querySelector('#poster').hidden=document.querySelector('#status').hidden=true;
 });

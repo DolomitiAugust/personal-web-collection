@@ -11,7 +11,7 @@ import {discharge} from './discharge.js';
 const $=id=>document.getElementById(id);
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight',
   'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
+export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}){
   const stick=$('stick'), hint=$('tips'), jump=$('jump');
   let deck,pilot,clearance,flight,modelPlane,flash,active=false,last=0,held=0,scroll=0;
   let pan=null,thumb=null,joyX=0,joyY=0;
@@ -95,11 +95,10 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       if(id==='london')pilot.look(.077,.083);
       if(id==='new-york')pilot.look(.012,.019);
     }
-    if(id!==start){
-      start=id;
-      const url=new URL(location.href);
-      if(id==='shore')url.searchParams.delete('start');
-      else url.searchParams.set('start',id);
+    start=id;
+    const url=new URL(location.href);
+    if(url.searchParams.get('start')!==id){
+      url.searchParams.set('start',id);
       try{history.replaceState(history.state,'',url);}catch{/* Local file viewer. */}
     }
     if(id==='discharge'&&!flash){
@@ -112,7 +111,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     stage.focus({preventScroll:true});
     invalidate();
   }
-  function enable(on){
+  function enable(on,destination){
     active=on;
     if(on&&!deck){deck=lookout(model);scene.add(deck);}
     if(deck)deck.visible=on;
@@ -126,6 +125,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       }
       hint.classList.remove('fade');
       stage.setAttribute('aria-describedby','tips');
+      if(destination)start=destination;
       const known=Array.from(jump.options).some(o=>o!==aerial&&o.value&&o.value===start)||
         settlements.some(c=>c.id+'-air'===start);
       go(known?start:'shore');
@@ -135,7 +135,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       if(document.pointerLockElement===stage)document.exitPointerLock();
     }
   }
-  jump.addEventListener('change',()=>go(jump.value));
+  jump.addEventListener('change',()=>{depart();go(jump.value);});
   function perform(){
     if(!active)return;
     if(flight)flight.action();
@@ -218,7 +218,10 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
       return;
     }
     if(e.code==='KeyR'||e.code==='Digit0'||e.code==='Home'){
-      if(!e.repeat)go(flight||start==='leap'||start==='waterfall'?start:'shore');
+      if(!e.repeat){
+        depart();
+        go(flight||start==='leap'||start==='waterfall'?start:'shore');
+      }
     }else if(e.code==='Space'){
       if(e.target.closest?.('button,a,input'))return;
       if(!e.repeat)perform();

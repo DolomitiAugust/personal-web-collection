@@ -6,7 +6,7 @@ import {shoreline} from './coast.js';
 import {trenches} from './valleys.js?v=10';
 import {settlements} from './settlements.js?v=9';
 import {poles} from './poles.js?v=7';
-import {disks} from './disks.js?v=7';
+import {disks} from './disks.js?v=12';
 import {approach} from './north.js?v=10';
 
 const TAU=2*Math.PI, delta=TAU/192;
