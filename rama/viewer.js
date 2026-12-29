@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=7';
-import {interior} from './interior.js?v=7';
-import {detail} from './closeup.js';
-import {roaming} from './roam.js?v=7';
-import {heavens} from './surfaces.js';
+import {build} from './model.js?v=8';
+import {interior} from './interior.js?v=8';
+import {detail} from './closeup.js?v=8';
+import {roaming} from './roam.js?v=8';
+import {heavens} from './surfaces.js?v=8';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
 const model=await fetch('map.json').then(r=>r.json());
@@ -55,7 +55,10 @@ let portrait,width=1,height=1;
 const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous)});
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0;
 const center=vector(0,0,0), rotation=new T.Quaternion();
-let queued=false,ready=false;
+let queued=false,ready=false,waveFrame;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+reduceMotion.addEventListener('change',invalidate);
+document.addEventListener('visibilitychange',invalidate);
 let shiftX=0, shiftY=0, panX=0, panY=0;
 // Resolve shadows at street scale in the three landing areas. Refresh only
 // when the traveller moves between districts, not at every pointer event.
@@ -108,6 +111,12 @@ function draw(time){
     camera.position.copy(center);
   } else {
     camera.position.set(0,0,distance).applyQuaternion(rotation);
+  }
+  clearTimeout(waveFrame);
+  if(mode==='roam'){
+    const waves=!reduceMotion.matches&&Math.abs(camera.position.x)<model.sea.width/2+.5;
+    cabin.waterTime(waves?time*.001:0);
+    if(waves&&!document.hidden&&!queued)waveFrame=setTimeout(invalidate,50);
   }
   cabin.render(scene,camera);
   if(!ready&&!renderer.getContext().isContextLost()){
@@ -189,7 +198,7 @@ function choose(next,resizing=false){
   sun.target.position.set(0,mode==='island'?-7:0,0);
   renderer.shadowMap.needsUpdate=true;
   if(walking){
-    baseFov=portrait?80:61;
+    baseFov=portrait?76:52;
     sun.color.set(0xffdfb0);sun.intensity=4.05;
     rim.color.set(0xbad3e1);rim.intensity=1.27;
     rim.position.set(-16,3,20);

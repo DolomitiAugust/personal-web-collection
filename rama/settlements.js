@@ -338,6 +338,20 @@ function paris(parent,city,radius) {
     const x=edge*(2*t-1);
     return [[x,-edge,road],[x,edge,road]];
   });
+  // Roll the street plate down to the plain. The former 1.25 m
+  // exposed edge was too tall to reach from the connecting road.
+  for(const sign of [-1,1]){
+    strip(72,iron,t=>{
+      const x=(t*2-1)*edge;
+      const pair=[[x,sign*edge,road],[x*(1+.012/edge),sign*(edge+.012),-.00005]];
+      return sign>0?pair:pair.reverse();
+    });
+    strip(72,iron,t=>{
+      const y=(t*2-1)*edge;
+      const pair=[[sign*edge,y,road],[sign*(edge+.012),y*(1+.012/edge),-.00005]];
+      return sign<0?pair:pair.reverse();
+    });
+  }
   // The narrow central groove in each street (14-13 to 14-15).
   for(let i=1;i<count;i++) {
     const c=i*pitch-edge, w=.000025;

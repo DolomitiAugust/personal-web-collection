@@ -1,4 +1,4 @@
-import {limits} from './clearance.js?v=7';
+import {limits} from './clearance.js?v=8';
 import {eye,radius} from './collision.js?v=7';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
@@ -12,6 +12,7 @@ const minR=.008;
 export function traveller(data,clearance) {
   const R=data.projection.referenceRadius;
   const island=data.island.x/R, deck=island+.006;
+  const trench=PI+data.lights.relativeToStairsX/R, landing=data.landing.x/R;
   const city=id=>data.cities.find(c=>c.id===id);
   const paris=city('paris'),london=city('london');
   const cast=clearance.cast;
@@ -21,6 +22,15 @@ export function traveller(data,clearance) {
     gallery:[-24.963,PI,0,.04],
     threshold:[-24.4607,PI,0,.058],
     shore:[-4.987,deck,-.035,.12],
+    plain:[-17.45,PI+.14,.18,-.22,1.18],
+    valley:[-16.484,trench+.05085/R,.25,-.16],
+    floor:[-16.452,trench,0,.10],
+    blue:[-4.96,landing-.121/R,-2.10,.16],
+    steps:[-4.9992,landing+.00014,PI/2,-.59],
+    raft:[-4.9992,landing-.08032/R,0,-.263],
+    sea:[-2.7,island-.93,-1.42,.26,.008],
+    cliffs:[4.96,island+.19,1.36,.23],
+    plateau:[5.004,island-.32,PI-.16,-.23],
     quay:[-1.495,island,0,.04],
     paris:[paris.z-20.0275,paris.x/R,.02,.13],
     london:[london.z-21.1,london.x/R,0,.15],

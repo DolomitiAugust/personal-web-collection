@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js';
-import {createPatina,diffuser} from './patina.js?v=6';
-import {ocean} from './ocean.js';
+import {atmosphere} from './atmosphere.js?v=8';
+import {createPatina,diffuser} from './patina.js?v=8';
+import {ocean} from './ocean.js?v=8';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -13,17 +13,7 @@ function finishes(vessel,data){
     const m=mesh.material.clone(), n=mesh.name;
     if(n==='Cylindrical Sea')return sea;
     if(m.isMeshBasicMaterial){
-      if(n==='Linear sun')m.color.setRGB(13.,11.,8.8);
-      else if(n==='Light spill'){
-        // Tint the original cyan halo and soften both ends of the light well.
-        m.color.setRGB(8.,2.1,1.34);
-        m.onBeforeCompile=shader=>{
-          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-            '#include <map_fragment>\n diffuseColor.a*=smoothstep(0.,.085,min(vMapUv.x,1.-vMapUv.x));');
-        };
-      }
-      else if(n==='Waterline')m.color.setRGB(.09,.13,.14);
-      else if(n.endsWith('-lights'))diffuser(m,n.startsWith('london-'));
+      if(n.endsWith('-lights'))diffuser(m,n.startsWith('london-'));
       else m.color.multiplyScalar(.74);
       return m;
     }
@@ -32,8 +22,8 @@ function finishes(vessel,data){
     let type='machinery';
     if(n.endsWith('plain')){
       // The long traverse to the cliff is described as seamless (15-06).
-      m.map=m.bumpMap=null;
-      m.color.set(0x817f77);
+      m.bumpMap=null;
+      m.color.set(0xeeeae4);
       m.emissive.setRGB(.004,.006,.007);
       m.metalness=.28;m.roughness=.77;
       type='plain';
@@ -73,6 +63,7 @@ function finishes(vessel,data){
 }
 
 export function interior(renderer,vessel,model){
+  const water=vessel.getObjectByName('Cylindrical Sea');
   const approach=vessel.getObjectByName('Alpha passage');
   let swap,air,enabled=false;
   return {
@@ -85,6 +76,7 @@ export function interior(renderer,vessel,model){
       swap(on);
       enabled=on;
     },
+    waterTime(seconds){water.material.uniforms.seconds.value=seconds;},
     render(scene,camera){
       approach.visible=enabled&&camera.position.x< -22.5;
       if(approach.visible)approach.userData.align(camera.position.x);

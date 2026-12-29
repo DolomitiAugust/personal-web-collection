@@ -1,6 +1,6 @@
-import {traveller} from './travel.js?v=7';
-import {lookout} from './lookout.js?v=5';
-import {makeClearance} from './clearance.js?v=7';
+import {traveller} from './travel.js?v=8';
+import {lookout} from './lookout.js?v=8';
+import {makeClearance} from './clearance.js?v=8';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
@@ -33,6 +33,11 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   function go(id){
     stop();
     pilot.go(id);
+    // Keep the near figure in frame on tall phones, without moving it.
+    if(camera.aspect<.65){
+      if(id==='shore')pilot.look(.13,0);
+      if(id==='floor')pilot.look(-.055,0);
+    }
     if(id!==start){
       start=id;
       const url=new URL(location.href);
@@ -77,19 +82,22 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
     // At normal stride the viewer covers 1.6 metres in one second.
     const boost=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(joyX,joyY)>.96;
     held=moving&&(boost||lift)?held+dt:0;
-    const ramp=Math.min(1,held/2.2);
+    // Preserve a human stride on short presses. It takes ten seconds of
+    // sustained acceleration to reach the long-distance flight speed.
+    const ramp=Math.min(1,held/10);
     const {x,y,z}=camera.position;
     const inside=x< -24.44&&Math.abs(z)<.006&&Math.abs(y+.058)<.006;
     const station=(camera.position.x+25)*1000;
     // Slow to walking pace in a drum. Accelerate in the long, straight
     // gallery and decelerate smoothly approaching either bank of locks.
     const run=Math.max(0,Math.min(1,(station-18)/48,(518-station)/48));
-    const fast=inside?.0028+.047*run:1.05;
-    const speed=.0016+(boost?fast*ramp*ramp:0);
+    const boostSpeed=inside?(.0028+.047*run)*Math.min(1,held/2.2)**2:
+      .0034*Math.min(1,held/1.5)+.115*ramp**3;
+    const speed=.0016+(boost?boostSpeed:0);
     const step=dt*speed/distance;
-    const rise=Math.sign(lift)*(inside?.003:.003+(boost?.72:.19)*ramp*ramp);
+    const rise=Math.sign(lift)*(inside?.003:.003+(boost?.117:.042)*ramp*ramp);
     const delta=scroll*(1-Math.exp(-dt*14));
-    const coast=inside?Math.sign(delta)*Math.min(Math.abs(delta),dt*(fast+.002)):delta;
+    const coast=inside?Math.sign(delta)*Math.min(Math.abs(delta),dt*(.0048+.047*run)):delta;
     scroll-=delta;
     if(Math.abs(scroll)<.00002)scroll=0;
     pilot.look(turn*dt*1.36,tilt*dt*1.08);
@@ -157,7 +165,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit}){
   stage.addEventListener('wheel',e=>{
     if(!active)return;
     e.preventDefault();
-    scroll=Math.max(-.42,Math.min(.42,scroll-e.deltaY*(e.deltaMode? .013:.00033)));
+    scroll=Math.max(-.012,Math.min(.012,scroll-e.deltaY*(e.deltaMode?.0006:.000016)));
     wake();
   },{passive:false});
 

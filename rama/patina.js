@@ -147,12 +147,65 @@ const finish=`
 }
 `;
 
+// Chapter 9 shows a road and two fine traces between towns. Plot a
+// conjectural alignment from Paris round the head of the light valley to
+// London. Distances are in km on the unwrapped cylinder. The southern
+// plain carries a separate pale curve. All are flush with the surface.
+const paths=`
+{
+  float s=abs(vFinishWorld.x)-5.;
+  float theta=atan(vFinishWorld.z,vFinishWorld.y);
+  float arc=mod(theta,6.28318530718)*8.;
+  float d=abs(s-.73-.37*cos(theta*3.+.4));
+  if(vFinishWorld.x<0.){
+    vec2 corner=vec2(s-11.75,arc-24.382741);
+    if(arc<12.2)d=1.;
+    else if(corner.y<=0.){
+      float t=3.141592654*(arc-12.2)/12.182741;
+      float slope=.99281*sin(t);
+      d=abs(s-4.8-3.85*(1.-cos(t)))*inversesqrt(1.+slope*slope);
+    }else if(corner.x>0.)d=abs(length(corner)-.75);
+    else d=length(vec2(min(s-7.,0.),arc-25.132741));
+  }
+  float aa=max(.0001,.6*fwidth(d));
+  float path=1.-smoothstep(.015-aa,.015+aa,d);
+  float tracks=1.-smoothstep(.00024-aa,.00024+aa,abs(d-.0035));
+  tracks*=1.-smoothstep(.0004,.002,aa);
+  float fade=min(1.,.023/aa);
+  vec3 stone=vec3(.57,.55,.48)*(1.-.88*tracks*step(vFinishWorld.x,0.));
+  diffuseColor.rgb=mix(diffuseColor.rgb,stone,path*fade*.82);
+  roughnessFactor=mix(roughnessFactor,.56,path*fade);
+}
+`;
+
+// In the cutaway there is no atmosphere pass. Bake a soft pool of light
+// around each trench in the same world coordinates as its luminous floor.
+export function atlasPlain(material){
+  material.customProgramCacheKey=()=>'rama-atlas-plain';
+  material.onBeforeCompile=shader=>{
+    const header='varying vec3 vFinishWorld;\n';
+    shader.vertexShader=header+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vFinishWorld=position;');
+    shader.fragmentShader=header+shader.fragmentShader.replace('#include <normal_fragment_maps>',
+      '#include <normal_fragment_maps>\n'+paths+`
+      {
+        float a=atan(vFinishWorld.z,vFinishWorld.y);
+        float lateral=(mod(a+.125,2.0943951)-1.04719755)*length(vFinishWorld.yz);
+        float d=length(vec2(max(0.,abs(abs(vFinishWorld.x)-11.5)-5.),lateral));
+        float spill=1./(1.+d*d*3.);
+        float rim=1.-smoothstep(17.,20.,abs(vFinishWorld.x));
+        diffuseColor.rgb*=vec3(.35,.385,.42)*(.58+.42*rim)+spill*.56;
+        totalEmissiveRadiance=totalEmissiveRadiance*.42+vec3(.15,.22,.25)*spill;
+      }`);
+  };
+}
+
 export function createPatina() {
   const tile=makeTile();
   return function apply(material,type){
     const [count,joint,weather,relief]=settings[type]||settings.city;
     const profile=new THREE.Vector4(count/(16*Math.PI),joint,weather,relief);
-    material.customProgramCacheKey=()=>'rama-patina-1';
+    material.customProgramCacheKey=()=>type==='plain'?'rama-plain':'rama-patina-1';
     material.onBeforeCompile=shader=>{
       shader.uniforms.finishTile={value:tile};
       shader.uniforms.finishSettings={value:profile};
@@ -161,7 +214,7 @@ export function createPatina() {
           '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
       shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n'+finish);
+          '#include <normal_fragment_maps>\n'+finish+(type==='plain'?paths:''));
     };
     material.needsUpdate=true;
   };

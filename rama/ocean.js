@@ -66,11 +66,13 @@ const fragmentShader=`
   uniform vec4 island;
   uniform vec2 firstLight;
   uniform float halfSea;
+  uniform vec2 cliffs;
+  uniform float seconds;
 
   // Integer circumferential frequencies wrap without a seam at the lid.
   // Each band has a different propagation direction and physical wavelength.
-  vec3 band(vec2 uv0,vec2 along,vec2 across) {
-    vec3 w=texture2D(slopes,uv0.x*along+uv0.y*across).rgb-.50196;
+  vec3 band(vec2 uv0,vec2 along,vec2 across, float rate) {
+    vec3 w=texture2D(slopes,uv0.x*along+uv0.y*across-vec2(seconds*rate,0.)).rgb-.50196;
     return vec3(dot(w.xy,normalize(along)),dot(w.xy,normalize(across)),w.z);
   }
   float square(float x) { return x*x; }
@@ -81,11 +83,12 @@ const fragmentShader=`
     vec3 east=vec3(0.,up.z,-up.y);
     vec3 lightDir=normalize(vec3(21.,14.,-14.));
     vec2 q=seaUV-vec2(.5);
-    vec3 swell=band(q,vec2(6.15,-2.2),vec2(11.,31.));
-    vec3 chop=band(q,vec2(23.4,9.5),vec2(-48.,118.));
-    vec3 ripple=band(q,vec2(107.,-67.),vec2(339.,541.));
-    vec3 fine=band(q,vec2(690.,173.),vec2(-875.,3492.));
-    vec2 slope=swell.xy*.13+chop.xy*.15+ripple.xy*.21+fine.xy*.20;
+    vec3 swell=band(q,vec2(6.15,-2.2),vec2(11.,31.),.0019);
+    vec3 chop=band(q,vec2(23.4,9.5),vec2(-48.,118.),.0042);
+    vec3 ripple=band(q,vec2(107.,-67.),vec2(339.,541.),.009);
+    vec3 fine=band(q,vec2(760.,173.),vec2(-875.,3845.),.024);
+    vec3 capillary=band(q,vec2(13700.,-3500.),vec2(17703.,69294.),.081);
+    vec2 slope=swell.xy*.085+chop.xy*.11+ripple.xy*.15+fine.xy*.18+capillary.xy*.14;
     // Average the unresolved glints at grazing incidence. The close
     // ripples still perturb both the skyline and the specular lobe.
     float flattening=1.-smoothstep(.015,.20,dot(up,eye));
@@ -110,15 +113,23 @@ const fragmentShader=`
     // Only a few metres of the illuminated surface contribute to the body
     // colour. At low incidence the reflected wall and sky dominate.
     float illumination=.42+.58*sun+.27*swell.z+.15*chop.z;
-    vec3 body=vec3(.009,.038,.043)*illumination;
+    vec3 body=vec3(.037,.135,.081)*illumination;
     float sunlight=saturate(dot(reflection,lightDir));
-    vec3 environment=mix(vec3(.022,.042,.056),vec3(.13,.16,.171),square(sunlight));
+    vec3 environment=mix(vec3(.028,.060,.059),vec3(.149,.192,.18),square(sunlight));
     environment+=vec3(.35,.46,.51)*lamps;
     environment+=vec3(.06,.086,.095)*(1.-smoothstep(.0,.30,abs(elevation-.15)));
     // Silvery rim of the far bowl, broken up by wind ripples.
     float haze=1.-smoothstep(.0,.149,abs(elevation-.272));
     environment+=vec3(.39,.345,.265)*haze*sunlight;
     environment*=.54+.46*sun;
+
+    // The tall south cliff masks the sky for a much larger fan of rays.
+    float tWall=(halfSea-sign(reflection.x)*seaPoint.x)/max(.00001,abs(reflection.x));
+    float wallAltitude=seaRadius-length(seaPoint.yz+tWall*reflection.yz);
+    float rim=reflection.x<0.?cliffs.x:cliffs.y;
+    float wall=smoothstep(-.02,.02,wallAltitude)*(1.-smoothstep(rim-.025,rim+.025,wallAltitude));
+    vec3 face=reflection.x<0.?vec3(.19,.24,.26):vec3(.014,.02,.023);
+    environment=mix(environment,face,wall*exp(-.22*tWall));
 
     // Project the New York breakwater, three ring complexes and tall
     // central stacks into the broken reflections. Island coordinates use
@@ -147,8 +158,11 @@ const fragmentShader=`
     colour+=vec3(1.,.90,.76)*specular*sun*(1.-shadow);
     float edge=1.-smoothstep(0.,.12,shore);
     colour*=1.-.32*edge;
-    float foam=(1.-smoothstep(.001,.020,shore))*smoothstep(-.04,.44,chop.z+ripple.z+fine.z);
-    colour+=vec3(.24,.30,.28)*foam;
+    // Wind-whipped white tips and a thin broken wash, not a surf beach.
+    float crest=.75*chop.z+ripple.z+.75*fine.z+.45*capillary.z;
+    float wash=1.-smoothstep(.0001,.0032+.002*chop.z,shore);
+    float foam=wash*smoothstep(.06,.54,crest)+smoothstep(.55,.81,crest);
+    colour+=vec3(.37,.43,.38)*foam;
     gl_FragColor=vec4(colour,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -166,7 +180,8 @@ export function ocean(model) {
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
       island:{value:new T.Vector4(model.island.x/(2*Math.PI*R),2*Math.PI*R,
         model.island.width/2,model.island.length/2)},
-      halfSea:{value:model.sea.width/2}
+      halfSea:{value:model.sea.width/2},seconds:{value:0},
+      cliffs:{value:new T.Vector2(model.sea.northCliff,model.sea.southCliff)}
     }
   });
 }

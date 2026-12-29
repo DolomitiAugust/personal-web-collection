@@ -120,8 +120,10 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   }
   // The lowest layer is thinner than a voxel. Integrate a short stretch
   // separately so successive rows of buildings recede into the light.
-  float low=smoothstep(7.77,8.,length(eye[3].yz+worldRay.yz*min(.3,lengthKm)*.65));
-  float veil=low*.13*(1.-exp(-lengthKm*2.4));
+  vec3 nearAir=eye[3].xyz+worldRay*min(.5,lengthKm)*.65;
+  float floorR=8.+.05*smoothstep(-5.1,-4.9,nearAir.x)-.5*smoothstep(4.96,5.04,nearAir.x);
+  float low=smoothstep(floorR-.28,floorR,length(nearAir.yz));
+  float veil=low*(.09*(1.-exp(-lengthKm*3.))+.155*(1.-exp(-lengthKm*.33)));
   vec3 dust=mix(vec3(.066,.10,.122),vec3(.235,.154,.078),phase*phase);
   return mix(color*transmit+glow,dust,veil);
 }

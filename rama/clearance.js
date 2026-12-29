@@ -28,12 +28,11 @@ function plain(data) {
     const d=Math.abs(x), r=x<0?north:south;
     if (d>20) return r*Math.sqrt(Math.max(0,1-((d-20)/bowlDepth)**2));
     if (d<coast) return sea;
-    if (d<coast+.004) return r-.0003;
     if (d>=start && d<=start+lights.length) {
       for (const angle of az) {
         const diff=Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)));
-        if (diff*r<lights.width/2) return r+lights.depth;
-        if (diff*r<lights.width/2+.01) return r-.002;
+        const inside=lights.width/2-diff*r;
+        if (inside>=0) return r+Math.min(lights.depth,inside*Math.sqrt(3));
       }
     }
     return r;

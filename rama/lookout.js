@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {surveyor} from './crew.js';
 import {randomStream} from './surfaces.js';
 
 // A three-metre sheet of rolled steel. Roughness, oxide and punched recesses
@@ -67,7 +68,7 @@ function rolledSteel() {
 
 // Project the box silhouettes onto the steel once. This avoids rendering a
 // second shadow map at centimetre precision for a single thirty-metre deck.
-function projectedShade(parts,tilt) {
+function projectedShade(parts,tilt,visitor) {
   const density=32, canvas=document.createElement('canvas');
   canvas.width=density*36;canvas.height=density*30;
   const ctx=canvas.getContext('2d');
@@ -94,6 +95,18 @@ function projectedShade(parts,tilt) {
     ctx.lineTo(x-l/2+dx*t,z-w/2+dz*t);
     ctx.fill();
   }
+  visitor.updateMatrix();
+  const {index,attributes}=visitor.children[0].geometry;
+  const v=new T.Vector3();
+  ctx.fillStyle='#080808';
+  for(let i=0;i<index.count;i+=3){
+    ctx.beginPath();
+    for(let j=i;j<i+3;j++){
+      v.fromBufferAttribute(attributes.position,index.getX(j)).applyMatrix4(visitor.matrix);
+      ctx.lineTo(v.x+dx*v.y,v.z+dz*v.y);
+    }
+    ctx.fill();
+  }
   const penumbra=document.createElement('canvas');
   penumbra.width=canvas.width;penumbra.height=canvas.height;
   const blur=penumbra.getContext('2d');
@@ -105,9 +118,9 @@ function projectedShade(parts,tilt) {
   return texture;
 }
 
-function deckSurface(parts,tilt) {
+function deckSurface(parts,tilt,visitor) {
   const material=new T.MeshStandardMaterial({...rolledSteel(),metalness:.84,roughness:.87});
-  const atlas=projectedShade(parts,tilt);
+  const atlas=projectedShade(parts,tilt,visitor);
   material.onBeforeCompile=shader=>{
     shader.uniforms.deckShade={value:atlas};
     shader.vertexShader='varying vec2 deckCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -230,7 +243,12 @@ export function lookout(data) {
   box(brass,11.93,.012,0,.074,.029,30);
   box(graphite,12,-.45,0,.05,.88,30);
   const die=new T.BoxGeometry();
-  const surface=deckSurface(hull,group.rotation.x);
+  // The lookout is in metres. Cast the visitor's silhouette into the
+  // same static deck atlas as the railings, including the boot contacts.
+  const visitor=surveyor(group,0,0,Math.PI,-.27);
+  visitor.scale.setScalar(1);
+  visitor.position.set(8.6,0,2.86);
+  const surface=deckSurface(hull,group.rotation.x,visitor);
   const steel=new T.MeshStandardMaterial({
     metalness:.39,roughness:.87,map:surface.map,
     roughnessMap:surface.roughnessMap,emissive:0x080909

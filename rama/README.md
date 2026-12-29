@@ -28,20 +28,35 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - [转筒和通道](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#07-10)的次序与长廊长度按分镜处理。每个转筒占长 6 米，长廊净截面最大宽 6 米、高 5.4 米，短廊和出口平台各长 8 米，均为建模估值。长廊本身占满名义端盖厚度，内侧气闸和平台向内腔伸出。护栏、照明与联动机构属于漫游设计，未模拟气压。
 - 从[直梯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-22)到[第一圈平台](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-24)，按第 700 级离梯脚约 50 米推定每架约 750 根横档。再往下是相隔 120° 的三道大扶梯，经过五圈平台。可从「第一环台」仰看直梯，从[北端大扶梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=descent#roam)俯瞰北平原。直梯可用升降键沿壁观察，未模拟手脚攀爬。
 
-**南极**的外端面平整，内部没有扶梯。[09-09](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-09)和 [18-35](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-35)描绘了一根数公里长的大角，四周有六根小角。大角沿轴线向北伸出，小角沿碗壁法线倾斜。沿用白模的估值，大角长 5 公里，小角各长 2.35 公里，根部距轴 3.34 公里。纵向棱槽、六瓣支撑、分层基座和金属颜色均为推演。
+**南极**的外端面平整，内部没有扶梯。[09-09](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-09)和 [18-35](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-35)描绘了一根数公里长的大角，四周有六根小角。大角沿轴线向北伸出，小角沿碗壁法线倾斜。沿用白模的估值，大角长 5 公里，小角各长 2.35 公里，根部距轴 3.34 公里。[26-20](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-20)把大角描述为五公里还多，小角约为其一半。两极模型保留第三阶段近似值。纵向棱槽、六瓣支撑、分层基座和金属颜色均为推演。
 
 「放电瞬间」把[分镜表](https://github.com/DolomitiAugust/library/blob/main/rama/01-rendezvous-with-rama/storyboard.md)中 27-02 的刷状电光和 27-04 的六道分叉合在同一个三维定格中。切换到其他地点可恢复常态。电弧、尖角的用途和受力均未作物理模拟。两极的精细结构保留在网页中，Blender 文件维持适于编辑的简化白模。
+
+## 第四阶段 · 平原与柱面海
+
+从[北岸平台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=shore#roam)看出去，面前的队员高 1.85 米，最近的岛墙在约 3.5 公里外。把视线沿海面向两侧移，水会顺着内壁一直弯到头顶。[小筏正上方](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-42)约 16 公里处，还是这片海。
+
+| 观察点 | 现场尺度 |
+| --- | --- |
+| [北崖下方](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=blue#roam) · [南岸黑崖](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=cliffs#roam) | 两个视点都离岸 40 米。北崖高 50 米，能看清贴壁窄梯和梯脚的小筏。换到南岸，头顶是 [500 米高的黑墙](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#23-44)。也可从[崖顶](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=plateau#roam)俯瞰。 |
+| [北岸窄梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=steps#roam) · [决心号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=raft#roam) | 从梯口按住 W，约 51 秒可走到水边。依照 [15-27](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#15-27) 将无扶手的窄梯延伸到水下。梯宽暂取 1.6 米，每步落差 20 厘米，进深 32 厘米，水边一级加宽供停靠。 |
+| [北平原上空](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=plain#roam) · [直谷边缘](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=valley#roam) · [谷底](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=floor#roam) | 两岸各三道[直谷](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#13-11)，每道约长 10 公里、宽 100 米、深 40 米。沿谷底走完一条，以每秒 1.6 米计约需 1 小时 44 分钟。底面依照 [18-22](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-22) 做成透光材质。 |
+| [柱面海](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=sea#roam) | 沿长轴量，海宽 10 公里。沿内壁绕行，水面一圈约 50.58 公里。水面半径为 8.05 公里，从这里能看到纽约岛的长轴沿海面向上弯曲。 |
+
+采用第 22 章试航前的海色与风浪。[海冰消融后](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-56)，水色转为豌豆绿。[决心号](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-09)用六只带橙色箍的浅色桶垫起金属网，装有舷外电机、电池和桨。筏子系在北岸，不能驾驶。白浪与倒影随视线和时间变化，碰撞取平均水位，没有模拟浮力或洋流。
+
+[北平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-46)的蓝金色块和[南平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-14)的浅色弧线都贴在地表，近看没有拼缝。[城镇间的两条细线](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-16)保留为地表痕迹。绕过北侧直谷的路线、地块划分、小筏尺寸、服装和队员站位均为推定。平原和海面每圈至少细分为 1,536 段，圆弧与弦的最大高差约 1.7 厘米，靠近端碗的最后 200 米渐变衔接原有网格。
 
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，视线高出脚下约 1.85 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、巴黎、伦敦、北端大扶梯或南端尖塔。
 
-- 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 加速，E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
+- 电脑用 WASD 移动，拖动或用方向键环顾。按住 Shift 渐进加速，开阔处持续 10 秒达到每秒 120 米。E 上升，Q 下降。滚轮前后移动。双击可让鼠标直接控制视线，按 Esc 释放。自由光标下按 Esc 返回上一个视角。R 回北岸。
 - 触屏用左侧摇杆控制方向，推满加速。在画面上滑动环顾，长按右侧箭头升降。再点「漫游」可回到当前地标的起点。
 - 模型以公里为单位，漫游和剖面使用同一套几何体。移动时显示速度及至中轴的距离。局部上方指向中轴，沿周向走一圈时会自然翻转。碰撞范围随当地重力方向转动，宽约 64 厘米，允许跨上约 23 厘米以内的小台阶。遇到墙面和护栏会停下或贴边滑动。升空越过障碍时要给脚下留出足够空间，下落会停在首先接触的表面。升空后可保持半径，在两端尖塔和船壁之间穿行。模型未模拟人体受力、游泳或建筑内部。
 - 漫游坐标只存在当前页的内存中。网址的 `#roam` 可直接打开漫游，`start` 参数记录所选地标。页面不自动下载 Blender 文件。
 
-漫游视角用斜射的暖光与冷色反光表现筒壁的弧度。站在北岸可以对照脚下的钢板、柱面海里的倒影和远处的尖塔。巴黎保留无窗、连续的墙面，纽约岛和伦敦的构筑物可近看金属接缝与格栅。雾、灯光和材质为美术推演。海面波纹保持静止，灯谷与岛岸的倒影随视线变化，采用几何近似计算。
+漫游视角用斜射的暖光与冷色反光表现筒壁的弧度。站在北岸可以对照脚下的钢板、柱面海里的倒影和远处的尖塔。巴黎保留无窗、连续的墙面，纽约岛和伦敦的构筑物可近看金属接缝与格栅。雾、灯光和材质为美术推演。灯谷、崖壁和岛岸的倒影采用几何近似计算。
 
 ## 内部展开图
 
@@ -102,11 +117,11 @@ R = 8 km
 
 从仓库根目录运行 `python -m http.server 8000`，打开 `http://localhost:8000/rama/?lang=zh`。无需安装依赖。网页复用档案馆的语言设置及字体。
 
-- `index.html` 和 `viewer.js` 管理视角、光照和手势。静止时按需绘制，`cutaway.webp` 是初始视角的渲染图。
+- `index.html` 和 `viewer.js` 管理视角、光照和手势。靠近海面时播放细浪，切到后台或系统开启「减少动态效果」时停播，其余场景按需绘制。`cutaway.webp` 是初始视角的渲染图。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。
 - `interior.js` 在进入和退出漫游时切换材质。`patina.js` 生成表面纹理，`ocean.js` 计算水面反射，`atmosphere.js` 根据视线深度计算空气散射、接触阴影与光晕。纹理在内存中生成，退出漫游会释放离屏渲染缓冲。
-- `white.html` 为白模入口，`white/` 下的 `body.js`、`cities.js` 与 `polar.js` 分别生成分段船体、城市与两极构筑物。用 Node.js 24 在本目录依次执行 `node tests/movement.mjs`、`node tests/north.mjs`、`node tests/poles.mjs` 可复测移动、气闸往返、环台和尖角碰撞。
-- `model.js` 生成船体、活动剖面、两岸和六道灯谷。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`settlements.js` 生成岛城，`surfaces.js` 生成材质和星空。
+- `white.html` 为白模入口，`white/` 下的 `body.js`、`cities.js` 与 `polar.js` 分别生成分段船体、城市与两极构筑物。用 Node.js 24 在本目录依次执行 `node tests/movement.mjs`、`node tests/north.mjs`、`node tests/poles.mjs`、`node tests/coast.mjs` 可复测移动、气闸往返、环台、尖角碰撞、两岸高差、直谷、窄梯往返和海面一整圈的衔接。
+- `model.js` 生成船体、活动剖面和两片平原。`coast.js` 生成两岸和窄梯，`valleys.js` 生成六道直谷，`raft.js` 和 `crew.js` 生成小筏和科考队员。`disks.js` 生成端盖，`poles.js` 生成碗壁、扶梯和尖塔，`settlements.js` 生成岛城，`surfaces.js` 生成材质和星空。
 - `north.js`、`north-gallery.js` 和 `north-metal.js` 生成阿尔法气闸、通道和头灯照明。`discharge.js` 在选中南极放电视角时生成电弧。
 - `vendor/three.module.min.js` 由 Three.js 0.187.0 的 ES 模块构建，附 [MIT 许可证](vendor/three-LICENSE.txt)。所有三维资源均从本站加载。
 - `map.html` 是交互展开图。`map.json` 保存尺寸、布局、镜号和置信度。

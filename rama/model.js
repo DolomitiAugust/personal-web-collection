@@ -1,6 +1,10 @@
 import * as T from './vendor/three.module.min.js';
-import {armour,plain,water,sandwich,randomStream} from './surfaces.js';
-import {settlements} from './settlements.js?v=4';
+import {armour,plain,water,sandwich,randomStream} from './surfaces.js?v=8';
+import {surveyor} from './crew.js';
+import {raft} from './raft.js';
+import {shoreline} from './coast.js';
+import {trenches} from './valleys.js';
+import {settlements} from './settlements.js?v=8';
 import {poles} from './poles.js?v=7';
 import {disks} from './disks.js?v=7';
 import {approach} from './north.js';
@@ -81,118 +85,60 @@ function cutWall(parent,skin,a,sign,north,south,sea,hardware){
   bracket(parent,'Reinforced section edges',hardware.brass,edges);
   bracket(parent,'Service marks',hardware.warm,conduit);
 }
-// Split the plain at each rectangular aperture. The bottom of each lamp
-// sits forty metres behind the adjoining ground, with a lip on either side.
-function plainWithLights(parent,s,r,lo,hi,terrain,hardware,lights,angles){
-  const {length,width,shoreGap}=lights, first=5+shoreGap,last=first+length;
-  function patch(u,v,from,to){
-    const tile=surface(parent,s<0?'Northern plain':'Southern plain',terrain,
-      [[s*u,r],[s*v,r]],from,to,s<0,(x,r,a)=>[(Math.abs(x)-5)/15,a/TAU]);
-    tile.receiveShadow=true;
+// Kilometres. Refine each of the 192 cutaway sectors eightfold on the
+// inhabited surfaces. The maximum radial error drops from 1.08 m to 17 mm.
+// At the bowls, blend back to their exact original chords over 200 m.
+function belt(parent,name,mat,r,lo,hi,xs,uv,knots=[]){
+  const vertices=[],normals=[],tex=[],index=[];
+  const angles=[lo,hi,...knots.filter(k=>k>lo&&k<hi)];
+  for(let j=Math.floor(lo*8)+1;j/8<hi;j++)angles.push(j/8);
+  angles.sort((a,b)=>a-b);
+  const n=xs.length;
+  for(const i of angles){
+    const a=i*delta;
+    for(let j=0;j<n;j++){
+      const x=xs[j],k=vertices.length/3;
+      const radius=Math.abs(x)===20?r*Math.cos(delta/2)/Math.cos((i-Math.floor(i)-.5)*delta):r;
+      vertices.push(...point(x,radius,a));
+      normals.push(0,-Math.cos(a),-Math.sin(a));
+      tex.push(...uv(x,a));
+      if(k>=n&&j)index.push(k-n-1,k-n,k,k-n-1,k,k-1);
+    }
   }
-  patch(5,first,lo,hi);
-  patch(last,20,lo,hi);
-  const half=width/(2*r*delta);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(tex,2));
+  geo.setIndex(index);
+  mesh(parent,name,geo,mat).receiveShadow=true;
+}
+
+function plainWithLights(parent,s,r,lo,hi,terrain,data,angles){
+  const {lights,sea}=data,coast=sea.width/2,first=coast+lights.shoreGap,last=first+lights.length;
+  const half=lights.width/(2*r*delta);
+  const wells=angles.map(a=>a/delta).filter(k=>k>lo&&k<hi);
+  const corners=wells.flatMap(k=>[k-half,k+half]);
+  function patch(stations,from,to){
+    const xs=stations.map(x=>x*s);
+    if(s<0)xs.reverse();
+    belt(parent,s<0?'Northern plain':'Southern plain',terrain,r,from,to,xs,
+      (x,a)=>[(Math.abs(x)-coast)/(20-coast),s<0?a/TAU:1.25-a/TAU],corners);
+  }
+  patch([coast,first],lo,hi);
+  patch([last,19.8,20],lo,hi);
   let edge=lo;
-  for(const a of angles) {
-    const k=a/delta;
-    if(k<=lo||k>=hi)continue;
-    patch(first,last,edge,k-half);
+  for(const k of wells){
+    patch([first,last],edge,k-half);
     edge=k+half;
-    trenches(parent,r,s*(first+last)/2,a,hardware,lights);
+    // A person on the luminous floor provides a human scale at the mouth.
+    const observer=s<0&&Math.abs(k*delta-angles[1])<1e-8 ? new T.Vector2(-lights.length*500+59,2.8):null;
+    const x=s*(first+last)/2;
+    trenches(parent,r,x,k*delta,lights,observer);
+    if(observer)surveyor(parent,x+observer.x/1000,r+lights.depth,k*delta+observer.y/(1000*r),.23);
   }
-  patch(first,last,edge,hi);
+  patch([first,last],edge,hi);
 }
-function trenches(parent,r,x,a,hardware,{length,width,depth}) {
-  // 100 m mouth, 40 m depth, banks approximately 60 degrees.
-  const run=depth/Math.tan(Math.PI/3),rim=[],bars=[];
-  for(const d of [-1,1]){
-    const edge=a+d*(width/2+.005)/r;
-    rim.push([x,r+depth/2,a+d*(width-run)/2/r,length,Math.hypot(run,depth)+.002,.002,-d*Math.PI/6]);
-    rim.push([x+d*(length+.003)/2,r+depth/2,a,.006,depth+.001,width+.003]);
-    rim.push([x,r-.0003,edge,length+.015,.0018,.01]);
-    bars.push([x,r-.0013,edge,length+.015,.00035,.001]);
-    for(let i=0;i<=100;i++){
-      rim.push([x+length*(i/100-.5),r-.001,edge,.002,.001,.009]);
-      if(i%10===0)bars.push([x+length*(i/100-.5),r-.0015,edge,.004,.001,.008]);
-    }
-  }
-  bracket(parent,'Lamp housings',hardware.iron,rim);
-  bracket(parent,'Light well trims',hardware.brass,bars);
-  bracket(parent,'Linear sun',hardware.sun,[[x,r+depth+.005,a,length,.01,width-2*run+.004]]);
-  const glow=new T.PlaneGeometry(length,1.48);
-  // Perpendicular local Y spans the lip of the trench.
-  const halo=mesh(parent,'Light spill',glow,hardware.halo);
-  halo.position.set(...point(x,r-.078,a));halo.rotation.x=a+Math.PI/2;
-}
-// Low relief under raking light. Each course uses the local radial frame.
-// Leave the sea, six straight valleys and mapped town footprints clear.
-function serviceFields(parent,r,s,lo,hi,angles,hardware){
-  const rng=randomStream(s*8686+lo),slabs=[],vents=[],ducts=[];
-  for(let k=0;k<(hi-lo)*.24;k++){
-    const a0=(lo+2+rng()*(hi-lo-4))*delta, x0=6.2+rng()*12.6;
-    if(angles.some(a=>Math.abs(a-a0)<.108))continue;
-    if(s<0&&((Math.abs(a0-Math.PI)<.22&&Math.abs(x0-12)<1.75)||
-      (Math.abs(a0-1.525)<.21&&Math.abs(x0-9.8)<1.6)))continue;
-    const length=3+Math.floor(9*rng()), pitch=.088;
-    for(let i=0;i<length;i++){
-      const x=s*(x0+(i-length/2)*pitch);
-      for(const side of [-1,1]){
-        if(rng()>.77)continue;
-        const a=a0+side*.017, size=.051+rng()*.142, depth=.012+rng()**2*.054;
-        slabs.push([x,r-depth/2,a,pitch-.008,depth+.005,size]);
-        vents.push([x,r-depth-.002,a,.052,.005,size*.66]);
-        if(i%3===1)vents.push([x+.034,r-depth-.004,a,.005,.009,size*.82]);
-      }
-    }
-    for(const side of [-1,1]){
-      ducts.push([s*x0,r-.007,a0+side*.0016,length*pitch+.14,.018,.012]);
-      ducts.push([s*x0,r-.012,a0+side*.033,length*pitch,.031,.037]);
-    }
-  }
-  bracket(parent,'Plain access plates',hardware.grey,slabs);
-  bracket(parent,'Raised grilles',hardware.iron,vents);
-  bracket(parent,'Paired conduits',hardware.brass,ducts);
-}
-function landing(parent,location,north,sea,mats){
-  const a=location.x/north,x=location.z-20, steps=[],sides=[];
-  // Treads in metres. Continue the last few steps below water level.
-  for(let i=0;i<260;i++){
-    steps.push([x+i*.00031,north+i*.0002,a,.00034,.00024,.0024]);
-    if(i%4===0)for(const d of [-1,1])
-      sides.push([x+i*.00031,north+i*.0002-.00046,a+d*.0012/north,.0001,.00115,.0001]);
-  }
-  sides.push([x+.078,sea-.0004,a,.005,.0006,.004]);
-  bracket(parent,'North shore descent',mats.brass,steps);
-  bracket(parent,'Landing and guards',mats.iron,sides);
-}
-function cliff(parent,x,r,sea,start,end,mats){
-  const s=x<0?1:-1,d=sea-r;
-  const wall=surface(parent,'Seawall',mats.section,[[x,r],[x,sea+.003]],start,end,false,
-    (_,v,a)=>[a*1.3,(v-r)/d]);
-  wall.receiveShadow=true;
-  surface(parent,'Coastal parapet',mats.brass,[[x-s*.004,r],[x-s*.003,r-.0003],[x,r-.0003],[x,r]],start,end);
-  surface(parent,'Waterline',mats.foam,[[x+s*.0005,sea-.0003],[x+s*.011,sea-.0001]],start,end);
-  const b=[],l=[];
-  for(let i=start*4+1;i<end*4;i++){
-    const a=delta*i/4;
-    b.push([x+s*.0005,r+d*.48,a,.0014,d*.96,.0016]);
-    if(i%7===0)l.push([x+s*.001,r+d*.22,a,.0016,.0012,.001]);
-  }
-  bracket(parent,'Seawall joints',mats.iron,b);
-  bracket(parent,'Shore beacons',mats.warm,l);
-}
-function halo(){
-  const c=document.createElement('canvas');
-  c.width=8;c.height=128;
-  const ctx=c.getContext('2d'),grad=ctx.createLinearGradient(0,0,0,128);
-  for(const [t,q] of [[0,0],[.25,.08],[.44,.42],[.5,1],[.56,.42],[.75,.08],[1,0]])
-    grad.addColorStop(t,'rgba(131,232,255,'+q+')');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,8,128);
-  const m=new T.CanvasTexture(c);
-  m.colorSpace=T.SRGBColorSpace;
-  return new T.MeshBasicMaterial({map:m,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
-}
+
 function panels(parent,lo,hi,hardware){
   const rng=randomStream(313);
   const grooves=[],rim=[],markers=[];
@@ -220,19 +166,16 @@ export function build(data) {
   const section=group(vessel,'Cut edges');
   const exterior=armour(),ground=plain(),ocean=water(data);
   const outer=solid({map:exterior,color:0xdce4ef,metalness:.32,roughness:.65,bumpMap:exterior,bumpScale:.016});
-  const terrain=solid({map:ground,bumpMap:ground,bumpScale:.017,roughness:.84,
+  const terrain=solid({map:ground,roughness:.84,
     metalness:.13,emissiveMap:ground,emissive:0x7a837a,side:T.DoubleSide});
-  const waves=solid({map:ocean,roughness:.47,metalness:.16,bumpMap:ocean,bumpScale:.15,
-    emissiveMap:ocean,emissive:0x537d88,side:T.DoubleSide});
+  const waves=solid({map:ocean,color:0xe0c7da,roughness:.47,metalness:.16,bumpMap:ocean,bumpScale:.15,
+    emissiveMap:ocean,emissive:0x636574,side:T.DoubleSide});
   const hardware={
     iron:solid({color:0x292f31,roughness:.75,metalness:.25}),
     brass:solid({color:0xb09063,roughness:.51,metalness:.4}),
     grey:solid({color:0x847f71,roughness:.69,metalness:.28}),
     section:solid({map:sandwich(),roughness:.62,metalness:.25,side:T.DoubleSide}),
-    sun:new T.MeshBasicMaterial({color:0xe1ffff}),
-    warm:new T.MeshBasicMaterial({color:0xffc37c}),
-    foam:new T.MeshBasicMaterial({color:0x98e3df}),
-    halo:halo()
+    warm:new T.MeshBasicMaterial({color:0xffc37c})
   };
   const north=data.projection.referenceRadius,sea=north+data.sea.northCliff,south=sea-data.sea.southCliff;
   const start=-1,end=53;
@@ -262,14 +205,13 @@ export function build(data) {
     panels(outside,lo,hi,hardware);
     for(const s of [-1,1]){
       let R=s<0?north:south;
-      plainWithLights(inside,s,R,lo,hi,terrain,hardware,lights,angles);
-      serviceFields(inside,R,s,lo,hi,angles,hardware);
-      cliff(inside,s*5,R,sea,lo,hi,hardware);
+      plainWithLights(inside,s,R,lo,hi,terrain,data,angles);
     }
-    surface(inside,'Cylindrical Sea',waves,[[-5,sea],[5,sea]],lo,hi,false,
-      (x,r,a)=>[(x+5)/10,a/TAU]).receiveShadow=true;
+    shoreline(inside,data,lo,hi);
+    const w=data.sea.width;
+    belt(inside,'Cylindrical Sea',waves,sea,lo,hi,[-w/2,-w/2+.06,w/2-.06,w/2],(x,a)=>[x/w+.5,a/TAU]);
   }
-  landing(interior,data.landing,north,sea,hardware);
+  raft(interior,data,(data.landing.x-.08032)/north,-4.9961);
   const towns=group(interior,'Settlements');
   settlements(towns,data);
   towns.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true;}});

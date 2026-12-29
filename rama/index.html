@@ -14,7 +14,7 @@
   <main>
     <div id="sky" aria-hidden="true"></div>
     <div id="stage" tabindex="0" aria-label="罗摩三维模型，拖动旋转，滚轮缩放" data-en-aria="Rama in 3D. Drag to rotate and scroll to zoom.">
-      <img src="cutaway.webp" alt="罗摩的三维剖面" data-en-alt="Cutaway view of Rama" id="poster">
+      <img src="cutaway.webp?v=8" alt="罗摩的三维剖面" data-en-alt="Cutaway view of Rama" id="poster">
     </div>
     <header>
       <a class="back" data-lang-link href="../archives/" title="返回档案馆" data-en-title="Archive directory" aria-label="返回档案馆" data-en-aria="Archive directory">
@@ -28,6 +28,15 @@
         <select id="jump" aria-label="前往地标" data-en-aria="Go to landmark">
           <option value="" disabled selected data-en="Go to">前往</option>
           <option value="shore" data-en="North shore">北岸平台</option>
+          <option value="blue" data-en="Below the north cliff">北崖下方</option>
+          <option value="steps" data-en="North steps · 50 m drop">北岸窄梯 · 高差 50 米</option>
+          <option value="raft" data-en="Raft · Resolution">决心号小筏</option>
+          <option value="sea" data-en="Cylindrical Sea · 10 km across">柱面海 · 宽 10 公里</option>
+          <option value="cliffs" data-en="South cliff · 500 m high">南岸黑崖 · 高 500 米</option>
+          <option value="plateau" data-en="South cliff top">南岸崖顶</option>
+          <option value="plain" data-en="Northern plain">北平原上空</option>
+          <option value="valley" data-en="Valley rim · 40 m drop">直谷边缘 · 深 40 米</option>
+          <option value="floor" data-en="Valley floor · 10 km long">直谷谷底 · 长 10 公里</option>
           <option value="quay" data-en="New York quay">纽约岛码头</option>
           <option value="paris" data-en="Paris">巴黎</option>
           <option value="london" data-en="London">伦敦</option>
@@ -73,7 +82,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=7').catch(error=>{
+    import('./viewer.js?v=8').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

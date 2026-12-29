@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
-import {randomStream} from './surfaces.js';
+import {randomStream} from './surfaces.js?v=8';
+import {atlasPlain} from './patina.js?v=8';
 
 // A second, metre-scale layer keeps the near ground legible without
 // replacing each of the kilometre-scale maps with an enormous texture.
@@ -33,10 +34,12 @@ export function detail(vessel){
   vessel.traverse(m=>{
     if(!m.isMesh||m.isInstancedMesh||!m.material.isMeshStandardMaterial)return;
     if(m.name==='Cylindrical Sea')types.set(m.material,'water');
-    else if(m.name==='Northern plain'||m.name==='Bowl cladding')types.set(m.material,'ground');
+    else if(m.name.endsWith('plain'))types.set(m.material,'plain');
+    else if(m.name==='Bowl cladding')types.set(m.material,'ground');
     else if(/^(paris|new-york|london)-/.test(m.name))types.set(m.material,m.name.startsWith('paris')?'satin':'alloy');
   });
   for(const [material,type] of types){
+    if(type==='plain'){atlasPlain(material);continue;}
     material.customProgramCacheKey=()=>type;
     material.onBeforeCompile=shader=>{
       shader.uniforms.detailSheet={value:type==='water'?material.map:plates};

@@ -115,44 +115,39 @@ export function armour(){
 }
 export function plain(){
   const g=sheet(1024,3072), rnd=randomStream(184);
-  g.fillStyle='#707b76';g.fillRect(0,0,1024,3072);
-  for(let i=0;i<22000;i++){
-    const x=Math.floor(rnd()*128)*8,y=Math.floor(rnd()*384)*8;
-    let w=8+Math.floor(rnd()**2*9)*8,h=8+Math.floor(rnd()**2*8)*8;
-    g.globalAlpha=.07+rnd()*.45;
-    g.fillStyle=['#40484b','#737467','#a39574','#394a4b','#898477'][i%5];
+  // The plains are blocks of colour at altitude and unbroken underfoot.
+  // Recursively split large districts, without any raised or painted joints.
+  const colors=['#537483','#5a7988','#769092','#798585','#919486',
+                '#99805d','#ae9159','#b79761','#a99d81','#b4b2a3'];
+  function fieldBlock(x,y,w,h){
+    if((w>6||h>6)&&(w>9||h>9||rnd()<.68)){
+      const vertical=w>h||(w===h&&rnd()<.5);
+      const cut=Math.round((vertical?w:h)*(.32+.36*rnd()));
+      if(vertical){fieldBlock(x,y,cut,h);fieldBlock(x+cut,y,w-cut,h);}
+      else{fieldBlock(x,y,w,cut);fieldBlock(x,y+cut,w,h-cut);}
+      return;
+    }
+    g.fillStyle=colors[Math.floor(rnd()*colors.length)];
     g.fillRect(x,y,w,h);
-    g.strokeStyle='#1e2729';g.lineWidth=1;g.strokeRect(x,y,w,h);
-    if(i%3===0){
-      g.fillStyle='#b6aba0';g.fillRect(x,y,w,1);
-      g.fillStyle='#21272a';g.fillRect(x+1,y+2,1,h-2);
+    // A change of reflectance within a field only becomes clear in raking light.
+    for(let i=0;i<6;i++){
+      g.fillStyle=rnd()<.5?'#e7e2c711':'#19232712';
+      g.fillRect(x+rnd()*w*.47,y+rnd()*h*.4,rnd()*.53*w,rnd()*.6*h);
     }
   }
-  g.globalAlpha=1;
-  for(let i=0;i<460;i++){
-    let x=rnd()*1024,y=rnd()*3072;const length=rnd()*150;
-    g.fillStyle='#202f2db0';g.fillRect(x,y,length,1.25);
-    g.fillStyle='#d5c69cae';g.fillRect(x,y+1.25,length,.9);
-    if(i%4===0)g.fillRect(x,y,1,50*rnd());
+  g.save();g.scale(3.2,3.2);
+  fieldBlock(0,0,320,960);
+  g.globalAlpha=.50;
+  g.fillStyle='#81827b';g.fillRect(0,0,320,960);
+  g.restore();
+  // Finer changes in reflectance break up kilometre-scale blocks. They
+  // share the surface normal, including when viewed a few metres away.
+  for(let i=0;i<46000;i++){
+    const x=Math.floor(rnd()*512)*2,y=Math.floor(rnd()*1536)*2;
+    g.fillStyle=rnd()<.5?'#a9b6b21e':'#24313c1f';
+    g.fillRect(x,y,2+2*Math.floor(rnd()*7),2+2*Math.floor(rnd()*4));
   }
-  for(let i=0;i<220;i++){
-    const x=rnd()*1024,y=rnd()*3072;
-    for(let j=0;j<50;j++){
-      const l=x+Math.floor(rnd()*14)*4,t=y+Math.floor(rnd()*10)*5;
-      g.fillStyle='#0d191ebd';g.fillRect(l+1,t+1,4,5);
-      g.fillStyle=['#a6a594','#5d6562','#737970','#dcd1b1'][j%4];g.fillRect(l,t,3,4);
-    }
-  }
-  for(const angle of [60,180,300]){
-    const y=3072*(angle/360-1/(16*Math.PI));
-    const c=g.createLinearGradient(0,y-144,0,y+144);
-    c.addColorStop(0,'#a1f6ff00');c.addColorStop(.5,'#cbffffdd');c.addColorStop(1,'#a1f6ff00');
-    g.fillStyle=c;g.fillRect(170,y-144,684,288);
-  }
-  const shade=g.createLinearGradient(0,0,1024,0);
-  shade.addColorStop(0,'#090f16aa');shade.addColorStop(.08,'#111b2000');shade.addColorStop(.92,'#111b2000');shade.addColorStop(1,'#080e1488');
-  g.fillStyle=shade;g.fillRect(0,0,1024,3072);
-  grain(g,rnd,33);
+  grain(g,rnd,17);
   return tex(g);
 }
 export function water({island,sea,projection}){
@@ -171,14 +166,14 @@ export function water({island,sea,projection}){
     const lagoon=Math.exp(-Math.abs(offset-.12)*4);
     const shade=Math.exp(-Math.abs(edge)*40);
     const c=wave*13+f*15+20*swell+(rnd()-.5)*13;
-    p[i]=9+coast*47+c*.36+lagoon*14+surf*81;
-    p[i+1]=64+coast*70+c+lagoon*46+surf*67-shade*54;
-    p[i+2]=75+coast*76+c+lagoon*36+surf*66-shade*56;
+    p[i]=34+coast*55+c*.54+lagoon*14+surf*81;
+    p[i+1]=85+coast*66+c+lagoon*46+surf*67-shade*54;
+    p[i+2]=67+coast*62+c+lagoon*36+surf*66-shade*56;
     p[i+3]=255;
   }
   g.putImageData(pix,0,0);
   for(let i=0;i<17000;i++){
-    g.fillStyle='rgba(186,244,253,'+rnd()*.23+')';
+    g.fillStyle='rgba(221,244,229,'+rnd()*.23+')';
     g.fillRect(rnd()*w,rnd()*h,rnd()*1.2,rnd()*3);
   }
   return tex(g);
