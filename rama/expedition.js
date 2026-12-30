@@ -10,11 +10,13 @@ const rubber=0x181c1e, graphite=0x303537, steel=0x869496, bone=0xdecfae,
 
 // Rigid patches on a local skeleton keep the pack and soles from flexing
 // with the coat. All the folded fabric, metalwork and skin share a draw.
-function outfit(joe){
+function outfit(joe,shore=false){
+  const peter=joe&&shore;
+  const distant=[];
   const joints=[],pos=[],col=[],faces=[],skin=[],weight=[];
-  const coat=joe?0x386c96:0xcb5921, dark=joe?0x20445f:0x823417,
-    trim=joe?0x638db0:0xf7904c, hair=joe?0x8c4022:0x30251b,
-    trouser=joe?0x273944:0x403d39, canvas=joe?0x766850:0x54615c;
+  const coat=peter?0x1a6265:joe?0x386c96:0xcb5921, dark=peter?0x11343c:joe?0x20445f:0x823417,
+    trim=peter?0x6eaaa9:joe?0x638db0:0xf7904c, hair=peter?0x473828:joe?0x8c4022:0x30251b,
+    trouser=joe?0x273944:0x403d39, canvas=peter?0x475969:joe?0x766850:0x54615c;
   const skull=joe?0xd9966b:0xc78259;
   function joint(){
     const b=new T.Bone();
@@ -48,6 +50,23 @@ function outfit(joe){
     }
     const first=last-(rows.length-1)*N;
     for(let i=1;i<N-1;i++)faces.push(first,first+i,first+i+1,last,last+i+1,last+i);
+    // Further than the foot of the cliff only the outer silhouette
+    // is resolved. Keep the original skin weights, thinning the rings
+    // and omitting straps, fasteners, gloves' fingers and hair.
+    if(shore&&rows.some(([,w,d])=>max(w,d)>.056)){
+      const stride=N%2?1:2;
+      let a=first;
+      for(let r=2;a!==last;r+=2){
+        const b=min(last,first+r*N);
+        for(let i=0;i<N;i+=stride){
+          const k=(i+stride)%N;
+          distant.push(a+i,b+i,b+k,a+i,b+k,a+k);
+        }
+        a=b;
+      }
+      for(let i=stride;i<N-stride;i+=stride)
+        distant.push(first,first+i,first+i+stride,last,last+i+stride,last+i);
+    }
   }
   function pad(c,x,y,z,w,h,d,power=.54){
     stack(x,z,[[y-h,.8*w,.8*d,c],[y-.8*h,w,d,c],[y+.8*h,w,d,c],[y+h,.8*w,.8*d,c]],power,8);
@@ -113,9 +132,9 @@ function outfit(joe){
   // Short curls behind the elastic headband and above it.
   for(let i=-5;i<=5;i++){
     const a=i*.302;
-    oval(joe&&i%2?0x964827:hair,-.025-.079*cos(a),.056+.008*cos(i*4),.077*sin(a),
+    oval(!shore&&joe&&i%2?0x964827:hair,-.025-.079*cos(a),.056+.008*cos(i*4),.077*sin(a),
       .03,.041,.034,7);
-    oval(joe&&i%2?0xaa5333:hair,.062*cos(a),.185+.009*sin(i*3),.062*sin(a),.038,.033,.028,7);
+    oval(!shore&&joe&&i%2?0xaa5333:hair,.062*cos(a),.185+.009*sin(i*3),.062*sin(a),.038,.033,.028,7);
   }
   oval(skull,.096,.042,0,.021,.029,.015);
   for(const s of [-1,1]){
@@ -167,12 +186,77 @@ function outfit(joe){
     const forearm=joint();
     oval(dark,0,0,0,.072,.079,.073);
     sleeve(.27,.072,coat,dark);
-    pad(graphite,0,-.251,0,.065,.032,.057,.81);
+    pad(graphite,0,-.251,0,shore?.069:.065,.032,shore?.066:.057,.81);
     pad(trim,0,-.213,0,.07,.009,.059,.81);
-    oval(strap,.004,-.312,0,.049,.071,.041);
-    for(let i=-1;i<3;i++)oval(graphite,(i-.5)*.021,-.355,side*-.012,.015,.041,.029,7);
-    oval(graphite,.041,-.308,side*-.027,.023,.039,.023);
+    if(!peter){
+      oval(strap,.004,-.312,0,.049,.071,.041);
+      for(let i=-1;i<3;i++)oval(graphite,(i-.5)*.021,-.355,side*-.012,.015,.041,.029,7);
+      oval(graphite,.041,-.308,side*-.027,.023,.039,.023);
+    }
     limbs.push({side,thigh,shin,boot,arm,forearm});
+  }
+  // Peter's field glasses, focus drum, knurled collars and brass
+  // objective rims are mounted together. Local +X is the optical axis.
+  let glasses;
+  const lanyards=[],tails=[];
+  if(peter){
+    glasses=joint();
+    function cylinder(z,rows){
+      const a=pos.length;
+      stack(0,z,rows.map(([x,r,c])=>[x,r,r,c]),1,14);
+      for(let i=a;i<pos.length;i+=3){
+        const x=pos[i];
+        pos[i]=pos[i+1];pos[i+1]=-x;
+      }
+    }
+    pad(graphite,.061,0,0,.043,.018,.039);
+    cylinder(0,[[.014,.01,rubber],[.022,.014,steel],[.049,.014,graphite],[.073,.009,rubber]]);
+    for(const side of [-1,1]){
+      const z=side*.037;
+      cylinder(z,[[0,.017,graphite],[.004,.019,rubber],[.017,.019,rubber],
+        [.021,.015,steel],[.026,.017,graphite],[.032,.023,web],
+        [.04,.024,graphite],[.101,.025,graphite],[.105,.021,steel],
+        [.112,.024,graphite],[.142,.032,web],[.153,.033,graphite],
+        [.158,.033,0xad8453],[.162,.032,rubber],[.162,.028,0x182329],
+        [.165,.024,0x174051],[.167,.011,0x367182]]);
+      oval(0xf8d292,.167,.013,z-.007,.0016,.0029,.0033);
+      pad(steel,.044,0,.063*side,.008,.006,.005);
+    }
+    for(const side of [-1,1]){
+      const b=joint();
+      pad(strap,0,-.5,0,.003,.5,.005);
+      lanyards.push({b,side});
+    }
+    // Allow Peter's wrists to turn as his fingertips close over the
+    // two barrels. The finger joints stay together inside the glove.
+    for(const limb of limbs){
+      limb.glove=joint();
+      oval(strap,0,.005,0,.052,.056,.035);
+      for(let i=-1;i<3;i++){
+        const x=(i-.5)*.022;
+        oval(graphite,x,-.035,0,.015,.031,.022,8);
+        oval(graphite,x,-.05,limb.side*.011,.014,.015,.03,8);
+      }
+      oval(graphite,-.021,.012,limb.side*.034,.024,.025,.034);
+    }
+  }
+  // A folded cloth tail over each pack is the first visible movement
+  // of the air. The cloth is skinned in one unbroken strip.
+  const tailStart=pos.length/3;
+  if(shore){
+    for(let i=0;i<=7;i++){
+      tails.push(joint());
+      const w=.033-.001*i;
+      const row=pos.length/3;
+      for(let j=0;j<6;j++){
+        const theta=j*PI/3;
+        vertex(i===6?bone:j===1?trim:coat,cos(theta)*.005,0,sin(theta)*w);
+      }
+      if(i)for(let j=0;j<6;j++){
+        const a=row+j,b=row+(j+1)%6;
+        faces.push(a-6,b-6,a,a,b-6,b);
+      }
+    }
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -181,6 +265,13 @@ function outfit(joe){
   g.setAttribute('skinWeight',new T.Float32BufferAttribute(weight,4));
   g.setIndex(faces);
   g.computeVertexNormals();
+  // These sections are coincident until the bones unfold them.
+  // Use normals from the elliptical cross section at rest.
+  for(let i=tailStart;i<pos.length/3;i++){
+    const a=(i-tailStart)%6*PI/3;
+    const n=V(cos(a),0,.17*sin(a)).normalize();
+    g.attributes.normal.setXYZ(i,n.x,n.y,n.z);
+  }
   const mesh=new T.SkinnedMesh(g,new T.MeshStandardMaterial({
     vertexColors:true,roughness:.8,metalness:.04,alphaHash:true
   }));
@@ -188,7 +279,13 @@ function outfit(joe){
   mesh.bindMode=T.DetachedBindMode;
   mesh.bind(new T.Skeleton(joints),new T.Matrix4());
   mesh.boundingSphere=new T.Sphere(V(0,.88,0),1.25);
-  return {mesh,trunk,head,limbs,joints};
+  let far;
+  if(shore){
+    far=new T.BufferGeometry();
+    for(const [key,attr] of Object.entries(g.attributes))far.setAttribute(key,attr);
+    far.setIndex(distant);
+  }
+  return {mesh,trunk,head,limbs,joints,glasses,lanyards,tails,near:g,far};
 }
 
 const down=V(0,-1,0);
@@ -207,6 +304,53 @@ function bend(upper,lower,from,to,through,a,b){
   lower.quaternion.setFromUnitVectors(down,to.clone().sub(hinge).normalize());
 }
 
+// 15-05, 15-17…21. Bring the eyepieces to the face, keeping both
+// barrels parallel. Hands follow the casing through the whole lift.
+function observe(figure,p,peter){
+  const {trunk,head,glasses,lanyards,tails}=figure;
+  const {time,wind,raise}=p;
+  const t=time+(peter?0:1.85);
+  const look=smooth(time,43,48)*(1-smooth(time,60,68));
+  const watch=smooth(time,65,72)*(1-smooth(time,85,88));
+  const stop=1-p.gait;
+  head.rotation.y+=.18*stop*sin(t*.82)*(1-watch);
+  head.rotation.z+=wind*.14-.32*stop*look;
+  // Seen from the party's position on the rim, the top of New York
+  // is seven degrees above eye level and just east of the meridian.
+  head.rotation.y=T.MathUtils.lerp(head.rotation.y,.047+.007*sin(t*1.3),watch);
+  head.rotation.z=T.MathUtils.lerp(head.rotation.z,.123+.004*sin(t*1.2),watch);
+  // Follow Laura down the westward stair and back.
+  const stair=smooth(time,111,118)*(1-smooth(time,199,204));
+  head.rotation.y=T.MathUtils.lerp(head.rotation.y,-1.12+.093*sin(t*.5),stair);
+  head.rotation.z-=.36*stair;
+  head.rotation.y+=wind*(peter?-.38:.41);
+  if(glasses){
+    const rest=V(.22,.382,.016*sin(t*3)).applyQuaternion(trunk.quaternion).add(trunk.position);
+    const eyes=V(.112,.072,0).applyQuaternion(head.quaternion).add(head.position);
+    glasses.position.lerpVectors(rest,eyes,raise);
+    glasses.position.x+=.129*sin(PI*raise);
+    glasses.rotation.set(.034*sin(t),.044*sin(t*2),-1.42+.054*sin(t*4));
+    glasses.quaternion.slerp(head.quaternion,raise);
+    for(const {b,side} of lanyards){
+      b.position.set(.08,.536,.102*side).applyQuaternion(trunk.quaternion).add(trunk.position);
+      const to=V(.044,0,.068*side).applyQuaternion(glasses.quaternion).add(glasses.position).sub(b.position);
+      b.scale.y=to.length();
+      b.quaternion.setFromUnitVectors(down,to.normalize());
+    }
+  }
+  let a;
+  for(let i=0;i<tails.length;i++){
+    const joint=tails[i],f=i/(tails.length-1);
+    const flow=wind*f;
+    const wave=sin(t*8.4-i*.85);
+    const flutter=flow*(.86+.22*wave)+p.gait*.047*sin(5*t-i*.6);
+    joint.rotation.set(-.24*flow,flow*.39*wave,-.135-flutter);
+    joint.quaternion.premultiply(trunk.quaternion);
+    if(!i)joint.position.set(-.37,.506,-.082).applyQuaternion(trunk.quaternion).add(trunk.position);
+    else joint.position.copy(a.position).add(V(0,-.042,0).applyQuaternion(joint.quaternion));
+    a=joint;
+  }
+}
 function animate(figure,p,joe){
   const {mesh,trunk,head,limbs,joints}=figure;
   mesh.material.opacity=p.pair;
@@ -220,7 +364,8 @@ function animate(figure,p,joe){
   head.position.set(.049,.637,0).applyQuaternion(trunk.quaternion).add(trunk.position);
   head.rotation.set(.018*sin(1.1*t),.12*sin(.84*t)+.053*sin(1.61*t),
     -.195-.45*brace+.036*cos(1.37*t)+.017*gait*sin(cycle*4*PI));
-  for(const {side:s,thigh,shin,boot,arm,forearm} of limbs){
+  if(figure.tails.length)observe(figure,p,joe);
+  for(const {side:s,thigh,shin,boot,arm,forearm,glove} of limbs){
     const phase=(cycle+(s<0?.5:0))%1;
     const airborne=max(0,(phase-.5)*2), swingFoot=sin(airborne*PI)*gait;
     const h=.36-1.44*phase+1.44*smooth(phase,.5,1);
@@ -238,7 +383,21 @@ function animate(figure,p,joe){
       const inner=joe?s:-s;
       hand.lerp(V(.32+inner*.06,.963+.026*s,across*(.65+.19*inner)),brace);
     }
-    bend(arm,forearm,shoulder,hand,V(-.7,-1,s*.24),.313,.316);
+    const through=V(-.7,-1,s*.24);
+    if(figure.glasses){
+      const {glasses}=figure;
+      const grasp=V(.074,-.008,.085*s).applyQuaternion(glasses.quaternion).add(glasses.position);
+      const hold=smooth(p.raise,0,.58);
+      hand.lerp(grasp,hold);
+      through.lerp(V(.72,-1,s*.46),hold);
+    }
+    bend(arm,forearm,shoulder,hand,through,.313,.316);
+    if(glove){
+      glove.position.set(0,-.316,0).applyQuaternion(forearm.quaternion).add(forearm.position);
+      const grip=new T.Quaternion().setFromAxisAngle(V(1,0,0),s*2.54);
+      grip.premultiply(figure.glasses.quaternion);
+      glove.quaternion.copy(forearm.quaternion).slerp(grip,smooth(p.raise,.12,.68));
+    }
   }
   for(const b of joints)b.updateMatrixWorld();
 }
@@ -247,14 +406,20 @@ const transparent={transparent:true,depthWrite:false};
 // A single transparent layer combines near-field occlusion, the cast
 // shadow of each leg & pack, and the footprint of the headlamp. Keep
 // these extremely local: the six long trenches are still completely off.
-function shadow(frame){
+function shadow(frame,shore=false){
   const uniforms={fade:{value:1},feet:{value:new T.Vector4()},poleShadow:{value:V()},spot:{value:V()}};
   const plane=new T.Mesh(new T.PlaneGeometry(16,9).rotateX(-PI/2).translate(4,.033,0),
-    new T.ShaderMaterial({...transparent,uniforms,vertexShader:`
+    new T.ShaderMaterial({...transparent,uniforms,defines:shore?{SHORE:1}:{},vertexShader:`
       #include <common>
       #include <logdepthbuf_pars_vertex>
       varying vec2 ground;
+      #ifdef SHORE
+        varying float acrossRim;
+      #endif
       void main(){
+        #ifdef SHORE
+          acrossRim=(modelMatrix*vec4(position,1.)).x+5.;
+        #endif
         ground=position.xz;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         #include <logdepthbuf_vertex>
@@ -262,6 +427,9 @@ function shadow(frame){
       #include <common>
       #include <logdepthbuf_pars_fragment>
       varying vec2 ground;
+      #ifdef SHORE
+        varying float acrossRim;
+      #endif
       uniform vec4 feet;
       uniform vec3 poleShadow,spot;
       uniform float fade;
@@ -273,6 +441,9 @@ function shadow(frame){
       }
       void main(){
         #include <logdepthbuf_fragment>
+        #ifdef SHORE
+          if(acrossRim>0.)discard;
+        #endif
         vec2 belt=.49*poleShadow.xy;
         float l=max(line(feet.xy,belt,.123,.13),line(feet.zw,belt,.123,.13));
         float body=line(belt,.866*poleShadow.xy,.256,.22);
@@ -284,7 +455,9 @@ function shadow(frame){
           fade*max(light,shade));
       }`}));
   frame.add(plane);
-  return ({limbs,head},p,light)=>{
+  return ({limbs,head},p,light,far=false)=>{
+    plane.visible=!far;
+    if(far)return;
     const [a,b]=limbs.map(l=>l.boot.position);
     uniforms.feet.value.set(a.x,a.z,b.x,b.z);
     uniforms.fade.value=p.pair;
@@ -351,10 +524,13 @@ function lamp(frame){
       }`}));
   emitter.add(shaft,glow);
   frame.add(emitter);
-  return ({head},p)=>{
+  return ({head},p,light=1,far=false)=>{
+    shaft.visible=!far;
+    emitter.visible=light>.001;
+    if(!emitter.visible)return;
     emitter.position.set(.158,.125,0).applyQuaternion(head.quaternion).add(head.position);
     emitter.quaternion.copy(head.quaternion);
-    strength.value=p.pair;
+    strength.value=p.pair*light;
   };
 }
 
@@ -457,5 +633,52 @@ export function expedition(scene,camera){
     }
     crew??=[walker(true),walker(false),belay(group)];
     for(const update of crew)update(p);
+  };
+}
+
+
+// Allocate the companions only on first entry to this expedition.
+export function shoreParty(scene,camera){
+  const group=new T.Group();
+  group.name='Northern shore · Peter and Boris';
+  scene.add(group);
+  group.visible=false;
+  const frames=[];
+  let crew;
+  function walker(peter){
+    const figure=outfit(peter,true),frame=new T.Group();
+    frame.name=peter?'Peter':'Boris';
+    frame.add(figure.mesh);
+    frame.scale.setScalar(.001);
+    group.add(frame);
+    frames.push(frame);
+    const shade=shadow(frame,true),beam=lamp(frame);
+    const up=V(),ahead=V(),side=V();
+    return p=>{
+      const point=peter?p.peter:p.boris;
+      const {y,z}=point;
+      const angle=p.heading;
+      frame.position.copy(point);
+      up.set(0,-y,-z).normalize();
+      ahead.set(cos(angle),-sin(angle)*up.z,sin(angle)*up.y);
+      side.crossVectors(ahead,up);
+      frame.quaternion.setFromRotationMatrix(basis.makeBasis(ahead,up,side));
+      const distance=point.distanceTo(camera.position)*1000;
+      const far=distance>16;
+      figure.mesh.geometry=far?figure.far:figure.near;
+      animate(figure,{...p,gait:p.teamGait},peter);
+      const rim=smooth(p.time,38,43)*(1-smooth(p.time,87,91));
+      const lampPower=(1-.94*rim)*(1-p.raise)*(1-.58*p.wind);
+      beam(figure,p,lampPower,far);
+      shade(figure,p,lampPower,far);
+      frame.updateMatrixWorld();
+    };
+  }
+  return p=>{
+    group.visible=!!p&&p.pair>0;
+    if(!group.visible)return [];
+    crew??=[walker(true),walker(false)];
+    for(const update of crew)update(p);
+    return frames;
   };
 }

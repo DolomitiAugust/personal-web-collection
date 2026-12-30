@@ -1,4 +1,6 @@
 import * as T from './vendor/three.module.min.js';
+import {frozenShader,frozenUniforms} from './frozen.js?v=16';
+export {updateIce} from './frozen.js?v=16';
 
 // A periodic directional wave spectrum. Store both analytical derivatives
 // and the crest height, so one texture lookup per scale supplies a normal.
@@ -174,11 +176,18 @@ const fragmentShader=`
     return mix(water,sheet,cover);
   }
 
+  ${frozenShader}
   void main() {
     #include <logdepthbuf_fragment>
     vec3 eye=normalize(cameraPosition-seaPoint);
     vec3 up=vec3(0.,-normalize(seaPoint.yz));
     vec3 east=vec3(0.,up.z,-up.y);
+    if(iceBeam.w>0.){
+      gl_FragColor=vec4(glassSea(up,east,eye),1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return;
+    }
     vec3 lightDir=normalize(vec3(21.,14.,-14.));
     vec2 q=seaUV-vec2(.5);
     vec3 swell=band(q,vec2(6.15,-2.2),vec2(11.,31.),.0019);
@@ -289,6 +298,7 @@ export function ocean(model) {
     name:'Cylindrical Sea · water',
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
+      ...frozenUniforms(),
       slopes:{value:spectrum()}, packMap:{value:packIce()},
       ice:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},

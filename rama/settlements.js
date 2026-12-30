@@ -185,7 +185,7 @@ function newYork(parent,island,radius) {
   let heightFactor=1;
   const kit=district(parent,island,radius,
     h=>deck+(h-deck)*heightFactor);
-  const {turn,strip,slit,pipe,finish}=kit;
+  const {turn,strip,slit,pipe,block,finish}=kit;
   const a=island.length/2, b=island.width/2, metric=(radius-crest)/8;
   const segments=1536;
   function bank(theta,d,h){
@@ -282,6 +282,39 @@ function newYork(parent,island,radius) {
           [.15,.125,basalt]],a,a+.235);
       }
     }
+    const footing=[[.271,.06],[.271,.074,iron],[.265,.201,0x75878f],[.252,.217,gold],
+      [.234,.217,brass],[.207,.248,stone],[.194,.335,basalt],[.151,.4,brass]];
+    // The square central tower and twin spherical vessels are most
+    // legible in silhouette from the north. Keep the avenues below open.
+    if(group===0){
+      turn(x,0,72,footing);
+      block(0,0,.316,.316,.393,.674,stone,nickel);
+      kit.face(iron,[[-.158,-.158,.393],[-.158,.158,.393],[.158,.158,.393],[.158,-.158,.393]]);
+      block(0,0,.296,.296,.674,.691,iron,brass);
+      block(0,0,.288,.288,.691,.795,nickel,brass);
+      block(0,0,.281,.281,.795,.813,pearl,stone);
+      for(const s of [-1,1]){
+        for(let k=-4;k<=4;k++){
+          block(.035*k,s*.158,.005,.006,.42,.67,k%4?nickel:brass,gold);
+          block(s*.158,.035*k,.006,.005,.42,.67,k%4?nickel:brass,gold);
+        }
+        const u=.523*s,v=-.115;
+        // Compensate for the vertical scaling of this district.
+        const globe=Array.from({length:25},(_,i)=>{
+          const a=(i/24-.5)*Math.PI;
+          return [.124*Math.cos(a),.52+.12*Math.sin(a)/heightFactor,
+            i===12?brass:i===13?iron:i<6?nickel:pearl];
+        });
+        turn(u,v,36,globe);
+        for(const j of [-1,0,1]){
+          const h=.44+j*.045;
+          pipe(j?nickel:brass,.012,[[.145*s,j*.047,h],[.29*s,j*.047,h],
+            [.36*s,v+j*.05,h+.026],[u,v+j*.05,h+.025]]);
+        }
+        pipe(nickel,.019,[[u,v,.39],[u,v,.26],[.43*s,v,.15],[.33*s,v,.144]]);
+      }
+      continue;
+    }
     for(let k=0;k<36;k++) {
       const angle=k*tau/36;
       slit(x,0,k%3?nickel:brass,.153,.409,.153,.6,angle,k%3?.034:.109);
@@ -292,8 +325,7 @@ function newYork(parent,island,radius) {
         turn(x,0,2,[[.167,.396],[.158,.508,nickel],[.151,.514,gold],[.144,.396,iron]],angle-.06,angle+.06);
       }
     }
-    turn(x,0,72,[[.271,.06],[.271,.074,iron],[.265,.201,0x75878f],[.252,.217,gold],[.234,.217,brass],
-      [.207,.248,stone],[.194,.335,basalt],[.151,.4,brass],[.151,.603,stone],
+    turn(x,0,72,[...footing,[.151,.603,stone],
       [.151,.62,white],[.153,.668,nickel],[.142,.692,gold],[.12,.692,pearl],
       [.113,.704,iron],[.113,.714,amber],[.099,.797,brass],[.084,.813,pearl],
       [.05,.813,stone],[.046,.802,brass],[0,.802,white]]);

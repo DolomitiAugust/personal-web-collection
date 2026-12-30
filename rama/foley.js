@@ -4,7 +4,7 @@ import {impacts} from './survey.js?v=15';
 // Start the graph only on a user gesture, with no room reverberation.
 export function foley(){
   const Context=window.AudioContext||window.webkitAudioContext;
-  let ctx,bus,noise,enabled=false,last=null,lastStep=-1,lastBreath=-5;
+  let ctx,bus,noise,enabled=false,last=null,lastStep=-1,lastBreath=-5,lastGust=-2;
   const voices=new Set();
   function init(){
     ctx=new Context();
@@ -37,8 +37,33 @@ export function foley(){
     for(const f of [728,1691,3148,5280])rub(f,.52*force,.32,.001,0,48);
     rub(2560,.14*force,.057,.003,.094);
   }
+  function ice(p,now){
+    const crossed=t=>last.time<t&&t<=p.time;
+    if(crossed(147.25)||crossed(149.5)){
+      rub(245,.24,.17);
+      rub(2800,.086,.21);
+    }
+    if(crossed(147.32))rub(1920,.085,.56,.105,0,2);
+    if(last.fracture<0&&p.fracture>=0){
+      strike(false);
+      // Three brittle splinters follow the hammer face.
+      for(const dt of [.016,.052,.125]){
+        rub(4230,.23,.085,.002,dt,1.8);
+        rub(367,.32,.14,.003,dt);
+      }
+    }
+    if(crossed(167.82)){
+      rub(1160,.09,.058,.002);
+      rub(3750,.21,.17,.001,0,39);
+    }
+    if(p.wind>.01&&now-lastGust>.37){
+      rub(265+60*p.wind,.105*p.wind,1.36,.26,0,1.1);
+      rub(1260,.032*p.wind,1.1,.35,.13);
+      lastGust=now;
+    }
+  }
   function quiet(){
-    last=null;lastStep=-1;lastBreath=-5;
+    last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
     if(!ctx)return;
     bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
     for(const voice of voices)voice.stop(ctx.currentTime+.04);
@@ -65,11 +90,15 @@ export function foley(){
         last=p;
       }
       if(last.time<=p.time&&p.time-last.time<=.81){
-        for(const [i,at] of impacts.entries())if(last.time<at&&p.time>=at)strike(i===1);
-        if(p.gait>.05&&Math.floor(last.stride/.79)!==Math.floor(p.stride/.79)&&now-lastStep>.21){
+        const coast=p.fracture!==undefined,stair=p.kind==='stair'||p.kind==='climb';
+        if(coast)ice(p,now);
+        else for(const [i,at] of impacts.entries())if(last.time<at&&p.time>=at)strike(i===1);
+        const beat=k=>stair?Math.floor(k.step):Math.floor(k.stride/.79);
+        if(p.kind!=='boot'&&p.gait>.05&&beat(last)!==beat(p)&&now-lastStep>(stair?.14:.21)){
           lastStep=now;
           rub(95,.54,.19,.008);
-          rub(305,.16,.14,.012,.019);
+          rub(stair?465:305,.16,.14,.012,.019);
+          if(p.kind==='onIce'||p.kind==='return')rub(2140,.07,.16,.03);
           rub(1470,.048,.25,.042,.024);
         }
         if(p.kind===last.kind&&['rappel','ascent'].includes(p.kind)&&

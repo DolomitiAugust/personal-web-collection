@@ -1,14 +1,15 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=15';
-import {interior} from './interior.js?v=15';
+import {build} from './model.js?v=16';
+import {interior} from './interior.js?v=16';
 import {detail} from './closeup.js?v=9';
 import {roaming} from './roam.js?v=15';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
+import {stops as shores} from './shore.js?v=16';
 import {stops as surveys} from './survey.js?v=15';
-import {landing} from './landing.js?v=15';
+import {landing} from './landing.js?v=16';
 import {stops,outer} from './passage.js?v=13';
 import {stops as descents} from './descent-motion.js?v=14';
 import {awakening,lighting} from './awakening.js?v=12';
@@ -63,7 +64,7 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route))?{view:'landing',route}:sceneFrom(query);
+let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route))?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
@@ -109,7 +110,15 @@ function relight(state){
     rim.intensity+=.15*adapt;
     sun.intensity+=.19*adapt;
   }
-  if(state.survey){
+  if(state.shore){
+    const p=state.shore;
+    tracking.angle=.005+.021*p.reveal;
+    tracking.intensity=1.32+3.4*p.reveal;
+    tracking.target.position.copy(p.beam);
+    state.beam=p.beam;
+    ambient.intensity*=.57;sun.intensity*=.56;
+  }else if(state.survey){
+    tracking.angle=.0042;
     const {ground,time,walkDir}=state.survey;
     const city=T.MathUtils.smoothstep(time,198,210);
     tracking.intensity=.84+1.03*city;
@@ -275,9 +284,10 @@ function draw(time){
   clearTimeout(waveFrame);
   const inside=shot?.inside||mode==='roam'||mode==='axis'||mode==='island';
   const state=shot?lighting(0):timeline.frame(time);
-  tracking.visible=!!shot?.survey;
+  tracking.visible=!!(shot?.survey||manual?.shore);
   if(shot||manual){
     state.survey=shot?.survey;
+    state.shore=shot?.coast?shot.survey:manual?.shore;
     state.landing=true;
     state.adapted=state.survey?24:shot?.descent?.time??manual?.adapted;
     state.signal=shot?shot.signal:manual.signal;
@@ -356,7 +366,7 @@ function choose(next,resizing=false,entry){
   if(!resizing){
     const url=new URL(location.href);
     trip.close();
-    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted}:null;
+    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore}:null;
     tour.select(entry,url);
     if(next==='landing'){
       trip.start(entry.route,entry.run||!reduceMotion.matches,entry.fire);
@@ -447,7 +457,7 @@ function resize(){
   opening=null;
 }
 function rotate(dx,dy){
-  const gaze=radiansPerPixel(camera,height);
+  const gaze=radiansPerPixel(camera,height)/camera.zoom;
   if(mode==='landing'){trip.look(dx*gaze,-dy*gaze);return;}
   adjusted=!!focus||mode==='axis'||mode==='island';
   if(focus){

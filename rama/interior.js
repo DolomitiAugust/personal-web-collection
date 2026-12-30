@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {atmosphere} from './atmosphere.js?v=15';
 import {createPatina,diffuser} from './patina.js?v=9';
 import {surveyFlare} from './flare.js?v=13';
-import {ocean} from './ocean.js?v=13';
+import {ocean,updateIce} from './ocean.js?v=16';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -106,6 +106,7 @@ export function interior(renderer,vessel,model){
         for(const u of lamps){u.power.value=power;u.blue.value=blue;}
         surface.light(power);
         rig.setPower(power);
+        updateIce(water.material,state.shore,state.beam);
         const waterUniforms=water.material.uniforms;
         for(const key of ['power','blue','ice','seconds'])waterUniforms[key].value=state[key];
         waterUniforms.signal.value.copy(flare.pulse);

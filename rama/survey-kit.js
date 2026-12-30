@@ -32,11 +32,11 @@ function parka(){
 
 // Merge the leather panels, fingertips, seams and metalwork of each rigid
 // piece. Section rows describe elliptical or rounded-square cross sections.
-function piece(name,material,make){
+function piece(name,material,make,palette){
   const pos=[],rgb=[],index=[],color=new T.Color();
   function vertex(v,c){
     pos.push(v.x,v.y,v.z);
-    color.set(c);
+    color.set(palette?.get(c)??c);
     rgb.push(color.r,color.g,color.b);
     return pos.length/3-1;
   }
@@ -250,18 +250,7 @@ function contact(){
   return patch;
 }
 
-function kit(scene){
-  const bank=profile();
-  const root=new T.Group();
-  root.name='Plain expedition · field tools';
-  root.scale.setScalar(.001);
-  scene.add(root);
-  const finish=parka();
-  function add(name,make,mat=finish){
-    const m=piece(name,mat,make);
-    root.add(m);
-    return m;
-  }
+function wardrobe(add){
   const arms=[-1,1].map(s=>({
     s,
     upper:add('Parka',({stack})=>stack([[-.06,.072,.074,dark],[.08,.086,.087,moss],
@@ -287,6 +276,36 @@ function kit(scene){
     vertexColors:true,roughness:.45,metalness:.29
   }));
   const finger=add('Probe',g=>openHand(g,true)),palm=add('Open glove',g=>openHand(g,false));
+  return {arms,pick,finger,palm};
+}
+
+// Two-link inverse kinematics. The shoulder follows the contact point
+// slightly to keep the elbow behind the wrist in the close working pose.
+function reach(arm,hand,offset){
+  const {s,upper,lower}=arm;
+  const b=offset.clone().applyQuaternion(hand.quaternion).add(hand.position);
+  const a=V(-.111+.054*b.x,-.225+.097*b.y,.223*s);
+  const d=b.clone().sub(a).normalize();
+  const pole=V(-.58,-.45,s);
+  pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const elbow=a.clone().lerp(b,.5).addScaledVector(pole,Math.sqrt(Math.max(.001,.32**2-a.distanceToSquared(b)/4)));
+  segment(upper,a,elbow);segment(lower,elbow,b);
+  upper.visible=lower.visible=hand.visible=true;
+}
+
+function kit(scene){
+  const bank=profile();
+  const root=new T.Group();
+  root.name='Plain expedition · field tools';
+  root.scale.setScalar(.001);
+  scene.add(root);
+  const finish=parka();
+  function add(name,make,mat=finish){
+    const m=piece(name,mat,make);
+    root.add(m);
+    return m;
+  }
+  const {arms,pick,finger,palm}=wardrobe(add);
   const ropeMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,emissive:0x603108});
   const rope=add('Safety line · grip',cord,ropeMat);
   const tail=()=>add('Safety line',({stack})=>stack([[0,.007,.007,ochre],[1,.007,.007,ochre]],1,10),ropeMat);
@@ -312,20 +331,6 @@ function kit(scene){
   });
   const patch=contact();
   root.add(patch);
-
-  // Two-link inverse kinematics. The shoulder follows the contact point
-  // slightly to keep the elbow behind the wrist in the close working pose.
-  function reach(arm,hand,offset){
-    const {s,upper,lower}=arm;
-    const b=offset.clone().applyQuaternion(hand.quaternion).add(hand.position);
-    const a=V(-.111+.054*b.x,-.225+.097*b.y,.223*s);
-    const d=b.clone().sub(a).normalize();
-    const pole=V(-.58,-.45,s);
-    pole.addScaledVector(d,-pole.dot(d)).normalize();
-    const elbow=a.clone().lerp(b,.5).addScaledVector(pole,Math.sqrt(Math.max(.001,.32**2-a.distanceToSquared(b)/4)));
-    segment(upper,a,elbow);segment(lower,elbow,b);
-    upper.visible=lower.visible=hand.visible=true;
-  }
 
   function cast(point,height,wall){
     patch.visible=height<.22;
@@ -491,5 +496,346 @@ export function surveyKit(scene,camera){
     const needed=p&&(p.rope>0||['touch','hammer','groove','wall'].includes(p.kind));
     if(needed)animate??=kit(scene);
     animate?.(needed?p:null);
+  };
+}
+
+// Chapter 15. The expedition uses the same geologist's hammer. The cold
+// weather outer garments are Laura's pale green jacket and navy boots.
+function shoreWardrobe(scene){
+  const root=new T.Group();
+  root.name='Sea expedition · field tools';
+  root.scale.setScalar(.001);
+  scene.add(root);
+  const finish=parka();
+  const dye=new Map([[green,0x679577],[moss,0x97be89],[dark,0x375745],
+    [cloth,0x263956],[slate,0x344760],[ochre,0xd9ae69]]);
+  function add(name,make,mat=finish){
+    const m=piece(name,mat,make,mat===finish?dye:null);
+    m.visible=false;
+    root.add(m);
+    return m;
+  }
+  const clothes=wardrobe(add),patch=contact();
+  const waist=add('Parka · storm flap',({stack,line})=>{
+    stack([[-.87,.125,.171,cloth],[-.81,.152,.195,cloth],[-.73,.153,.203,dark],
+      [-.706,.167,.205,green],[-.68,.166,.201,dark],[-.673,.164,.204,cloth],
+      [-.638,.163,.204,cloth],[-.629,.17,.202,dark],[-.58,.167,.204,green],
+      [-.56,.158,.197,dark],[-.46,.166,.202,moss],[-.435,.159,.197,green],
+      [-.38,.171,.2,moss],[-.25,.159,.195,green],[-.177,.111,.181,dark]],.77,28,.005);
+    for(const i of [-1,1]){
+      line(dark,.006,[.162,-.705,.017*i],[.17,-.628,.017*i],[.168,-.58,.017*i],
+        [.158,-.56,.017*i],[.167,-.46,.017*i],[.168,-.38,.017*i],[.158,-.24,.017*i]);
+    }
+  });
+  waist.position.set(-.225,0,0);
+  root.add(patch);
+  const right=V(),basis=new T.Matrix4();
+  return {...clothes,waist,root,patch,add,frame(p){
+    root.visible=!!p;
+    if(!p)return;
+    for (const obj of root.children)obj.visible=false;
+    root.position.copy(p.eye);
+    right.crossVectors(p.forward,p.up);
+    root.quaternion.setFromRotationMatrix(basis.makeBasis(p.forward,p.up,right));
+    return p.eye.clone().sub(p.ground).dot(p.up)*1000;
+  }};
+}
+
+// In the narrow vial the reflected lines from the two headlamps are
+// resolved at the glass surface. The liquid and ice are separate solids
+// seen through this film. No additional scene or screen texture passes.
+function glass(){
+  return new T.ShaderMaterial({transparent:true,depthWrite:false,
+    vertexShader:`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec3 n,ray;
+      varying vec2 section;
+      void main(){
+        n=normalMatrix*normal;
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        ray=-p.xyz;
+        section=vec2(position.y,position.z);
+        gl_Position=projectionMatrix*p;
+        #include <logdepthbuf_vertex>
+      }`,
+    fragmentShader:`
+      #include <common>
+      #include <logdepthbuf_pars_fragment>
+      varying vec3 n,ray;
+      varying vec2 section;
+      void main(){
+        #include <logdepthbuf_fragment>
+        vec3 view=normalize(ray),nn=normalize(n);
+        vec3 r=reflect(-view,nn);
+        float rim=pow(1.-clamp(dot(view,nn),0.,1.),2.);
+        float strip=exp(-pow(abs((r.x+.57)*10.),2.))*smoothstep(-.3,.3,r.z);
+        float glint=exp(-pow(abs((r.x-.83)*43.),2.));
+        float lip=smoothstep(.113,.115,section.x);
+        vec3 c=vec3(.066,.195,.29)+vec3(.72,.92,1.05)*(rim+.36*lip);
+        c+=vec3(2.1,1.85,1.5)*strip+vec3(1.,1.5,1.93)*glint;
+        gl_FragColor=vec4(c,.105+.62*rim+.44*strip+.34*glint+.24*lip);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`});
+}
+
+function specimen({root,add,arms,patch}){
+  const steelMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.46});
+  const jaws=[-1,1].map(sign=>add('Forceps · '+sign,({path,line})=>{
+    path(X,[[0,.013,.003,bright],[.003,.013,.0035,steel],[.007,.013,.004,bright],
+      [.032,.021,.0045,steel],[.061,.022,.005,bright],[.074,.021,.006,steel],
+      [.079,.021,.007,carbon],[.09,.021,.008,steel],[.155,.013,.008,bright],
+      [.18,.004,.007,steel],[.185,.001,.005,bright]].map(([y,z,w,c])=>
+        [V(0,y*1.21,sign*z),w,.0017,c]),.54,8,0,Y);
+    for(let i=0;i<9;i++){
+      const y=.059+i*.0021;
+      line(bright,.00055,[-.004,y,.0231*sign],[.004,y,.0231*sign]);
+    }
+  },steelMat));
+  const glassBody=add('Vial · glass',({stack})=>{
+    stack([[.03,.018,.018,bright],[.033,.021,.021,bright],[.036,.022,.022,bright],
+      [.096,.022,.022,bright],[.099,.0215,.0215,bright],[.103,.018,.018,bright],
+      [.107,.017,.017,bright],[.112,.017,.017,bright],[.114,.019,.019,bright],
+      [.117,.019,.019,bright],[.118,.018,.018,bright],[.118,.015,.015,bright],
+      [.117,.0148,.0148,bright],[.113,.0148,.0148,bright]],1,36);
+  },glass());
+  glassBody.renderOrder=6;
+  // No top face over the hollow neck.
+  const g=glassBody.geometry;
+  g.setDrawRange(0,g.index.count-36*3);
+  const base=add('Vial · blue base and scale',({stack,line})=>{
+    const blue=0x244570,ring=0x6489ab;
+    stack([[-.048,.016,.016,blue],[-.047,.021,.021,ring],[-.042,.021,.021,blue],
+      [.029,.021,.021,blue],[.032,.023,.023,ring],[.041,.023,.023,blue],
+      [.044,.023,.023,ring],[.046,.022,.022,blue],[.0465,.02,.02,ring]],1,32);
+    for(let i=0;i<9;i++){
+      const h=.053+i*.005;
+      line(i%4?welt:bright,.00052,[-.019,h,-.011],[-.021,h,-.007],[-.0221,h,i%4?-.004:.001]);
+    }
+    // Two ridges in the rolled thread near the mouth.
+    for(let i=0;i<2;i++){
+      const h=.107+.003*i;
+      stack([[h,.0171,.0171,steel],[h+.00065,.0179,.0179,ring],
+        [h+.0015,.0179,.0179,bright],[h+.0019,.0171,.0171,ring]],1,32);
+    }
+  },steelMat);
+  // Remove the caps over both threading ridges. The first cylinder's
+  // closed top is the opaque floor of the vial.
+  const filtered=[];
+  const geo=base.geometry;
+  const verts=geo.attributes.position;
+  for(let j=0;j<geo.index.count;j+=3){
+    const tri=[0,1,2].map(i=>geo.index.getX(i+j));
+    if(!tri.some(i=>verts.getY(i)>.105&&Math.hypot(verts.getX(i),verts.getZ(i))<.002))filtered.push(...tri);
+  }
+  geo.setIndex(filtered);
+  const blue=new T.MeshStandardMaterial({color:0x79afbe,emissive:0x1d3e50,metalness:.23,
+    roughness:.22,transparent:true,opacity:.69,depthWrite:false});
+  const liquid=add('Vial · melt water',({stack})=>stack([[0,.02,.02,bright],[.83,.02,.02,bright],
+    [1,.02,.02,bright],[.92,.018,.018,bright],[.91,.015,.015,bright]],1,36),blue);
+  liquid.renderOrder=4;
+  const shard=new T.Mesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({
+    color:0xb7e4fc,emissive:0x457995,metalness:.19,roughness:.12,flatShading:true
+  }));
+  const pos=shard.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    const f=.94+.07*sin(5*x-8*y+3*z)+.035*cos(10*x+3*y+6*z);
+    pos.setXYZ(i,x*f,T.MathUtils.clamp(y*f,-.89,.98),z*f);
+  }
+  shard.geometry.computeVertexNormals();
+  shard.name='Minute ice sample';
+  shard.visible=false;
+  root.add(shard);
+  const hand=arms[1],bottle=arms[0];
+  const point=V(.42,-.69,0),origin=V();
+  return (p,h)=>{
+    const {kind,t}=p;
+    const collecting=kind==='collect',inspecting=kind==='vial';
+    // The steel face lifts this chip at contact. Its centre stays
+    // registered with the fracture while the forceps descend.
+    const u=collecting?t:inspecting?1:0;
+    const lift=inspecting?ease(t,.015,.34):0;
+    const lower=inspecting?ease(t,.81,1):0;
+    const melt=inspecting?ease(t,.26,.93):0;
+    const approach=1-ease(u,0,.29);
+    const exit=ease(u,.76,1);
+    const rise=ease(u,.32,.51),carry=ease(u,.45,.66);
+    const angle=.052*sin(t*7)*lift;
+    const c=1-ease(u,.14,.48);
+    // The vial remains upright throughout the handoff. Its axis is
+    // fixed relative to the closed glove, keeping the lip below the ice.
+    const low=V(.269-.096*c,-.486-.028*c,-.073-.44*c);
+    origin.copy(low).lerp(V(.227,-.136+.006*sin(7*t),-.008+.009*sin(9*t)),lift)
+      .lerp(V(.193,-.50,-.455),lower);
+    if(collecting||inspecting){
+      const grip=bottle.glove;
+      grip.position.copy(origin);
+      grip.quaternion.setFromAxisAngle(Y,-.17-.07*lift+.093*sin(6*t)*lift);
+      grip.rotateZ(angle);
+      grip.scale.set(1.17,.92,1.17);
+      reach(bottle,grip,V(-.105,-.013,-.038));
+      for(const m of [base,glassBody,liquid]){
+        m.visible=true;
+        m.position.copy(origin);
+        m.quaternion.copy(grip.quaternion);
+      }
+      liquid.position.add(V(0,.0467,0).applyQuaternion(grip.quaternion));
+      liquid.scale.y=.001+.006*melt;
+      liquid.visible=melt>.002;
+    }
+    if(!collecting&&!inspecting&&t<.469)return;
+    const target=point.clone();
+    target.y=-h+.0105;
+    const tip=target.clone().add(V(-.09,.265,.58).multiplyScalar(approach));
+    tip.y+=.357*rise;
+    tip.x=lerp(tip.x,low.x,carry);
+    tip.z=lerp(tip.z,low.z,carry);
+    tip.y=lerp(tip.y,low.y+.144,carry);
+    const chip=tip.clone();
+    if(collecting){
+      tip.add(V(-.08,.083,.482).multiplyScalar(exit));
+      const grip=hand.glove;
+      // Local +Y points up the handle, local ±Z separates the jaws.
+      const axis=V(-.22+.18*carry,.695+.125*carry,.915).normalize();
+      const side=V(-axis.z,0,axis.x).normalize();
+      const across=V().crossVectors(axis,side);
+      const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(across,axis,side));
+      grip.quaternion.copy(q);
+      grip.rotateY(1.64);
+      grip.position.copy(tip).addScaledVector(axis,.174);
+      reach(hand,grip,wrist);
+      const open=1-ease(u,.21,.3)+ease(u,.685,.75);
+      jaws.forEach((jaw,i)=>{
+        jaw.visible=true;
+        jaw.quaternion.copy(q);
+        jaw.rotateX((i?1:-1)*(-.042*open+.0067));
+        jaw.position.copy(tip).addScaledVector(side,(i?1:-1)*(.009*open-.0012));
+      });
+      patch.visible=rise<.58&&approach<.85;
+      patch.position.set(.42,-h+.002,0);
+      patch.scale.setScalar(.153+rise*.1);
+      patch.rotation.x=-PI/2;
+      patch.material.opacity=.45*(1-rise)*(1-approach);
+    }
+    if(u<.3)chip.copy(target);
+    if(u>.705){
+      // Free fall in 0.56 g, then a small rebound against the bottom.
+      const dt=(u-.705)*8,drop=.087;
+      const y=Math.min(drop,.5*5.49*dt*dt);
+      const rebound=dt>.178?.006*Math.exp(-25*(dt-.178))*Math.max(0,sin(61*(dt-.178))):0;
+      chip.copy(origin).add(V(.002*sin(8*t)*melt,.144-y+rebound-.006*melt,0)
+        .applyQuaternion(bottle.glove.quaternion));
+    }
+    shard.visible=true;
+    shard.position.copy(chip);
+    shard.rotation.set(-.13+.58*melt,.26*u+.39*melt,.045-.33*melt);
+    shard.scale.set(.012,.0114,.0104).multiplyScalar(1-.983*melt);
+  };
+}
+
+function iceBlow(gear,p,h){
+  const {arms,pick,patch}=gear;
+  const grip=arms[1].glove;
+  const t=p.t,dt=t-.46;
+  const lift=dt<0?1-Math.pow(ease(dt,-.206,.035)/ease(0,-.206,.035),2):
+    .77*(1-Math.exp(-26*dt))*Math.exp(-3.7*dt)+.15*ease(dt,0,.17);
+  const out=1-ease(t,0,.239)*ease(1-t,0,.21);
+  const point=V(.42,-h,0);
+  const q=new T.Quaternion().setFromAxisAngle(Y,.76);
+  grip.position.copy(point).sub(V(.26,-.078,0).applyQuaternion(q))
+    .add(V(-.055*lift-.15*out,.087*lift+.09*out,.064*lift+.52*out));
+  grip.quaternion.copy(q);
+  grip.rotateZ(lift-PI/2);
+  reach(arms[1],grip,wrist);
+  pick.visible=true;
+  pick.quaternion.copy(grip.quaternion);
+  pick.position.copy(grip.position);
+  patch.position.copy(point).addScaledVector(Y,.002);
+  patch.rotation.x=-PI/2;
+  patch.visible=true;
+  patch.scale.setScalar(.18+.11*lift);
+  patch.material.opacity=.67*Math.exp(-6*lift-8*out);
+}
+
+function shoreSteps(gear,p,h){
+  const stairs=p.kind==='stair',pivot=p.kind==='pivot',r=Math.hypot(p.eye.y,p.eye.z)*1000;
+  gear.waist.visible=true;
+  const width=.32;
+  const turn=pivot?(p.w-81.6)/1.94:0;
+  const q=stairs?p.along/width:pivot?255+turn*6:p.t;
+  p.boots=[];
+  const world=q=>q.clone().multiplyScalar(.001).applyQuaternion(gear.root.quaternion).add(p.eye);
+  for(const {s,boot,shin,thigh} of gear.arms){
+    let x,y,roll;
+    if(stairs||pivot){
+      const leg=s>0?1:0;
+      const i=Math.floor((q-leg+.5)/2)*2+leg;
+      // The last landing contains five extra 32 cm strides at the
+      // height of the 249th step. Never slide a heel through a riser.
+      // At s=81.6 m the ice chord is 12 mm above the final tread.
+      const drop=n=>Math.min(49.988,.20*Math.max(0,n+1-T.MathUtils.clamp(n-248,0,5)));
+      const u=T.MathUtils.clamp(q-i-.5,0,1),swing=ease(u,0,.81);
+      x=((i-q+2*swing)*width+.121)*(1+p.drop/8000)-turn*(s<0?.02:.122);
+      y=(pivot?-h:r-8000-lerp(drop(i),drop(i+2),ease(u,.79,1)))+.001+.067*sin(PI*u);
+      roll=-.175*sin(PI*u);
+    }else if(p.kind==='onIce'){
+      const stride=(p.x-1.6)/.62,leg=s<0?1:2;
+      const i=2*Math.floor((stride+2-leg)*.5)+leg;
+      const step=ease(stride-i+1,0,1);
+      x=lerp(i===1?-.33:(i-2)*.62,i*.62,step)-stride*.62;
+      y=-h+.001+.115*sin(PI*step);
+      roll=.105*sin(2*PI*step);
+    }else{
+      const a=s<0?.02:.45,b=s<0?.45:.90;
+      const step=ease(q,a,b);
+      x=lerp(s<0?-.22:0,s<0?.43:.76,step)-(p.x-.84);
+      // The first sole slips forwards and recovers while planted.
+      if(s<0)x+=.137*ease(q,.45,.53)*(1-ease(q,.53,.73));
+      y=-h+.001+.128*sin(PI*step);
+      roll=.105*sin(2*PI*step);
+    }
+    boot.position.set(x,y,s*.125);
+    boot.rotation.set(0,-.037*s,roll);
+    const ankle=V(0,.158,0).applyQuaternion(boot.quaternion).add(boot.position);
+    const hip=V(-.143,-.765,.106*s);
+    const knee=hip.clone().lerp(ankle,.48);
+    knee.x+=.018+.57*Math.sqrt(Math.max(0,.414**2-.25*hip.distanceToSquared(ankle)));
+    segment(shin,ankle,knee);
+    segment(thigh,knee,hip);
+    shin.visible=thigh.visible=boot.visible=true;
+    const sole=V(.048,0,0).applyQuaternion(boot.quaternion).add(boot.position);
+    p.boots.push({point:world(sole),dir:V(1,0,0).applyQuaternion(boot.quaternion).applyQuaternion(gear.root.quaternion)});
+  }
+}
+
+function gesture({palm,arms},p){
+  const wind=ease(p.time,215,217)*(1-ease(p.time,221,223));
+  const wave=wind||p.wave;
+  const hand=arms[1];
+  const sway=.13*sin((p.time-216)*1.9)*wind;
+  palm.position.set(.203+.202*wave,-.66+wave*(.412+.159*wind),.388-.325*wave+sway*.06);
+  if(wind)palm.position.applyAxisAngle(Y,-.77*wind);
+  palm.rotation.set(-.18+.36*wave+sway,-.23-.89*wind,.18+1.23*wave+.13*wind+sway*.34,'YXZ');
+  reach(hand,palm,V(-.008,.033,0));
+}
+
+export function shoreKit(scene,camera){
+  let gear,show;
+  return p=>{
+    const sample=p&&['chip','collect','vial'].includes(p.kind);
+    const feet=p&&p.time>=111&&p.time<155;
+    const hand=p&&(p.wave>0&&p.optic<2||p.time>215&&p.time<223);
+    if(!sample&&!feet&&!hand){gear?.frame(null);return;}
+    gear??=shoreWardrobe(scene);
+    const h=gear.frame(p);
+    if(sample){
+      if(p.kind==='chip')iceBlow(gear,p,h);
+      show??=specimen(gear);
+      show(p,h);
+    }
+    if(feet)shoreSteps(gear,p,h);
+    if(hand)gesture(gear,p);
   };
 }
