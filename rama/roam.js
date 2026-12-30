@@ -1,6 +1,6 @@
 import {gait} from './gait.js?v=33';
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=33';
+import {traveller} from './travel.js?v=34';
 import {eye,spatialIndex,sweeper} from './collision.js?v=27';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -8,6 +8,7 @@ import {dragonfly} from './dragonfly.js?v=11';
 import {lookout} from './lookout.js?v=28';
 import {makeClearance} from './clearance.js?v=27';
 import {discharge} from './discharge.js';
+import {encounters,habitat} from './biots.js?v=34';
 
 const $=id=>document.getElementById(id);
 const loadSuit=()=>import('./walker.js?v=33');
@@ -18,7 +19,8 @@ const entrySuit=globalThis.location?.hash==='#roam'&&
   ?await loadSuit().catch(()=>null):null;
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight',
   'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}){
+export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart,daylight}){
+  const life=encounters(scene,invalidate);
   const stick=$('stick'), hint=$('tips'), jump=$('jump');
   let deck,pilot,clearance,flight,modelPlane,flash,active=false,last=0,held=0,scroll=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -130,6 +132,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   }
   function go(id,resume=false){
     stop();sound?.quiet();
+    life.hide();
     motion=null;suit?.hide();
     flight=id==='zero'||flights.includes(id)?flying(id,model,clearance):null;
     if(flight?.bicycle&&!modelPlane){modelPlane=dragonfly();scene.add(modelPlane.craft);}
@@ -181,7 +184,9 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       shell(...args);
       if(site)site(...args);
     };
-    clearance.cast=sweeper(each);
+    // Use the moving volumes for sweeps, never as visible surfaces for
+    // the visitor's projected shadow.
+    clearance.cast=sweeper((...args)=>{each(...args);life.each(...args);});
     geometry={each,cast:clearance.cast};
     // A guide or a selected landmark supplies the first pose.
     pilot=traveller(model,clearance,null);
@@ -222,6 +227,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       following=false;
     }else{
       stop();
+      life.hide();
       motion=null;suit?.hide();
       clearance?.each.release();
       audioState();
@@ -229,7 +235,11 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       if(document.pointerLockElement===stage)document.exitPointerLock();
     }
   }
-  jump.addEventListener('change',()=>{depart();go(jump.value);});
+  jump.addEventListener('change',()=>{
+    depart();
+    if(habitat(jump.value))daylight();
+    go(jump.value);
+  });
   function perform(){
     if(!active)return;
     if(flight)flight.action();
@@ -416,7 +426,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,hear,dress,stop:silence,guidePassage,dismount,obstacles,get active(){return active;},
+  return {enable,frame,hear,dress,life,stop:silence,guidePassage,dismount,obstacles,get active(){return active;},
     get waterfall(){return active&&start==='waterfall';},
     get airborne(){return active&&!!flight;}};
 }

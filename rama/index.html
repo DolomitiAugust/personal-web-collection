@@ -62,6 +62,11 @@
         <select id="jump" aria-label="前往地标" data-en-aria="Go to landmark">
           <option value="" disabled selected data-en="Go to">前往</option>
           <option id="altitude" value="altitude" hidden></option>
+          <optgroup label="生机人" data-zh-label="生机人" data-en-label="Biots">
+            <option value="crab" data-en="Southern plain · Recycler">南平原 · 六足回收者</option>
+            <option value="spider" data-en="Camp Alpha · Inspector">阿尔法营地 · 三眼蜘蛛</option>
+            <option value="starfish" data-en="Cylindrical Sea · Nine arms">柱面海 · 九臂海星</option>
+          </optgroup>
           <optgroup label="自转与重力" data-zh-label="自转与重力" data-en-label="Rotation and gravity">
             <option value="leap" data-en="First landing · Low gravity">第一环台 · 低重力跳跃</option>
             <option value="waterfall" data-en="Fifth landing · Waterfall">第五环台 · 弯曲的瀑布</option>
@@ -254,7 +259,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=33').catch(error=>{
+    import('./viewer.js?v=34').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

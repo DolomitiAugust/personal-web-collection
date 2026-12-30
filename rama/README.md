@@ -363,6 +363,18 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **脚边的影子**　近处按头盔、躯干和关节位置近似投影，影子沿地面、台阶和墙面折转，随光线变暗或离地升高而淡出。开放水面不接收这层投影。
 - **范围与检查**　宇航服在自由步行、跳跃和升降时显示。中轴失重飞行、蜻蜓号和章节导览保留各自的视角。运行 `node tests/walker.mjs` 和 `node tests/gait.mjs` 检查落脚、动作范围、投影、停步和转向。
 
+## 第三十阶段 · 生机人
+
+在「漫游 → 前往 → 生机人」选择地点，或直接打开下面的白昼视角。四种生机人各自忙着工作。站在陆地生机人的行进路线上，它会停步等你让开。
+
+- [南平原 · 六足回收者](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=crab#roam)　留在原地看约 34 秒。它用双螯剪下蜻蜓号残翼的一截管件，转身走到三道螺旋坡道围成的井口，把管件抛进去，再回到残翼边。这里仅建出回收口的上部，不能下井。
+- [柱面海 · 九臂海星](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=starfish#roam)　从筏上看向水面。海星的两条臂从不同的关节处折断，两只龙虾状生机人分别在断端旁作业。每条臂随各自位置的波浪起伏。
+- [阿尔法营地 · 三眼蜘蛛](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=spider#roam)　球形生机人以三足交替行走。靠近器材箱和气瓶时，它转动眼睛所在的球壳，伸出三条卷须探查表面。
+
+外形特征和行为参考[《与罗摩相会》分镜记录](https://github.com/DolomitiAugust/library/blob/main/rama/01-rendezvous-with-rama/storyboard.md)第 29、32、33 章。个体尺寸、材质配色、具体坐标、路径和作业节奏均为建模推演。三个观察点分别重现不同章节的片段。
+
+模型按地点加载。普通漫游在白昼靠近时也能遇见它们，离开时同步撤去碰撞体。系统开启「减少动态效果」时保留静态姿态。运行 `node tests/biots.mjs` 检查拾取和抛投、交替落脚、波浪联动、避让与高速碰撞。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

@@ -6,7 +6,7 @@ import {build} from './model.js?v=30';
 import {dustEnergy} from './motes.js?v=31';
 import {interior} from './interior.js?v=31';
 import {detail} from './closeup.js?v=31';
-import {roaming} from './roam.js?v=33';
+import {roaming} from './roam.js?v=34';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -65,7 +65,7 @@ const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
 // The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=32');
+const loadJourney=()=>import('./landing.js?v=34');
 const chapter=route?await loadJourney():null;
 let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
@@ -167,7 +167,8 @@ function relight(state){
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
 let portrait,width=1,height=1;
-const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart});
+const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart,
+  daylight:()=>timeline.enable(true,'day')});
 const tour=guide({model,choose,stop:explorer.stop});
 window.addEventListener('archive-language',invalidate);
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
@@ -401,6 +402,8 @@ function draw(time){
   if(inside){
     if(mode!=='roam')groundLight();
     relight(state);
+    const working=mode==='roam'&&explorer.life.update(camera,state,sun,
+      !manual&&!explorer.airborne,reduceMotion.matches);
     if(mode==='roam')explorer.dress(state,sun);
     // Finish the change of exposure when the visitor stops moving in
     // a dry district. The ordinary wave clock already covers the sea.
@@ -415,6 +418,7 @@ function draw(time){
     const motion=showFalls||(!dawn&&state.mist)||(waves&&Math.abs(camera.position.x)<model.sea.width/2+.5);
     if(!document.hidden&&!queued&&!spin.playing){
       if(timeline.playing)invalidate();
+      else if(working)waveFrame=setTimeout(invalidate,33);
       else if(!shot?.voyage&&!shot?.storm&&motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
       else if(time<adaptUntil)waveFrame=setTimeout(invalidate,80);
       // Away from the waves a lit street can still have moving dust.
@@ -684,6 +688,7 @@ canvas.addEventListener('webglcontextrestored',()=>{
   document.querySelector('#poster').hidden=document.querySelector('#status').hidden=true;
 });
 window.addEventListener('hashchange',()=>choose(location.hash==='#roam'?'roam':previous));
+if(mode==='roam')await explorer.life.preload(query.get('start'));
 resize();
 stage.append(canvas);
 new ResizeObserver(resize).observe(stage);

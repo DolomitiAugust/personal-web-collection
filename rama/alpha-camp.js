@@ -52,7 +52,7 @@ function practical(material,moving){
 
 // A single batch for the opaque gear and one for the lamps, meter
 // faces and radio indicators. No textures, fonts or external assets.
-function equipment(parent,solid){
+export function equipment(parent,solid){
   const batch=()=>({p:[],c:[],f:[]});
   const gear=batch(),glow=batch(),contact=batch(),scratch=new T.Color(),q=new T.Quaternion();
   const corner=V(),axis=V(0,1,0);

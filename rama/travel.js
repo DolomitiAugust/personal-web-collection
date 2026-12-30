@@ -31,6 +31,9 @@ export function traveller(data,clearance,start='shore') {
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
+    crab:[5.03965,2.98-.00288/7.55,-2.724,-.237],
+    spider:[-19.95853,PI-.00063/R,-1.568,-.675],
+    starfish:[-4.9945,landing-.08032/R,0,-.316],
     leap:[-24.469,PI+.019,.28,-.17],
     waterfall:cascadeView,
     eye:[-23.96,trench,0,-.105,0,.135],
@@ -98,6 +101,9 @@ export function traveller(data,clearance,start='shore') {
     // Frame the suit above the touch controls. On wide displays reserve
     // room for the boots as the vertical field narrows. Only turn the head.
     if(aspect<.65){
+      if(id==='crab'){x+=.0034;a-=.00046/7.55;look(-.15,.099);}
+      if(id==='spider'){a-=.00027/R;look(-.04,.049);}
+      if(id==='starfish'){x-=.00224;pitch=-.28;}
       if(id==='floor')look(-.055,0);
       if(id==='paris')look(-.122,0);
       if(id==='london')look(.077,.083);
