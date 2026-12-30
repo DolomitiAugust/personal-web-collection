@@ -2,7 +2,7 @@ import {distanceDetail} from './distance-detail.js?v=18';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
 import {atmosphere} from './atmosphere.js?v=19';
-import {createPatina,diffuser} from './patina.js?v=19';
+import {createPatina,diffuser} from './patina.js?v=21';
 import {surveyFlare} from './flare.js?v=13';
 import {ocean,updateIce,updateBreakup} from './ocean.js?v=20';
 

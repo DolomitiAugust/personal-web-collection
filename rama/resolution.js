@@ -4,7 +4,7 @@
 import * as T from './vendor/three.module.min.js';
 import {raft} from './raft.js?v=20';
 import {voyageKit} from './voyage-kit.js?v=20';
-import {voyageCrew} from './voyage-crew.js?v=20';
+import {voyageCrew} from './voyage-crew.js?v=21';
 import {receiverArm} from './survey-kit.js?v=17';
 import {updateVoyage} from './ocean.js?v=20';
 import {chart,datum} from './voyage.js?v=20';
@@ -107,6 +107,7 @@ export function resolution(scene,camera,data){
   const update=(p,landed=false)=>{
     hull.visible=pier.frame.visible=!!p;
     if(!p){props(null);updateVoyage(null);return;}
+    proxy.count=p.guard?2:6;
     hull.position.copy(p.center);hull.quaternion.copy(p.rotation);
     const u=T.MathUtils.clamp(p.t-(p.trial?18:102),0,p.trial?76:189);
     const length=p.trial?76:189;

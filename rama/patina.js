@@ -236,30 +236,126 @@ const paths=`
 }
 `;
 
-// Three identical sets of concentric roads, joined by radial lanes.
-// Distances are measured on the unrolled street plan (km). Antialias the
-// bronze inlay separately so that it disappears before the street itself.
+// The road plan is common to both the diagram and the walk. Floor contact
+// follows the actual gaps in the two outer drum walls. At each fourth spoke
+// the opening widens where the three sectors of a complex meet.
 const paving=`
+float footingLight;
 {
   float u=mod(atan(vFinishWorld.z,vFinishWorld.y),6.28318530718)*8.-islandOrigin;
   vec2 p=vec2(u-2.5*clamp(floor(u*.4+.5),-1.,1.),vFinishWorld.x);
   float r=length(p);
   float ring=min(abs(r-.892),min(abs(r-1.108),abs(r-.695)));
-  float spoke=abs(sin(6.*atan(p.y,p.x)))*r/6.;
+  float a=atan(p.y,p.x)+1.570796327;
+  float spoke=abs(sin(6.*a))*r/6.;
   float lane=min(ring,max(spoke,max(.649-r,r-1.108)));
   lane=min(lane,max(abs(u),1.108-abs(p.y)));
   float aa=max(.000018,.65*fwidth(lane));
-  float band=1.-smoothstep(.014-aa,.014+aa,lane);
-  float verge=1.-smoothstep(.025-aa,.025+aa,lane);
-  float seam=1.-smoothstep(.00024-aa,.00024+aa,abs(lane-.0105));
-  float glint=1.-smoothstep(.00009-aa,.00009+aa,abs(lane-.0108));
-  float channel=1.-smoothstep(.0018-aa,.0018+aa,abs(lane-.016));
-  float shade=smoothstep(.023,.035,abs(r-.892))*(1.-smoothstep(.14,.23,abs(r-.892)));
-  vec3 tint=mix(vec3(.64,.69,.77),vec3(1.26,1.4,1.57),band*.77+verge*.23);
-  tint*=1.-.51*shade-.35*channel;
-  tint*=1.+(1.85*glint-.87*seam)*(1.-smoothstep(.0002,.001,aa));
-  diffuseColor.rgb*=tint;
-  roughnessFactor=clamp(roughnessFactor-.22*band-.14*seam,.26,.95);
+  float band=1.-smoothstep(.010-aa,.021+aa,lane);
+  float verge=1.-smoothstep(.024-aa,.032+aa,lane);
+  float edge=abs(lane-.013);
+  float satin=1.-smoothstep(.00014-aa,.00068+aa,edge);
+  float neck=abs(sin(1.5*a))*r/1.5;
+  float outer=max(abs(r-.9915)-.0705,max(.038*r-neck,.012*r-spoke));
+  float inner=max(abs(r-.7965)-.0645,max(.065*r-neck,.016*r-spoke));
+  float core=min(r-.271,max(abs(r-.3265)-.0395,.125*r-neck));
+  float gap=min(min(outer,inner),core);
+  // Satellite towers. Fold into the nearest of the nine local sectors.
+  float beta=abs(mod(a,2.0943951)-1.04719755);
+  float wing=step(.2735,beta);
+  float d=beta-wing*.547;
+  float tower=length(vec2(cos(d)*r-.548,sin(d)*r))-mix(.124,.081,wing)*1.08;
+  // Ground the barrel vaults in the same coordinate system. Their
+  // end walls sit immediately against the open landing apron.
+  vec2 vault=abs(abs(vec2(u,p.y))-vec2(1.245,1.08))-vec2(.2305,.065);
+  float bay=length(max(vault,vec2(0.)));
+  float cluster=abs(p.y)-.24*min(1.,floor(abs(p.y)/.24+.5));
+  vec2 tip=abs(vec2(abs(u)-4.039,cluster))-vec2(.3125,.087);
+  bay=min(bay,length(max(tip,vec2(0.))));
+  gap=max(0.,min(min(gap,tower),bay));
+  // The walk uses a 3.8 km shadow frustum. Within its first texel
+  // remove light leaking through the base of a tower by the true plan.
+  footingLight=.015+.985*smoothstep(.0018,.0056,gap);
+  float contact=.48*exp(-gap/.0025)+.25*exp(-gap/.018)+.14*exp(-gap/.092);
+  vec3 tint=mix(vec3(.454,.64,.95),vec3(.815,1.095,1.47),band*.74+verge*.26);
+  diffuseColor.rgb*=tint*(1.-contact)*(1.+.23*satin);
+  totalEmissiveRadiance*=1.-contact;
+  roughnessFactor=clamp(roughnessFactor-.18*band-.16*satin,.26,.95);
+}
+`;
+
+// 23-05, 23-35, 23-36, 23-49. The same solid skin has to hold up
+// from the dyke and from a few centimetres away. Project only the two
+// continuous channels of the shared tile. R and G contain plate joints.
+// Use a local tangent frame in metres so grain follows the bend of Rama.
+const foundry=`
+{
+  float range=length(vViewPosition);
+  float radius=length(vFinishWorld.yz);
+  vec2 radial=vFinishWorld.yz/radius;
+  vec3 nw=normal*mat3(viewMatrix);
+  vec3 local=vec3(nw.x,dot(nw.yz,vec2(radial.y,-radial.x)),-dot(nw.yz,radial));
+  float h=(7.983-radius)*1000.;
+  float wall=clamp(1.-abs(local.z),0.,1.);
+  float foot=wall*exp(-abs(h)/13.);
+  float contact=wall*exp(-abs(h)/.61);
+  float cavity=1.-.24*foot-.43*contact;
+  diffuseColor.rgb*=cavity;
+  if(range<3.1){
+    // The folded shell has no panel grid or door outlines. Vary the
+    // polish across a whole tower, then reveal fine directional grain.
+    vec3 p=vec3(vFinishWorld.x*1000.,8000.*atan(radial.y,-radial.x),h);
+    vec3 w=local*local;
+    w*=w;w/=max(.00001,w.x+w.y+w.z);
+    vec2 q=p.xy;
+    vec2 across=vec2(dot(q,vec2(.819,.574)),dot(q,vec2(-.574,.819)));
+    float wash=texture2D(finishTile,p.yz/vec2(138.,342.)).b*w.x+
+               texture2D(finishTile,p.xz/vec2(153.,355.)).b*w.y+
+               texture2D(finishTile,across/vec2(81.,92.)).b*w.z;
+    float bloom=texture2D(finishTile,p.yz/vec2(24.,41.)+.41).b*w.x+
+                texture2D(finishTile,p.xz/vec2(21.,39.)+.85).b*w.y+
+                texture2D(finishTile,q/vec2(32.,28.)+.15).b*w.z;
+    float fade=1.-smoothstep(.94,3.,range);
+    float cloud=(wash-.517)*.69+(bloom-.517)*.58;
+    float micro=0., fleck=0.;
+    if(range<.105){
+      // Fade out near a projection transition rather than laying a
+      // sharp join along the diagonals of a curved elevation.
+      float dominant=max(max(w.x,w.y),w.z);
+      vec2 uv=w.z==dominant?across:(w.x>w.y?p.yz:p.xz);
+      float weight=(1.-smoothstep(.028,.102,range))*smoothstep(.49,.87,dominant);
+      vec2 coat=texture2D(finishTile,uv/vec2(2.71,4.53)+.31).ba;
+      vec2 brush=texture2D(finishTile,uv/vec2(2.13,.247)+.58).ba;
+      vec2 pores=texture2D(finishTile,uv/vec2(.434,.576)).ba;
+      fleck=((pores.y-.5)*.86+(brush.y-.5)*.81+(coat.y-.5)*.42)*weight;
+      micro=((coat.x-.52)*.66+(pores.x-.52)*.39+(brush.x-.52)*.35)*weight;
+      vec3 dx=-dFdx(vViewPosition)*1000.,dy=-dFdy(vViewPosition)*1000.;
+      vec3 ex=cross(dy,normal),ey=cross(normal,dx);
+      float area=dot(dx,ex);
+      float relief=(fleck*.00036+micro*.00065);
+      vec3 slope=(dFdx(relief)*ex+dFdy(relief)*ey)*sign(area)/max(abs(area),1.e-11);
+      normal=normalize(normal-slope*inversesqrt(1.+36.*dot(slope,slope)));
+    }
+    float stain=cloud*.79+micro+fleck*.64;
+    diffuseColor.rgb*=max(.4,1.+fade*stain);
+    float wallMetal=wall*(1.-step(.3,metalnessFactor));
+    metalnessFactor+=.08*wallMetal*fade;
+    roughnessFactor=clamp(roughnessFactor+fade*(fleck*.65-.41*micro-.24*cloud-.19*wallMetal),.23,.94);
+    // Warm light from the deck under a broad cool sky. At grazing
+    // angles a long reflection of the axial source slides across a
+    // sealed wall, even on the side in shade.
+    vec3 eye=normalize(vViewPosition);
+    vec3 ray=reflect(-eye,normal)*mat3(viewMatrix);
+    float vertical=-dot(ray.yz,radial);
+    float fresnel=pow(1.-clamp(dot(normal,eye),0.,1.),3.);
+    float flare=exp(-14.*vertical*vertical);
+    float gloss=1.-roughnessFactor;
+    vec3 sky=mix(vec3(1.,.715,.496),vec3(.51,.827,1.4),smoothstep(-.24,.20,vertical));
+    vec3 light=sky*(.009+.038*gloss+.068*fresnel)*(.65+.35*wall);
+    light+=vec3(1.,.951,.84)*flare*gloss*(.016+.124*fresnel);
+    light+=foot*vec3(.024,.019,.012);
+    totalEmissiveRadiance+=light*finishSun*cavity*fade*max(.32,1.+.73*stain);
+  }
 }
 `;
 
@@ -294,13 +390,18 @@ export function atlasPlain(material,island=false){
 export function createPatina(sun=new THREE.Vector3(),wet={value:0}) {
   const tile=makeTile();
   return function apply(material,type){
+    const island=material.userData.origin!==undefined;
     const [count,joint,weather,relief]=settings[type]||settings.city;
     const profile=new THREE.Vector4(count/(16*Math.PI),joint,weather,relief);
-    material.customProgramCacheKey=()=>type==='plain'?'rama-plain':type==='paving'?'rama-paving':'rama-patina-1';
+    material.customProgramCacheKey=()=>type==='plain'?'rama-plain':type==='paving'?'rama-paving':
+      island?'rama-foundry':'rama-patina-1';
     material.onBeforeCompile=shader=>{
       if(type==='paving'){
         shader.uniforms.islandOrigin={value:material.userData.origin};
-        shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader;
+        shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader.replace(
+          '#include <lights_fragment_end>',`#include <lights_fragment_end>
+          reflectedLight.directDiffuse*=footingLight;
+          reflectedLight.directSpecular*=footingLight;`);
       }
       shader.uniforms.finishSun={value:sun};
       shader.uniforms.wetFilm=wet;
@@ -311,7 +412,7 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0}) {
           '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
       shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun; uniform float wetFilm;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n'+finish+(type==='plain'?paths:type==='paving'?paving:''));
+          '#include <normal_fragment_maps>\n'+(island?foundry:finish)+(type==='plain'?paths:type==='paving'?paving:''));
     };
     material.needsUpdate=true;
   };

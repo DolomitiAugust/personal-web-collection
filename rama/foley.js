@@ -247,8 +247,42 @@ export function foley(){
       rub(746,.042,1.37,.46);rub(417,.061,1.76,.49,1.52);lastBreath=now;
     }
   }
+  // No machine underneath the street. While the right ear rests on
+  // the wall the visitor hears a pair of soft thuds from their own body.
+  // Schedule against the audio clock even in accelerated travel.
+  let surf,nextBeat=0;
+  function cityTrack(p,now){
+    const {t,gait,stride,listening}=p;
+    const crossed=x=>last.t<x&&t>=x;
+    const coast=Math.max(0,1-Math.min(t,Math.abs(t-489))/38);
+    if(coast>0)surf??=bed('bandpass',640,.86);
+    surf?.(.056*coast*(1+.25*Math.sin(.7*t)),.4*p.pan);
+    if(listening>0){
+      if(now>=nextBeat){
+        const k=listening*(1+.055*Math.sin(now*1.4));
+        rub(76,1.48*k,.256,.021,0,1.65);
+        rub(164,.31*k,.134,.015);
+        rub(102,1.01*k,.196,.016,.18,1.35);
+        rub(213,.19*k,.114,.01,.185);
+        nextBeat=now+.84+.035*Math.sin(now*1.77);
+      }
+      return;
+    }
+    if(gait&&now-lastStep>.26&&Math.floor(stride/.69)!==Math.floor(last.stride/.69)){
+      rub(p.stair?208:152,.36*gait,.24,.009);
+      rub(p.stair?942:536,.10*gait,.145,.015);
+      rub(2290,.036*gait,.16,.023,.029);
+      lastStep=now;
+    }
+    if(crossed(117.7)||crossed(122.9)||crossed(294.7)||crossed(305)||crossed(315.7)||crossed(332.3)||crossed(596))
+      rub(827,.095,.52,.096);
+    if(crossed(235)||crossed(242)||crossed(248)){
+      rub(2080,.11,.077,.002);rub(799,.175,.084,.002,.042);
+    }
+  }
   function quiet(){
-    weather=afloat=null;
+    weather=afloat=surf=null;
+    nextBeat=0;
     last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
     if(!ctx)return;
     bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
@@ -276,6 +310,7 @@ export function foley(){
         bus.gain.setTargetAtTime(.72,now,.035);
         last=p;
       }
+      if(p.kind==='city'){cityTrack(p,now);last=p;return;}
       if(p.kind==='voyage'){seaTrack(p,now);last=p;return;}
       if(p.stormTime!=null){
         weatherTrack(p,now);last=p;return;

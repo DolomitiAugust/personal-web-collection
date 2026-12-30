@@ -1,22 +1,14 @@
 import {updateVoyage} from './ocean.js?v=20';
-import {stops as voyages} from './voyage.js?v=20';
-import {stops as storms} from './storm.js?v=19';
-import {stops as dawns} from './dawn.js?v=18';
-import {stops as springs} from './spring.js?v=18';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=20';
-import {interior} from './interior.js?v=20';
-import {detail} from './closeup.js?v=19';
-import {roaming} from './roam.js?v=20';
+import {build} from './model.js?v=21';
+import {interior} from './interior.js?v=21';
+import {detail} from './closeup.js?v=21';
+import {roaming} from './roam.js?v=21';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
-import {stops as shores} from './shore.js?v=16';
-import {stops as surveys} from './survey.js?v=15';
-import {landing} from './landing.js?v=20';
-import {stops,outer} from './passage.js?v=13';
-import {stops as descents} from './descent-motion.js?v=19';
+import {outer} from './passage.js?v=13';
 import {awakening,lighting} from './awakening.js?v=17';
 import {guide,sceneFrom} from './guide.js?v=12';
 import {approach} from './approach.js?v=12';
@@ -69,7 +61,10 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route)||Object.hasOwn(springs,route)||Object.hasOwn(dawns,route)||Object.hasOwn(storms,route)||Object.hasOwn(voyages,route))?{view:'landing',route}:sceneFrom(query);
+// The model, island view and free roaming don't need expedition assets.
+const loadJourney=()=>import('./landing.js?v=21');
+const chapter=route?await loadJourney():null;
+let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
@@ -171,10 +166,13 @@ const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const spin=rotationControl(reduceMotion,invalidate);
-const trip=landing({scene,camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
+const createTrip=({landing})=>landing({scene,camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
   data:model,enter:route=>choose('landing',false,{route,run:true}),
   exit:()=>choose('section'),take:entry=>choose('roam',false,{...entry,landed:true})
 });
+let trip=chapter&&createTrip(chapter),request=0;
+const land=document.getElementById('land');
+if(!trip)land.onclick=()=>choose('landing',false,{route:'1',run:true});
 let falls;
 reduceMotion.addEventListener('change',invalidate);
 document.addEventListener('visibilitychange',invalidate);
@@ -426,6 +424,23 @@ function fit(direction,tilt){
   shiftY=(Math.max(...py)+Math.min(...py))*.5;
 }
 function choose(next,resizing=false,entry){
+  if(!resizing)request++;
+  if(next==='landing'&&!trip){
+    const token=request;
+    land.disabled=true;
+    loadJourney().then(module=>{
+      if(request!==token)return;
+      trip??=createTrip(module);
+      choose(next,resizing,entry);
+    },()=>{
+      if(request!==token)return;
+      // A failed module fetch is cached by browsers. Retry on a fresh page.
+      const url=new URL(location.href);
+      url.searchParams.set('landing',entry.route);
+      location.assign(url);
+    }).finally(()=>{land.disabled=false;});
+    return;
+  }
   const walking=next==='roam', switching=mode!==next;
   if(walking&&switching)previous=mode==='landing'?'section':mode;
   document.getElementById('land').hidden=!ready||next!=='section';
@@ -433,7 +448,7 @@ function choose(next,resizing=false,entry){
     const url=new URL(location.href);
     if(manual?.spring||manual?.dawn)trip.roamReturn(null);
     if(manual?.voyage)trip.roamSea(null);
-    trip.close();
+    trip?.close();
     manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore,spring:entry.spring,dawn:entry.dawn,storm:entry.storm,voyage:entry.voyage}:null;
     if(manual?.spring||manual?.dawn)trip.roamReturn(manual.spring||manual.dawn);
     tour.select(entry,url);
@@ -604,7 +619,7 @@ stage.addEventListener('keydown',e=>{
 for (const button of nav.querySelectorAll('button'))button.onclick=()=>choose(button.dataset.view);
 canvas.addEventListener('webglcontextlost',()=>{
   explorer.stop();
-  trip.pause();tour.hide();
+  trip?.pause();tour.hide();
   if(mode==='landing')document.getElementById('journey').hidden=true;
   document.getElementById('land').hidden=true;
   document.querySelector('#poster').hidden=false;

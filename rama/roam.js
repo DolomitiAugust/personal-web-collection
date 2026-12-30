@@ -1,5 +1,5 @@
 import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=19';
+import {traveller} from './travel.js?v=21';
 import {eye,spatialIndex,sweeper} from './collision.js?v=20';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -139,10 +139,10 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     pilot.project(camera);
   }
   let standFrom=null;
-  function dismount(stand=false){
+  function dismount(stand=false,origin=camera.position){
     prepare();
     following=pilot.dismount(camera);
-    standFrom=following&&stand?{eye:camera.position.clone(),at:null}:null;
+    standFrom=following&&stand?{eye:origin.clone(),orientation:camera.quaternion.clone(),at:null}:null;
     return following;
   }
   function enable(on,destination,resume=false){
@@ -186,9 +186,13 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       pilot.project(camera);
       standFrom.at??=time;
       const gap=standFrom.eye.distanceTo(camera.position);
-      const u=Math.min(1,(time-standFrom.at)/Math.max(1,Math.min(540,gap*750000)));
-      if(gap>.00006&&u<1){
-        camera.position.lerp(standFrom.eye,1-u*u*(3-2*u));
+      const turn=camera.quaternion.angleTo(standFrom.orientation);
+      const ms=Math.min(540,Math.max(1,gap*750000,turn*640));
+      const u=Math.min(1,(time-standFrom.at)/ms);
+      if((gap>.00006||turn>.01)&&u<1){
+        const blend=1-u*u*(3-2*u);
+        camera.position.lerp(standFrom.eye,blend);
+        camera.quaternion.slerp(standFrom.orientation,blend);
         last=time;invalidate();return;
       }
       standFrom=null;

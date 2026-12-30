@@ -14,8 +14,7 @@ const seats=[
   {name:'Passenger',x:.90,z:.561,shirt:0x28544a,fold:0x143736,skin:0xc3875b,hair:0x746f69}
 ];
 
-// One indexed draw for each seated person, including the finger joints,
-// harness, lenses and clothing. All the bones stay in boat coordinates.
+// One indexed draw per person. Bone positions are local in metres.
 function tailor(){
   const xyz=[],col=[],faces=[],joints=[],ids=[],weights=[],cache=new Map();
   function joint(){
@@ -308,21 +307,34 @@ const handle=helmTip.clone().sub(helmStart).normalize(),across=handle.clone().cr
 const grip=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(
   handle,across.clone().cross(handle),across));
 
-function member(group,who,index){
+// The same people walk the city in chapter 23. Keep their faces,
+// equipment, proportions and joint origins identical between scenes.
+function outfit(who,pov=false,trim){
   const kit=tailor(),{joint,loft,oval}=kit;
-  const helm=index===0,pov=index===3,side=Math.sign(who.z);
   const trunk=joint();
   vest(kit,who);
+  trim?.(kit);
   if(!pov)loft(.034,0,[[.428,.068,.068,who.fold],[.483,.07,.078,who.shirt],
     [.489,.061,.068,who.skin],[.594,.062,.062,who.skin,.024]]);
   const face=pov?null:portrait(kit,who);
   const lap=joint();
   oval(0x334047,0,0,0,.129,.109,.166,14);
+  return {kit,trunk,face,lap,leg:()=>shod(kit,who),arm:s=>arms(kit,who,s)};
+}
+
+export function shoreUniform(name,trim){
+  return outfit(seats.find(who=>who.name===name),false,trim);
+}
+
+function member(group,who,index){
+  const helm=index===0,pov=index===3,side=Math.sign(who.z);
+  const uniformRig=outfit(who,pov);
+  const {kit,trunk,face,lap}=uniformRig;
   let right;
   const limbs=[-1,1].map(s=>{
-    const leg=shod(kit,who);
+    const leg=uniformRig.leg();
     if(pov&&s>0)right=kit.count();
-    const armsRig=arms(kit,who,s);
+    const armsRig=uniformRig.arm(s);
     // Straddle the curved metal. The inner boot rests between the
     // drums and the outer boot hangs just beyond the wire basket.
     const inboard=s!==side;
@@ -356,9 +368,9 @@ function member(group,who,index){
   group.add(mesh);
   lap.position.set(0,.531,0);
   return p=>{
-    mesh.visible=!pov||p.aboard>.99;
+    mesh.visible=p.guard?helm:!pov||p.aboard>.99;
     if(!mesh.visible)return;
-    const t=p.t,phase=t+index*2.41;
+    const t=p.t??0,phase=t+index*2.41;
     if(pov){
       // Jimmy wears slate on the trial. Norton takes his place at
       // daybreak. At the gunwale the spoon rig supplies the right arm.
@@ -369,7 +381,7 @@ function member(group,who,index){
     const look=ease(t,165+index,172+index)-ease(t,185+index,192+index);
     const glance=ease(t,16,20)-ease(t,23,28);
     const breath=.0045*drift*sin(phase*1.57);
-    const trim=ease(p.speed,0,3);
+    const trim=ease(p.speed??0,0,3);
     trunk.position.set(0,.53+breath,0);
     // Reach out over the gunwale. The camera moves 28 cm while the
     // upper chest moves just 10 cm, keeping the near shoulder in view.

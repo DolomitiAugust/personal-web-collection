@@ -8,13 +8,14 @@ import * as THREE from './vendor/three.module.min.js';
 // then wrap every vertex, including each tower and every segment of the quay.
 const tau = 2 * Math.PI;
 const stone = 0xc8c2ae, pearl = 0xeae4cc, iron = 0x485056, basalt = 0x26333a;
-const brass = 0xb08a54, gold = 0xe3bb76, dusk = 0x101c22, nickel = 0x808886;
+const brass = 0xb08a54, gold = 0xe3bb76, nickel = 0x808886;
 const amber = 0xffcd77, white = 0xfff2cc, cyan = 0xb1eff4;
 const palette = new Map();
 const color = key => {
   if (!palette.has(key)) palette.set(key, new THREE.Color(key).toArray());
   return palette.get(key);
 };
+const ceramic=0xa6adb0, ceramicShade=0x919b9e, pewter=0x847e71;
 const polar = (x, y, r, a) => [x + r*Math.cos(a), y + r*Math.sin(a)];
 
 export function district(parent, feature, radius, height=h=>h) {
@@ -66,11 +67,26 @@ export function district(parent, feature, radius, height=h=>h) {
   }
   // A profile is a sequence of [radius, height, colour of the preceding band].
   // An open sector has solid end walls, leaving real radial streets between arcs.
-  function turn(x,y,n,profile,start=0,end=tau,aspect=1) {
+  function turn(x,y,n,profile,start=0,end=tau,aspect=1,endTint=iron) {
     const section=(a,[r,h])=>[x+r*Math.cos(a),y+aspect*r*Math.sin(a),h];
     for(let i=1;i<profile.length;i++) {
-      const row=profile[i];
-      strip(n,row[2],t=>{
+      const row=profile[i],c=row[2];
+      if(feature.id==='new-york'&&profile[i+1]?.[2]===c&&
+          (c===ceramic||c===ceramicShade||c===pearl||c===nickel)){
+        // Smooth the contiguous folds as one skin. Share the vertices
+        // between adjacent rows so there is no hard line in the normal.
+        const b=pool(c),first=i-1;
+        while(profile[i+1]?.[2]===c)i++;
+        const stride=i-first+1;
+        for(let j=0;j<=n;j++){
+          const a=start+(end-start)*(j/n);
+          for(let k=first;k<=i;k++){
+            const m=b.positions.length/3;
+            vertex(b,section(a,profile[k]),c);
+            if(j&&k>first)b.indices.push(m-stride-1,m-stride,m-1,m-1,m-stride,m);
+          }
+        }
+      }else strip(n,c,t=>{
         const a=start+(end-start)*t;
         return [section(a,profile[i-1]),section(a,row)];
       });
@@ -80,15 +96,15 @@ export function district(parent, feature, radius, height=h=>h) {
       // leave spurious caps across the narrow openings into an avenue.
       const shape=profile.map(([r,h])=>new THREE.Vector2(r,h));
       for(const [i,j,k] of THREE.ShapeUtils.triangulateShape(shape,[])){
-        face(iron,[i,j,k].map(q=>section(start,profile[q])));
-        face(iron,[k,j,i].map(q=>section(end,profile[q])));
+        face(endTint,[i,j,k].map(q=>section(start,profile[q])));
+        face(endTint,[k,j,i].map(q=>section(end,profile[q])));
       }
     }
   }
-  function pipe(c,r,path) {
+  function pipe(c,r,path,segments=path.length*3) {
     const b=pool(c), start=b.positions.length/3;
     const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...world(p))));
-    const tube=new THREE.TubeGeometry(curve,path.length*3,r,8,false);
+    const tube=new THREE.TubeGeometry(curve,segments,r,8,false);
     const pos=tube.attributes.position;
     for(let i=0;i<pos.count;i++) {
       b.positions.push(pos.getX(i),pos.getY(i),pos.getZ(i));
@@ -116,7 +132,7 @@ export function district(parent, feature, radius, height=h=>h) {
         });
       const mesh=new THREE.Mesh(geometry,material);
       mesh.userData.district=feature.id;
-      if(batch===3)material.userData.origin=feature.x;
+      if(feature.id==='new-york')material.userData.origin=feature.x;
       mesh.name=feature.id+'-'+['stone','metal','lights','paving'][batch];
       group.add(mesh);
     });
@@ -153,7 +169,7 @@ function islandEdge({strip,face,turn,pipe},deck){
     }
     for(let k=0;k<2;k++){
       const end=Array.from({length:29},(_,i)=>point(k,i*Math.PI/28));
-      face(0x596d76,k?end:end.reverse());
+      face(ceramicShade,k?end:end.reverse());
     }
   }
   for(const s of [-1,1]){
@@ -185,7 +201,7 @@ function newYork(parent,island,radius) {
   let heightFactor=1;
   const kit=district(parent,island,radius,
     h=>deck+(h-deck)*heightFactor);
-  const {turn,strip,slit,pipe,block,finish}=kit;
+  const {turn,strip,pipe,block,finish}=kit;
   const a=island.length/2, b=island.width/2, metric=(radius-crest)/8;
   const segments=1536;
   function bank(theta,d,h){
@@ -223,58 +239,57 @@ function newYork(parent,island,radius) {
         const a=base+j*third/4+(j?.012:.038);
         const b=base+(j+1)*third/4-(j===3?.038:.012);
         const h=j%3===0?.207:.191;
-        turn(x,0,20,[[1.062,.062],[1.062,.073,basalt],[1.06,.079,iron],[1.059,h-.023,0x89969a],
-          [1.055,h-.011,nickel],[1.046,h-.007,brass],[1.042,h,stone],[.944,h,stone],
-          [.933,h-.007,nickel],[.925,h-.016,iron],[.923,h-.029,brass],[.923,.080,0x8ea1a9],
-          [.921,.075,nickel],[.921,.06,basalt]],a,b);
+        // Keep the cylinders at the street exactly on the surveyed
+        // chords. The skin folds inward only above the explorers.
+        turn(x,0,20,[[1.062,.062],[1.062,.073,ceramic],[1.06,.079,ceramic],[1.059,h-.023,ceramic],
+          [1.057,h-.014,ceramic],[1.055,h-.011,nickel],[1.046,h-.007,pewter],[1.042,h,stone],
+          [.944,h,stone],[.933,h-.007,nickel],[.925,h-.016,pewter],[.923,h-.029,ceramicShade],
+          [.923,.080,ceramicShade],[.921,.075,ceramicShade],[.921,.06,ceramicShade]],a,b,1,ceramicShade);
         const innerA=a+(j?.004:.027),innerB=b-(j===3?.027:.004);
-        turn(x,0,16,[[.861,.06],[.861,.074,iron],[.86,.08,nickel],[.858,.19,0x82959b],
-          [.854,.209,brass],[.852,.211,white],[.848,.262,stone],[.816,.277,pearl],
-          [.74,.277,nickel],[.733,.265,brass],[.733,.078,0x667983],[.732,.06,basalt]],innerA,innerB);
+        turn(x,0,16,[[.861,.06],[.861,.074,ceramic],[.86,.08,ceramic],[.858,.19,ceramic],
+          [.854,.209,nickel],[.852,.211,pewter],[.848,.262,stone],[.832,.274,stone],[.816,.277,pearl],
+          [.74,.277,nickel],[.733,.265,pewter],[.733,.078,ceramicShade],[.732,.06,ceramicShade]],
+          innerA,innerB,1,ceramicShade);
       }
       turn(x,0,36,[[.366,.06],[.366,.071,iron],[.363,.152,0x73878f],[.357,.175,stone],
         [.292,.175,nickel],[.287,.07,iron],[.287,.06,basalt]],base+.125,base+third-.125);
-      // Sealed, stepped crowns. Narrow inlaid bands follow the curve,
-      // leaving the satin walls uninterrupted at eye height.
+      // The two sets of raised backs turn over in broad uninterrupted
+      // arcs, with a smaller return inside. Their bases sink into the
+      // lower roof, even where its chord and the crown do not coincide.
       for(let j=0;j<4;j++){
         const span=third/4;
         for(let i=0;i<2;i++){
           const a=base+j*span+.070+i*.197,b=a+.184;
           const h=.226+.034*((i+2*j)%3);
-          turn(x,0,9,[[1.026,.188],[1.013,h,iron],[.954,h,i?gold:nickel],[.945,.188,basalt]],a,b);
-          for(let k=0;k<3;k++)slit(x,0,dusk,1.003,h+.0003,.962,h+.0003,a+.038+k*.053,.021);
+          turn(x,0,8,[[1.026,.188],[1.021,h-.016,ceramicShade],[1.016,h-.005,pewter],
+            [1.006,h,stone],[.967,h,i?stone:ceramic],[.955,h-.004,nickel],
+            [.945,.188,ceramicShade]],a,b,1,pewter);
         }
         const u=base+j*span+.084;
         const h=j===2?.366:.313;
-        turn(x,0,10,[[.821,.27],[.816,h,brass],[.754,h,pearl],[.751,.27,basalt]],u,u+.35);
-        for(let k=0;k<5;k++){
-          const a=u+.032+k*.069;
-          slit(x,0,nickel,.804,h+.0004,.77,h+.0004,a,.028);
-          slit(x,0,k===2?white:brass,1.063,.153,1.063,.157,a,.053);
-          slit(x,0,k%2?brass:nickel,.859,.129,.859,.188,a,.011);
-        }
+        turn(x,0,10,[[.821,.27],[.82,h-.017,ceramicShade],[.814,h-.006,nickel],
+          [.8,h,stone],[.769,h,pearl],[.755,h-.007,pewter],[.751,.27,ceramicShade]],
+          u,u+.35,1,ceramicShade);
         // Triple conduits cross the road between the first two rings.
         const centre=base+(j+.5)*span;
         for(const k of [-1,0,1]){
           const a=centre+.009*k;
           pipe(k?nickel:brass,.0034,[[.843,.146],[.862,.146],[.89,.152],[.923,.146],[.94,.146]]
-            .map(([r,h])=>[...polar(x,0,r,a),h]));
+            .map(([r,h])=>[...polar(x,0,r,a),h]),12);
         }
       }
       // Offset satellite stacks echo the larger central cooling tower.
       for(const slot of [-1,0,1]) {
         const [u,v]=polar(x,0,.548,base+tau/6+slot*.547);
         const r=slot===0?.124:.081, h=slot===0?.568:.397;
-        for(let k=0;k<18;k++) {
-          const angle=k*tau/18;
-          slit(u,v,k%3?nickel:brass,r*.829,.248,r*.801,h-.081,angle,k%3?.066:.12);
-          slit(u,v,k%3?iron:gold,r*.88,h-.063,r*.842,h-.02,angle,.052);
-        }
-        turn(u,v,32,[[r*1.08,.061],[r*1.08,.072,basalt],[r*1.045,.076,nickel],
-          [r*1.035,.082,0x627681],[r*1.028,.084,brass],[r*1.012,.086,stone],
-          [r,.093,iron],[r,.211,0x7f949d],[r*.82,.248,brass],[r*.79,h-.081,stone],
-          [r*.78,h-.072,amber],[r*.87,h-.062,iron],[r*.83,h-.02,nickel],
-          [r*.72,h,gold],[r*.56,h,pearl],[r*.56,h-.022,iron],[0,h-.022,dusk]]);
+        // A swept shoulder and a closed, dished cap. No cuts through
+        // the shell, no active lighting on the dormant vessels.
+        turn(u,v,32,[[r*1.08,.061],[r*1.08,.072,ceramicShade],[r*1.045,.076,ceramicShade],
+          [r,.093,ceramicShade],[r,.211,ceramic],[r*.93,.232,nickel],
+          [r*.82,.248,pewter],[r*.79,h-.081,stone],[r*.78,h-.072,pewter],
+          [r*.87,h-.062,iron],[r*.83,h-.02,nickel],[r*.795,h-.009,stone],
+          [r*.72,h,stone],[r*.56,h,pearl],[r*.48,h-.009,pewter],
+          [r*.38,h-.016,iron],[0,h-.022,ceramicShade]]);
       }
       for(let j=0;j<4;j++) {
         const a=base+.17+j*.48;
@@ -315,20 +330,14 @@ function newYork(parent,island,radius) {
       }
       continue;
     }
-    for(let k=0;k<36;k++) {
-      const angle=k*tau/36;
-      slit(x,0,k%3?nickel:brass,.153,.409,.153,.6,angle,k%3?.034:.109);
-      slit(x,0,k%3?gold:white,.115,.718,.101,.792,angle,.062);
-      slit(x,0,iron,.155,.627,.155,.665,angle,.084);
-      if(k%3===0) {
-        slit(x,0,amber,.155,.512,.155,.573,angle,.045);
-        turn(x,0,2,[[.167,.396],[.158,.508,nickel],[.151,.514,gold],[.144,.396,iron]],angle-.06,angle+.06);
-      }
+    for(let k=0;k<12;k++) {
+      const angle=k*tau/12;
+      turn(x,0,2,[[.167,.396],[.158,.508,nickel],[.151,.514,gold],[.144,.396,iron]],angle-.06,angle+.06);
     }
     turn(x,0,72,[...footing,[.151,.603,stone],
-      [.151,.62,white],[.153,.668,nickel],[.142,.692,gold],[.12,.692,pearl],
-      [.113,.704,iron],[.113,.714,amber],[.099,.797,brass],[.084,.813,pearl],
-      [.05,.813,stone],[.046,.802,brass],[0,.802,white]]);
+      [.151,.62,pewter],[.153,.668,nickel],[.142,.692,gold],[.12,.692,pearl],
+      [.113,.704,iron],[.113,.714,pewter],[.099,.797,brass],[.084,.813,pearl],
+      [.05,.813,stone],[.046,.802,brass],[0,.802,nickel]]);
   }
   finish();
 }

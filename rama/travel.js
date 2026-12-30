@@ -1,8 +1,8 @@
 import {Vector3} from './vendor/three.module.min.js';
 import {cascadeView,cascadePortrait} from './cascade.js?v=19';
 import {coast} from './mechanics.js?v=11';
-import {limits} from './clearance.js?v=11';
-import {eye,radius} from './collision.js?v=10';
+import {limits} from './clearance.js?v=20';
+import {eye,radius} from './collision.js?v=20';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
 // frame rotates with the local surface, including while flying.
