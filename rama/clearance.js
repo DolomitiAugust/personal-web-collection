@@ -1,4 +1,4 @@
-import {spatialIndex,sweeper} from './collision.js?v=22';
+import {spatialIndex,sweeper} from './collision.js?v=26';
 import {poleX,bowlDepth} from './poles.js?v=7';
 
 export const limits=[-25,poleX-.15];

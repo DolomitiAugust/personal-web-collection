@@ -1,8 +1,8 @@
 import {Vector3} from './vendor/three.module.min.js';
 import {cascadeView,cascadePortrait} from './cascade.js?v=19';
 import {coast} from './mechanics.js?v=11';
-import {limits} from './clearance.js?v=22';
-import {eye,radius} from './collision.js?v=22';
+import {limits} from './clearance.js?v=26';
+import {eye,radius} from './collision.js?v=26';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
 // frame rotates with the local surface, including while flying.
@@ -71,13 +71,14 @@ export function traveller(data,clearance) {
   };
   let x,a,r,yaw,pitch,walking,grounded;
   const velocity=new Vector3(),point=new Vector3();
-  let tossed=false;
+  let tossed=false,surface='',landingSpeed=0;
   function vertical(d,minUp=-1) {
     d=Math.min(d,r-minR);
     if(!d)return false;
     const contact=cast(x,a,r,0,0,d);
     if(contact.time===1){r-=d;return false;}
     if(contact.up<minUp)return null;
+    if(d<0)surface=contact.surface??'';
     r-=Math.sign(d)*Math.max(0,Math.abs(d)*contact.time-floorSkin);
     return true;
   }
@@ -85,6 +86,7 @@ export function traveller(data,clearance) {
     const [X,A,Y,P,lift=0,orbit]=id==='waterfall'&&aspect<.91?cascadePortrait:locations[id]||locations.shore;
     x=X;a=wrap(A);yaw=Y;pitch=P;
     walking=grounded=!lift&&!orbit;tossed=false;
+    surface='';landingSpeed=0;
     if(orbit){r=orbit;return;}
     // Settle the entire footprint, even when the centre falls in a seam.
     // A radial query here would find the roof, before it finds the floor.
@@ -148,7 +150,7 @@ export function traveller(data,clearance) {
   function launch(dx,arc,speed){
     const scale=Math.min(1,.005/Math.max(.00001,Math.hypot(dx,arc)));
     velocity.set(dx*scale,-speed*cos(a)-arc*scale*sin(a),-speed*sin(a)+arc*scale*cos(a));
-    grounded=false;tossed=true;
+    grounded=false;tossed=true;landingSpeed=0;
   }
   function jump(forward=0,side=0){
     if(!grounded)return false;
@@ -160,6 +162,7 @@ export function traveller(data,clearance) {
     // remaining time with the in-plane velocity instead of sticking to
     // the wall while the next impulse drives the body back into it.
     point.set(x,r*cos(a),r*sin(a));
+    const before=(velocity.y*point.y+velocity.z*point.z)/r;
     coast(point,velocity,dt);
     for(let attempt=0;attempt<4;attempt++){
       const c=cos(a),s=sin(a);
@@ -170,16 +173,27 @@ export function traveller(data,clearance) {
       const A=wrap(a+Math.atan2(t*arc,r-t*dr)),D=Math.hypot(t*arc,r-t*dr);
       if(cast(X,A,D,0,0,0).time===0){
         // A rotating corner may graze a wall just past the chord.
+        if(dr<0&&vertical(-.000003,.55)===true){
+          grounded=true;
+          landingSpeed=1000*Math.max(0,velocity.y*c+velocity.z*s);
+        }
         velocity.set(0,0,0);
-        if(dr<0&&vertical(-.000003,.55)===true)grounded=true;
         break;
       }
       x=X;a=A;r=D;
       if(h.time===1)break;
+      // Interpolate to the instant of touchdown, not the end of the
+      // substep. After an earlier glancing hit use the projected speed.
+      if(h.up>.55&&dr<0){
+        surface=h.surface??'';
+        const after=velocity.y*cos(a)+velocity.z*sin(a);
+        landingSpeed=1000*Math.max(0,attempt?after:before+(after-before)*h.time);
+        grounded=true;
+      }
       const normalX=h.x,ny=-s*h.side-c*h.up,nz=c*h.side-s*h.up;
       const inward=Math.min(0,velocity.x*normalX+velocity.y*ny+velocity.z*nz);
       velocity.x-=inward*normalX;velocity.y-=inward*ny;velocity.z-=inward*nz;
-      if(h.up>.55&&dr<0){grounded=true;break;}
+      if(grounded)break;
       dt*=1-h.time;
       point.set(x,r*cos(a),r*sin(a)).addScaledVector(velocity,dt);
       // Restore a small gap along the normal during the next *swept*
@@ -189,6 +203,8 @@ export function traveller(data,clearance) {
     if(grounded)tossed=false;
   }
   function move(forward,side,up,dt) {
+    const wasGrounded=grounded;
+    landingSpeed=0;
     const dx=forward*cos(yaw)-side*sin(yaw);
     const arc=clamp(-forward*sin(yaw)-side*cos(yaw),-dt*r*.62,dt*r*.62);
     if(up!==0){walking=grounded=tossed=false;}
@@ -205,6 +221,7 @@ export function traveller(data,clearance) {
       if(dx||arc)stride(dx/parts,arc/parts);
       if(up<0)walking=grounded=vertical(up/parts);
     }
+    if(up<0&&!wasGrounded&&grounded&&dt>0)landingSpeed=-1000*up/dt;
     // Leave the low-gravity lip in free flight until the visitor descends.
     if(!grounded&&x< -24.4&&r<.12)walking=false;
     if(walking&&!grounded)launch(dx/Math.max(.001,dt),arc/Math.max(.001,dt),0);
@@ -222,6 +239,7 @@ export function traveller(data,clearance) {
   // standing one. If necessary stand up on the rail before handing over
   // control. The same collision mesh also guards a seek mid-transfer.
   function dismount(camera){
+    surface='';landingSpeed=0;
     const pos=camera.position,dir=camera.getWorldDirection(new Vector3());
     x=pos.x;a=Math.atan2(pos.z,pos.y);r=Math.hypot(pos.y,pos.z);
     const c=cos(a),s=sin(a);
@@ -240,16 +258,21 @@ export function traveller(data,clearance) {
     walking=grounded;
     return cast(x,a,r,0,0,0).time!==0;
   }
-  function project(camera) {
+  function project(camera,margin=0) {
     const c=cos(a),s=sin(a),f=cos(yaw)*cos(pitch),right=sin(yaw)*cos(pitch),up=sin(pitch);
     camera.position.set(x,r*c,r*s);
     camera.up.set(0,-c,-s);
     camera.lookAt(x+f,r*c+right*s-c*up,r*s-right*c-s*up);
-    // Keep the full near plane within the head, even on ultrawide screens.
+    // Reserve the caller's eye displacement inside the swept body,
+    // including the corners of the near plane on ultrawide screens.
     const slope=Math.tan(camera.fov*PI/360)/camera.zoom;
-    const near=Math.min(.00015,(radius-wallSkin)/Math.sqrt(1+slope*slope*(1+camera.aspect**2)));
+    const near=Math.min(.00015,(radius-wallSkin-margin)/Math.sqrt(1+slope*slope*(1+camera.aspect**2)));
     if(camera.near!==near) {camera.near=near;camera.updateProjectionMatrix();}
   }
   go('shore');
-  return {go,look,move,project,jump,follow,dismount,get grounded(){return grounded;}};
+  return {go,look,move,project,jump,follow,dismount,
+    get grounded(){return grounded;},get ballistic(){return tossed;},
+    get heading(){return yaw;},get surface(){return grounded?surface:'';},
+    get impact(){return landingSpeed;}
+  };
 }

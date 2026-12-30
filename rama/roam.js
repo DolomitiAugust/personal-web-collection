@@ -1,11 +1,12 @@
+import {gait} from './gait.js?v=26';
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=25';
-import {eye,spatialIndex,sweeper} from './collision.js?v=22';
+import {traveller} from './travel.js?v=26';
+import {eye,spatialIndex,sweeper} from './collision.js?v=26';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
 import {dragonfly} from './dragonfly.js?v=11';
 import {lookout} from './lookout.js?v=9';
-import {makeClearance} from './clearance.js?v=22';
+import {makeClearance} from './clearance.js?v=26';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
@@ -14,6 +15,8 @@ const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','Shif
 export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}){
   const stick=$('stick'), hint=$('tips'), jump=$('jump');
   let deck,pilot,clearance,flight,modelPlane,flash,active=false,last=0,held=0,scroll=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let body,boots,loading;
   let pan=null,thumb=null,joyX=0,joyY=0;
   const keys=new Set(),climb=new Map();
   let start=new URL(location.href).searchParams.get('start');
@@ -24,6 +27,33 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   const islandStops=['pier','quay','southquay','plaza'];
   const action=$('action');
   const gText=r=>earthG(r).toFixed(r<1.5?3:2)+' g';
+  // The same small speaker control as in the guided walk. Keep free
+  // walking muted until requested, with no AudioContext on page load.
+  const listen=$('listen').cloneNode(true);
+  listen.id='foot-audio';
+  $('light').before(listen);
+  function audioState(){
+    const on=!!boots?.enabled;
+    listen.hidden=!active||!!flight||!boots?.available;
+    listen.setAttribute('aria-pressed',String(on));
+    listen.title=ArchiveLang.t(on?'关闭脚步声':'开启脚步声',on?'Mute footsteps':'Enable footsteps');
+    listen.setAttribute('aria-label',listen.title);
+  }
+  function prepareBoots(){
+    if(!loading&&!boots&&(window.AudioContext||window.webkitAudioContext)){
+      loading=import('./foley.js?v=26').then(({foley})=>{
+        boots=foley();audioState();
+      }).catch(()=>{loading=null;});
+    }
+  }
+  listen.onclick=async()=>{
+    if(!active||flight||!boots)return;
+    stage.focus({preventScroll:true});
+    listen.disabled=true;
+    await boots.toggle();
+    listen.disabled=false;
+    audioState();
+  };
   function actionName(){
     const {t}=ArchiveLang;
     const label=!flight?t('跳跃','Jump'):!flight.bicycle?t('制动','Stop'):
@@ -51,7 +81,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     actionName();
   }
   function localize(){
-    instructions();
+    instructions();audioState();
     const {t}=ArchiveLang;
     for(const g of jump.querySelectorAll('optgroup'))g.label=t(g.dataset.zhLabel,g.dataset.enLabel);
     const id=islandStops.includes(start)?'new-york':start?.replace(/-air$/,'');
@@ -75,6 +105,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   function stop(){
     pace.textContent='';lastReading=0;
     keys.clear();climb.clear();pan=null;last=held=scroll=0;
+    body?.reset();boots?.quiet();
     centerStick();
     stage.classList.remove('drag');
     for(const b of document.querySelectorAll('[data-rise]'))b.classList.remove('held');
@@ -84,6 +115,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     flight=id==='zero'||flights.includes(id)?flying(id,model,clearance):null;
     if(flight?.bicycle&&!modelPlane){modelPlane=dragonfly();scene.add(modelPlane.craft);}
     if(modelPlane)modelPlane.craft.visible=!!flight?.bicycle;
+    if(!flight)prepareBoots();
     if(flight)flight.project(camera,modelPlane,0);
     else {if(!resume)pilot.go(id,camera.aspect);pilot.project(camera);}
     hint.classList.remove('fade');
@@ -127,6 +159,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       if(site)site(...args);
     });
     pilot=traveller(model,clearance);
+    body=gait(pilot,(...args)=>boots?.footfall(...args));
   }
   function guidePassage(metres,heading,elevation){
     if(!following){
@@ -162,6 +195,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       following=false;
     }else{
       stop();
+      audioState();
       stage.removeAttribute('aria-describedby');
       if(document.pointerLockElement===stage)document.exitPointerLock();
     }
@@ -170,16 +204,13 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   function perform(){
     if(!active)return;
     if(flight)flight.action();
-    else{
-      const f=axis('KeyW','KeyS')+joyY,s=axis('KeyD','KeyA')+joyX;
-      const stride=.0016/Math.max(1,Math.hypot(f,s));
-      if(!pilot.jump(f*stride,s*stride))return;
-    }
+    else if(standFrom||!body.jump())return;
     actionName();lastReading=0;
     wake();
   }
   action.onclick=perform;
-  function frame(time){
+  function frame(time,ice=0){
+    if(reduced.matches)standFrom=null;
     if(standFrom){
       // Only the eyes rise here. Keep the swept standing body still
       // until they meet it, so input cannot cut a corner at the lip.
@@ -237,21 +268,20 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     const boostSpeed=inside?(.0028+.047*run)*Math.min(1,held/2.2)**2:
       .0034*Math.min(1,held/1.5)+.115*ramp**3;
     const speed=.0016+(boost?boostSpeed:0);
-    const step=dt*speed/distance;
+    const step=1000*speed/distance;
     const rise=Math.sign(lift)*(inside?.003:.003+(boost?.117:.042)*ramp*ramp);
     const delta=scroll*(1-Math.exp(-dt*14));
     const coast=inside?Math.sign(delta)*Math.min(Math.abs(delta),dt*(.0048+.047*run)):delta;
     scroll-=delta;
     if(Math.abs(scroll)<.00002)scroll=0;
-    pilot.look(turn*dt*1.36,tilt*dt*1.08);
-    const settling=pilot.move(f*step+coast,s*step,rise*dt,dt);
-    pilot.project(camera);
+    const {active:settling,rate,radius}=body.advance(camera,dt,{
+      forward:f*step,side:s*step,rise:rise*1000,wheel:coast*1000,
+      pan:turn*1.36,nod:tilt*1.08,still:reduced.matches,ice
+    });
     actionName();
-    if(!moving&&!scroll&&!settling){
+    if(!moving&&!scroll&&!pilot.ballistic&&rate<.01){
       pace.textContent='';lastReading=0;
     }else if(!lastReading||time-lastReading>130){
-      const radius=Math.hypot(camera.position.y,camera.position.z);
-      const rate=Math.hypot(x-camera.position.x,y-camera.position.y,z-camera.position.z)*1000/dt;
       pace.textContent=rate.toFixed(rate>=10?0:1)+' m/s  ·  '+gText(radius+(pilot.grounded?eye:0))+'  ·  '+
         ArchiveLang.t('距中轴 ','Axis distance ')+radius.toFixed(2)+' km';
       lastReading=time;
@@ -285,7 +315,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   document.addEventListener('pointerlockchange',stop);
   function look(dx,dy){
     const gain=radiansPerPixel(camera,stage.clientHeight);
-    (flight||pilot).look(dx*gain,-dy*gain);
+    (flight||body).look(dx*gain,-dy*gain);
     wake();
   }
   stage.addEventListener('pointerdown',e=>{

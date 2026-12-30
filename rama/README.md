@@ -278,6 +278,16 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **水下光线**　斜看能看到灯谷和岛堤的倒影，俯看时水面折射出浮桶、码头和北岸水下的十二级台阶。色彩随光在水中经过的距离衰减。波长、振幅、颜色、折射率和水雾浓度均为视觉推演。模型采用深水波与局部光线求交，未求解完整洋流或船体受力。
 - **检查**　运行 `node tests/swell.mjs` 检查环向接缝、波面斜率和六桶支撑，`node tests/waterline.mjs` 检查网格闭合、冻结状态与视角切换，`node tests/coast.mjs` 和 `node tests/voyage.mjs` 覆盖水线落点、沿岸通行和航行接管。
 
+## 第二十二阶段 · 第一人称身体感
+
+[北岸平台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=shore#roam) · [北岸窄梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=steps#roam) · [第一环台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=leap#roam) · [冰封水线](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=ice&start=waterline#roam)
+
+在北岸平台按住 W 走两秒，松开后原地按空格。换到第一环台，再原地跳一次。触屏上轻推左侧摇杆行走，松手站稳后点「跳跃」。起跳速度同为每秒 2.35 米，北岸约 0.86 秒落地，第一环台约 8.53 秒。助跑起跳会保留水平速度，在狭窄的环台上可能跳出边缘。
+
+- **步伐与视线**　正常步速每秒 1.6 米，松键后约走出 10 厘米。转头有轻微阻尼，走下台阶时视线逐渐降低，落地时随触地速度轻轻下沉。滚轮和长距离加速不叠加到起跳速度。系统开启「减少动态效果」后，步行与转向直接响应，关闭镜头起伏和落地缓冲，保留实际跳跃轨迹。
+- **脚步声**　默认静音。点顶部扬声器开启，沿北岸窄梯走向柱面海，也可以在水线处切换「冰封」与「白昼」。按脚下实际接触的表面和行走距离产生声音。腾空、悬停或被墙挡住时没有连续脚步声。音色和镜头动作是模拟效果，声音在浏览器内实时合成。
+- **检查**　运行 `node tests/gait.mjs` 和 `node tests/contacts.mjs`，检查不同帧率的启停距离、转向、台阶、撞墙、落地、脚下材质和超宽视角下的近裁剪面。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

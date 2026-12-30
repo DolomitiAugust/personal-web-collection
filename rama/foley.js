@@ -15,7 +15,7 @@ export function foley(){
     const samples=noise.getChannelData(0);
     for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
   }
-  function rub(freq,level,length,attack=.008,delay=0,q=.8){
+  function rub(freq,level,length,attack=.008,delay=0,q=.8,out=bus){
     const at=ctx.currentTime+delay;
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
     src.buffer=noise;
@@ -24,10 +24,54 @@ export function foley(){
     gain.setValueAtTime(.0001,at);
     gain.linearRampToValueAtTime(level,at+attack);
     gain.exponentialRampToValueAtTime(.0001,at+length);
-    src.connect(filter).connect(env).connect(bus);
+    src.connect(filter).connect(env).connect(out);
     voices.add(src);
     src.start(at,Math.random()*(2-length),length);
     src.onended=()=>{voices.delete(src);src.disconnect();filter.disconnect();env.disconnect();};
+  }
+  // Free walking: one contact from the collision solver, never a looping
+  // gait. The heel travels through the suit first, then the sole settles.
+  let soles;
+  function footfall(surface,force,foot,landed){
+    if(!enabled||document.hidden||ctx.state!=='running'||!(force>0))return;
+    const now=ctx.currentTime;
+    if(!landed&&now-lastStep<.13)return;
+    if(lastStep<0)bus.gain.setTargetAtTime(.68,now,.003);
+    lastStep=now;
+    soles??=[-.12,.12].map(side=>{
+      const pan=ctx.createStereoPanner?.();
+      if(!pan)return bus;
+      pan.pan.value=side;
+      pan.connect(bus);
+      return pan;
+    });
+    const out=landed?bus:soles[foot<0?0:1];
+    const weight=(.18+.82*Math.min(force,1))*(landed?1.19:1);
+    const tint=.95+.1*Math.random();
+    const hit=(hz,gain,len,rise=.003,delay=0,q=.8)=>
+      rub(hz*tint,gain*weight,len,rise,delay,q,out);
+    hit(landed?84:110,.57,landed?.32:.20,.008);
+    hit(322,.16,.146,.011,landed?.012:.029);
+    if(landed)hit(168,.21,.19,.018,.051);
+    switch(surface){
+      case 'metal':
+        hit(610,.20,.14,.002,0,3);
+        hit(2010,.10,.21,.002,.012,7);
+        break;
+      case 'stone':
+        hit(815,.094,.108);
+        hit(2450,.048,.14,.021,.027);
+        break;
+      case 'ice':
+        hit(1570,.082,.11,.002,0,2);
+        hit(3750,.072,.13,.003,.026,2.8);
+        break;
+      case 'water':
+        hit(580,.12,.27,.029);
+        hit(2300,.076,.31,.039,.031);
+        break;
+      default: hit(1260,.058,.22,.042,.014);
+    }
   }
   function strike(strong){
     const force=strong?1:.68;
@@ -300,7 +344,7 @@ export function foley(){
         enabled=ctx.state==='running';
       }catch{enabled=false;}
     },
-    quiet,
+    quiet,footfall,
     frame(p,playing,seek){
       if(!enabled||!playing)return;
       const now=ctx.currentTime;

@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.min.js';
 import {build} from './model.js?v=25';
 import {interior} from './interior.js?v=25';
 import {detail} from './closeup.js?v=23';
-import {roaming} from './roam.js?v=25';
+import {roaming} from './roam.js?v=26';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -63,7 +63,7 @@ const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
 // The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=25');
+const loadJourney=()=>import('./landing.js?v=26');
 const chapter=route?await loadJourney():null;
 let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
@@ -279,6 +279,12 @@ function draw(time){
   camera.quaternion.copy(rotation);
   const phase=spin.frame(time);
   const shot=mode==='landing'?trip.frame(time):null;
+  const state=shot?lighting(0):timeline.frame(time);
+  const spring=shot?.spring?shot.survey:manual?.spring;
+  const dawn=shot?.dawn?shot.survey:manual?.dawn;
+  // Share the visible ice cover with foot contacts, including takeovers.
+  if(dawn)state.ice=.075;
+  else if(spring)state.ice=1-.515*T.MathUtils.smoothstep(spring.time,52,90)-.41*spring.light;
   if(shot?.survey)budget(trip.playing&&!document.hidden,time);
   if(shot){
     open(false,!shot.inside?'hull':shot.metres<534?'passage':null);
@@ -297,7 +303,7 @@ function draw(time){
       orbitLight(shot);
     }
   }else if(mode==='roam'){
-    explorer.frame(time);
+    explorer.frame(time,state.ice);
     groundLight();
   }else if(focus){
     approach(camera,focus,angle0,angle1);
@@ -314,12 +320,9 @@ function draw(time){
   }
   clearTimeout(waveFrame);
   const inside=shot?.inside||mode==='roam'||mode==='axis'||mode==='island';
-  const state=shot?lighting(0):timeline.frame(time);
   state.frameTime=time;
   state.instant=reduceMotion.matches||(shot?!trip.playing:
     mode!=='roam'&&!timeline.playing&&!spin.playing);
-  const spring=shot?.spring?shot.survey:manual?.spring;
-  const dawn=shot?.dawn?shot.survey:manual?.dawn;
   const voyage=shot?.voyage?shot.survey:manual?.voyage;
   const storm=shot?.storm?shot.survey:manual?.storm;
   tracking.visible=!voyage&&!storm&&!dawn&&!!(shot?.survey||manual?.shore||spring);
@@ -342,12 +345,11 @@ function draw(time){
       state.seconds+=storm.seconds-storm.origin;
     }
   }else if(dawn){
-    Object.assign(state,{dawn,blue:1,power:1,ice:.075,mist:dawn.mist,cloud:0,
+    Object.assign(state,{dawn,blue:1,power:1,mist:dawn.mist,cloud:0,
       flare:0,seconds:dawn.time});
   }else if(spring){
     const {time,light}=spring;
     state.spring=spring;
-    state.ice=1-.515*T.MathUtils.smoothstep(time,52,90)-.41*light;
     state.power=light;
     state.flare=spring.flash;
     state.seconds=time;

@@ -19,7 +19,7 @@ function geometry(groups) {
       if(!m.isMesh||m.userData.rotor||ignore.has(m.name))return;
       const attr=m.geometry.attributes.position, index=m.geometry.index.array;
       if(!m.isInstancedMesh) {
-        sources.push({p:attr.array,f:index});
+        sources.push({p:attr.array,f:index,surface:m.name});
         return;
       }
       const p=new Float32Array(attr.count*m.count*3);
@@ -33,7 +33,7 @@ function geometry(groups) {
       }
       // The coastal cradle disappears when a moving or moored copy
       // replaces it. Never collide with an empty berth.
-      sources.push({p,f,berth:m.parent?.name==='Resolution'?m.parent:null});
+      sources.push({p,f,surface:m.name,berth:m.parent?.name==='Resolution'?m.parent:null});
     });
   }
   return sources;
@@ -119,7 +119,7 @@ function query(nodes,order,sources) {
       }else for(let j=~a;j<b;j++){
         const key=order[j],g=sources[key>>>20],k=key&0xfffff;
         if(g.berth&&!g.berth.visible)continue;
-        visit(g.p,g.f[k]*3,g.f[k+1]*3,g.f[k+2]*3);
+        visit(g.p,g.f[k]*3,g.f[k+1]*3,g.f[k+2]*3,g.surface);
       }
     }
   };
@@ -153,7 +153,7 @@ export function sweeper(each) {
   function edge(u,v,w) {
     return axis(0,w,-v)&&axis(-w,0,u)&&axis(v,-u,0);
   }
-  function triangle(p,i,j,k){
+  function triangle(p,i,j,k,surface=''){
     ax=p[i]-x;bx=p[j]-x;cx=p[k]-x;
     ay=(p[i+2]-z)*c-(p[i+1]-y)*s;
     by=(p[j+2]-z)*c-(p[j+1]-y)*s;
@@ -166,10 +166,11 @@ export function sweeper(each) {
     const u=bx-ax,v=by-ay,w=bz-az,l=cx-ax,m=cy-ay,n=cz-az;
     if(!axis(v*n-w*m,w*l-u*n,u*m-v*l))return;
     if(!edge(u,v,w)||!edge(l,m,n)||!edge(cx-bx,cy-by,cz-bz))return;
-    if(dx===0&&dy===0&&dz===0){result.time=0;return;}
+    if(dx===0&&dy===0&&dz===0){result.time=0;result.surface=surface;return;}
     if(enter< -1e-8||enter>=result.time)return;
     const len=Math.sqrt(nx*nx+ny*ny+nz*nz);
     result.time=Math.max(0,enter);
+    result.surface=surface;
     result.x=nx/len;result.side=ny/len;result.up=nz/len;
   }
   // Local coordinates are longitudinal, increasing angle, and towards the axis.
@@ -180,7 +181,7 @@ export function sweeper(each) {
     const endY=y-dy*s-dz*c,endZ=z+dy*c-dz*s;
     const hy=halfHeight*Math.abs(c)+radius*Math.abs(s);
     const hz=halfHeight*Math.abs(s)+radius*Math.abs(c);
-    result={time:1,x:0,side:0,up:0};
+    result={time:1,x:0,side:0,up:0,surface:''};
     each(Math.min(x,x+dx)-radius,Math.min(y,endY)-hy,Math.min(z,endZ)-hz,
          Math.max(x,x+dx)+radius,Math.max(y,endY)+hy,Math.max(z,endZ)+hz,triangle);
     return result;
