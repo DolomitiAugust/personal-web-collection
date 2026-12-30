@@ -1,3 +1,4 @@
+import {swellShader} from './swell.js?v=25';
 import * as T from './vendor/three.module.min.js';
 
 const tau=2*Math.PI, sector=tau/192, m=.001;
@@ -43,7 +44,7 @@ function grain(){
 function cliffFinish(sea,angle,north){
   return new T.ShaderMaterial({
     side:T.DoubleSide,
-    uniforms:{stone:{value:cliffTile??=grain()},waterRadius:{value:sea},seaLight:{value:-1},
+    uniforms:{runup:{value:new T.Vector2()},stone:{value:cliffTile??=grain()},waterRadius:{value:sea},seaLight:{value:-1},
       origin:{value:angle/tau},circumference:{value:tau*north}},
     vertexShader:`
       #include <common>
@@ -61,6 +62,8 @@ function cliffFinish(sea,angle,north){
       #include <logdepthbuf_pars_fragment>
       varying vec3 p;
       varying vec2 coord;
+      ${swellShader}
+      uniform vec2 runup;
       uniform sampler2D stone;
       uniform float waterRadius,origin,circumference,seaLight;
       void main(){
@@ -97,6 +100,20 @@ function cliffFinish(sea,angle,north){
         c+=bounce*exp(-max(0.,height)*.049)*(.55+veil.r);
         c+=vec3(.122,.106,.077)*film*max(.05,.35+drips.r+veil.g);
         c*=1.-.44*wet;
+        // Leave a dark film and a broken glint above each impact. Use the
+        // same wave phase as the adjacent vertices and falling droplets.
+        if(runup.y>0.&&height<1.2){
+          float dist=length(cameraPosition-p)*1000.;
+          if(dist<78.){
+            float s=(fract(cycles-origin+.5)-.5)*waterRadius*2000.*PI;
+            vec4 sea=sampleSwell(vec2(p.x*1000.,s),runup.x,runup.y);
+            float line=height-sea.x-.019-.16*sea.w*(.78+drips.r+metal.g);
+            float local=(1.-smoothstep(26.,78.,dist))*min(1.,runup.y);
+            c*=1.-.36*local*(1.-smoothstep(-.11,.21,line));
+            c+=vec3(.105,.140,.128)*local*sea.w*(1.-smoothstep(0.,.048,abs(line)))
+                *clamp(.26+3.*pores+metal.g+drips.r,0.,1.);
+          }
+        }
         c+=vec3(.24,.18,.126)*(.64+metal.b)*(1.-smoothstep(0.,.13,down));
         // Umbra behind the diagonal stair, fading over the wall below it.
         if(north>.5){

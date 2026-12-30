@@ -1,10 +1,11 @@
+import {waterline} from './wave-grid.js?v=25';
 import {distanceDetail} from './distance-detail.js?v=18';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
 import {atmosphere} from './atmosphere.js?v=24';
 import {createPatina,diffuser} from './patina.js?v=23';
 import {surveyFlare} from './flare.js?v=13';
-import {ocean,updateIce,updateBreakup} from './ocean.js?v=20';
+import {ocean,updateIce,updateBreakup} from './ocean.js?v=25';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -79,7 +80,8 @@ function finishes(vessel,data){
 
 export function interior(renderer,vessel,model,sun){
   const detail=distanceDetail(renderer,vessel);
-  const water=vessel.getObjectByName('Cylindrical Sea');
+  const belts=vessel.getObjectsByProperty('name','Cylindrical Sea');
+  const water=belts[0],waves=waterline(vessel,model,belts);
   const approach=vessel.getObjectByName('Alpha passage');
   const lamps=[],walls=new Set();
   vessel.traverse(o=>{
@@ -101,7 +103,7 @@ export function interior(renderer,vessel,model,sun){
       if(on){
         surface??=finishes(vessel,model);
         air??=atmosphere(renderer,model,rig,sun);
-      }else {iceField?.(null);air.release();}
+      }else {iceField?.(null);air.release();waves.release();}
       surface.swap(on);
       if(!on){
         for(const u of lamps){u.power.value=1;u.blue.value=0;}
@@ -129,12 +131,13 @@ export function interior(renderer,vessel,model,sun){
         if(state.breakup)iceField??=floes(scene);
         iceField?.(state.breakup);
         const waterUniforms=water.material.uniforms;
-        for(const key of ['power','blue','ice','seconds','cloud'])waterUniforms[key].value=state[key];
+        for(const key of ['power','blue','ice','cloud'])waterUniforms[key].value=state[key];
         waterUniforms.signal.value.copy(flare.pulse);
         // The expedition has installed the searchlights by chapter 17.
         // The sea now responds to daylight once the moving pack subsides.
         if(state.spring)waterUniforms.signal.value.w=-1;
-        detail(camera,()=>flare.illuminate(fill,()=>air.render(scene,camera,state,flare.pulse)));
+        waves.render(camera,state,()=>detail(camera,()=>
+          flare.illuminate(fill,()=>air.render(scene,camera,state,flare.pulse))));
       }
       else renderer.render(scene,camera);
     }

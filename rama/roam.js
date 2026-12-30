@@ -1,5 +1,5 @@
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=22';
+import {traveller} from './travel.js?v=25';
 import {eye,spatialIndex,sweeper} from './collision.js?v=22';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';

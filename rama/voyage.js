@@ -2,6 +2,7 @@
 // Resolution is starboard, i.e. *decreasing* cylinder angle. Distances on
 // the chart use 8 km, but a metre of travel on the water uses 8.05 km.
 import {Vector3,Quaternion,MathUtils} from './vendor/three.module.min.js';
+import {sampleSwell} from './swell.js?v=25';
 const {clamp,lerp,smoothstep:E}=MathUtils;
 const {PI,cos,sin}=Math;
 export const duration=420;
@@ -143,15 +144,27 @@ function onFoot(t,p,seconds){
   p.eye.z-=sin(p.a)*.00084*e(299,301);
   p.eye.lerp(dest,e(300,302));
 }
+// Fit a water plane to the centres of the six drums in raft.js. A lifted
+// starboard drum gives a negative local X roll. Dampen the response when
+// the tour compresses several seconds of travel into one screen second.
+function afloat(p,t,warp,still){
+  if(still||t>=299)return [0,0,0];
+  const c=cos(p.yaw),s=sin(p.yaw),x=p.x*1000,u=(p.a-datum)*radius;
+  const span=.942,beam=.561;
+  let lift=0,bow=0,port=0;
+  for(let i=-1;i<=1;i++)for(const j of [-1,1]){
+    const dx=i*span,dz=j*beam;
+    const [h]=sampleSwell(x+c*dx-s*dz,u-s*dx-c*dz,t);
+    lift+=h;bow+=i*h;port-=j*h;
+  }
+  const response=(1-E(t,295,299))/Math.hypot(1,p.speed*(warp-1)/6);
+  return [lift*response/6,bow*response/(4*span),port*response/(6*beam)];
+}
 export function voyage(t,still=false){
   const [time,warp]=clock(t),test=t<96,route=test?trial:passage;
   const seconds=time-realTime(test?18:102);
   const p=route(seconds);
-  const running=p.speed/3.4;
-  const bob=still?0:1-E(t,295,299);
-  const lift=(.019*sin(2.43*t)+.009*sin(3.72*t))*(.64+.47*running)*bob;
-  const roll=(.010*sin(1.86*t)+.008*sin(2.73*t))*(.68+running*.66)*bob;
-  const pitch=(.008*sin(2.89*t)+.013*running)*bob;
+  const [lift,pitch,roll]=afloat(p,t,warp,still);
   p.rotation=axis(X,p.a-PI).multiply(axis(Y,-p.yaw)).multiply(axis(Z,pitch)).multiply(axis(X,roll));
   p.center=new Vector3(p.x,(radius-lift)*.001*cos(p.a),(radius-lift)*.001*sin(p.a));
   p.trail=ago=>route(seconds-ago);

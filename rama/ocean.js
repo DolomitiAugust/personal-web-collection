@@ -1,5 +1,7 @@
-import {wakeShader,wakeUniforms} from './wake.js?v=20';
-export {updateVoyage} from './wake.js?v=20';
+import {waterOptics} from './water-optics.js?v=25';
+import {swellShader} from './swell.js?v=25';
+import {wakeShader,wakeUniforms} from './wake.js?v=25';
+export {updateVoyage} from './wake.js?v=25';
 import {breakupShader,breakupUniforms} from './floes.js?v=17';
 export {updateBreakup} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
@@ -33,7 +35,8 @@ function spectrum() {
     buffer[i*4]=128+dx[i]*40;
     buffer[i*4+1]=128+dy[i]*46;
     buffer[i*4+2]=128+h[i]*35;
-    buffer[i*4+3]=255;
+    // Reuse the spare channel for sub-metre bubbles and foam erosion.
+    buffer[i*4+3]=random()*255;
   }
   const texture=new T.DataTexture(new Uint8Array(buffer.buffer),n,n);
   texture.wrapS=texture.wrapT=T.RepeatWrapping;
@@ -89,11 +92,31 @@ const vertexShader=`
   varying vec3 vViewPosition;
   varying vec3 seaPoint;
   varying vec2 seaUV;
+  varying vec4 wave;
+  uniform vec4 chartOrigin,island;
+  uniform float seaRadius,halfSea,swellPower,swellTime;
+  ${swellShader}
   void main() {
-    vec4 mvPosition = modelViewMatrix * vec4(position,1.);
+    vec3 pos=position;
+    seaUV=uv;
+    wave=vec4(0.);
+    if(swellPower>0.){
+      // The fine grid travels with the eye. Wave phase stays in Rama's
+      // frame, in metres measured at the water radius, not the chart.
+      pos.x=clamp(chartOrigin.x+position.x,-halfSea,halfSea);
+      pos.yz=mat2(chartOrigin.zw,vec2(-chartOrigin.w,chartOrigin.z))*position.yz;
+      seaUV=vec2(.5+.5*pos.x/halfSea,chartOrigin.y+uv.y);
+      float dist=length(cameraPosition-pos)*1000.;
+      if(dist<78.){
+        float s=(fract(seaUV.y-island.x+.5)-.5)*seaRadius*2000.*PI;
+        wave=sampleSwell(vec2(pos.x*1000.,s),swellTime,swellPower);
+        wave*=1.-smoothstep(26.,78.,dist);
+        pos.yz*=1.-wave.x*.001/seaRadius;
+      }
+    }
+    vec4 mvPosition = modelViewMatrix * vec4(pos,1.);
     vViewPosition = -mvPosition.xyz;
-    seaPoint = (modelMatrix * vec4(position,1.)).xyz;
-    seaUV = uv;
+    seaPoint = (modelMatrix * vec4(pos,1.)).xyz;
     gl_Position = projectionMatrix * mvPosition;
     #include <logdepthbuf_vertex>
   }
@@ -105,6 +128,7 @@ const fragmentShader=`
   varying vec3 vViewPosition;
   varying vec3 seaPoint;
   varying vec2 seaUV;
+  varying vec4 wave;
   uniform sampler2D slopes,packMap;
   uniform float ice,power,blue,cloud;
   uniform vec4 signal;
@@ -113,14 +137,13 @@ const fragmentShader=`
   uniform vec2 firstLight;
   uniform float halfSea;
   uniform vec2 cliffs;
-  uniform float seconds;
   ${wakeShader}
+  ${waterOptics}
 
   // Integer circumferential frequencies wrap without a seam at the lid.
   // Each band has a different propagation direction and physical wavelength.
   vec3 band(vec2 uv0,vec2 along,vec2 across, float rate) {
-    float tideTime=raftCentre.w<0.?seconds:raftHeading.z;
-    vec3 w=texture2D(slopes,uv0.x*along+uv0.y*across-vec2(tideTime*rate,0.)).rgb-.50196;
+    vec3 w=texture2D(slopes,uv0.x*along+uv0.y*across-vec2(swellTime*rate,0.)).rgb-.50196;
     return vec3(dot(w.xy,normalize(along)),dot(w.xy,normalize(across)),w.z);
   }
   float square(float x) { return x*x; }
@@ -246,22 +269,52 @@ const fragmentShader=`
         slope+=wake.xy;
       }
     }
+    float rangeKm=length(vViewPosition);
+    float nearWater=(1.-smoothstep(.030,.075,rangeKm))*min(swellPower,1.);
+    // Diffracted wavelets at the two walls and the moored float frame.
+    // Circumferential frequencies are integral even across the lid.
+    vec3 fleck=band(q,vec2(4100.,1720.),vec2(-8700.,20737.),.113);
+    float wallNear=1.-smoothstep(.0,.017,halfSea-abs(seaPoint.x));
+    slope+=nearWater*(.053+.121*wallNear)*fleck.xy;
+    float rimFoam=0.;
+    if(!voyage&&atSteps&&nearWater>0.){
+      vec3 h=intoDrums*((seaPoint-drumOrigin)*1000.);
+      vec2 rim=abs(h.xz)-vec2(1.41,.87);
+      float dst=length(max(rim,vec2(0.)));
+      if(dst<1.){
+        float lip=sin(42.*dst-4.4*swellTime+fleck.x)*exp(-6.*dst);
+        slope+=nearWater*.028*lip*sign(h.xz)*vec2(1.,-1.)*smoothstep(vec2(-.11),vec2(.06),rim);
+        rimFoam=exp(-14.*dst)*smoothstep(-.25,.36,fleck.z+fine.x+.21*lip);
+      }
+    }
+    // Differentiate the displaced surface in the local tangent plane.
+    slope-=wave.yz;
     vec3 n=normalize(up+vec3(slope.x,0.,0.)+east*slope.y);
     vec3 reflection=reflect(-eye,n);
+    vec3 bent=refract(-eye,n,1./1.333);
     float elevation=dot(reflection,up);
     float tangent=dot(reflection,east);
-    float grazing=1.-saturate(dot(up,eye));
     float facing=saturate(dot(n,eye));
     float sun=saturate(dot(lightDir,up)*.78+.22);
 
     // A reflected ray meets the inside of the same cylinder. Resolve the
     // longitudinal lamps there, using their 120 degree rotational symmetry.
-    float travel=2.*seaRadius*max(0.,elevation)/max(.0001,1.-square(reflection.x));
-    vec2 hit=normalize(seaPoint.yz+travel*reflection.yz);
+    float beam2=max(.00001,dot(reflection.yz,reflection.yz));
+    float radial=length(seaPoint.yz);
+    float deck=seaRadius-(reflection.x<0.?cliffs.x:cliffs.y);
+    float rd=radial*elevation;
+    float chord=rd*rd-beam2*(radial-deck)*(radial+deck);
+    float travel=(rd+sqrt(max(0.,chord)))/beam2;
+    vec2 hit=normalize(seaPoint.yz+max(0.,travel)*reflection.yz);
     float xHit=abs(seaPoint.x+travel*reflection.x);
     float cosine=dot(hit,firstLight);
-    float lamps=1.-smoothstep(.0003,.049,1.-cosine*(4.*cosine*cosine-3.));
-    lamps*=smoothstep(5.6,7.5,xHit)*(1.-smoothstep(15.5,17.6,xHit));
+    // A 100 m luminous core in a broader penumbra. The north and south
+    // plains are at different radii, so a ray can miss the higher one.
+    float gap=max(0.,1.-cosine*(4.*cosine*cosine-3.));
+    float passage=smoothstep(6.3,6.7,xHit)*(1.-smoothstep(16.3,16.7,xHit))
+                  *step(0.,chord)*step(0.,travel);
+    float lamps=((1.-smoothstep(.0001,.00043,gap))*3.7+
+                 (1.-smoothstep(.00023,.026,gap))*.67)*passage;
 
     // Only a few metres of the illuminated surface contribute to the body
     // colour. At low incidence the reflected wall and sky dominate.
@@ -309,15 +362,15 @@ const fragmentShader=`
       environment+=vec3(.040,.081,.076)*(.35+.65*skylight);
       // Silver scatter just outside the mirror image of a light well.
       float glint=pow(max(0.,cosine*(4.*cosine*cosine-3.)),24.);
-      environment+=vec3(.85,.773,.576)*glint*smoothstep(5.,7.,xHit)*
-                   (1.-smoothstep(16.,20.,xHit));
+      environment+=vec3(.59,.506,.317)*glint*passage;
     }
 
     // The tall south cliff masks the sky for a much larger fan of rays.
     float tWall=(halfSea-sign(reflection.x)*seaPoint.x)/max(.00001,abs(reflection.x));
     float wallAltitude=seaRadius-length(seaPoint.yz+tWall*reflection.yz);
     float rim=reflection.x<0.?cliffs.x:cliffs.y;
-    float wall=smoothstep(-.02,.02,wallAltitude)*(1.-smoothstep(rim-.025,rim+.025,wallAltitude));
+    float blur=.00018+.009*min(tWall,1.);
+    float wall=smoothstep(-blur,0.,wallAltitude+.00016)*(1.-smoothstep(rim-blur,rim+blur,wallAltitude));
     vec3 face=reflection.x<0.?vec3(.19,.24,.26):vec3(.014,.02,.023);
     environment=mix(environment,face,wall*exp(-.22*tWall));
 
@@ -326,7 +379,9 @@ const fragmentShader=`
     // the same reference arc lengths as the settlement mesh.
     float along=fract(seaUV.y-island.x+.5)-.5;
     vec2 local=vec2(seaPoint.x,along*island.y);
-    float bank=(length(local/island.zw)-1.)*island.z;
+    vec2 gradient=local/(island.zw*island.zw);
+    float bank=(dot(local,gradient)-1.)/(2.*max(.0001,length(gradient)));
+    vec2 normal2=gradient/max(.0001,length(gradient));
     float shore=min(halfSea-abs(local.x),max(0.,bank));
     float t=-local.x/(abs(reflection.x)<.0001 ? .0001 : reflection.x);
     float side=t*tangent;
@@ -339,14 +394,61 @@ const fragmentShader=`
     float shadow=max(towers,dyke)*step(0.,t)*smoothstep(-.06,.03,skyline);
     environment*=1.-.68*shadow;
     environment+=vec3(.095,.068,.037)*shadow*(1.-smoothstep(.0,.021,abs(skyline-.085)));
-    float fresnel=.025+.57*pow(1.-max(.0,.74*facing+.26*(1.-grazing)),4.);
-    // At water level grazing reflections fade into darker troughs.
-    // A smooth lobe keeps tiny changes of wave slope visible near shore.
-    fresnel+=cloud*.14*pow(1.-facing,6.);
-    if(voyage){
-      fresnel+=.21*pow(1.-facing,5.);
-      if(nearRaft>0.)
-        environment=raftImage(environment,hull,aboard(vec2(reflection.x,-tangent)),elevation);
+    // Intersect a reflected ray with the curved dyke. Use the angle
+    // coordinate of the actual deck rather than the far tower plane.
+    vec2 chartRay=vec2(reflection.x,tangent*island.y/(2.*PI*seaRadius));
+    float av=dot(chartRay/island.zw,chartRay/island.zw);
+    float bv=dot(chartRay,gradient);
+    float det=bv*bv-av*(dot(local,gradient)-1.);
+    if(det>0.&&bv<0.){
+      float d=(dot(local,gradient)-1.)/(sqrt(det)-bv);
+      float height=seaRadius-length(seaPoint.yz+d*reflection.yz);
+      float w=.0005+.008*clamp(d,0.,1.);
+      float glint=1./(1.+2.7*max(0.,d));
+      float mask=step(0.,d)*smoothstep(-w-.0003,-.0003,height)
+                *(1.-smoothstep(.087-w,.087+w,height))*exp(-.14*d);
+      vec3 rock=mix(vec3(.016,.027,.034),vec3(.047,.064,.068),smoothstep(.002,.026,height));
+      rock+=glint*vec3(.47,.30,.14)*(1.-smoothstep(.0006,.0021+w,abs(height-.0115)));
+      rock+=glint*vec3(.60,.42,.25)*(1.-smoothstep(.0005,.0018+w,abs(height-.086)));
+      environment=mix(environment,rock,mask);
+      shadow=max(shadow,mask);
+    }
+    // Schlick reflectance for water, n=1.333. Attenuate unresolved
+    // grazing rays that would be blocked by the next wave.
+    float F=.02037+.97963*pow(1.-facing,5.);
+    float fresnel=F*(.72+.28*smoothstep(-.02,.15,elevation));
+    if(nearWater>0.){
+      vec2 metres=local*1000.;
+      vec3 ray=vec3(bent.x,dot(bent,east)*island.y/(2.*PI*seaRadius),dot(bent,up));
+      // Green suspended matter occupies a shallow layer. Refracting this
+      // sample makes the pattern slide under, not with, the ripple crests.
+      vec2 sampleUV=vec2(metres.x*.052,seaUV.y*2614.)+ray.xy*(.03328/max(.15,-ray.z));
+      vec3 grains=texture2D(slopes,sampleUV+vec2(.013,-.006)*swellTime).rgb-.5;
+      float caustic=smoothstep(.18,.52,grains.b+.58*grains.x-.23*grains.g);
+      float focus=dot(wave.yz,vec2(9.6,-5.2));
+      body*=1.+nearWater*clamp(.32*grains.b+.22*caustic+.37*focus+1.28*wave.x,-.46,.51);
+      if(shore<.006||length(metres+vec2(1506.,0.))<18.)
+        body=mix(body,submerged(body,metres,ray,wave.x,bank*1000.,normal2),nearWater);
+      if(abs(metres.x+1506.)<36.&&abs(metres.y)<44.){
+        float pier=enterBox(metres+vec2(1506.,0.),chartRay,vec2(6.5,11.5));
+        float z=wave.x+elevation*pier;
+        float rimLight=smoothstep(1.36,1.46,z)*(1.-smoothstep(1.79,1.9,z));
+        vec3 metal=vec3(.032,.048,.052)+vec3(.20,.136,.065)*rimLight;
+        float shade=nearWater*(1.-smoothstep(1.93,2.07,z))*(1.-smoothstep(12.,24.,pier));
+        environment=mix(environment,metal,shade);
+        shadow=max(shadow,shade);
+      }
+      if(voyage||atSteps){
+        vec3 drum=intoDrums*((seaPoint-drumOrigin)*1000.);
+        if(dot(drum,drum)<81.){
+          environment=mix(environment,drums(environment,drum,intoDrums*reflection,false),nearWater*smoothstep(0.,.07,elevation));
+          body=mix(body,drums(body,drum,intoDrums*bent,true),nearWater);
+          if(!voyage){
+            vec2 edge=abs(drum.xz)-vec2(1.42,.876);
+            body*=1.-.55*(1.-smoothstep(-.09,.32,max(edge.x,edge.y)));
+          }
+        }
+      }
     }
     vec3 colour=mix(body,environment,fresnel);
 
@@ -361,6 +463,29 @@ const fragmentShader=`
     float crest=.75*chop.z+ripple.z+.75*fine.z+.45*capillary.z;
     float wash=1.-smoothstep(.0001,.0032+.002*chop.z,shore);
     float foam=wash*smoothstep(.06,.54,crest)+smoothstep(.55,.81,crest);
+    if(nearWater>0.){
+      // A narrow broken line clings to the wall. Farther out the froth
+      // separates into filaments on the returning swell and dissipates.
+      float lip=shore*1000.;
+      vec2 pier=abs(local*1000.+vec2(1506.,0.))-vec2(6.5,11.5);
+      float pierEdge=length(max(vec2(0.),pier));
+      lip=min(lip,pierEdge);
+      float burst=max(wave.w,(1.-smoothstep(.0,1.22,pierEdge))*saturate(.39+6.*wave.x));
+      // Two advected scales in the spare spectrum channel. Keep the
+      // return current patchy, especially over the submerged stair.
+      float sheet=0.;
+      if(lip<5.){
+        vec2 flow=vec2(local.x*21.,seaUV.y*1056.)+vec2(-.004,.002)*swellTime;
+        float swirl=texture2D(slopes,flow+.003*ripple.xy).a-.5;
+        float dapple=texture2D(slopes,flow*7.+.013*fine.xy).a-.5;
+        float veins=fine.z+.77*fleck.z+.75*ripple.x+.97*swirl+.74*dapple;
+        float bubbles=smoothstep(-.18,.38,veins+.29*burst-.19);
+        float fringe=1.-smoothstep(.013,.12+.24*burst,lip+.19*veins);
+        float comb=1.-smoothstep(.02,.23,abs(lip-.15-.75*burst-.54*ripple.y-.39*swirl));
+        sheet=fringe*(.10+.57*bubbles)+burst*(.15+.54*comb)*bubbles;
+      }
+      foam=mix(foam,min(1.,sheet+.20*rimFoam+.64*smoothstep(.62,.83,crest)),nearWater);
+    }
     // Broken combs on exposed wave tops, with smoother water in the
     // lee of the ring complexes. Keep the frozen phases independent.
     foam+=cloud*(1.-shadow)*smoothstep(.31,.65,crest+.23*current.z)*.53;
@@ -401,13 +526,14 @@ export function ocean(model) {
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
       ...frozenUniforms(), ...breakupUniforms(), ...wakeUniforms,
+      chartOrigin:{value:new T.Vector4()},swellTime:{value:0},swellPower:{value:0},atSteps:{value:false},
       slopes:{value:spectrum()}, packMap:{value:packIce()},
       ice:{value:0},cloud:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
       island:{value:new T.Vector4(model.island.x/(2*Math.PI*R),2*Math.PI*R,
         model.island.width/2,model.island.length/2)},
-      halfSea:{value:model.sea.width/2},seconds:{value:0},
+      halfSea:{value:model.sea.width/2},
       cliffs:{value:new T.Vector2(model.sea.northCliff,model.sea.southCliff)}
     }
   });

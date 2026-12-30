@@ -98,6 +98,10 @@ for(const name of ['plain','valley','floor','plateau','cliffs']){
   if(name==='floor')near(floor,north+depth,.000018,'Light valley floor');
   if(name==='plateau')near(floor,south,.000018,'South plateau');
 }
+pilot.go('waterline');
+const mark=position();
+near(mark.floor,water,.000018,'Waterline eye height');
+near(mark.x,-4.99345,.000001,'Off the north stairs');
 pilot.go('raft');
 const pad=position();
 pilot.go('blue');

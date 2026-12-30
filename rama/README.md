@@ -43,7 +43,7 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 | [北平原上空](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=plain#roam) · [直谷边缘](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=valley#roam) · [谷底](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=floor#roam) | 两岸各三道[直谷](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#13-11)，每道约长 10 公里、宽 100 米、深 40 米。沿谷底走完一条，以每秒 1.6 米计约需 1 小时 44 分钟。底面依照 [18-22](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#18-22) 做成透光材质。 |
 | [柱面海](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=sea#roam) | 沿长轴量，海宽 10 公里。沿内壁绕行，水面一圈约 50.58 公里。水面半径为 8.05 公里，从这里能看到纽约岛的长轴沿海面向上弯曲。 |
 
-采用第 22 章试航前的海色与风浪。[海冰消融后](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-56)，水色转为豌豆绿。[决心号](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-09)用六只带橙色箍的浅色桶垫起金属网，装有舷外电机、电池和桨。筏子系在北岸，不能驾驶。白浪与倒影随视线和时间变化，碰撞取平均水位，没有模拟浮力或洋流。
+采用第 22 章试航前的海色与风浪。[海冰消融后](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-56)，水色转为豌豆绿。[决心号](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-09)用六只带橙色箍的浅色桶垫起金属网，装有舷外电机、电池和桨。筏子系在北岸，不能驾驶。白浪与倒影随视线和时间变化。第二十一阶段加入近岸波浪和航行时的随浪起伏，漫游碰撞仍取平均水位。
 
 [北平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-46)的蓝金色块和[南平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#26-14)的浅色弧线都贴在地表，近看没有拼缝。[城镇间的两条细线](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#09-16)保留为地表痕迹。绕过北侧直谷的路线、地块划分、小筏尺寸、服装和队员站位均为推定。平原和海面每圈至少细分为 1,536 段，圆弧与弦的最大高差约 1.7 厘米，靠近端碗的最后 200 米渐变衔接原有网格。
 
@@ -226,7 +226,7 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **天亮出航**　转场后，诺顿坐到吉米的位置。按现有模型，北岸至岛心 5 公里，航行到北堤码头约 3.48 公里。正式航程取 21 分钟，匀速段约每小时 10.2 公里。两侧的绿水一直弯到[头顶约 16 公里](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-42)。探出右舷，取一勺海水。沿轴线望去，远处是纽约岛。三组环形建筑的全貌可在[高处俯瞰](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=new-york-air#roam)。
 - **登岛**　[系好缆绳](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-61)后爬上码头，沿原有的 425 级石阶登堤。半途回头，用望远镜找对岸下水的窄梯。从这个方向看，[水面是平的](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-69)。临近最后几级，先把辐射仪探过墙头。站在[十米宽的堤顶](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-73)，隔着取景框看城内，再回身向船上的同伴招手。
 - **操作**　自动约 7 分钟，快进约 1 分 45 秒，实时约 33 分 19 秒，均含试航、渡海、步行和停留。设备渲染较慢时会延长。拖动画面可暂停环顾，双击回正。系统开启「减少动态效果」时，直接打开链接会暂停，望远镜改为手动。点「自由漫游」可原地起身，筏子停留在接管处。切换地标或离开漫游后，筏子恢复到北岸。重载漫游链接回到相邻的固定落点。
-- **推定**　这条路线选取第 22 章的海上行动与登岛段，省略营地组装和回忆。座次、服饰、艇速变化、入港角度、码头攀梯和取样动作按场景补足。辐射仪仅显示相对读数。水面起伏、倒影、尾流和小筏摇摆作视觉模拟。波纹不改变碰撞面，三位船员以简化体积参与漫游避让。
+- **推定**　这条路线选取第 22 章的海上行动与登岛段，省略营地组装和回忆。座次、服饰、艇速变化、入港角度、码头攀梯和取样动作按场景补足。辐射仪仅显示相对读数。航行中的小筏按六只浮桶处的波高起伏，倒影与尾流作近似模拟。波纹不改变碰撞面，三位船员以简化体积参与漫游避让。
 
 ## 第十七阶段 · 罗摩的纽约
 
@@ -266,6 +266,17 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **体积光**　两侧各三条光带分别对准各自的直谷。黎明的散射偏蓝，白昼能看见背光建筑之间的暖光。起雾和云筒阶段根据遮挡物的实际距离合成雾气，保留前景栏杆、队员与手套的轮廓。
 - **近处微粒**　走进日照下的街道，在逆光处缓慢转身。微粒在罗摩坐标中轻微漂移，受建筑投影和视线遮挡。十二米外淡出，中轴、暗场、浓云和望远镜下停用。它们随场景更新，不单独唤醒静止画面。
 - **建模假设与检查**　低空层厚度 460 米、密度曲线、空气颜色及微粒均为视觉推演。通过 HTTP 打开 [WebGL 2 光程测试](tests/air-column.html)，可用 50 条视线将实际着色器与独立的数值积分对照。测试不随模型加载。
+
+## 第二十一阶段 · 柱面海的波浪与水下光线
+
+[北岸水线](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=waterline#roam) · [云筒下的水线](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud&start=waterline#roam) · [回望尾流](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=wake) · [从码头回看小筏](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=landfall)
+
+在「漫游」里选「前往 → 北岸水线」。面前是系在梯脚的「决心」号。向左下看，台阶没入水中，越深越难分辨。靠近浮桶再转身，可以看到橙色箍带的倒影在波峰处断开。切换到「云筒」后，留意崖脚的回浪与水雾。
+
+- **波浪与岸壁**　沿用半径 8.05 公里、每 240 秒一转的柱面海。六组不同方向的重力波按当地约 5.52 米/秒² 的加速度传播，接近两岸和纽约岛时，反射波与来波相遇。水位、白沫、崖壁湿痕和扬起的水滴共用同一个时钟。观察者身边的网格间距为 25 厘米，远处按距离逐渐简化。
+- **小筏**　按照[试航](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-26)与[舀水](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#22-44)的场景，风暴过后保留小浪。航行时在六只浮桶下采样，估算小筏的升沉、纵摇与横摇。压缩航程时减弱晃动，启用「减少动态效果」时关闭船体摇摆。系泊后和切换到自由漫游时固定船体，碰撞取平均水位。
+- **水下光线**　斜看能看到灯谷和岛堤的倒影，俯看时水面折射出浮桶、码头和北岸水下的十二级台阶。色彩随光在水中经过的距离衰减。波长、振幅、颜色、折射率和水雾浓度均为视觉推演。模型采用深水波与局部光线求交，未求解完整洋流或船体受力。
+- **检查**　运行 `node tests/swell.mjs` 检查环向接缝、波面斜率和六桶支撑，`node tests/waterline.mjs` 检查网格闭合、冻结状态与视角切换，`node tests/coast.mjs` 和 `node tests/voyage.mjs` 覆盖水线落点、沿岸通行和航行接管。
 
 ## 第一人称漫游
 

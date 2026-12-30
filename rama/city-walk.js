@@ -2,7 +2,7 @@
 // u is the chart arc in metres (positive to the left when heading south).
 // v is the axial coordinate in metres. h is measured above sea level.
 import {Vector3,MathUtils} from './vendor/three.module.min.js';
-import {chart,datum} from './voyage.js?v=20';
+import {chart,datum} from './voyage.js?v=25';
 
 const {PI,cos,sin,hypot,abs,min,max}=Math,{clamp,smoothstep:E,lerp}=MathUtils;
 const V=(...a)=>new Vector3(...a);

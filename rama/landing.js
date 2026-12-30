@@ -1,7 +1,7 @@
-import * as streets from './city-walk.js?v=23';
-import {cityScene} from './city-scene.js?v=21';
-import * as crossingSea from './voyage.js?v=20';
-import {resolution} from './resolution.js?v=21';
+import * as streets from './city-walk.js?v=25';
+import {cityScene} from './city-scene.js?v=25';
+import * as crossingSea from './voyage.js?v=25';
+import {resolution} from './resolution.js?v=25';
 import {analyser} from './storm-meter.js?v=19';
 import * as weather from './storm.js?v=19';
 import {stormCrew} from './storm-crew.js?v=19';

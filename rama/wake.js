@@ -1,13 +1,20 @@
 // Resolution, ch. 22. Centres are in Rama's kilometre coordinates.
 // Store the wake in a moving tangent plane in metres. This keeps foam
 // attached to the two rows of drums even as we cross the angular seam.
-import {Vector4,DataTexture,RepeatWrapping,LinearFilter,LinearMipmapLinearFilter} from './vendor/three.module.min.js';
+import {Vector3,Matrix3,Matrix4,Vector4,DataTexture,RepeatWrapping,LinearFilter,LinearMipmapLinearFilter} from './vendor/three.module.min.js';
 
 const radius=8.05;
 const ages=[.45,1.25,2.6,4.4,6.5,9];
 const origin=new Vector4(0,0,0,-1),course=new Vector4();
 const path=ages.map(()=>new Vector4());
+const rotation=new Matrix4();
+export function placeDrums(center,attitude){
+  wakeUniforms.drumOrigin.value.copy(center);
+  rotation.makeRotationFromQuaternion(attitude);
+  wakeUniforms.intoDrums.value.setFromMatrix4(rotation).transpose();
+}
 export const wakeUniforms={
+  drumOrigin:{value:new Vector3()},intoDrums:{value:new Matrix3()},
   whiteWater:{value:null},raftCentre:{value:origin},raftHeading:{value:course},raftTrail:{value:path}
 };
 
@@ -35,6 +42,7 @@ export function updateVoyage(p){
     origin.w=-1;
     return;
   }
+  placeDrums(p.center,p.rotation);
   wakeUniforms.whiteWater.value??=eddies();
   const {x,a,yaw,speed,t}=p,c=Math.cos(yaw),s=Math.sin(yaw);
   origin.set(x,radius*Math.cos(a),radius*Math.sin(a),speed);
@@ -176,20 +184,5 @@ export const wakeShader=`
     darkness+=.095*tips.z+.08*froth.y;
     foam+=(.13+.59*churn)*smoothstep(.43,.84,tips.x+grain.y);
     return vec4(outward(waves),clamp(foam,0.,.97),darkness);
-  }
-
-  // Intersect the reflected ray with the pale drum sides at water level.
-  // The same wave normal fragments the orange hoops and stern drive.
-  vec3 raftImage(vec3 env,vec2 p,vec2 ray,float elevation){
-    if(elevation<=.001)return env;
-    vec2 h=p+ray*(.175/elevation);
-    float axial=abs(h.x-.942*clamp(floor(h.x/.942+.5),-1.,1.));
-    float drum=1.-smoothstep(.852,.94,max(abs(h.y),axial*1.91));
-    float hoop=1.-smoothstep(.016,.048,abs(axial-.256));
-    vec3 paint=mix(vec3(.47,.436,.307),vec3(.93,.196,.034),hoop);
-    paint*=.54+.46*smoothstep(.22,.66,abs(h.y));
-    vec2 motor=abs(p+ray*(.36/elevation)+vec2(1.64,0.));
-    float shaft=1.-smoothstep(.16,.24,max(motor.x,motor.y));
-    return mix(mix(env,paint,drum),vec3(.014,.039,.043),shaft);
   }
 `;

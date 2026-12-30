@@ -98,6 +98,7 @@
             <option value="blue" data-en="Below the north cliff">北崖下方</option>
             <option value="steps" data-en="North steps · 50 m drop">北岸窄梯 · 高差 50 米</option>
             <option value="raft" data-en="Raft · Resolution">决心号小筏</option>
+            <option value="waterline" data-en="Waterline · North steps">北岸水线</option>
             <option value="sea" data-en="Cylindrical Sea · 10 km across">柱面海 · 宽 10 公里</option>
             <option value="cliffs" data-en="South cliff · 500 m high">南岸黑崖 · 高 500 米</option>
             <option value="plateau" data-en="South cliff top">南岸崖顶</option>
@@ -250,7 +251,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=24').catch(error=>{
+    import('./viewer.js?v=25').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

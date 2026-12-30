@@ -38,6 +38,7 @@ export function traveller(data,clearance) {
     floor:[-16.452,trench,0,.10],
     blue:[-4.96,landing-.121/R,-2.10,.16],
     steps:[-4.9992,landing+.00014,PI/2,-.59],
+    waterline:[-4.99345,landing-.08412/R,-2.25,-.292],
     raft:[-4.9992,landing-.08032/R,0,-.263],
     sea:[-2.7,island-.93,-1.42,.26,.008],
     cliffs:[4.96,island+.19,1.36,.23],
