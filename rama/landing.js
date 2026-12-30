@@ -1,3 +1,6 @@
+import {analyser} from './storm-meter.js?v=19';
+import * as weather from './storm.js?v=19';
+import {stormCrew} from './storm-crew.js?v=19';
 import * as morning from './dawn.js?v=18';
 import {dawnGear} from './dawn-gear.js?v=18';
 import {column,dawnLabel,lids} from './dawn-view.js?v=18';
@@ -16,12 +19,12 @@ import * as crossing from './survey.js?v=15';
 import {expedition,shoreParty} from './expedition.js?v=17';
 import {surveyKit,shoreKit} from './survey-kit.js?v=17';
 import {surveyLabel} from './survey-labels.js?v=15';
-import {foley} from './foley.js?v=18';
+import {foley} from './foley.js?v=19';
 import {steps,offRail} from './descent-path.js?v=14';
 import {inbound} from './inbound.js?v=13';
 import {climber} from './climber.js?v=18';
 import {trail} from './trail.js?v=17';
-import {stops as descents,duration,ticks,ride,project,realStep} from './descent-motion.js?v=14';
+import {stops as descents,duration,ticks,ride,project,realStep} from './descent-motion.js?v=19';
 import {stops,advance,passage,sight,clamp,ease,outer,gallery,inner,balcony,release,end} from './passage.js?v=13';
 
 const $=id=>document.getElementById(id);
@@ -53,6 +56,9 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
   let spring=false,camp,warning,escape,rungs;
   const dawnNext=$('dawn-next');
   let dawn=false,gear,line;
+  const stormNext=$('storm-next');
+  let storm=false,riders;
+  const meter=analyser(scene);
   const blackout=$('shade');
   // Keep the camp or the return ladder in place when leaving the guide.
   function roamReturn(p){
@@ -78,12 +84,12 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
   const pace=()=>fast||speed===2?4:1;
   const modes=[['自动','Auto'],['实时','1×'],['快进','Fast']];
   function scale(){
-    limit=dawn?morning.duration:spring?thaw.duration:coast?shoreWalk.duration:walking?crossing.duration:descending?duration:end;
+    limit=storm?weather.duration:dawn?morning.duration:spring?thaw.duration:coast?shoreWalk.duration:walking?crossing.duration:descending?duration:end;
     seek.max=limit;
     room.classList.toggle('survey',walking);
-    room.setAttribute('aria-label',dawn?t('黎明','Dawn'):spring?t('罗摩的春天','Spring on Rama'):coast?t('冰封的柱面海','The frozen sea'):walking?t('穿越北平原','Crossing the northern plain'):descending?t('向深渊下降','The descent'):t('登陆罗摩','Land on Rama'));
+    room.setAttribute('aria-label',storm?t('风暴过后','After the storm'):dawn?t('黎明','Dawn'):spring?t('罗摩的春天','Spring on Rama'):coast?t('冰封的柱面海','The frozen sea'):walking?t('穿越北平原','Crossing the northern plain'):descending?t('向深渊下降','The descent'):t('登陆罗摩','Land on Rama'));
     for(const tick of $('track').querySelectorAll('i'))tick.remove();
-    for(const mark of dawn?morning.ticks:spring?thaw.ticks:coast?shoreWalk.ticks:walking?crossing.ticks:descending?ticks:[outer,gallery,inner,balcony,release]){
+    for(const mark of storm?weather.ticks:dawn?morning.ticks:spring?thaw.ticks:coast?shoreWalk.ticks:walking?crossing.ticks:descending?ticks:[outer,gallery,inner,balcony,release]){
       const tick=document.createElement('i');
       tick.style.left=100*mark/limit+'%';
       $('track').append(tick);
@@ -120,7 +126,7 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       key==='flight'?t('等待点燃','Waiting for ignition'):
       key==='light'?t('内径约 16 公里','Inner diameter ≈ 16 km'):
       key==='ready'?t('第八章','Chapter 8'):'';
-    const [title,measure]=dawn?dawnLabel(shot.survey,t):spring?springLabel(shot.survey,t):coast?shoreLabel(shot.survey,t):walking?surveyLabel(shot.survey,t):descending?reading(shot.descent):[t(...names[key]),value];
+    const [title,measure]=storm?weather.stormLabel(shot.survey,t):dawn?dawnLabel(shot.survey,t):spring?springLabel(shot.survey,t):coast?shoreLabel(shot.survey,t):walking?surveyLabel(shot.survey,t):descending?reading(shot.descent):[t(...names[key]),value];
     const factor=walking&&playing?pace()*(real()?1:shot.survey.warp)*(1-brake)**2:0;
     set($('leg'),title);set($('measure'),measure+(factor>1.5?'　·　×'+Math.round(factor):''));
     set($('take'),!walking&&!descending&&at<outer?t('舱内漫游','Roam inside'):t('自由漫游','Roam'));
@@ -134,10 +140,11 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
     down.hidden=walking||descending||at!==end;
     rate.hidden=!walking&&!descending;
     next.hidden=!descending||at!==duration;
-    onward.hidden=!walking||coast||spring||dawn||at!==limit;
+    onward.hidden=!walking||storm||coast||spring||dawn||at!==limit;
+    stormNext.hidden=!dawn||at!==limit;
     dawnNext.hidden=!spring||at!==limit;
     springNext.hidden=!coast||at!==limit;
-    glass.hidden=dawn?at<185||at>=206:spring?at<53||at>=86:!(coast&&(at>=44&&at<57||at>=70&&at<86));
+    glass.hidden=storm?at<289||at>=356:dawn?at<185||at>=206:spring?at<53||at>=86:!(coast&&(at>=44&&at<57||at>=70&&at<86));
     listen.hidden=!walking||!sound.available;
     if(walking){
       const title=sound.enabled?t('关闭环境音','Mute environment'):t('开启环境音','Enable sound');
@@ -149,7 +156,10 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       action=at>=103&&at<105?{start:101,title:t('再次触摸','Touch again')}:
         at>=(playing?113:105)&&at<117?{start:105,title:t('敲击两次','Strike twice')}:
         at>=(playing?262:257)&&at<265?{start:257,title:t('触摸墙面','Touch wall')}:null;
-      if(coast){
+      if(storm){
+        if(!glass.hidden)set(glass,shot.survey.optic>1.3?t('原视角','Unaided'):t('望远镜','Binoculars'));
+        action=at===limit?{start:285,title:t('重看瀑布','Replay falls')}:null;
+      }else if(coast){
         const p=shot.survey;
         if(!glass.hidden)set(glass,p.optic>1.3?t('原视角','Unaided'):t('望远镜','Binoculars'));
         action=at>=44&&at<58?{wave:true,title:p.wave>.5?t('放下手','Lower hand'):t('抬手','Raise hand')}:
@@ -169,12 +179,12 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       if(action)set(inspect,action.title);
     }
     inspect.hidden=!walking||!action;
-    grip.hidden=!descending||at===duration;
+    grip.hidden=storm?key!=='slide'&&key!=='ladder'&&!braking:!descending||at===duration;
     if(descending||walking){
       set(rate,t(...modes[speed]));
       rate.title=t('切换速度 · 自动／实时／快进','Change speed · Auto / Real time / Fast');
       rate.setAttribute('aria-label',rate.title+' · '+rate.textContent);
-      if(descending)set(grip,!playing?t('继续下降','Continue'):braking?t('制动中','Braking'):
+      if(descending||storm)set(grip,!playing?t('继续下降','Continue'):braking?t('制动中','Braking'):
         key==='slide'?t('按住刹车','Hold to brake'):t('按住停下','Hold to stop'));
       grip.setAttribute('aria-pressed',String(braking));
     }
@@ -199,7 +209,7 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
     invalidate();
   }
   function cue(time,run){
-    if(dawn||coast||spring)resetShore();
+    if(storm||dawn||coast||spring)resetShore();
     discontinuity=true;
     at=clamp(time,0,limit);
     yaw=pitch=0;
@@ -214,6 +224,12 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
     else play(!playing);
   }
   function manual(){
+    if(storm){
+      const p=shot.survey;
+      const start=p.station<536?'gallery':at<60?'threshold':at<104?'stairs':at<277?'descent':'waterfall';
+      take({start,light:'cloud',storm:{seconds:p.still?0:at},resume:explorer.dismount(!motion.matches)});
+      return;
+    }
     if(dawn){
       const p=shot.survey;
       take({start:at<168?'stairs':'threshold',light:'dawn',adapted:24,
@@ -247,9 +263,10 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
   onward.onclick=()=>enter('shore');
   springNext.onclick=()=>enter('spring');
   dawnNext.onclick=()=>enter('dawn');
+  stormNext.onclick=()=>enter('storm');
   glass.onclick=()=>{
-    if(!dawn&&!coast&&!spring)return;
-    glassChoice=shot.survey.optic>1.3?1:dawn?14:spring?52:at<59?18:6;
+    if(!storm&&!dawn&&!coast&&!spring)return;
+    glassChoice=shot.survey.optic>1.3?1:storm?(at<326?2.6:8):dawn?14:spring?52:at<59?18:6;
     controlTime=undefined;invalidate();
     stage.focus({preventScroll:true});
   };
@@ -319,7 +336,7 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
         const step=clamp(dt,0,walking?.12:.2);
         brake=clamp(brake+step*(braking?1.75:-2.5),0,1);
         const delta=step*pace()*(1-brake)**2;
-        at=real()?(dawn?morning.realStep:spring?thaw.realStep:coast?shoreWalk.realStep:walking?crossing.realStep:realStep)(at,delta):Math.min(limit,at+delta);
+        at=real()?(storm?weather.realStep:dawn?morning.realStep:spring?thaw.realStep:coast?shoreWalk.realStep:walking?crossing.realStep:realStep)(at,delta):Math.min(limit,at+delta);
         if(brake===1||at===limit)play(false);
       }else{
         at=advance(at,dt);
@@ -332,13 +349,25 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       if(playing)invalidate();
     }
     if(walking){
-      const p=(dawn?morning.dawn:spring?thaw.spring:coast?shoreWalk.shore:crossing.survey)(at,motion.matches,real());
+      const p=storm?weather.storm(at,motion.matches,real(),pace()*(1-brake)**2,brake):
+        (dawn?morning.dawn:spring?thaw.spring:coast?shoreWalk.shore:crossing.survey)(at,motion.matches,real());
       // Preserve the planted foot when switching time scales mid-step.
       if(discontinuity)strideOffset=0;
       else if(realGait!==real()&&shot?.survey)strideOffset=shot.survey.stride-p.stride;
       realGait=real();
       p.stride+=strideOffset;
-      if(dawn){
+      if(storm){
+        if(at<289||at>=359)glassChoice=undefined;
+        const dt=controlTime===undefined?0:Math.min(.1,(time-controlTime)/1000);
+        controlTime=time;
+        weather.project(camera,p,yaw,pitch,glassChoice);
+        if(!motion.matches&&!discontinuity&&Math.abs(Math.log(p.optic/optic))>.002){
+          optic*=Math.exp(Math.log(p.optic/optic)*(1-Math.exp(-dt*11)));
+          p.optic=camera.zoom=optic;
+          camera.updateProjectionMatrix();invalidate();
+        }else optic=p.optic;
+        riders(at>=44?p:null);meter(p);
+      }else if(dawn){
         const dt=controlTime===undefined?0:Math.min(.1,(time-controlTime)/1000);
         controlTime=time;
         if(at<185||at>=206)glassChoice=undefined;
@@ -395,7 +424,7 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       }
       sound.frame(p,playing&&!document.hidden,discontinuity);
       discontinuity=false;
-      shot={inside:true,metres:552,stage:p.kind,survey:p,coast,spring,dawn,at};
+      shot={inside:true,metres:p.station??552,stage:p.kind,survey:p,coast,spring,dawn,storm,at};
       paint();
       return shot;
     }
@@ -428,6 +457,8 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       coast=Object.hasOwn(shoreWalk.stops,route);
       spring=Object.hasOwn(thaw.stops,route);
       dawn=Object.hasOwn(morning.stops,route);
+      storm=Object.hasOwn(weather.stops,route);
+      if(storm)riders??=stormCrew(scene);
       if(dawn){
         gear??=dawnGear(scene,camera);
         line??=column(scene);
@@ -440,16 +471,16 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
         escape??=evacuate(scene,camera);
         rungs??=halfSteps(scene);
       }
-      walking=dawn||spring||coast||Object.hasOwn(crossing.stops,route);
+      walking=storm||dawn||spring||coast||Object.hasOwn(crossing.stops,route);
       if(coast){
         crew??=shoreParty(scene,camera);
         tools??=shoreKit(scene,camera);
         cast??=shadows(scene);
         air??=shoreAir(scene,camera);
       }
-      if(walking)for(const o of dawn?absent:spring||coast?far:stills)o.visible=false;
+      if(walking)for(const o of storm||dawn?absent:spring||coast?far:stills)o.visible=false;
       descending=Object.hasOwn(descents,route);
-      const time=dawn?morning.stops[route]:spring?thaw.stops[route]:coast?shoreWalk.stops[route]:walking?crossing.stops[route]:descending?descents[route]:stops[route];
+      const time=storm?weather.stops[route]:dawn?morning.stops[route]:spring?thaw.stops[route]:coast?shoreWalk.stops[route]:walking?crossing.stops[route]:descending?descents[route]:stops[route];
       speed=0;scale();
       room.hidden=false;
       if(launch)fire();else cue(time,run);
@@ -460,9 +491,10 @@ export function landing({scene,camera,stage,vessel,explorer,motion,enter,exit,ta
       suit(null);party(null);
       if(walking){
         kit(null);team(null);sound.quiet();
-        for(const o of dawn?absent:spring||coast?far:stills)o.visible=true;
-        if(dawn||coast||spring){
-          if(dawn){gear(null);line(null);rungs.visible=false;dawn=false;}
+        for(const o of storm||dawn?absent:spring||coast?far:stills)o.visible=true;
+        if(storm||dawn||coast||spring){
+          if(storm){riders(null);meter(null);storm=false;}
+          else if(dawn){gear(null);line(null);rungs.visible=false;dawn=false;}
           else if(spring){camp(null);warning(null);escape(null);rungs.visible=false;spring=false;}
           else {tools(null);crew(null);cast(null);air(null);}
           camera.zoom=1;camera.updateProjectionMatrix();

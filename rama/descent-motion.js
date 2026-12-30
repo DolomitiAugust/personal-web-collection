@@ -58,6 +58,10 @@ export function timeAt(m){
 }
 // Keep real-time playback invariant to frame rate, including a frame
 // that straddles the change from a fast rail to a slow transfer.
+export function elapsedAt(time){
+  const [a,b,f]=locate('clock',time);
+  return lerp(a.elapsed,b.elapsed,f);
+}
 export function realStep(time,dt){
   const [a,b,t]=locate('clock',time);
   const [lo,hi,u]=locate('elapsed',lerp(a.elapsed,b.elapsed,t)+dt);

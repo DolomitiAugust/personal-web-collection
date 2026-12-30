@@ -1,16 +1,16 @@
 import {distanceDetail} from './distance-detail.js?v=18';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=18';
-import {createPatina,diffuser} from './patina.js?v=18';
+import {atmosphere} from './atmosphere.js?v=19';
+import {createPatina,diffuser} from './patina.js?v=19';
 import {surveyFlare} from './flare.js?v=13';
-import {ocean,updateIce,updateBreakup} from './ocean.js?v=17';
+import {ocean,updateIce,updateBreakup} from './ocean.js?v=19';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
 function finishes(vessel,data){
   const changes=[],cache=new Map();
-  const sun=new T.Vector3(),coat=createPatina(sun);
+  const sun=new T.Vector3(),wet={value:0},coat=createPatina(sun,wet);
   const sea=ocean(data);
   function finish(mesh){
     const m=mesh.material.clone(), n=mesh.name;
@@ -62,7 +62,8 @@ function finishes(vessel,data){
     const c=m.isMeshBasicMaterial?m.color:m.emissive;
     dark.push([c,c.clone()]);
   }
-  return {light(power,blue){
+  return {light(power,blue,cloud){
+    wet.value=cloud;
     sun.set(1-.52*blue,.79-.045*blue,.47+.79*blue).multiplyScalar(power);
     for(const [c,original] of dark)c.copy(original).multiplyScalar(power);
   },swap(on){
@@ -84,6 +85,7 @@ export function interior(renderer,vessel,model){
   const rig=approach.userData.searchlights;
   const searchlights=['Searchlight housings','Searchlight lenses'].map(n=>approach.getObjectByName(n));
   const flare=surveyFlare(vessel);
+  const humidity=approach.getObjectByName('Alpha passage · Castings').material.uniforms.humidity;
   approach.traverse(o=>{
     const uniform=o.material?.uniforms?.signal;
     if(uniform)uniform.value=flare.pulse;
@@ -104,18 +106,21 @@ export function interior(renderer,vessel,model){
       flare.sample(state);
       for(const mesh of searchlights)mesh.visible=!state.landing||!!state.spring;
       approach.visible=walking&&camera.position.x< -22.5;
-      if(approach.visible)approach.userData.align(camera.position.x);
+      if(approach.visible){
+        approach.userData.align(camera.position.x);
+        if(humidity)humidity.value=state.cloud;
+      }
       if(enabled){
         const {power,blue}=state;
         for(const u of lamps){u.power.value=power;u.blue.value=blue;}
-        surface.light(power,blue);
+        surface.light(power,blue,state.cloud);
         rig.setPower(power);
         updateIce(water.material,state.shore,state.beam);
         updateBreakup(water.material,state.breakup);
         if(state.breakup)iceField??=floes(scene);
         iceField?.(state.breakup);
         const waterUniforms=water.material.uniforms;
-        for(const key of ['power','blue','ice','seconds'])waterUniforms[key].value=state[key];
+        for(const key of ['power','blue','ice','seconds','cloud'])waterUniforms[key].value=state[key];
         waterUniforms.signal.value.copy(flare.pulse);
         // The expedition has installed the searchlights by chapter 17.
         // The sea now responds to daylight once the moving pack subsides.

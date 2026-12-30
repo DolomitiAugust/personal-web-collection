@@ -60,6 +60,7 @@ const fragmentShader=`
 #include <common>
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D steel;
+uniform float humidity;
 uniform vec4 signal;
 varying vec3 local, pos, normalW, tint, beam;
 void main(){
@@ -115,6 +116,22 @@ void main(){
   col+=vec3(.05,.061,.07)*rimEdge*(.23+.62*locks);
   float glare=pow(max(.0,dot(reflected,sunDir)),12./rough);
   col+=glare*sun*(1.-rough);
+  if(humidity>0.&&m.x>526.){
+    // The damp seal reveals the moving slot in the drum. Beads share
+    // local UVs with the metal and catch the reflected window on turn.
+    vec2 grid=uv*51.;
+    vec3 seed=fract(floor(grid).xyx*vec3(.1031,.1137,.0973));
+    seed+=dot(seed,seed.yzx+33.33);
+    vec3 drops=fract((seed.xxy+seed.yzz)*seed.zyx);
+    vec2 q=(fract(grid)-.27-.46*drops.xy)/(.045+.18*drops.z*drops.z);
+    q.y*=.83;
+    float wet=humidity*(1.-smoothstep(2.,7.,d));
+    float bead=(1.-smoothstep(.7,1.23,dot(q,q)))*wet;
+    float catchLight=exp(-7.*dot(q-vec2(.32,.46),q-vec2(.32,.46)));
+    col*=1.-.14*wet-.30*bead;
+    col+=bead*(1.36*catchLight+.08*pow(max(0.,-q.y),2.))*cold;
+    col+=humidity*(.09+.83*exitLight)*vec3(1.,.88,.68)*pow(max(0.,reflected.x),6.);
+  }
   if(tint.r>1.)col=tint*(.95+.05*textureTone);
   gl_FragColor=vec4(col,1.);
   #include <tonemapping_fragment>
@@ -123,5 +140,5 @@ void main(){
 
 export function finish(){
   return new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,
-    uniforms:{steel:{value:alloy()},signal:{value:new T.Vector4(0,0,0,-1)}}});
+    uniforms:{humidity:{value:0},steel:{value:alloy()},signal:{value:new T.Vector4(0,0,0,-1)}}});
 }

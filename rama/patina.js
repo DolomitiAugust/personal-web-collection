@@ -166,6 +166,20 @@ const finish=`
     roughnessFactor=clamp(roughnessFactor+close*(.27*grainLine-.045),.23,.95);
     vec3 toEye=normalize(vViewPosition);
     vec3 dir=reflect(-toEye,normal)*mat3(viewMatrix);
+    // Fine drops collect on the rails as the cloud wraps the bowl.
+    // Project in metres and integrate to a thin film beyond arm's reach.
+    if(wetFilm>0.&&vFinishWorld.x < -20.){
+      vec2 cell=uv/finishSettings.x*1.16e5;
+      vec3 seed=fract(floor(cell).xyx*vec3(.1031,.1030,.0973));
+      seed+=dot(seed,seed.yzx+33.33);
+      vec3 rnd=fract((seed.xxy+seed.yzz)*seed.zyx);
+      vec2 q=(fract(cell)-.22-.56*rnd.xy)/(.059+.164*rnd.z);
+      float beads=(1.-smoothstep(.65,1.14,dot(q,q)))*(1.-smoothstep(.001,.005,viewRange));
+      float film=wetFilm*close*clamp(.46+.65*wear+.37*grain+.59*beads,0.,1.);
+      roughnessFactor=mix(roughnessFactor,.14,film);
+      diffuseColor.rgb*=1.-.26*film;
+      totalEmissiveRadiance+=finishSun*beads*film*exp(-10.*dot(q-.34,q-.34));
+    }
     float aa=max(1.e-6,dot(dir.yz,dir.yz));
     float bb=dot(dir.yz,vFinishWorld.yz);
     float cc=dot(vFinishWorld.yz,vFinishWorld.yz)-64.;
@@ -277,7 +291,7 @@ export function atlasPlain(material,island=false){
   };
 }
 
-export function createPatina(sun=new THREE.Vector3()) {
+export function createPatina(sun=new THREE.Vector3(),wet={value:0}) {
   const tile=makeTile();
   return function apply(material,type){
     const [count,joint,weather,relief]=settings[type]||settings.city;
@@ -289,12 +303,13 @@ export function createPatina(sun=new THREE.Vector3()) {
         shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader;
       }
       shader.uniforms.finishSun={value:sun};
+      shader.uniforms.wetFilm=wet;
       shader.uniforms.finishTile={value:tile};
       shader.uniforms.finishSettings={value:profile};
       shader.vertexShader='varying vec3 vFinishWorld;\n'+shader.vertexShader
         .replace('#include <project_vertex>',
           '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
-      shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
+      shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun; uniform float wetFilm;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
           '#include <normal_fragment_maps>\n'+finish+(type==='plain'?paths:type==='paving'?paving:''));
     };

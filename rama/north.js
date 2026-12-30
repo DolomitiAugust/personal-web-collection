@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {gallery} from './north-gallery.js';
 import {searchlights} from './searchlight.js?v=17';
-import {finish} from './north-metal.js?v=13';
+import {finish} from './north-metal.js?v=19';
 
 // All dimensions in this assembly are metres. The datum is the back of
 // the Alpha bunker. It sits 58 m off axis, on the 180-degree meridian.

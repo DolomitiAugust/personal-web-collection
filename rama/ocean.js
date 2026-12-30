@@ -104,7 +104,7 @@ const fragmentShader=`
   varying vec3 seaPoint;
   varying vec2 seaUV;
   uniform sampler2D slopes,packMap;
-  uniform float ice,power,blue;
+  uniform float ice,power,blue,cloud;
   uniform vec4 signal;
   uniform float seaRadius;
   uniform vec4 island;
@@ -213,6 +213,14 @@ const fragmentShader=`
     float flattening=1.-smoothstep(.015,.20,dot(up,eye));
     float breakup=4.*ice*(1.-ice);
     slope*=(1.-.31*flattening)*(1.+breakup*.82);
+    // At forty-eight hours the sea is green (21-56). A long swell
+    // changes the reflection even when the wind ripples are subpixel.
+    // The y coefficients complete whole cycles around the 50 km ring.
+    vec3 current=vec3(0.);
+    if(cloud>0.){
+      current=band(q,vec2(.34,-.21),vec2(1.,2.),.00024);
+      slope+=cloud*(.041*current.xy+.034*chop.xy+.019*fine.xy);
+    }
     vec3 n=normalize(up+vec3(slope.x,0.,0.)+east*slope.y);
     vec3 reflection=reflect(-eye,n);
     float elevation=dot(reflection,up);
@@ -243,6 +251,25 @@ const fragmentShader=`
     environment+=vec3(.39,.345,.265)*haze*sunlight;
     environment*=.54+.46*sun;
 
+    if(cloud>0.){
+      // The air scatters warm light onto the immersed particles while
+      // shaded troughs retain the dark tint of deeper water.
+      float tide=clamp(.52+.98*current.z+.37*swell.z+.19*chop.z,0.,1.);
+      vec3 green=mix(vec3(.023,.105,.049),vec3(.116,.275,.041),tide);
+      body=mix(body,green*(.32+.84*illumination),cloud);
+      // Intercept the cloud tube with the reflected ray. At incidence
+      // below the tangent to the tube the far bank remains in view.
+      float beam=dot(reflection.yz,reflection.yz);
+      float tNear=max(0.,elevation)*seaRadius/max(beam,.0001);
+      vec2 nearPoint=seaPoint.yz+tNear*reflection.yz;
+      float cover=1.-smoothstep(2.75,3.82,length(nearPoint)+.36*current.x);
+      float at=tNear-sqrt(max(0.,(3.35*3.35-dot(nearPoint,nearPoint))/max(beam,.0001)));
+      cover*=1.-smoothstep(20.,24.,abs(seaPoint.x+at*reflection.x));
+      vec3 cloudTint=mix(vec3(.147,.18,.219),vec3(.69,.655,.54),
+                         saturate(.23+.48*sunlight+.47*current.y+.35*swell.y));
+      environment=mix(environment,cloudTint,cloud*cover);
+    }
+
     // The tall south cliff masks the sky for a much larger fan of rays.
     float tWall=(halfSea-sign(reflection.x)*seaPoint.x)/max(.00001,abs(reflection.x));
     float wallAltitude=seaRadius-length(seaPoint.yz+tWall*reflection.yz);
@@ -270,11 +297,15 @@ const fragmentShader=`
     environment*=1.-.68*shadow;
     environment+=vec3(.095,.068,.037)*shadow*(1.-smoothstep(.0,.021,abs(skyline-.085)));
     float fresnel=.025+.57*pow(1.-max(.0,.74*facing+.26*(1.-grazing)),4.);
+    // At water level grazing reflections fade into darker troughs.
+    // A smooth lobe keeps tiny changes of wave slope visible near shore.
+    fresnel+=cloud*.14*pow(1.-facing,6.);
     vec3 colour=mix(body,environment,fresnel);
 
     // Broad reflected light plus a narrow, much hotter glint. At a
     // distance texture filtering removes subpixel capillary waves.
     float specular=3.8*square(.0027/(1.0027-sunlight))+.27*square(.035/(1.035-sunlight));
+    specular=mix(specular,.28*specular+.19*square(.092/(1.092-sunlight)),cloud);
     colour+=vec3(1.,.90,.76)*specular*sun*(1.-shadow)*power;
     float edge=1.-smoothstep(0.,.12,shore);
     colour*=1.-.32*edge;
@@ -282,6 +313,9 @@ const fragmentShader=`
     float crest=.75*chop.z+ripple.z+.75*fine.z+.45*capillary.z;
     float wash=1.-smoothstep(.0001,.0032+.002*chop.z,shore);
     float foam=wash*smoothstep(.06,.54,crest)+smoothstep(.55,.81,crest);
+    // Broken combs on exposed wave tops, with smoother water in the
+    // lee of the ring complexes. Keep the frozen phases independent.
+    foam+=cloud*(1.-shadow)*smoothstep(.31,.65,crest+.23*current.z)*.53;
     colour+=vec3(.37,.43,.38)*(foam+breakup*smoothstep(.32,.86,crest));
     if(ice>0.)colour=pack(colour,q,local,bank,facing,shadow,specular,lamps*power);
     if(signal.w>=0.){
@@ -313,7 +347,7 @@ export function ocean(model) {
     uniforms:{
       ...frozenUniforms(), ...breakupUniforms(),
       slopes:{value:spectrum()}, packMap:{value:packIce()},
-      ice:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
+      ice:{value:0},cloud:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
       island:{value:new T.Vector4(model.island.x/(2*Math.PI*R),2*Math.PI*R,

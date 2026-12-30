@@ -158,7 +158,64 @@ export function foley(){
       rub(1097,.15,.18,.011,.025);
     }
   }
+  // The water is audible before the bend is visible. Wind fills both
+  // ears, but the revealed jet has a stable bearing in the bowl frame.
+  let weather;
+  function bed(type,hz,rate){
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
+    const pan=ctx.createStereoPanner?.();
+    src.buffer=noise;src.loop=true;src.playbackRate.value=rate;
+    filter.type=type;filter.frequency.value=hz;filter.Q.value=.6;
+    env.gain.value=0;
+    src.connect(filter).connect(env);
+    if(pan)env.connect(pan).connect(bus);else env.connect(bus);
+    voices.add(src);src.start(0,Math.random());
+    src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect();filter.disconnect();pan?.disconnect();};
+    return (level,bearing,corner=hz)=>{
+      env.gain.setTargetAtTime(level,ctx.currentTime,.12);
+      filter.frequency.setTargetAtTime(corner,ctx.currentTime,.18);
+      pan?.pan.setTargetAtTime(bearing,ctx.currentTime,.17);
+    };
+  }
+  function weatherTrack(p,now){
+    const t=p.stormTime;
+    const crossed=x=>last.stormTime<x&&x<=t;
+    const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+    weather??={wind:bed('bandpass',310,.92),bass:bed('lowpass',135,1.13),
+      wash:bed('bandpass',1160,.773),hiss:bed('bandpass',5600,1.3)};
+    const falls=.23*ramp(221,236)+.43*ramp(237,252)+.34*ramp(254,267);
+    const direction=p.pan*ramp(242,268),pulse=1+.074*Math.sin(t*1.37)+.05*Math.sin(t*2.31);
+    const rush=p.kind==='slide'?Math.min(1,p.speed/13):0;
+    const breeze=.17+.24*ramp(4,17)+rush*.54;
+    const seal=1-p.unsealed;
+    weather.wind(.16*breeze*pulse,.4*Math.sin(t*.54),310+160*rush-110*p.fog);
+    weather.bass(.08+falls*.47*pulse,.32*direction);
+    weather.wash((.025*breeze+.13*falls)*pulse,.92*direction,1980-840*seal-570*p.fog);
+    weather.hiss((.024*falls+.021*breeze)*(1-.86*p.fog),direction*.83,5400-1750*seal);
+    if(crossed(3.8)||crossed(6.1)||crossed(110.1)||crossed(111.6)||crossed(118.3)||crossed(152)){
+      rub(480,.29,.14,.002);rub(2140,.15,.08,.003,.019);
+      if(t<8)rub(147,.53,1.82,.34);
+      if(t>118)rub(3110,.11,.87,.038,.09);
+    }
+    if(crossed(181.92)||crossed(182.44)||crossed(228.42)){
+      rub(99,.56,.35,.005);rub(672,.21,.19,.008,.03);
+    }
+    if(p.kind==='ladder'&&Math.floor(p.rung)!==Math.floor(last.rung)&&now-lastStep>.32){
+      rub(603,.087,.29,.018);rub(1724,.043,.14,.01,.024);lastStep=now;
+    }
+    if(p.kind==='slide'&&now-lastGust>.24&&p.speed>.07){
+      rub(800+900*p.brake,.055+.09*p.brake,.73,.083);
+      rub(252,.13+.16*p.brake,.52,.054,.032,1.6);lastGust=now;
+    }
+    if(now-lastBreath>4.08||crossed(119)){
+      const amplitude=t>225&&t<244?.023:.073;
+      rub(731,amplitude,1.81,.42,0,1.25);
+      rub(401,amplitude*1.23,1.84,.54,1.62,1.4);
+      lastBreath=now;
+    }
+  }
   function quiet(){
+    weather=null;
     last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
     if(!ctx)return;
     bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
@@ -185,6 +242,9 @@ export function foley(){
       if(!last){
         bus.gain.setTargetAtTime(.72,now,.035);
         last=p;
+      }
+      if(p.stormTime!=null){
+        weatherTrack(p,now);last=p;return;
       }
       if(p.dawn){
         if(last.time<=p.time&&p.time-last.time<=.81)dawn(p,now);

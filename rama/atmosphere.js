@@ -248,6 +248,7 @@ float contact(vec3 p,float jitter){
 vec4 volume(vec3 p){
   return texture(air,p/vec3(50.,18.,18.)+.5);
 }
+uniform float eyeRadius,bankFog;
 #ifdef WEATHER
 uniform float firstLight;
 // Clip to the annulus from sea level to 1.15 km altitude. In the
@@ -316,37 +317,122 @@ vec4 rising(vec3 origin,vec3 dir,float start,float end,float jitter){
   }
   return vec4(glow,transmit);
 }
-// Clip integration to the actual depth and the slab of rising steam or
-// the cylindrical cloud wall. Integrate opacity with distance, so the
-// layer remains traversable and only occludes geometry behind it.
-vec4 weather(vec3 dir,float km,float jitter){
+// 21-06…21-08. A closed cloud deck winding around a clear 5–6 km
+// bore. Near the northern stairs the bank is deeper. It thins towards
+// the lip above the waterfall, revealing the water as it leaves cloud.
+vec4 cloudBank(vec3 origin,vec3 dir,float km,float jitter){
+  const vec4 airOnly=vec4(0.,0.,0.,1.);
+  if(km<=max(2.10-eyeRadius,eyeRadius-3.97))return airOnly;
+  float start=0.,end=km;
+  // Intersect the ray with the annulus. The empty axial opening may
+  // separate two visible segments, especially from inside the bank.
+  float a=dot(dir.yz,dir.yz),r2=dot(origin.yz,origin.yz);
+  float jump=0.,split=end;
+  if(a>1.e-8){
+    float b=dot(origin.yz,dir.yz),c=b*b-a*r2;
+    float outer=c+a*3.97*3.97;
+    if(outer<=0.)return airOnly;
+    start=max(start,(-sqrt(outer)-b)/a);
+    end=min(end,(sqrt(outer)-b)/a);
+    if(end<=start)return airOnly;
+    float inner=c+a*2.10*2.10;
+    if(inner>0.){
+      split=clamp((-sqrt(inner)-b)/a,start,end);
+      float farEdge=clamp((sqrt(inner)-b)/a,start,end);
+      if(split==start)start=farEdge;
+      else jump=farEdge-split;
+    }
+  }else if(r2<2.10*2.10||r2>3.97*3.97)return airOnly;
+  float span=end-start-jump;
+  if(span<=0.)return airOnly;
+  mat2 spin=mat2(wind.x,-wind.y,wind.y,wind.x);
+  // Grazing rays can run for tens of kilometres through the bank.
+  // Spend shorter intervals on nearby cloud and integrate each actual
+  // interval, preserving optical depth and avoiding a stack of ridges.
+  float bend=.84*(1.-smoothstep(0.,span,start))*smoothstep(3.,9.,span);
+  float transmit=1.,cursor=0.;
+  vec3 glow=vec3(0.);
+  // Incident light from the nearest three valleys shines through
+  // the deck. Use the sampled light field for the narrowest beams.
+  for(int j=0;j<40;j++){
+    float u=(float(j)+1.)/40.;
+    float nextStep=span*u*(1.-bend*(1.-u));
+    float ds=nextStep-cursor;
+    float t=start+cursor+(.5+(jitter-.5)*.7)*ds;
+    cursor=nextStep;
+    if(t>split)t+=jump;
+    vec3 p=origin+dir*t;
+    float r=length(p.yz);
+    vec3 q=vec3(p.x,spin*p.yz);
+    vec3 uv=q*vec3(.127,.194,.194);
+    float swell=texture(turbulence,uv).r-.5;
+    float grain=texture(turbulence,q.yzx*.58).r-.5;
+    float steps=smoothstep(21.1,23.6,abs(p.x));
+    float base=3.21+.49*steps+.04*smoothstep(-18.,-4.,p.x);
+    float wave=swell*.78+grain*.31;
+    float inside=min(r-2.72+wave,base-r+wave*.67);
+    if(inside<-.29)continue;
+    float edge=texture(turbulence,q.zxy*1.97).r-.5;
+    float exposed=smoothstep(-.15,.16,inside+.30*edge);
+    if(exposed<.002)continue;
+    float veil=smoothstep(2.68,3.03,r)*(1.-smoothstep(base-.2,base,r));
+    float density=exposed*(9.+4.*veil*steps);
+    float extinction=1.-exp(-ds*density*cloud*cloud);
+    vec4 lamp=volume(p);
+    vec2 n=p.yz/r;
+    float w=dot(n,lightAxis);
+    float sector=max(0.,(4.*w*w-3.)*w);
+    float shafts=sector*sector*(.24+1.75*lamp.r);
+    float sunny=clamp(.09+.54*sector+.65*lamp.r+.26*n.y,.01,1.);
+    float high=1.-smoothstep(.0,.33,inside);
+    // The edge facing a trough is backlit. Sample the occluding
+    // billow ahead of this parcel for a cool, recessed lee side.
+    vec3 beam=vec3(.12*sign(-p.x),spin*n);
+    float litSide=swell+.5-texture(turbulence,uv+beam*.049).r;
+    float glowSide=clamp(.5+litSide*2.49-.42*exposed-.30*grain-.34*edge,.02,1.);
+    vec3 silvery=vec3(.054,.074,.102)+glowSide*glowSide*vec3(.38,.46,.57);
+    vec3 incident=silvery+vec3(1.,.689,.335)*(.04+glowSide*.96)
+        *(shafts+.55*lamp.r+.41*lamp.g+sunny*(.17+1.32*high));
+    incident=mix(incident,vec3(.27,.31,.36)+.077*dir.x,veil*.66);
+    float haze=1.-exp(-.035*t);
+    incident=mix(incident,vec3(.101,.128,.164),haze);
+    glow+=transmit*extinction*incident;
+    transmit*=1.-extinction;
+    if(transmit<.009)break;
+  }
+  // Seen axially through a thick cloud, the three closer valleys leave
+  // three warm slits. The far side fills a soft halo around the horns.
+  float axial=1.-smoothstep(1.5,2.62,sqrt(r2));
+  if(axial>.001&&a>.0001){
+    float b=dot(origin.yz,dir.yz);
+    vec3 hit=origin+dir*((sqrt(b*b+a*(64.-r2))-b)/a);
+    float w=dot(hit.yz*.125,lightAxis);
+    float d2=max(0.,(1.-(4.*w*w-3.)*w)*14.22);
+    float x=max(0.,abs(abs(hit.x)-11.5)-5.);
+    float d=d2+x*x;
+    float farShore=smoothstep(0.,6.,hit.x);
+    float light=.84*exp(-d*3.)+2.9*exp(-d*46.);
+    float leak=mix(light,.36*exp(-x*x*.15-d2*.045),farShore);
+    glow+=vec3(1.,.82,.58)*leak*axial*(1.-transmit)*(.36+1.2*luma(glow));
+  }
+  return vec4(glow,transmit);
+}
+// During the short awakening transition, integrate the remnants of
+// the rising plumes against the forming cloud deck.
+vec4 steamLayer(vec3 dir,float km,float jitter){
   const vec4 emptyAir=vec4(0.,0.,0.,1.);
   vec3 origin=eye[3].xyz;
   float start=0.,end=km;
-  if(cloud==0.){
-    if(abs(dir.x)>.00001){
-      vec2 slab=(vec2(-5.,5.)-origin.x)/dir.x;
-      start=max(0.,min(slab.x,slab.y));
-      end=min(end,max(slab.x,slab.y));
-    }else if(abs(origin.x)>5.)return emptyAir;
-  }else if(mist==0.){
-    float a=dot(dir.yz,dir.yz);
-    float b=dot(dir.yz,origin.yz);
-    float c=dot(origin.yz,origin.yz)-20.25;
-    float d=b*b-a*c;
-    if(d<0.)return emptyAir;
-    if(a>.000001){
-      start=max(0.,(-b-sqrt(d))/a);
-      end=min(end,(-b+sqrt(d))/a);
-    }
-  }
+  if(abs(dir.x)>.00001){
+    vec2 slab=(vec2(-5.,5.)-origin.x)/dir.x;
+    start=max(0.,min(slab.x,slab.y));
+    end=min(end,max(slab.x,slab.y));
+  }else if(abs(origin.x)>5.)return emptyAir;
   if(end<=start)return emptyAir;
   if(firstLight>176.)return rising(origin,dir,start,end,jitter);
   float stride=(end-start)/64.;
   float transmit=1.;
   vec3 glow=vec3(0.);
-  // 21-06…08. An open core runs the length of the ship. Wind advects
-  // the volume around the axis, never across the camera's image plane.
   mat2 spin=mat2(wind.x,-wind.y,wind.y,wind.x);
   // Let steam rise from the sea first. Once the clouds have started
   // forming, the crests disperse in place rather than sinking again.
@@ -356,23 +442,14 @@ vec4 weather(vec3 dir,float km,float jitter){
     vec3 p=origin+dir*t;
     float r=length(p.yz);
     vec3 q=vec3(p.x,spin*p.yz);
-    float plume=0.;
-    float tube=0.;
-    if(cloud>0.&&r>1.5&&r<4.5){
-      // A ragged hollow core; the condensation front wanders with eddies.
-      float swell=texture(turbulence,q*vec3(.076,.144,.144)).r-.5;
-      float delta=abs(r-3.08+swell*1.55);
-      tube=cloud*(1.-smoothstep(.12,.76,delta))*(1.-smoothstep(18.,24.,abs(p.x)));
-    }
-    if(mist>0.&&abs(p.x)<5.&&r>2.3){
-      plume=mist*texture(steamMap,p/vec3(10.,16.1,16.1)+.5).r;
-      plume*=smoothstep(front-.3,front+.3,r);
-      q.x+=wind.z;
-    }
-    if(tube+plume<.005)continue;
+    if(r<=2.3)continue;
+    float plume=mist*texture(steamMap,p/vec3(10.,16.1,16.1)+.5).r;
+    plume*=smoothstep(front-.3,front+.3,r);
+    if(plume<.005)continue;
+    q.x+=wind.z;
     float grain=texture(turbulence,q*vec3(.25,.36,.36)).r-.5;
     float edge=texture(turbulence,q.yzx*1.2).r-.5;
-    float cover=tube*max(0.,.64+grain*3.7+edge*1.76)+plume*max(0.,1.55+grain*2.2+edge*2.);
+    float cover=plume*max(0.,1.55+grain*2.2+edge*2.);
     float extinction=1.-exp(-stride*(cover*.85+plume*.9));
     vec4 lamp=volume(p);
     float shade=clamp(.84-1.23*grain+.37*edge+.25*lamp.b,.28,1.38);
@@ -393,7 +470,16 @@ void main(){
   vec3 p=surface(uvScreen);
   // Interleaved offsets distribute samples across each neighbourhood.
   float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  gl_FragColor=weather(mat3(eye)*normalize(p),length(p),jitter);
+  vec3 dir=mat3(eye)*normalize(p);
+  float km=length(p);
+  vec4 fog=vec4(0.,0.,0.,1.);
+  if(cloud>.001)fog=cloudBank(eye[3].xyz,dir,km,jitter);
+  if(mist>.001){
+    vec4 steam=steamLayer(dir,km,jitter);
+    float side=smoothstep(2.9,3.5,length(eye[3].yz));
+    fog=vec4(mix(fog.rgb+fog.a*steam.rgb,steam.rgb+steam.a*fog.rgb,side),fog.a*steam.a);
+  }
+  gl_FragColor=fog;
 }
 #else
 uniform sampler2D weatherMap;
@@ -418,6 +504,15 @@ vec3 resolveWeather(vec3 sceneAir){
   if(weight<.003)return sceneAir;
   return (total.rgb+total.a*sceneAir)/weight;
 }
+// Trace through a moving, projected cloud shadow and its penumbra.
+// Coordinates are constant on a line parallel to the dominant rays,
+// so the warm breaks in the haze meet sunlit patches on the plain.
+float cloudBreak(vec3 p){
+  vec3 q=p-dot(p,mainDir)*mainDir;
+  vec3 uv=q*.064+vec3(.003,-.009,.008)*wind.z;
+  float a=texture(turbulence,uv).r;
+  return smoothstep(.35,.70,a+.38*(texture(turbulence,uv*4.1).r-.5));
+}
 ${shafts}
 vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   float phase=max(0.,dot(worldRay,mainDir));
@@ -427,6 +522,12 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   float gain=mix(.32+.85*here.b,.17+1.28*here.b,power);
   color*=mix(gain,1.,smoothstep(.5,2.,level));
   // Soft fill where an observer can see into the dark grain of metal.
+  if(cloud>.001&&eyeRadius+lengthKm>3.6&&bankFog<.65){
+    float deck=smoothstep(3.6,5.8,length((eye[3].xyz+ray).yz))*cloud;
+    float gap=cloudBreak(eye[3].xyz+ray);
+    color*=mix(vec3(1.),mix(vec3(.47,.54,.61),vec3(1.56,1.40,1.23),gap),
+      deck*(1.-smoothstep(.4,2.,level)));
+  }
   float fill=power*(1.-smoothstep(.04,1.4,lengthKm));
   color*=1.+fill*.72/(1.+28.*level);
   vec3 glow=vec3(0.);
@@ -435,7 +536,8 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   vec3 warm=mix(vec3(.82,.55,.27),vec3(.09,.20,.41),blue)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
   // A dormant cylinder has no sunlight to integrate. One attenuation
   // term replaces 16 volume samples per pixel during the night walk.
-  if(power==0.&&cloud==0.&&mist==0.)transmit=exp(-.059*lengthKm);
+  if(bankFog>.64||(cloud>.001&&lengthKm<.016))transmit=exp(-.029*lengthKm);
+  else if(power==0.&&cloud==0.&&mist==0.)transmit=exp(-.059*lengthKm);
   else for(int j=0;j<16;j++){
     float t=(float(j)+.5+(jitter-.5)*.38)/16.;
     vec4 sampleAir=volume(eye[3].xyz+ray*t);
@@ -443,6 +545,14 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
     // Forward scattering lights the dust above the six bright trenches.
     float high=sampleAir.r*sampleAir.r;
     vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.38,.52,.73)*high;
+    if(cloud>.001&&j%4==1&&eyeRadius+lengthKm>3.6){
+      float radial=length((eye[3].xyz+ray*t).yz);
+      float deck=smoothstep(3.6,5.8,radial)*cloud;
+      if(deck>.001){
+        float gap=cloudBreak(eye[3].xyz+ray*t);
+        incident+=deck*gap*gap*2.68*vec3(.40,.287,.177)*(.14+sampleAir.g*3.+sampleAir.b*.31);
+      }
+    }
     glow+=transmit*(1.-remain)*incident;
     transmit*=remain;
   }
@@ -458,7 +568,22 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   // wall. Keep the dormant fans completely out of the night sky.
   vec3 night=vec3(.004,.009,.017)*(1.-transmit);
   vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust*mix(.03,1.,power),veil);
-  if(mist+cloud>.001)sceneAir=resolveWeather(sceneAir);
+  // Half-resolution weather must not spread over centimetre-wide rails.
+  // In the whiteout use native depth for each glove, tread and helmet.
+  if(mist+cloud>.001){
+    float gap=max(2.10-eyeRadius,eyeRadius-3.97);
+    if(bankFog<.65&&(mist>.001||lengthKm>gap)){
+      float nearEye=1.-smoothstep(0.,.48,bankFog);
+      sceneAir=mix(sceneAir,resolveWeather(sceneAir),nearEye);
+    }
+    if(bankFog>.001){
+      vec3 draft=eye[3].xyz+worldRay*.016;
+      float eddy=texture(turbulence,draft*6.1+vec3(.061,-.09,.15)*wind.z).r-.5;
+      float airLight=dot(worldRay,vec3(.085,.026,-.065));
+      vec3 pale=vec3(.49,.53,.57)+airLight+.215*eddy;
+      sceneAir=mix(sceneAir,pale,1.-exp(-min(lengthKm,.5)*bankFog*(167.+52.*eddy)));
+    }
+  }
   if(tracking.w>0.){
     // Fade unlit detail beyond the lamp pool, preserving the faint
     // silhouette of the cylinder and the long, converging valley walls.
@@ -502,6 +627,31 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   if(signal.w<0.&&power<1.)sceneAir+=(1.-power)*surveyBeams(eye[3].xyz,worldRay,lengthKm);
   return sceneAir;
 }
+// Condensation stays on the curved visor. A few drops coalesce and
+// slide down the sides as Joe emerges, leaving the centre clear.
+uniform vec2 visor;
+vec3 condensation(vec3 light,vec2 screen,float scale){
+  vec2 coord=(screen-.5)*vec2(px.y/px.x,1.)*scale;
+  vec2 tile=floor(coord);
+  vec3 seed=fract(tile.xyx*vec3(.1031,.1137,.0973));
+  seed+=dot(seed,seed.yzx+33.33);
+  vec3 rnd=fract((seed.xxy+seed.yzz)*seed.zyx);
+  float edge=smoothstep(.36,1.,2.*length(screen-.5));
+  float grow=visor.x*edge*smoothstep(.38,.86,rnd.z);
+  if(grow<.03)return light;
+  float drift=smoothstep(.26,.76,fract(visor.y*.038+rnd.y))-.5;
+  vec2 q=fract(coord)-.5-(rnd.xy-.5)*.52;
+  q.y+=drift*.25;
+  q/=max(.012,grow*(.021+.105*rnd.x));
+  q.y*=.92-.13*drift;
+  float r=dot(q,q);
+  if(r>1.4)return light;
+  float body=1.-smoothstep(.65,1.3,r);
+  vec3 reflected=textureLod(lit,clamp(screen+.029*q,.0,1.),2.).rgb;
+  vec3 lens=mix(.74*light,clamp(reflected,vec3(0.),vec3(1.1)),.19);
+  float glint=exp(-15.*dot(q-.32,q-.32))+.35*max(0.,-q.y);
+  return mix(light,lens+vec3(.51,.59,.60)*glint,body*grow*.86);
+}
 vec3 glare(float level){
   vec3 c=textureLod(lit,uvScreen,level).rgb;
   return c*smoothstep(.11,.85,luma(c));
@@ -526,6 +676,10 @@ void main(){
   c+=bloom*(1.-.64*cloud);
   // A soft, bounded halo at ignition leaves nearby silhouettes legible.
   c+=flare*(vec3(.036,.084,.145)+min(bloom*.7,vec3(.31)))*smoothstep(.0,.36,length(pos));
+  if(visor.x>.001){
+    c=condensation(c,uvScreen,8.);
+    c=condensation(c,uvScreen,17.);
+  }
   c*=1.-.21*dot(ndc,ndc);
   c=mix(vec3(luma(c)),c,.81);
   gl_FragColor=vec4(c,1.);
@@ -563,7 +717,7 @@ export function atmosphere(renderer,model,rig){
   });
   let banks,wisps;
   const uniforms={
-    firstLight:{value:0},
+    visor:{value:new T.Vector2()},firstLight:{value:0},eyeRadius:{value:0},bankFog:{value:0},
     weatherMap:{value:weatherTarget.texture},weatherSize:{value:new T.Vector2()},
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
     lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
@@ -596,7 +750,9 @@ export function atmosphere(renderer,model,rig){
       uniforms.firstLight.value=dawn;
       if(state.mist)uniforms.steamMap.value=dawn>176?(wisps??=firstMist(model)):(banks??=steam(model));
       const t=state.seconds||0;
-      uniforms.wind.value.set(Math.cos(.014*t),Math.sin(.014*t),.041*t);
+      uniforms.visor.value.set(state.condensate||0,t);
+      const spin=(.014-.011*uniforms.cloud.value)*t;
+      uniforms.wind.value.set(Math.cos(spin),Math.sin(spin),.041*t);
       renderer.getDrawingBufferSize(size);
       output.setSize(size.x,size.y);
       renderer.setRenderTarget(output);
@@ -610,9 +766,19 @@ export function atmosphere(renderer,model,rig){
       // Reconstruct off-centre rays too, so zooming toward a fingertip
       // keeps the shafts and wisps registered with the geometry.
       uniforms.lensShift.value.set(proj[8],proj[9]);
-      if(uniforms.mist.value+uniforms.cloud.value>.001){
+      // The unobstructed core and the under-cloud world share the same
+      // volume. Inside the deep bank around the stair, a metre-scale
+      // Beer-Lambert term takes over. At the centre the transmittance
+      // at ten metres is about .19. Skip the distant pass entirely.
+      const r=Math.hypot(camera.position.y,camera.position.z),E=T.MathUtils.smoothstep;
+      uniforms.eyeRadius.value=r;
+      const cover=uniforms.cloud.value;
+      const bank=cover*cover*E(Math.abs(camera.position.x),21.1,23.6)*E(r,2.65,2.98)*(1-E(r,3.57,3.81));
+      uniforms.bankFog.value=bank;
+      if(uniforms.mist.value+cover>.001&&bank<.65){
         const half=uniforms.weatherSize.value;
-        half.copy(size).multiplyScalar(.5).ceil();
+        const scale=cover>.001?Math.min(.5,Math.sqrt(340000/(size.x*size.y))):.5;
+        half.copy(size).multiplyScalar(scale).ceil();
         weatherTarget.setSize(half.x,half.y);
         renderer.setRenderTarget(weatherTarget);
         renderer.render(vapour,lens);

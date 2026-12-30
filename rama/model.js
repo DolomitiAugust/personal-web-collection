@@ -7,7 +7,7 @@ import {trenches} from './valleys.js?v=15';
 import {settlements} from './settlements.js?v=16';
 import {poles} from './poles.js?v=14';
 import {disks} from './disks.js?v=13';
-import {approach} from './north.js?v=17';
+import {approach} from './north.js?v=19';
 
 const TAU=2*Math.PI, delta=TAU/192;
 const point=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];

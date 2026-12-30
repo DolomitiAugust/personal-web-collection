@@ -1,19 +1,20 @@
+import {stops as storms} from './storm.js?v=19';
 import {stops as dawns} from './dawn.js?v=18';
 import {stops as springs} from './spring.js?v=18';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=17';
-import {interior} from './interior.js?v=18';
-import {detail} from './closeup.js?v=18';
-import {roaming} from './roam.js?v=17';
+import {build} from './model.js?v=19';
+import {interior} from './interior.js?v=19';
+import {detail} from './closeup.js?v=19';
+import {roaming} from './roam.js?v=19';
 import {rotationControl} from './spin.js?v=11';
-import {waterfall} from './cascade.js?v=11';
+import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
 import {stops as shores} from './shore.js?v=16';
 import {stops as surveys} from './survey.js?v=15';
-import {landing} from './landing.js?v=18';
+import {landing} from './landing.js?v=19';
 import {stops,outer} from './passage.js?v=13';
-import {stops as descents} from './descent-motion.js?v=14';
+import {stops as descents} from './descent-motion.js?v=19';
 import {awakening,lighting} from './awakening.js?v=17';
 import {guide,sceneFrom} from './guide.js?v=12';
 import {approach} from './approach.js?v=12';
@@ -66,7 +67,7 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route)||Object.hasOwn(springs,route)||Object.hasOwn(dawns,route))?{view:'landing',route}:sceneFrom(query);
+let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route)||Object.hasOwn(springs,route)||Object.hasOwn(dawns,route)||Object.hasOwn(storms,route))?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
@@ -240,8 +241,8 @@ let nativeRatio=1,quality=1,previousFrame=0,frames=0,spent=0;
 function budget(active,time){
   if(active&&previousFrame&&time>previousFrame){
     const ms=time-previousFrame;
-    if(ms<500){
-      spent+=ms;
+    if(ms<2000){
+      spent+=Math.min(ms,120);
       if(++frames>=32){
         const mean=spent/frames;
         if(mean>38)quality=Math.max(.68,quality-.16);
@@ -305,8 +306,19 @@ function draw(time){
   const state=shot?lighting(0):timeline.frame(time);
   const spring=shot?.spring?shot.survey:manual?.spring;
   const dawn=shot?.dawn?shot.survey:manual?.dawn;
-  tracking.visible=!dawn&&!!(shot?.survey||manual?.shore||spring);
-  if(dawn){
+  const storm=shot?.storm?shot.survey:manual?.storm;
+  tracking.visible=!storm&&!dawn&&!!(shot?.survey||manual?.shore||spring);
+  if(storm){
+    if(shot){
+      Object.assign(state,lighting(4,storm.still?0:storm.stormTime));
+      const at=storm.stormTime,E=T.MathUtils.smoothstep;
+      state.condensate=.32*(E(at,4,15)-E(at,32,46))+.6*(E(at,117,120)-E(at,124,133))
+        +.92*(E(at,174,193)-E(at,270,309));
+    }else{
+      storm.origin??=state.seconds;
+      state.seconds+=storm.seconds-storm.origin;
+    }
+  }else if(dawn){
     Object.assign(state,{dawn,blue:1,power:1,ice:.075,mist:dawn.mist,cloud:0,
       flare:0,seconds:dawn.time});
   }else if(spring){
@@ -323,7 +335,7 @@ function draw(time){
     const time=u<=1?45+24*u:69+82*(u-1);
     state.breakup={time,eye:camera.position,mix:E(u,.1,.34)*(1-E(u,1.32,1.5))};
   }
-  if(shot||manual){
+  if(!storm&&(shot||manual)){
     state.survey=shot?.survey;
     state.shore=shot?.coast?shot.survey:manual?.shore;
     state.landing=!dawn;
@@ -336,11 +348,11 @@ function draw(time){
     }
   }
   if(starfield)starfield(camera,shot);
-  returnFlare.hidden=!(manual&&(manual.signal==null||manual.signal>=20)&&
+  returnFlare.hidden=!!storm||!(manual&&(manual.signal==null||manual.signal>=20)&&
     camera.position.x>=-24.456&&camera.position.x<=-24.448&&
     Math.hypot(camera.position.y+.059,camera.position.z)<.003);
   const showFalls=inside&&(state.cloud>.001||explorer.waterfall);
-  if(showFalls&&!falls){falls=waterfall(model);scene.add(falls.group);}
+  if(showFalls&&!falls){falls=waterfall(model,vessel);scene.add(falls.group);}
   if(falls){
     falls.group.visible=showFalls;
     if(showFalls)falls.update(state,explorer.waterfall);
@@ -353,7 +365,7 @@ function draw(time){
     const motion=showFalls||(!dawn&&state.mist)||(waves&&Math.abs(camera.position.x)<model.sea.width/2+.5);
     if(!document.hidden&&!queued&&!spin.playing){
       if(timeline.playing)invalidate();
-      else if(motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
+      else if(!shot?.storm&&motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
     }
   }
   cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
@@ -406,7 +418,7 @@ function choose(next,resizing=false,entry){
     const url=new URL(location.href);
     if(manual?.spring||manual?.dawn)trip.roamReturn(null);
     trip.close();
-    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore,spring:entry.spring,dawn:entry.dawn}:null;
+    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore,spring:entry.spring,dawn:entry.dawn,storm:entry.storm}:null;
     if(manual?.spring||manual?.dawn)trip.roamReturn(manual.spring||manual.dawn);
     tour.select(entry,url);
     if(next==='landing'){
