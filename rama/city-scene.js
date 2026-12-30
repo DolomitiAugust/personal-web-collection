@@ -2,7 +2,7 @@
 // final chapter 22 coordinates when the visitor leaves the guided walk.
 import {BoxGeometry,InstancedMesh,Matrix4,Vector3,Quaternion} from './vendor/three.module.min.js';
 import {voyage,duration} from './voyage.js?v=25';
-import {updateVoyage} from './ocean.js?v=25';
+import {updateVoyage} from './wake.js?v=25';
 import {cityKit} from './city-kit.js?v=21';
 import {cityCrew} from './city-crew.js?v=21';
 

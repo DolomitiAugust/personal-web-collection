@@ -6,22 +6,19 @@ import {atlasPlain} from './patina.js?v=23';
 // replacing each of the kilometre-scale maps with an enormous texture.
 function grain(){
   const size=768, random=randomStream(5204);
-  const pixels=new Uint8Array(size*size*4);
+  const pixels=new Uint8Array(size*size);
   const tiles=Array.from({length:32},()=>random()*18);
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
-    const n=(j*size+i)*4, x=i%192, y=j%96;
+    const x=i%192, y=j%96;
     const speckle=(random()-.5)*35;
     let grey=193+tiles[Math.floor(j/96)*4+Math.floor(i/192)]+speckle;
     if(x<2||y<2)grey=62;
     else if(x===2||y===2)grey=255;
     else if((x===6||x===187)&&y>12&&y<24)grey=103;
     else if((x===5||x===186)&&y>12&&y<24)grey=241;
-    pixels[n]=grey;
-    pixels[n+1]=201+speckle+3*Math.sin(j*Math.PI/4);
-    pixels[n+2]=255;
-    pixels[n+3]=255;
+    pixels[j*size+i]=grey;
   }
-  const t=new T.DataTexture(pixels,size,size);
+  const t=new T.DataTexture(pixels,size,size,T.RedFormat);
   t.wrapT=t.wrapS=T.RepeatWrapping;
   t.anisotropy=4;
   t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
@@ -29,7 +26,9 @@ function grain(){
   return t;
 }
 export function detail(vessel){
-  const plates=grain();
+  // Only the diagram uses this single-channel tile. Entering the walk
+  // directly should build neither its pixels nor its mipmap chain.
+  let plates;
   const types=new Map();
   vessel.traverse(m=>{
     if(!m.isMesh||m.isInstancedMesh||!m.material.isMeshStandardMaterial)return;
@@ -43,7 +42,7 @@ export function detail(vessel){
     if(type==='plain'||type==='paving'){atlasPlain(material,type==='paving');continue;}
     material.customProgramCacheKey=()=>type;
     material.onBeforeCompile=shader=>{
-      shader.uniforms.detailSheet={value:type==='water'?material.map:plates};
+      shader.uniforms.detailSheet={value:type==='water'?material.map:(plates??=grain())};
       // All of these meshes share the ship's local coordinates.
       shader.vertexShader='varying vec3 hullPoint;\n'+shader.vertexShader
         .replace('#include <begin_vertex>','#include <begin_vertex>\n hullPoint=position;');

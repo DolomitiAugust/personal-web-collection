@@ -1,8 +1,8 @@
 import {Vector3} from './vendor/three.module.min.js';
 import {cascadeView,cascadePortrait} from './cascade.js?v=19';
 import {coast} from './mechanics.js?v=11';
-import {limits} from './clearance.js?v=26';
-import {eye,radius} from './collision.js?v=26';
+import {limits} from './clearance.js?v=27';
+import {eye,radius} from './collision.js?v=27';
 
 // Kilometres. Facing +X, physical right is decreasing angle. The body
 // frame rotates with the local surface, including while flying.
@@ -12,7 +12,7 @@ const wrap=a=>a-tau*Math.floor((a+PI)/tau);
 const stepHeight=.00023, wallSkin=.000003, floorSkin=.0000001;
 const minR=.008;
 
-export function traveller(data,clearance) {
+export function traveller(data,clearance,start='shore') {
   const R=data.projection.referenceRadius;
   const island=data.island.x/R, deck=island+.006;
   const trench=PI+data.lights.relativeToStairsX/R, landing=data.landing.x/R;
@@ -269,7 +269,7 @@ export function traveller(data,clearance) {
     const near=Math.min(.00015,(radius-wallSkin-margin)/Math.sqrt(1+slope*slope*(1+camera.aspect**2)));
     if(camera.near!==near) {camera.near=near;camera.updateProjectionMatrix();}
   }
-  go('shore');
+  if(start)go(start);
   return {go,look,move,project,jump,follow,dismount,
     get grounded(){return grounded;},get ballistic(){return tossed;},
     get heading(){return yaw;},get surface(){return grounded?surface:'';},

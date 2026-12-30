@@ -158,14 +158,14 @@ function panels(parent,lo,hi,hardware){
   bracket(parent,'Peripheral marks',hardware.warm,markers);
 }
 
-export function build(data) {
+export function build(data,{lazyHull=false}={}) {
   const vessel=new T.Group();vessel.name='Rama';
   const shell=group(vessel,'Exterior');
   const interior=group(vessel,'Interior');
   const lid=group(vessel,'Removable arc');
   const section=group(vessel,'Cut edges');
-  const exterior=armour(),ground=plain(),ocean=water(data);
-  const outer=solid({map:exterior,color:0xdce4ef,metalness:.32,roughness:.65,bumpMap:exterior,bumpScale:.016});
+  const ground=plain(),ocean=water(data);
+  const outer=solid({color:0xdce4ef,metalness:.32,roughness:.65,bumpScale:.016});
   const terrain=solid({map:ground,roughness:.84,
     metalness:.13,emissiveMap:ground,emissive:0x7a837a,side:T.DoubleSide});
   const waves=solid({map:ocean,color:0xe0c7da,roughness:.47,metalness:.16,bumpMap:ocean,bumpScale:.15,
@@ -195,7 +195,7 @@ export function build(data) {
     for(const radius of [R+.05,R+.15,9.34,9.92])
       surface(section,'Revealed layers',hardware.brass,[[19.983*s,radius],[19.983*s,radius+.045]],start,end,s>0);
   }
-  disks(shell);
+
   cutWall(section,hardware.section,start*delta,1,north,south,sea,hardware);
   cutWall(section,hardware.section,end*delta,-1,north,south,sea,hardware);
   const lights=data.lights;
@@ -251,6 +251,27 @@ export function build(data) {
       isolated=alone;
     }
   }
+  // A direct visit to a city never sees the outer skin. Defer its large
+  // procedural maps and the airlocks until the first exterior or approach.
+  // Keep the removable slice's inner terrain and every collider in place.
+  const cover=lid.children.slice(0,coverCount);
+  let built=false;
+  function hull(on){
+    if(on&&!built){
+      outer.map=outer.bumpMap=armour();
+      disks(shell);
+      built=true;
+    }
+    if(!on&&built&&shell.visible){
+      // Retain the canvases for re-entry but free their GPU allocations.
+      const maps=new Set();
+      shell.traverse(o=>{if(o.material?.map)maps.add(o.material.map);});
+      for(const map of maps)map.dispose();
+    }
+    shell.visible=on;
+    for(const part of cover)part.visible=on;
+  }
   open(true);
-  return {vessel,open,lid,section,interior,shell};
+  hull(!lazyHull);
+  return {vessel,open,hull,lid,section,interior,shell};
 }

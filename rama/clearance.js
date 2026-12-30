@@ -1,4 +1,4 @@
-import {spatialIndex,sweeper} from './collision.js?v=26';
+import {regionalIndex,sweeper} from './collision.js?v=27';
 import {poleX,bowlDepth} from './poles.js?v=7';
 
 export const limits=[-25,poleX-.15];
@@ -41,7 +41,7 @@ function plain(data) {
 
 export function makeClearance(data,vessel,deck) {
   const groups=[vessel.getObjectByName('Interior'),vessel.getObjectByName('Removable arc'),deck].filter(Boolean);
-  const each=spatialIndex(groups), ground=plain(data);
+  const each=regionalIndex(groups), ground=plain(data);
   // For initial placement and point inspection only. Travel uses solid
   // sweeps, so a bridge or duct overhead does not teleport you onto it.
   function clearance(x,angle) {

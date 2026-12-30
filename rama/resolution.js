@@ -6,7 +6,7 @@ import {raft} from './raft.js?v=20';
 import {voyageKit} from './voyage-kit.js?v=20';
 import {voyageCrew} from './voyage-crew.js?v=21';
 import {receiverArm} from './survey-kit.js?v=17';
-import {updateVoyage} from './ocean.js?v=25';
+import {updateVoyage} from './wake.js?v=25';
 import {chart,datum} from './voyage.js?v=25';
 const {PI,sin,cos}=Math,{smoothstep:E}=T.MathUtils;
 const V=(...p)=>new T.Vector3(...p),Y=V(0,1,0);

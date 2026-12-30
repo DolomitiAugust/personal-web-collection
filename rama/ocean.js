@@ -130,7 +130,7 @@ const fragmentShader=`
   varying vec2 seaUV;
   varying vec4 wave;
   uniform sampler2D slopes,packMap;
-  uniform float ice,power,blue,cloud;
+  uniform float ice,power,blue,cloud,waveSpan,viewHeight;
   uniform vec4 signal;
   uniform float seaRadius;
   uniform vec4 island;
@@ -232,8 +232,15 @@ const fragmentShader=`
     vec3 swell=band(q,vec2(6.15,-2.2),vec2(11.,31.),.0019);
     vec3 chop=band(q,vec2(23.4,9.5),vec2(-48.,118.),.0042);
     vec3 ripple=band(q,vec2(107.,-67.),vec2(339.,541.),.009);
-    vec3 fine=band(q,vec2(760.,173.),vec2(-875.,3845.),.024);
-    vec3 capillary=band(q,vec2(13700.,-3500.),vec2(17703.,69294.),.081);
+    // The longest component spans about 1/5 of a tile. Stop sampling
+    // after even that wavelength fits in a pixel at the nearest water.
+    // Use a uniform branch so the texture derivatives stay well defined.
+    float footprint=waveSpan/viewHeight;
+    vec3 fine=vec3(0.),capillary=vec3(0.);
+    if(footprint<2.6)fine=band(q,vec2(760.,173.),vec2(-875.,3845.),.024)
+                             *(1.-smoothstep(1.6,2.6,footprint));
+    if(footprint<.15)capillary=band(q,vec2(13700.,-3500.),vec2(17703.,69294.),.081)
+                                 *(1.-smoothstep(.09,.15,footprint));
     vec2 slope=swell.xy*.085+chop.xy*.11+ripple.xy*.15+fine.xy*.18+capillary.xy*.14;
     // Average the unresolved glints at grazing incidence. The close
     // ripples still perturb both the skyline and the specular lobe.
@@ -273,9 +280,12 @@ const fragmentShader=`
     float nearWater=(1.-smoothstep(.030,.075,rangeKm))*min(swellPower,1.);
     // Diffracted wavelets at the two walls and the moored float frame.
     // Circumferential frequencies are integral even across the lid.
-    vec3 fleck=band(q,vec2(4100.,1720.),vec2(-8700.,20737.),.113);
-    float wallNear=1.-smoothstep(.0,.017,halfSea-abs(seaPoint.x));
-    slope+=nearWater*(.053+.121*wallNear)*fleck.xy;
+    vec3 fleck=vec3(0.);
+    if(swellPower>0.){
+      fleck=band(q,vec2(4100.,1720.),vec2(-8700.,20737.),.113);
+      float wallNear=1.-smoothstep(.0,.017,halfSea-abs(seaPoint.x));
+      slope+=nearWater*(.053+.121*wallNear)*fleck.xy;
+    }
     float rimFoam=0.;
     if(!voyage&&atSteps&&nearWater>0.){
       vec3 h=intoDrums*((seaPoint-drumOrigin)*1000.);
@@ -291,7 +301,6 @@ const fragmentShader=`
     slope-=wave.yz;
     vec3 n=normalize(up+vec3(slope.x,0.,0.)+east*slope.y);
     vec3 reflection=reflect(-eye,n);
-    vec3 bent=refract(-eye,n,1./1.333);
     float elevation=dot(reflection,up);
     float tangent=dot(reflection,east);
     float facing=saturate(dot(n,eye));
@@ -418,6 +427,7 @@ const fragmentShader=`
     float F=.02037+.97963*pow(1.-facing,5.);
     float fresnel=F*(.72+.28*smoothstep(-.02,.15,elevation));
     if(nearWater>0.){
+      vec3 bent=refract(-eye,n,1./1.333);
       vec2 metres=local*1000.;
       vec3 ray=vec3(bent.x,dot(bent,east)*island.y/(2.*PI*seaRadius),dot(bent,up));
       // Green suspended matter occupies a shallow layer. Refracting this
@@ -521,13 +531,14 @@ const fragmentShader=`
 export function ocean(model) {
   const R=model.projection.referenceRadius;
   const a=model.stairs.angles[0]*Math.PI/180+model.lights.relativeToStairsX/R;
-  return new T.ShaderMaterial({
+  const material=new T.ShaderMaterial({
     name:'Cylindrical Sea · water',
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
       ...frozenUniforms(), ...breakupUniforms(), ...wakeUniforms,
       chartOrigin:{value:new T.Vector4()},swellTime:{value:0},swellPower:{value:0},atSteps:{value:false},
-      slopes:{value:spectrum()}, packMap:{value:packIce()},
+      slopes:{value:spectrum()}, packMap:{value:null},
+      waveSpan:{value:0},viewHeight:{value:1},
       ice:{value:0},cloud:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
@@ -537,4 +548,12 @@ export function ocean(model) {
       cliffs:{value:new T.Vector2(model.sea.northCliff,model.sea.southCliff)}
     }
   });
+  const viewport=new T.Vector4(),u=material.uniforms;
+  u.iceBeam.value.w=0; // Vector4 defaults to w=1. Only updateIce enables this beam.
+  material.onBeforeRender=renderer=>{
+    if(u.waveSpan.value>0)u.viewHeight.value=Math.max(1,renderer.getCurrentViewport(viewport).w);
+    // Open-water visits don't need the 512² fracture field.
+    if(u.ice.value>0||u.iceBeam.value.w>0||u.springMix.value>0)u.packMap.value??=packIce();
+  };
+  return material;
 }

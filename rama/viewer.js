@@ -1,9 +1,10 @@
-import {updateVoyage} from './ocean.js?v=25';
+import {renderBudget,bufferRatio} from './render-budget.js?v=27';
+import {updateVoyage} from './wake.js?v=25';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=25';
-import {interior} from './interior.js?v=25';
-import {detail} from './closeup.js?v=23';
-import {roaming} from './roam.js?v=26';
+import {build} from './model.js?v=27';
+import {interior} from './interior.js?v=27';
+import {detail} from './closeup.js?v=27';
+import {roaming} from './roam.js?v=27';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -25,7 +26,7 @@ renderer.shadowMap.type=T.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(31,1,.015,300);
-const {vessel,open}=build(model);
+const {vessel,open,hull}=build(model,{lazyHull:true});
 const islandTilt=model.island.x/model.projection.referenceRadius-Math.PI;
 scene.add(vessel);
 detail(vessel);
@@ -55,15 +56,14 @@ for(const x of [-17,0,17]){
   const l=new T.PointLight(0xc0e7ff,120,25,2);
   l.position.set(x,0,0);scene.add(l);cores.push(l);
 }
-const sky=heavens();
-document.querySelector('#sky').append(sky);
+const sky=document.querySelector('#sky');
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
 // The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=26');
+const loadJourney=()=>import('./landing.js?v=27');
 const chapter=route?await loadJourney():null;
 let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
@@ -173,7 +173,7 @@ const lastEye=new T.Vector3(),lastSight=new T.Quaternion();
 let adaptUntil=0;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const spin=rotationControl(reduceMotion,invalidate);
-const createTrip=({landing})=>landing({scene,camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
+const createTrip=({landing})=>landing({scene,camera,stage,vessel,hull,explorer,motion:reduceMotion,invalidate,
   data:model,enter:route=>choose('landing',false,{route,run:true}),
   exit:()=>choose('section'),take:entry=>choose('roam',false,{...entry,landed:true})
 });
@@ -182,7 +182,10 @@ const land=document.getElementById('land');
 if(!trip)land.onclick=()=>choose('landing',false,{route:'1',run:true});
 let falls;
 reduceMotion.addEventListener('change',invalidate);
-document.addEventListener('visibilitychange',invalidate);
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(waveFrame);clearTimeout(restore);budget.reset();
+  if(!document.hidden)invalidate();
+});
 let shiftX=0, shiftY=0, panX=0, panY=0;
 // Use the position around the cylinder as well as the axial coordinate.
 // Rome and Paris share a latitude but are over ten km apart. Tilt the
@@ -245,30 +248,27 @@ function orbitLight({range,at}){
   sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate=true;
 }
-// Keep the HUD at CSS resolution. Measure sustained load during the walk,
-// ignoring initial shader compilation and long gaps after seeking. Back
-// off only the moving WebGL buffer. A paused inspection gets full detail.
-let nativeRatio=1,quality=1,previousFrame=0,frames=0,spent=0;
-function budget(active,time){
-  if(active&&previousFrame&&time>previousFrame){
-    const ms=time-previousFrame;
-    if(ms<2000){
-      spent+=Math.min(ms,120);
-      if(++frames>=32){
-        const mean=spent/frames;
-        if(mean>38)quality=Math.max(.68,quality-.16);
-        else if(mean<19)quality=Math.min(1,quality+.08);
-        spent=frames=0;
-      }
-    }
-  }
-  previousFrame=active?time:0;
-  const scale=active?Math.min(1,Math.max(quality,Math.sqrt(250000/(width*height))/nativeRatio)):1;
-  const ratio=nativeRatio*scale;
-  if(renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(width,height,ratio);
+const budget=renderBudget();
+let nativeRatio=1,gestureChanged=false,restore;
+function precision(time,state){
+  // Movement, jumps and running tours request their next frame. Background
+  // ripples and exposure timers do not. Gestures have no animation loop,
+  // so schedule one final sharp frame after the last pointer event.
+  const animated=queued||spin.playing||timeline.playing||mode==='landing'&&trip.playing;
+  const quality=budget.sample(time,animated||gestureChanged,spin.playing&&!queued?33:0);
+  clearTimeout(restore);
+  if(!animated&&gestureChanged)restore=setTimeout(()=>{
+    budget.sample(0,false);
+    if(quality<1)invalidate();
+  },150);
+  gestureChanged=false;
+  state.quality=quality;
+  const ratio=bufferRatio(width,height,nativeRatio,quality);
+  if(ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
 }
 function draw(time){
   queued=false;
+  if(document.hidden)return;
   if(mode==='landing'&&trip.playing){
     // A close inspection of one frame should not crop the next shot.
     zoom=1;panX=panY=0;adjusted=false;
@@ -285,7 +285,6 @@ function draw(time){
   // Share the visible ice cover with foot contacts, including takeovers.
   if(dawn)state.ice=.075;
   else if(spring)state.ice=1-.515*T.MathUtils.smoothstep(spring.time,52,90)-.41*spring.light;
-  if(shot?.survey)budget(trip.playing&&!document.hidden,time);
   if(shot){
     open(false,!shot.inside?'hull':shot.metres<534?'passage':null);
     sky.hidden=true;
@@ -406,6 +405,9 @@ function draw(time){
   // Dust stays with the local air. No extra animation loop on a
   // paused tour, a stationary street or a reduced-motion display.
   state.airborne=inside&&(mode==='roam'||!!shot?.inside)&&zoom<1.35;
+  // The airlocks are visible from the spindle, even with the camera inside.
+  hull(!inside||camera.position.x< -24.44&&Math.hypot(camera.position.y,camera.position.z)<.2);
+  precision(time,state);
   cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
   tour.draw(camera,width,height);
   if(!ready&&!renderer.getContext().isContextLost()){
@@ -500,20 +502,20 @@ function choose(next,resizing=false,entry){
   spin.select(focus?'detail':mode,resizing);
   if(mode!=='exterior')vessel.rotation.x=0;
   const inside=walking||mode==='axis'||mode==='island';
-  open(mode==='section');
+  open(mode==='section',mode==='exterior'?'hull':null);
   timeline.enable(inside,entry?.id?'day':entry?.light);
   if(mode!=='landing')cabin.enable(inside);
   torch.intensity=0;
   const cap=walking||mode==='landing'?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
   nativeRatio=ratio;
-  previousFrame=spent=frames=0;
-  if(!resizing)quality=1;
+  budget.reset();gestureChanged=false;
   if(!ready||resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
   if(!resizing||explorer.active!==walking)explorer.enable(walking,entry?.start,entry?.resume);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
   scene.fog=null;
-  sky.hidden=inside;
+  sky.hidden=inside||mode==='landing';
+  if(!sky.hidden&&!sky.firstChild)sky.append(heavens());
   camera.near=focus?.00008:walking?.00015:inside?.014:.36;
   bounce.intensity=inside?0:.7;
   ambient.color.set(0xdcf3ff);ambient.groundColor.set(0x788a9d);
@@ -567,6 +569,7 @@ function resize(){
   opening=null;
 }
 function rotate(dx,dy){
+  gestureChanged=true;
   const gaze=radiansPerPixel(camera,height)/camera.zoom;
   if(mode==='landing'){trip.look(dx*gaze,-dy*gaze);return;}
   adjusted=!!focus||mode==='axis'||mode==='island';
@@ -589,6 +592,7 @@ function rotate(dx,dy){
 }
 // Track the point under the mouse or pinch centre while zooming.
 function magnify(factor,x=width/2,y=height/2,dx=0,dy=0){
+  gestureChanged=true;
   if(mode==='landing')trip.pause();
   const indoor=!!focus||mode==='axis'||mode==='island'||mode==='landing';
   const next=clamp(zoom*factor,indoor?1:.7,indoor?5:16);

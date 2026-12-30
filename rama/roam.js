@@ -1,12 +1,12 @@
 import {gait} from './gait.js?v=26';
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=26';
-import {eye,spatialIndex,sweeper} from './collision.js?v=26';
+import {traveller} from './travel.js?v=27';
+import {eye,spatialIndex,sweeper} from './collision.js?v=27';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
 import {dragonfly} from './dragonfly.js?v=11';
 import {lookout} from './lookout.js?v=9';
-import {makeClearance} from './clearance.js?v=26';
+import {makeClearance} from './clearance.js?v=27';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
@@ -158,7 +158,8 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       shell(...args);
       if(site)site(...args);
     });
-    pilot=traveller(model,clearance);
+    // A guide or a selected landmark supplies the first pose.
+    pilot=traveller(model,clearance,null);
     body=gait(pilot,(...args)=>boots?.footfall(...args));
   }
   function guidePassage(metres,heading,elevation){
@@ -195,6 +196,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       following=false;
     }else{
       stop();
+      clearance?.each.release();
       audioState();
       stage.removeAttribute('aria-describedby');
       if(document.pointerLockElement===stage)document.exitPointerLock();

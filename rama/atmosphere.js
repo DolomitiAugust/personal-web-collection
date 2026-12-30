@@ -217,6 +217,7 @@ uniform highp sampler3D air;
 uniform mat4 eye;
 uniform vec2 px, slope, lensShift;
 uniform float logFar;
+uniform bool economy;
 uniform highp sampler3D turbulence,steamMap;
 uniform vec3 wind;
 uniform vec2 lightAxis;
@@ -247,8 +248,9 @@ float contact(vec3 p,float jitter){
   float radius=clamp(.118*-p.z,.00025,.105);
   float spread=clamp(radius/(-p.z*2.*slope.y*px.y),6.,32.);
   vec2 dir=vec2(cos(jitter*3.14159),sin(jitter*3.14159));
-  for(int i=0;i<5;i++){
-    float f=(float(i)+.45)*.2;
+  int pairs=economy?3:5;
+  for(int i=0;i<pairs;i++){
+    float f=(float(i)+.45)/float(pairs);
     vec2 offset=dir*(1.25+f*f*spread)*px;
     for(int j=0;j<2;j++){
       vec2 uv=uvScreen+(j==0?offset:-offset);
@@ -261,7 +263,8 @@ float contact(vec3 p,float jitter){
     }
     dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
   }
-  return .17+.83*exp(-.48*sum);
+  // Preserve the integrated occlusion when using fewer directions.
+  return .17+.83*exp(-.48*sum*(5./float(pairs)));
 }
 vec4 volume(vec3 p){
   return texture(air,p/vec3(50.,18.,18.)+.5);
@@ -593,6 +596,7 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
     // Short rays see only one or two 250 m voxels. Spend the saved
     // taps on occlusion along the much finer street-scale light field.
     int count=lengthKm<.14?2:lengthKm<.84?5:lengthKm<2.6?9:16;
+    if(economy)count=lengthKm<.14?2:lengthKm<.84?4:lengthKm<2.6?6:10;
     float width=1./float(count);
     float corridor=smoothstep(1.2,14.,lengthKm);
     float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -678,7 +682,7 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
     float gap=max(2.10-eyeRadius,eyeRadius-3.97);
     float x=eye[3].x;
     bool seaRay=min(x,x+ray.x)<coast&&max(x,x+ray.x)>-coast;
-    if(bankFog<.65&&((mist>.001&&seaRay)||(cloud>.001&&lengthKm>gap))){
+    if(bankFog<.48&&((mist>.001&&seaRay)||(cloud>.001&&lengthKm>gap))){
       float nearEye=1.-smoothstep(0.,.48,bankFog);
       sceneAir=mix(sceneAir,resolveWeather(sceneAir,frontZ),nearEye);
     }
@@ -808,42 +812,72 @@ void main(){
 #endif
 `;
 
+// The meter, glare and final pass only read RGB. R11F_G11F_B10F is a
+// filterable WebGL 2 format with half the storage of RGBA16F, including
+// every mip and every MSAA sample. Weather still needs transmittance in A.
+function sceneBuffer(renderer,packed,type){
+  const gl=renderer.getContext();
+  const supported=format=>gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES);
+  const depth=matchMedia('(pointer: coarse)').matches?null:supported(gl.DEPTH_COMPONENT24);
+  function samples(format){
+    if(!depth)return 0;
+    const color=supported(format);
+    return [2,4].find(n=>color?.includes(n)&&depth.includes(n))||0;
+  }
+  const rgba=samples(type===T.HalfFloatType?gl.RGBA16F:gl.RGBA8);
+  const rgb=packed&&rgba?samples(gl.R11F_G11F_B10F):0;
+  const output=new T.WebGLRenderTarget(2,2,{
+    minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true,
+    depthTexture:new T.DepthTexture(2,2,T.UnsignedIntType)
+  });
+  // Four packed samples plus depth cost more than two RGBA16F samples.
+  if(packed&&(!rgba||rgb>0&&rgb<=rgba)){
+    // Probe the texture and the multisample attachment once. Preserve
+    // antialiasing on drivers that only support it with the RGBA target.
+    output.texture.format=T.RGBFormat;
+    output.texture.type=T.UnsignedInt101111Type;
+    const previous=renderer.getRenderTarget();
+    for(const n of rgb?[0,rgb]:[0]){
+      output.samples=n;
+      renderer.setRenderTarget(output);
+      const complete=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      renderer.setRenderTarget(previous);
+      output.dispose();
+      if(!complete)break;
+      if(n===rgb)return output;
+    }
+  }
+  output.texture.format=T.RGBAFormat;
+  output.texture.type=type;
+  output.samples=rgba;
+  return output;
+}
+
 // Interior views share a single HDR render target and the same volume.
 export function atmosphere(renderer,model,rig,sun){
-  const highRange=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
-  // A multisampling limit does not guarantee that the float attachment
-  // and depth buffer share that sample count. Avoid extra buffers on touch.
-  const gl=renderer.getContext();
-  let samples=0;
-  if(!matchMedia('(pointer: coarse)').matches){
-    const supported=format=>gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES);
-    const color=supported(highRange?gl.RGBA16F:gl.RGBA8),depth=supported(gl.DEPTH_COMPONENT24);
-    samples=[2,4].find(n=>color?.includes(n)&&depth?.includes(n))||0;
-  }
+  const packed=renderer.extensions.has('EXT_color_buffer_float');
+  const highRange=packed||renderer.extensions.has('EXT_color_buffer_half_float');
+  const type=highRange?T.HalfFloatType:T.UnsignedByteType;
+  const output=sceneBuffer(renderer,packed,type),samples=output.samples;
   const size=new T.Vector2();
   const north=model.projection.referenceRadius,water=north+model.sea.northCliff;
   const decks=new T.Vector3(north,water,water-model.sea.southCliff);
   const lightField=chamber(model,decks);
   const dust=motes(sun);
   const angle=model.stairs.angles[0]*Math.PI/180+model.lights.relativeToStairsX/model.projection.referenceRadius;
-  const output=new T.WebGLRenderTarget(1,1,{
-    type:highRange?T.HalfFloatType:T.UnsignedByteType,
-    minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true,
-    depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),
-    samples
-  });
   const weatherTarget=new T.WebGLRenderTarget(1,1,{
-    type:highRange?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false,
+    type,depthBuffer:false,
     minFilter:T.NearestFilter,magFilter:T.NearestFilter
   });
-  let banks,wisps;
+  let banks,wisps,noise;
   const uniforms={
+    economy:{value:false},
     decks:{value:decks},coast:{value:model.sea.width*.5},
     island:{value:new T.Vector3(model.island.x,model.island.width*.5,model.island.length*.5)},
     adaptation:{value:null},intoSun:{value:sun.shadow.matrix},sunMap:{value:null},
     keyDir:{value:new T.Vector3()},streets:{value:0},
     visor:{value:new T.Vector2()},firstLight:{value:0},eyeRadius:{value:0},bankFog:{value:0},
-    weatherMap:{value:weatherTarget.texture},weatherSize:{value:new T.Vector2()},
+    weatherMap:{value:null},weatherSize:{value:new T.Vector2()},
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
     lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     turbulence:{value:null},steamMap:{value:null},wind:{value:new T.Vector3()},
@@ -862,6 +896,19 @@ export function atmosphere(renderer,model,rig,sun){
   const lens=new T.Camera();
   const meter=exposure(renderer,tri,vertexShader,output.texture);
   post.frustumCulled=false;
+  // Keep the generated bytes for a later visit. Unbind before disposing
+  // or Three will upload even an unused sampler again on the next draw.
+  function bindVolume(uniform,texture){
+    if(uniform.value===texture)return;
+    const old=uniform.value;
+    uniform.value=texture;
+    old?.dispose();
+  }
+  function clearWeather(){
+    if(!uniforms.weatherMap.value)return;
+    uniforms.weatherMap.value=null;
+    weatherTarget.dispose();
+  }
   return {
     render(scene,camera,state={},pulse){
       uniforms.signal.value.copy(pulse);
@@ -871,15 +918,23 @@ export function atmosphere(renderer,model,rig,sun){
       else uniforms.tracking.value.w=0;
       for(const name of ['power','blue','mist','cloud','flare'])
         uniforms[name].value=state[name]??(name==='power'?1:0);
-      if(state.mist||state.cloud)uniforms.turbulence.value??=vapourNoise();
       const dawn=state.dawn?.time||0;
       uniforms.firstLight.value=dawn;
-      if(state.mist)uniforms.steamMap.value=dawn>176?(wisps??=firstMist(model)):(banks??=steam(model));
       const t=state.seconds||0;
       uniforms.visor.value.set(state.condensate||0,t);
       const spin=(.014-.011*uniforms.cloud.value)*t;
       uniforms.wind.value.set(Math.cos(spin),Math.sin(spin),.041*t);
       renderer.getDrawingBufferSize(size);
+      // Keep a dead band between dropping MSAA and restoring it. A resize
+      // already discards all attachments, so only invalidate explicitly
+      // when the sample count changes at the same drawing-buffer size.
+      const quality=state.quality??1;
+      if(quality<=.8)uniforms.economy.value=true;
+      else if(quality>=.99)uniforms.economy.value=false;
+      const economy=uniforms.economy.value;
+      const count=economy?0:samples;
+      if(count!==output.samples&&output.width===size.x&&output.height===size.y)output.dispose();
+      output.samples=count;
       output.setSize(size.x,size.y);
       renderer.setRenderTarget(output);
       dust.render(renderer,scene,camera,state,size);
@@ -901,22 +956,36 @@ export function atmosphere(renderer,model,rig,sun){
       // at ten metres is about .19. Skip the distant pass entirely.
       const r=Math.hypot(camera.position.y,camera.position.z),E=T.MathUtils.smoothstep;
       uniforms.eyeRadius.value=r;
-      const cover=uniforms.cloud.value;
+      const cover=uniforms.cloud.value,mist=uniforms.mist.value;
       const bank=cover*cover*E(Math.abs(camera.position.x),21.1,23.6)*E(r,2.65,2.98)*(1-E(r,3.57,3.81));
       uniforms.bankFog.value=bank;
       uniforms.streets.value=sun.shadow.camera.right<2.1?
         state.power*E(r,6.98,7.42)*(1-cover):0;
-      if(uniforms.mist.value+cover>.001&&bank<.65){
+      const weather=mist>.001||cover>.001;
+      bindVolume(uniforms.turbulence,weather?(noise??=vapourNoise()):null);
+      let atlas=null;
+      if(mist>.001)atlas=dawn>176?(wisps??=firstMist(model)):(banks??=steam(model));
+      bindVolume(uniforms.steamMap,atlas);
+      // The distant contribution fades to zero at .48. Keep its scratch
+      // buffer across a brief skim of the bank, free it in deep fog.
+      if(weather&&bank<.48){
         const half=uniforms.weatherSize.value;
-        const scale=cover>.001?Math.min(.5,Math.sqrt(340000/(size.x*size.y))):.5;
+        const limit=economy?.4:.5,budget=economy?220000:340000;
+        const scale=cover>.001?Math.min(limit,Math.sqrt(budget/(size.x*size.y))):limit;
         half.copy(size).multiplyScalar(scale).ceil();
         weatherTarget.setSize(half.x,half.y);
         renderer.setRenderTarget(weatherTarget);
         renderer.render(vapour,lens);
         renderer.setRenderTarget(null);
-      }
+        uniforms.weatherMap.value=weatherTarget.texture;
+      }else if(!weather||bank>=.65)clearWeather();
       renderer.render(post,lens);
     },
-    release(){dust.dispose();output.dispose();weatherTarget.dispose();meter.reset();}
+    release(){
+      dust.dispose();output.dispose();clearWeather();meter.reset();
+      bindVolume(uniforms.steamMap,null);
+      bindVolume(uniforms.turbulence,null);
+      lightField.dispose();
+    }
   };
 }

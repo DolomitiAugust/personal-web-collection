@@ -1,4 +1,4 @@
-import {Matrix4,Vector3} from './vendor/three.module.min.js';
+import {Box3,Matrix4,Vector3} from './vendor/three.module.min.js';
 
 // All lengths are in kilometres. The extent above the eye also encloses the
 // corners of the near clipping plane for every gaze direction.
@@ -6,43 +6,101 @@ import {Matrix4,Vector3} from './vendor/three.module.min.js';
 export const eye=.00168, radius=.00032;
 const halfHeight=(eye+radius)*.5, centre=eye-halfHeight;
 
-// Reuse the rendered triangles. Bake the instanced transforms once, including
-// tilted valley banks and the lookout's metre-to-kilometre parent transform.
-function geometry(groups) {
-  const sources=[],matrix=new Matrix4(),vertex=new Vector3();
+// Capture the collision geometry independently of render LOD and clipping.
+function collect(groups,accept){
   const ignore=new Set(['Light spill','Outer barrel','Hull interlocks','Perimeter joints','Peripheral marks']);
-  for(const group of groups) {
+  for(const group of groups){
     group.updateWorldMatrix(true,true);
     group.traverse(m=>{
-      // Rotor skins turn outside the protected path. Their fixed full-height
-      // staves and end frames bound the aisle for every shaft angle.
-      if(!m.isMesh||m.userData.rotor||ignore.has(m.name))return;
-      const attr=m.geometry.attributes.position, index=m.geometry.index.array;
-      if(!m.isInstancedMesh) {
-        sources.push({p:attr.array,f:index,surface:m.name});
-        return;
-      }
-      const p=new Float32Array(attr.count*m.count*3);
-      const f=new Uint32Array(index.length*m.count);
-      for(let i=0;i<m.count;i++) {
-        m.getMatrixAt(i,matrix);
-        matrix.premultiply(m.matrixWorld);
-        for(let j=0;j<attr.count;j++)
-          vertex.fromBufferAttribute(attr,j).applyMatrix4(matrix).toArray(p,(i*attr.count+j)*3);
-        for(let j=0;j<index.length;j++)f[i*index.length+j]=i*attr.count+index[j];
-      }
-      // The coastal cradle disappears when a moving or moored copy
-      // replaces it. Never collide with an empty berth.
-      sources.push({p,f,surface:m.name,berth:m.parent?.name==='Resolution'?m.parent:null});
+      // The rotating skins have permanent staves bounding the aisle.
+      if(m.isMesh&&!m.userData.rotor&&!ignore.has(m.name))accept(m);
     });
   }
-  return sources;
+}
+
+function bake(m,geometry,world){
+  const attr=geometry.attributes.position,index=geometry.index.array,surface=m.name;
+  if(!m.isInstancedMesh)return {p:attr.array,f:index,surface};
+  const matrix=new Matrix4(),vertex=new Vector3();
+  const p=new Float32Array(attr.count*m.count*3),f=new Uint32Array(index.length*m.count);
+  for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,matrix);
+    matrix.premultiply(world);
+    for(let j=0;j<attr.count;j++)
+      vertex.fromBufferAttribute(attr,j).applyMatrix4(matrix).toArray(p,(i*attr.count+j)*3);
+    for(let j=0;j<index.length;j++)f[i*index.length+j]=i*attr.count+index[j];
+  }
+  // A moving copy of the raft replaces the cradle at its home berth.
+  return {p,f,surface,berth:m.parent?.name==='Resolution'?m.parent:null};
+}
+
+// Moving expedition gear needs a single immutable snapshot on takeover.
+export function spatialIndex(groups){
+  const sources=[];
+  collect(groups,m=>sources.push(bake(m,m.geometry,m.matrixWorld)));
+  return tree(sources);
+}
+
+// For the permanent hull keep only broad bounds until a swept box meets
+// them. Long strips are split by index range, keeping every original face.
+// These are physical bounds, independent of what is visible on screen.
+export function regionalIndex(groups,limit=240000){
+  const regions=[],cache=new Set();
+  let resident=0,stamp=0;
+  function add(box,count,load){
+    const {min,max}=box;
+    regions.push({min,max,count,load,index:null,used:0});
+  }
+  const point=new Vector3();
+  collect(groups,m=>{
+    const g=m.geometry,indices=g.index.array;
+    if(m.isInstancedMesh){
+      // Snapshot the parent matrix before the cutaway can rotate. Bounds
+      // include Float32 rounding of the baked kilometre coordinates.
+      const world=m.matrixWorld.clone();
+      m.computeBoundingBox();
+      const box=m.boundingBox.clone().applyMatrix4(world).expandByScalar(.000004);
+      add(box,m.count*indices.length/3,()=>bake(m,g,world));
+      return;
+    }
+    const p=g.attributes.position.array,surface=m.name;
+    for(let i=0;i<indices.length;i+=3*8192){
+      const f=indices.subarray(i,i+3*8192),box=new Box3();
+      for(let j=0;j<f.length;j++)box.expandByPoint(point.fromArray(p,3*f[j]));
+      add(box,f.length/3,()=>({p,f,surface}));
+    }
+  });
+  function each(x0,y0,z0,x1,y1,z1,visit){
+    ++stamp;
+    for(const r of regions){
+      const {min,max}=r;
+      if(min.x>x1||max.x<x0||min.y>y1||max.y<y0||min.z>z1||max.z<z0)continue;
+      if(!r.index){
+        r.index=tree([r.load()]);
+        resident+=r.count;
+      }else cache.delete(r);
+      cache.add(r);
+      r.used=stamp;
+      r.index(x0,y0,z0,x1,y1,z1,visit);
+    }
+    // Never evict a region touched by this cast, even when a single
+    // large query spans the entire vessel.
+    if(resident>limit)for(const r of cache){
+      if(resident<=limit||r.used===stamp)break;
+      r.index=null;resident-=r.count;cache.delete(r);
+    }
+  }
+  each.release=()=>{
+    for(const r of cache)r.index=null;
+    cache.clear();resident=0;
+  };
+  each.triangles=()=>resident;
+  return each;
 }
 
 // A static AABB tree in vessel space. The index includes faces parallel to a
 // radial ray: end walls, deck edges and building facades are solid too.
-export function spatialIndex(groups) {
-  const sources=geometry(groups);
+function tree(sources) {
   const n=sources.reduce((s,g)=>s+g.f.length/3,0);
   const order=new Uint32Array(n), bounds=new Float32Array(n*6);
   const ids=new Uint32Array(n);

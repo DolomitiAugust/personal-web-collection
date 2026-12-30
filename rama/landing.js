@@ -1,7 +1,7 @@
 import * as streets from './city-walk.js?v=25';
-import {cityScene} from './city-scene.js?v=25';
+import {cityScene} from './city-scene.js?v=27';
 import * as crossingSea from './voyage.js?v=25';
-import {resolution} from './resolution.js?v=25';
+import {resolution} from './resolution.js?v=27';
 import {analyser} from './storm-meter.js?v=19';
 import * as weather from './storm.js?v=19';
 import {stormCrew} from './storm-crew.js?v=19';
@@ -46,14 +46,13 @@ const names={
 };
 const distance=k=>k<1?Math.round(k*1000)+' m':(k<10?k.toFixed(1):Math.round(k))+' km';
 
-export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,exit,take,invalidate}){
+export function landing({data,scene,camera,stage,vessel,hull,explorer,motion,enter,exit,take,invalidate}){
   const {t}=ArchiveLang,room=$('journey'),seek=$('seek'),roll=$('roll'),toss=$('throw');
-  const hatch=vessel.getObjectByName('North lock 2').userData.open;
+  let hatch,suit,party,kit,team;
   let at=0,last=null,playing=false,yaw=0,pitch=0;
   let shot;
-  const suit=climber(scene),party=trail(scene,camera);
   const down=$('descend'),grip=$('grip'),rate=$('speed');
-  const kit=surveyKit(scene,camera),team=expedition(scene,camera),sound=foley();
+  const sound=foley();
   const next=$('journey-next'),listen=$('listen'),inspect=$('inspect');
   // These distant unlit settlements are outside the tracking beam.
   // Keep the cylinder, bowls and roof overhead, and leave collision
@@ -494,6 +493,7 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
         tools(p);cast(p,crew(p));air(p);
       }else{
         crossing.project(camera,p,yaw,pitch);
+        kit??=surveyKit(scene,camera);team??=expedition(scene,camera);
         kit(p);team(p);
       }
       sound.frame(p,playing&&!document.hidden,discontinuity);
@@ -505,13 +505,18 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
     if(descending){
       const p=ride(at,pace()*(1-brake)**2,playing?brake:1,motion.matches,real());
       project(camera,p,yaw,pitch,motion.matches);
+      suit??=climber(scene);party??=trail(scene,camera);
       suit(p);party(p);
       shot={inside:true,metres:552,stage:p.kind,descent:p,at};
       paint();
       return shot;
     }
     const inside=at>=outer;
-    hatch(inside?0:ease(at,outer-2.65,outer-.7));
+    if(!inside&&!hatch){
+      hull(true);
+      hatch=vessel.getObjectByName('North lock 2').userData.open;
+    }
+    hatch?.(inside?0:ease(at,outer-2.65,outer-.7));
     if(!inside){
       shot=inbound(camera,at);
       camera.rotateY(-yaw);
@@ -568,9 +573,9 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
     },
     close(){
       if(room.hidden)return;
-      suit(null);party(null);
+      suit?.(null);party?.(null);
       if(walking){
-        kit(null);team(null);sound.quiet();
+        kit?.(null);team?.(null);sound.quiet();
         if(!keepBoat)for(const o of voyage||storm||dawn?absent:spring||coast?far:stills)o.visible=true;
         if(voyage||storm||dawn||coast||spring){
           if(voyage){
@@ -585,7 +590,7 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
         }
         walking=false;
       }
-      hatch(0);playing=false;last=null;
+      hatch?.(0);playing=false;last=null;
       room.hidden=true;
     },
     look(dx,dy){
