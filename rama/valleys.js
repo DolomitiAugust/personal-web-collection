@@ -1,3 +1,4 @@
+import {profile} from './bank.js?v=15';
 import * as T from './vendor/three.module.min.js';
 
 // A single tile packs two scales of clouds underneath the diffuser, plus
@@ -127,17 +128,13 @@ let grain;
 // Section distances are measured along the plain. Depth increases radially.
 // Exact fillets keep the 100 m mouth flush without guards or raised steps.
 export function trenches(parent,r,x,a,{length,width,depth},observer){
-  const half=width/2, slope=Math.PI/3, top=.00038, toe=.00068;
-  const run=(depth-(top+toe)*(1-Math.cos(slope)))/Math.tan(slope);
-  const foot=half-run-(top+toe)*Math.sin(slope);
+  const half=width/2;
+  const section=profile(width*1000,depth*1000);
+  const {slope,top,toe,distance,bank}=section,foot=section.foot*.001;
   const left=[];
-  for(let i=0;i<=6;i++){
-    const t=slope*i/6;
-    left.push([-half+top*Math.sin(t),top*(1-Math.cos(t)),t]);
-  }
-  for(let i=6;i>=0;i--){
-    const t=slope*i/6;
-    left.push([-foot-toe*Math.sin(t),depth-toe*(1-Math.cos(t)),t]);
+  for(const upper of [true,false])for(let i=0;i<=6;i++){
+    const [y,h,t]=bank(upper?top*slope*i/6:distance-toe*slope*(1-i/6));
+    left.push([y*.001-half,h*.001,t]);
   }
   const right=left.map(([y,h,t])=>[-y,h,-t]).reverse();
   const base=Array.from({length:13},(_,i)=>[foot*(i/6-1),depth,0]);

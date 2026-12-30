@@ -1,13 +1,14 @@
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=14';
-import {interior} from './interior.js?v=14';
+import {build} from './model.js?v=15';
+import {interior} from './interior.js?v=15';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=14';
+import {roaming} from './roam.js?v=15';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
-import {landing} from './landing.js?v=14';
+import {stops as surveys} from './survey.js?v=15';
+import {landing} from './landing.js?v=15';
 import {stops,outer} from './passage.js?v=13';
 import {stops as descents} from './descent-motion.js?v=14';
 import {awakening,lighting} from './awakening.js?v=12';
@@ -62,7 +63,7 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route))?{view:'landing',route}:sceneFrom(query);
+let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route))?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
@@ -75,6 +76,12 @@ const timeline=awakening(invalidate,()=>choose('axis'),depart);
 // A broad penumbra and short range preserve the unlit distance.
 const torch=new T.SpotLight(0xffdeb0,0,.16,.58,.78,1.16);
 scene.add(torch,torch.target);
+// A narrow, warm beam from Alpha follows the party. Its angular size
+// stays constant, so the pool widens as they move away from the axis.
+const tracking=new T.SpotLight(0xffdb9d,0,0,.0042,.83,0);
+tracking.position.set(-24.45,-.059,0);
+tracking.visible=false;
+scene.add(tracking,tracking.target);
 function relight(state){
   const {power,blue,cloud,flare}=state;
   const pole=district==='north'||district==='horns';
@@ -101,6 +108,17 @@ function relight(state){
     ambient.intensity+=.21*adapt;
     rim.intensity+=.15*adapt;
     sun.intensity+=.19*adapt;
+  }
+  if(state.survey){
+    const {ground,time,walkDir}=state.survey;
+    const city=T.MathUtils.smoothstep(time,198,210);
+    tracking.intensity=.84+1.03*city;
+    tracking.target.position.copy(ground).addScaledVector(walkDir,.008);
+    tracking.target.position.z+=.006*Math.sin(.41*time)+city*.016*Math.sin(.23*time);
+    tracking.target.position.y+=city*.014;
+    state.beam=tracking.target.position;
+    ambient.intensity*=.63;
+    sun.intensity*=.68;
   }
   torch.angle=descent?.72:.58;
   torch.penumbra=descent?.88:.78;
@@ -187,6 +205,28 @@ function orbitLight({range,at}){
   sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate=true;
 }
+// Keep the HUD at CSS resolution. Measure sustained load during the walk,
+// ignoring initial shader compilation and long gaps after seeking. Back
+// off only the moving WebGL buffer. A paused inspection gets full detail.
+let nativeRatio=1,quality=1,previousFrame=0,frames=0,spent=0;
+function budget(active,time){
+  if(active&&previousFrame&&time>previousFrame){
+    const ms=time-previousFrame;
+    if(ms<500){
+      spent+=ms;
+      if(++frames>=32){
+        const mean=spent/frames;
+        if(mean>38)quality=Math.max(.68,quality-.16);
+        else if(mean<19)quality=Math.min(1,quality+.08);
+        spent=frames=0;
+      }
+    }
+  }
+  previousFrame=active?time:0;
+  const scale=active?Math.min(1,Math.max(quality,Math.sqrt(250000/(width*height))/nativeRatio)):1;
+  const ratio=nativeRatio*scale;
+  if(renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(width,height,ratio);
+}
 function draw(time){
   queued=false;
   if(mode==='landing'&&trip.playing){
@@ -199,6 +239,7 @@ function draw(time){
   camera.quaternion.copy(rotation);
   const phase=spin.frame(time);
   const shot=mode==='landing'?trip.frame(time):null;
+  if(shot?.survey)budget(trip.playing&&!document.hidden,time);
   if(shot){
     open(false,!shot.inside?'hull':shot.metres<534?'passage':null);
     sky.hidden=true;
@@ -234,9 +275,11 @@ function draw(time){
   clearTimeout(waveFrame);
   const inside=shot?.inside||mode==='roam'||mode==='axis'||mode==='island';
   const state=shot?lighting(0):timeline.frame(time);
+  tracking.visible=!!shot?.survey;
   if(shot||manual){
+    state.survey=shot?.survey;
     state.landing=true;
-    state.adapted=shot?.descent?.time??manual?.adapted;
+    state.adapted=state.survey?24:shot?.descent?.time??manual?.adapted;
     state.signal=shot?shot.signal:manual.signal;
     if(manual&&manual.signal!=null&&manual.signal<20&&!document.hidden){
       if(manual.time!=null)manual.signal+=Math.min(.25,(time-manual.time)/1000);
@@ -344,6 +387,9 @@ function choose(next,resizing=false,entry){
   torch.intensity=0;
   const cap=walking||mode==='landing'?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
+  nativeRatio=ratio;
+  previousFrame=spent=frames=0;
+  if(!resizing)quality=1;
   if(!ready||resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
   if(!resizing||explorer.active!==walking)explorer.enable(walking,entry?.start,entry?.resume);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));

@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css?v=14">
+  <link rel="stylesheet" href="space.css?v=15">
 </head>
 <body>
   <main>
@@ -179,6 +179,13 @@
           <p id="leg" aria-live="polite"></p>
           <p id="measure"></p>
         </div>
+        <button id="listen" hidden aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path d="M15 9q3 3 0 6m3-9q6 6 0 12"/>
+            <path d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
         <button id="leave" aria-label="结束登陆，返回剖面" data-en-aria="End landing and return to cutaway">
           <svg viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></svg>
         </button>
@@ -187,6 +194,8 @@
         <div class="journey-actions">
           <button id="throw" hidden></button>
           <button id="descend" hidden data-en="Begin descent ↓">开始下降 ↓</button>
+          <button id="journey-next" hidden data-en="Towards Paris →">前往巴黎 →</button>
+          <button id="inspect" hidden></button>
           <button id="grip" hidden></button>
         </div>
         <div class="transport">
@@ -231,7 +240,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=14').catch(error=>{
+    import('./viewer.js?v=15').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

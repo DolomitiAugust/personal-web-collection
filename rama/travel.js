@@ -230,7 +230,11 @@ export function traveller(data,clearance) {
     if(cast(x,a,r,0,0,0).time===0){
       r-=.002;
       if(cast(x,a,r,0,0,0).time===0)return false;
-      grounded=vertical(-.002,.55)===true;
+      const support=vertical(-.002,.55);
+      // On a 60° bank, hover just above contact. It cannot support
+      // walking, but it should not force the entire 2 m search lift.
+      if(support===null)vertical(-.002);
+      grounded=support===true;
     }else grounded=vertical(-.00004,.55)===true;
     walking=grounded;
     return cast(x,a,r,0,0,0).time!==0;

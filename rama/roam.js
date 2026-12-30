@@ -1,5 +1,5 @@
 import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=14';
+import {traveller} from './travel.js?v=15';
 import {eye} from './collision.js?v=10';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -88,6 +88,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     else {if(!resume)pilot.go(id,camera.aspect);pilot.project(camera);}
     hint.classList.remove('fade');
     // Keep the near figure in frame on tall phones, without moving it.
+    if(!resume)standFrom=null;
     if(!resume&&!flight&&camera.aspect<.65){
       if(id==='shore')pilot.look(.13,0);
       if(id==='floor')pilot.look(-.055,0);
@@ -128,9 +129,11 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     pilot.follow(metres,heading,elevation);
     pilot.project(camera);
   }
-  function dismount(){
+  let standFrom=null;
+  function dismount(stand=false){
     prepare();
     following=pilot.dismount(camera);
+    standFrom=following&&stand?{eye:camera.position.clone(),at:null}:null;
     return following;
   }
   function enable(on,destination,resume=false){
@@ -168,6 +171,19 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   }
   action.onclick=perform;
   function frame(time){
+    if(standFrom){
+      // Only the eyes rise here. Keep the swept standing body still
+      // until they meet it, so input cannot cut a corner at the lip.
+      pilot.project(camera);
+      standFrom.at??=time;
+      const gap=standFrom.eye.distanceTo(camera.position);
+      const u=Math.min(1,(time-standFrom.at)/Math.max(1,Math.min(540,gap*750000)));
+      if(gap>.00006&&u<1){
+        camera.position.lerp(standFrom.eye,1-u*u*(3-2*u));
+        last=time;invalidate();return;
+      }
+      standFrom=null;
+    }
     const dt=last?Math.min(.10,Math.max(0,(time-last)/1000)):1/60;
     const f=axis('KeyW','KeyS')+joyY, s=axis('KeyD','KeyA')+joyX;
     const lift=axis('KeyE','KeyQ')+

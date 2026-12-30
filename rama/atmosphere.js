@@ -150,6 +150,7 @@ uniform highp sampler3D turbulence,steamMap;
 uniform vec3 wind;
 uniform vec2 lightAxis;
 uniform float power,blue,mist,cloud,flare,pupil;
+uniform vec4 tracking;
 uniform vec4 signal;
 varying vec2 uvScreen;
 const vec3 mainDir=normalize(vec3(21.,14.,-14.));
@@ -297,7 +298,10 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   float transmit=1.;
   vec3 cool=mix(vec3(.13,.245,.33),vec3(.19,.58,1.17),blue);
   vec3 warm=mix(vec3(.64,.42,.221),vec3(.14,.27,.46),blue)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
-  for(int j=0;j<16;j++){
+  // A dormant cylinder has no sunlight to integrate. One attenuation
+  // term replaces 16 volume samples per pixel during the night walk.
+  if(power==0.&&cloud==0.&&mist==0.)transmit=exp(-.059*lengthKm);
+  else for(int j=0;j<16;j++){
     float t=(float(j)+.5+(jitter-.5)*.38)/16.;
     vec4 sampleAir=volume(eye[3].xyz+ray*t);
     float remain=exp(-lengthKm*(.012+.108*sampleAir.a)/16.);
@@ -318,6 +322,27 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   vec3 night=vec3(.004,.009,.017)*(1.-transmit);
   vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust*mix(.03,1.,power),veil);
   if(mist+cloud>.001)sceneAir=resolveWeather(sceneAir);
+  if(tracking.w>0.){
+    // Fade unlit detail beyond the lamp pool, preserving the faint
+    // silhouette of the cylinder and the long, converging valley walls.
+    sceneAir*=mix(vec3(1.),vec3(.25,.35,.47),smoothstep(.035,.62,lengthKm));
+    vec3 origin=vec3(-24.45,-.059,0.);
+    vec3 axis=normalize(tracking.xyz-origin);
+    vec3 rel=eye[3].xyz-origin;
+    float x=dot(axis,rel),d=dot(worldRay,axis);
+    vec3 perpendicular=rel-axis*x;
+    vec3 off=worldRay-axis*d;
+    float k=max(dot(off,off),1.e-7);
+    float at=clamp(-dot(off,perpendicular)/k,0.,lengthKm);
+    float width=max(.0004,.0042*(x+at*d));
+    float radial=length(perpendicular+at*off)/width;
+    float chord=width*inversesqrt(k);
+    float fog=(min(lengthKm,at+chord)-max(0.,at-chord))/width;
+    vec3 source=origin-eye[3].xyz;
+    float angle=length(worldRay-normalize(source));
+    float glare=step(length(source)-.01,lengthKm)*(.29/(1.+5400.*angle*angle)+3.2*exp(-angle*angle*64000.));
+    sceneAir+=vec3(1.,.72,.4)*(.009*min(8.,fog)*exp(-2.8*radial*radial)+glare);
+  }
   if(signal.w>0.){
     // Integrate inverse square scattering from the moving source along
     // the visible segment of the ray. Fold in a small soft core for the
@@ -404,6 +429,7 @@ export function atmosphere(renderer,model,rig){
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
     lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     turbulence:{value:null},steamMap:{value:null},wind:{value:new T.Vector3()},
+    tracking:{value:new T.Vector4(0,0,0,0)},
     pupil:{value:0},power:{value:1},blue:{value:0},mist:{value:0},cloud:{value:0},flare:{value:0},
     signal:{value:new T.Vector4(0,0,0,-1)},
     lit:{value:output.texture},depth:{value:output.depthTexture},air:{value:lightField},
@@ -421,6 +447,9 @@ export function atmosphere(renderer,model,rig){
     render(scene,camera,state={},pulse){
       uniforms.signal.value.copy(pulse);
       uniforms.pupil.value=state.pupil||0;
+      const beam=state.beam;
+      if(beam)uniforms.tracking.value.set(beam.x,beam.y,beam.z,1);
+      else uniforms.tracking.value.w=0;
       for(const name of ['power','blue','mist','cloud','flare'])
         uniforms[name].value=state[name]??(name==='power'?1:0);
       if(state.mist||state.cloud)uniforms.turbulence.value??=vapourNoise();

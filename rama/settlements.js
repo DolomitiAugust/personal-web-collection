@@ -30,7 +30,7 @@ export function district(parent, feature, radius, height=h=>h) {
   }
   function vertex(b,p,c) {
     b.positions.push(...world(p));
-    b.colors.push(...color(c));
+    b.colors.push(...color(p[3]??c));
   }
   // The local coordinate basis changes handedness at the cylindrical projection.
   function strip(n,c,sample) {
@@ -122,7 +122,23 @@ export function district(parent, feature, radius, height=h=>h) {
     });
     parent.add(group);
   }
-  return {turn,strip,slit,block,face,pipe,finish};
+  // The cylinder is invariant along its axis. Bake identical street
+  // rows with translations, without reprojecting every bevel and fillet.
+  function repeatStone(n,step,draw){
+    const {positions:p,colors:c,indices:f}=meshData[0];
+    const a=p.length,b=f.length;
+    draw();
+    const end=p.length,stop=f.length;
+    for(let i=1;i<n;i++){
+      const offset=(p.length-a)/3;
+      for(let j=a;j<end;j+=3){
+        p.push(p[j]+i*step,p[j+1],p[j+2]);
+        c.push(c[j],c[j+1],c[j+2]);
+      }
+      for(let j=b;j<stop;j++)f.push(f[j]+offset);
+    }
+  }
+  return {turn,strip,slit,block,face,pipe,finish,repeatStone};
 }
 
 // 23-47 to 23-49: broad empty aprons with long, closed half-round roofs.
@@ -286,62 +302,100 @@ function newYork(parent,island,radius) {
 }
 
 function paris(parent,city,radius) {
-  const {strip,face,finish}=district(parent,city,radius);
-  // Shot 14-09 specifies 35 m high, blank grey blocks. The count,
-  // spacing and one-metre fillet are modelling choices. The central
-  // intersection stays directly in front of Alpha, 8 km from its foot.
-  const count=18, pitch=.055, half=.0175, road=.00125, top=road+.035;
-  const edge=count*pitch/2;
-  strip(count*4,iron,t=>{
+  const {strip,face,finish,repeatStone}=district(parent,city,radius);
+  // Work in metres down to the small bevels on the lips of the grooves.
+  // Each 55 m cell includes one sealed 35 m cube and four half streets.
+  const n=18,pitch=55,mid=pitch/2,edge=n*mid,street=1.25;
+  const wall=10,fillet=.23,toe=wall-fillet,slot=.025,bed=-.032;
+  const pavement=0x747977,foot=0x656967,grey=0x858887;
+  const point=(x,y,h,c)=>[x/1000,y/1000,(street+h)/1000,c];
+
+  // The dark channel floor also backs the seams under the curved plate.
+  strip(n*8,0x141c20,t=>{
     const x=edge*(2*t-1);
-    return [[x,-edge,road],[x,edge,road]];
+    return [point(x,-edge,bed),point(x,edge,bed)];
   });
-  // Roll the street plate down to the plain. The former 1.25 m
-  // exposed edge was too tall to reach from the connecting road.
+  // Match the deck's chord endpoints where it slopes down to the plain.
   for(const sign of [-1,1]){
-    strip(72,iron,t=>{
-      const x=(t*2-1)*edge;
-      const pair=[[x,sign*edge,road],[x*(1+.012/edge),sign*(edge+.012),-.00005]];
+    strip(n*4,pavement,t=>{
+      const i=Math.round(t*n*4);
+      const x=Math.floor(i/4)*pitch+[0,toe,mid,pitch-toe][i%4]-edge;
+      const pair=[point(x,sign*edge,0),point(x*(1+12/edge),sign*(edge+12),-1.3)];
       return sign>0?pair:pair.reverse();
     });
-    strip(72,iron,t=>{
+    strip(n*4,pavement,t=>{
       const y=(t*2-1)*edge;
-      const pair=[[sign*edge,y,road],[sign*(edge+.012),y*(1+.012/edge),-.00005]];
+      const pair=[point(sign*edge,y,0),point(sign*(edge+12),y*(1+12/edge),-1.3)];
       return sign<0?pair:pair.reverse();
     });
   }
-  // The narrow central groove in each street (14-13 to 14-15).
-  for(let i=1;i<count;i++) {
-    const c=i*pitch-edge, w=.000025;
-    strip(count*4,dusk,t=>{
-      const x=(2*t-1)*edge;
-      return [[x,c-w,road+.000014],[x,c+w,road+.000014]];
-    });
-    face(dusk,[[c-w,-edge,road+.000014],[c+w,-edge,road+.000014],
-      [c+w,edge,road+.000014],[c-w,edge,road+.000014]]);
-  }
-  for(let i=0;i<count;i++) for(let j=0;j<count;j++) {
-    const x=(i+.5)*pitch-edge, y=(j+.5)*pitch-edge;
-    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
-    function corner(k,d,h){
-      const [u,v]=corners[k%4];
-      return [x+u*d,y+v*d,h];
-    }
-    for(let k=0;k<4;k++) {
-      // A continuous concave quarter-circle joins each wall to the plain.
-      strip(6,0x838782,t=>{
+
+  // Build one quarter of each block from the nearest crossroads. All
+  // branches end at the foot of a fillet; there are no doors or fixtures.
+  function quarter(i,j,sx,sy){
+    // Resolve the small lips and wall curvature at close range along
+    // the expedition's central avenue. Every lane has the same clear cut.
+    const detail=i===n/2||i===n/2-1;
+    const ix=sx>0?i:i+1,iy=sy>0?j:j+1,u=ix*pitch-edge,v=iy*pitch-edge;
+    const gx=ix===0||ix===n?0:slot,gy=iy===0||iy===n?0:slot;
+    const pos=(x,y,h,c)=>point(u+sx*x,v+sy*y,h,c);
+    const mirrored=sx!==sy;
+    const plate=[pos(gx,gy,0),pos(toe,gy,0),pos(toe,toe,0,foot),pos(gx,toe,0)];
+    face(pavement,mirrored?plate.reverse():plate);
+    // Both street directions use the same section. Reflect the winding
+    // with the coordinates, so every top and recess is solid from above.
+    for(const swap of [false,true]){
+      const a=swap?gy:gx, b=swap?gx:gy;
+      const p=swap?(x,y,h,c)=>pos(y,x,h,c):pos;
+      const flip=swap!==mirrored;
+      const panel=(c,A,B,C,D)=>face(c,flip?[D,C,B,A]:[A,B,C,D]);
+      panel(pavement,p(toe,b,0),p(mid-b,b,0),p(mid-b,toe,0,foot),p(toe,toe,0,foot));
+      if(b){
+        // 14-13 to 14-15: empty 50 mm slots with a turned-in edge.
+        // Mitre the inside corners at the cross and at the branch.
+        const lip=(inset,h)=>{
+          const d=b-inset;
+          return [p(a?a-inset:0,d,h),p(toe,d,h),p(mid-d,d,h),p(mid-d,toe,h)];
+        };
+        const band=(c,lo,hi)=>{
+          strip(3,c,t=>{
+            const k=Math.round(t*3);
+            return flip?[hi[k],lo[k]]:[lo[k],hi[k]];
+          });
+        };
+        const bevel=detail?.004:0;
+        const shoulder=lip(bevel,-bevel);
+        if(detail)band(0x939591,shoulder,lip(0,0));
+        // Carry the sides through the bed to cover its chord deviation.
+        band(0x30383b,lip(bevel,bed-.006),shoulder);
+        panel(0x343c3d,p(mid-b,toe,bed-.006),p(mid,toe,bed-.006),p(mid,toe,0),p(mid-b,toe,0));
+      }
+      // Split transverse walls at the midpoint to match the deck chords.
+      // Axial walls are straight and only need one strip across both halves.
+      if(swap&&sy<0)continue;
+      const end=d=>swap?pitch-d:mid;
+      strip(detail?13:4,foot,t=>{
         const angle=t*Math.PI/2;
-        const d=half+.001*(1-Math.sin(angle));
-        const h=road+.001*(1-Math.cos(angle));
-        return [corner(k+1,d,h),corner(k,d,h)];
+        const d=toe+fillet*Math.sin(angle),h=fillet*(1-Math.cos(angle));
+        const pair=[p(end(d),d,h),p(d,d,h)];
+        return flip?pair.reverse():pair;
       });
-      face(0x858887,[corner(k,half,road+.001),corner(k+1,half,road+.001),
-        corner(k+1,half,top-.00014),corner(k,half,top-.00014)]);
-      face(0xb4b5ad,[corner(k,half,top-.00014),corner(k+1,half,top-.00014),
-        corner(k+1,half-.00014,top),corner(k,half-.00014,top)]);
+      panel(grey,p(wall,wall,fillet,foot),p(end(wall),wall,fillet,foot),
+        p(end(wall),wall,34.86),p(wall,wall,34.86));
+      panel(0xb4b5ad,p(wall,wall,34.86),p(end(wall),wall,34.86),
+        p(end(wall+.14),wall+.14,35),p(wall+.14,wall+.14,35));
     }
-    face(0xa8aba5,corners.map((_,k)=>corner(k,half-.00014,top)));
+    if(sy<0)return;
+    const q=wall+.14;
+    const roof=[pos(q,q,35),pos(mid,q,35),pos(mid,pitch-q,35),pos(q,pitch-q,35)];
+    face(0xa8aba5,mirrored?roof.reverse():roof);
   }
+  function row(j){
+    for(let i=0;i<n;i++) for(const sx of [-1,1]) for(const sy of [-1,1])quarter(i,j,sx,sy);
+  }
+  row(0);
+  repeatStone(n-2,pitch/1000,()=>row(1));
+  row(n-1);
   finish();
 }
 
