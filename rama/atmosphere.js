@@ -36,9 +36,15 @@ function chamber(data){
       dyz=Math.min(dyz,(y-a)**2+(z-b)**2);
       const h=Math.max(0,7.8-(a*y+b*z)/7.8);
       const lateral=(z*a-y*b)/7.8;
-      const width=.16+h*.235,off=lateral/width;
-      fan+=(.51*Math.exp(-off*off)+.49*Math.exp(-14*off*off))/(1+.14*h);
+      const width=.13+h*.285,off=Math.abs(lateral)/width;
+      const core=lateral/(.142+h*.044);
+      const fringe=(off-.43)*6;
+      // A bright narrow spine, a rib on each side and a diffuse fringe.
+      fan+=(.36*Math.exp(-off*off)+.81*Math.exp(-core*core)+.16*Math.exp(-fringe*fringe))/(1+.16*h);
     }
+    // Dust and droplets concentrate at the wall. The axial air stays
+    // clear enough to see the horn sockets through 45 km of atmosphere.
+    const radial=sat(r/6.4),haze=radial*radial*(3-2*radial);
     for(let i=0;i<nx;i++){
       const p=4*(i+nx*(j+n*k)),x=50*((i+.5)/nx-.5),ax=Math.abs(x);
       const dx=Math.max(0,edge-ax,ax-edge-data.lights.length);
@@ -53,13 +59,13 @@ function chamber(data){
       const beam=sat(.49+g*1.25);
       const mist=noise(.43*x+z*.22,(r-6)*2.3)+.46*noise(x*1.2+z,.9*y-z);
       const marine=Math.exp(-.026*x*x)*Math.exp(-((r-7.7)**2)*1.4);
-      const fans=fan/(1+dx*dx*.73);
-      field[p]=255*sat(.064+.45*lamp+.047*beam+.068*mist+fans*(.37+.36*beam));
-      field[p+1]=255*sat(.016+.32*beam**3+.14*lamp+.16*marine*beam+1.9*rays);
+      const fans=fan*(.22+.78*haze)/(1+dx*dx*1.28);
+      field[p]=255*sat(.035+.39*lamp+.026*beam+.048*mist+fans*(.63+.32*beam));
+      field[p+1]=255*sat(.009+.28*beam**3+.21*lamp+.16*marine*beam+1.9*rays);
       // The light reaching the facing wall follows the same footprint
       // as the fan in the air, including its two axial falloffs.
-      field[p+2]=255*sat(.18+.80*beam+.24*lamp+.52*rays+.7*fans);
-      field[p+3]=255*sat(.35+marine*.32+mist*(.19+.25*marine));
+      field[p+2]=255*sat(.13+.90*beam+.49*lamp+.6*rays+.94*fans+.38*sat((ax-21)*.6));
+      field[p+3]=255*sat((.07+.93*haze)*(.29+marine*.38+mist*(.22+.25*marine)));
     }
   }
   const map=new T.Data3DTexture(new Uint8Array(field.buffer),nx,n,n);
@@ -133,6 +139,62 @@ function steam(data){
   return volumeTexture(bytes,nx,n,n);
 }
 
+// 18-54…60. At first light the steam is only hundreds of metres high.
+// Unroll the 50.58 km sea into the four quadrants of a 3D atlas. Each
+// layer is 30 m high, each texel 78 x 53 m. A gutter on each arc keeps
+// linear filtering continuous at the four joins, even at longitude zero.
+function firstMist(data){
+  const nx=128,ny=240,layers=40,nz=4*layers;
+  const bytes=new Uint8ClampedArray(nx*ny*nz),random=randomStream(1841);
+  const R=data.projection.referenceRadius,sea=R+data.sea.northCliff;
+  const tau=Math.PI*2,arc=tau*sea,dx=nx/data.sea.width,dy=4*(ny-2)/arc;
+  function parcel(x,s,h,r,value){
+    const u=(s/arc-Math.floor(s/arc))*4,face=Math.floor(u);
+    const cx=nx*.5-.5+x*dx,cy=.5+(u-face)*(ny-2),cz=h/.03;
+    const rx=r*dx*1.32,ry=r*dy,rz=r/.03;
+    for(let k=Math.max(0,Math.ceil(cz-rz));k<layers&&k<=cz+rz;k++){
+      const dz=((k-cz)/rz)**2;
+      for(let j=Math.ceil(cy-ry);j<=cy+ry;j++){
+        const d=dz+((j-cy)/ry)**2;
+        if(d>=1)continue;
+        const shift=j<1?-1:j>=ny-1?1:0;
+        const row=j-shift*(ny-2),z=k+((face+shift+4)%4)*layers;
+        for(let i=Math.max(0,Math.ceil(cx-rx));i<nx&&i<=cx+rx;i++){
+          const id=i+nx*(row+ny*z),f=1-d-((i-cx)/rx)**2;
+          if(f>0)bytes[id]=Math.max(bytes[id],value*f*f);
+        }
+      }
+    }
+  }
+  // The first three plumes break the near shore of New York's silhouette.
+  const leading=[[-2.25,3.17,.85],[-2.9,3.29,.63],[-2.09,3.485,.78],
+    [-3.28,3.036,.66],[-1.87,3.37,.48],[-2.55,3.64,.72]];
+  for(let j=-leading.length;j<84;j++){
+    const [x,a,height]=j<0?leading[j+leading.length]:
+      [(random()-.5)*(data.sea.width-1.2),tau*(j+random())/84,.43+random()*.5];
+    if(j>=0&&a>2.95&&a<3.7&&x<0)continue;
+    const l=R*Math.acos(Math.cos(a-data.island.x/R));
+    if(Math.hypot(l/(data.island.length*.5),x/(data.island.width*.5))<1.12)continue;
+    const drift=.14+.1*random(),tilt=(random()-.5)*.18;
+    const width=.073+.033*random(),curl=.092+.036*random();
+    for(let i=0;i<=72;i++){
+      const u=i/72,t=Math.min(1,u*1.34),bend=Math.max(0,(u-.746)*16);
+      const h=height*t+curl*(Math.cos(bend)-1);
+      const s=sea*a+drift*t*t*t+curl*Math.sin(bend)+.021*Math.sin(t*9+j);
+      const r=width*(.84+.65*t+.22*Math.sin(14*t-j));
+      const along=x+tilt*t*t+.027*Math.sin(13*t-j);
+      parcel(along,s,h,r,246*(1-.74*u*u*u));
+      if(t>.42)parcel(along-.054,s-.082+.048*Math.cos(t*12+j),h,.62*r,110*(1-u));
+    }
+  }
+  for(let face=0;face<4;face++)for(let k=0;k<layers;k++){
+    const a=(face*layers+k)*ny*nx,b=(((face+1)%4)*layers+k)*ny*nx;
+    bytes.copyWithin(a+(ny-1)*nx,b+nx,b+2*nx);
+    bytes.copyWithin(b,a+(ny-2)*nx,a+(ny-1)*nx);
+  }
+  return volumeTexture(bytes,nx,ny,nz);
+}
+
 const vertexShader=`
 varying vec2 uvScreen;
 void main(){
@@ -187,6 +249,73 @@ vec4 volume(vec3 p){
   return texture(air,p/vec3(50.,18.,18.)+.5);
 }
 #ifdef WEATHER
+uniform float firstLight;
+// Clip to the annulus from sea level to 1.15 km altitude. In the
+// doorway each ray meets one arc. During a free walk the same ray can
+// also cross a second patch of mist on the far side of the cylinder.
+vec4 rising(vec3 origin,vec3 dir,float start,float end,float jitter){
+  const vec4 clearAir=vec4(0.,0.,0.,1.);
+  float a=dot(dir.yz,dir.yz),r2=dot(origin.yz,origin.yz);
+  float jump=0.,split=end;
+  if(a>1.e-8){
+    float b=dot(origin.yz,dir.yz),c=b*b-a*r2;
+    float outer=c+a*8.05*8.05;
+    if(outer<=0.)return clearAir;
+    start=max(start,(-sqrt(outer)-b)/a);
+    end=min(end,(sqrt(outer)-b)/a);
+    if(end<=start)return clearAir;
+    float inner=c+a*6.90*6.90;
+    if(inner>0.){
+      split=clamp((-sqrt(inner)-b)/a,start,end);
+      float farEdge=clamp((sqrt(inner)-b)/a,start,end);
+      if(split==start)start=farEdge;
+      else jump=farEdge-split;
+    }
+  }else if(r2<6.90*6.90)return clearAir;
+  float stride=(end-start-jump)/48.;
+  if(stride<=0.)return clearAir;
+  // Close to the axis the angle changes by less than .002 rad along
+  // the segment. Use a tangent expansion there instead of 48 arctangents.
+  vec2 n=normalize(origin.yz+dir.yz*start);
+  float angle=atan(n.y,n.x);
+  if(angle<0.)angle+=6.2831853;
+  float elapsed=firstLight-176.,shear=smoothstep(15.,37.,elapsed);
+  float gain=smoothstep(.0,.13,mist);
+  float transmit=1.;
+  vec3 glow=vec3(0.);
+  for(int i=0;i<48;i++){
+    float t=start+(float(i)+.5+(jitter-.5)*.85)*stride;
+    if(t>split)t+=jump;
+    vec3 p=origin+dir*t;
+    float h=8.05-length(p.yz);
+    float theta=r2<.01?angle+dot(vec2(-n.y,n.x),p.yz)/(8.05-h):atan(p.z,p.y);
+    float s=8.05*theta;
+    float delay=4.3-4.3*cos(2.7*(p.x+2.25)+20.*(theta-3.17));
+    float age=elapsed-delay;
+    float cover=smoothstep(h-.055,h+.11,age*.059);
+    if(cover<=0.)continue;
+    // Trace the parcel backwards through the shear. Near the sea the
+    // base stays anchored while the plume head leads the turning floor.
+    vec3 q=vec3(p.x,50.*fract(theta*.15915494),h-.033*elapsed);
+    float curl=texture(turbulence,q*vec3(.55,.8,.64)).r-.5;
+    float eddy=texture(turbulence,q.yzx*1.58).r-.5;
+    float drift=h*h*(.009*elapsed+.37*shear);
+    float w=s-drift+(.062+h*(.16+.54*shear))*curl+.059*eddy;
+    float u=fract(w/50.579642)*4.;
+    float v=clamp(h+(.045+h*(.076+.31*shear))*eddy,.0,1.17);
+    vec3 uvw=vec3(.5+p.x*.1,(1.+238.*fract(u))/240.,(40.*floor(u)+.5+v/.03)/160.);
+    float density=texture(steamMap,uvw).r*cover;
+    if(density<.002)continue;
+    float thread=texture(turbulence,q*4.).r-.5;
+    float detail=clamp(1.+2.1*eddy+1.9*thread,.1,2.);
+    float scatter=1.-exp(-stride*gain*density*detail*(12.-5.*shear));
+    vec3 light=vec3(.84,1.02,1.21)*(.83+.38*h-.32*thread)*exp(-.02*t);
+    glow+=transmit*scatter*light;
+    transmit*=1.-scatter;
+    if(transmit<.02)break;
+  }
+  return vec4(glow,transmit);
+}
 // Clip integration to the actual depth and the slab of rising steam or
 // the cylindrical cloud wall. Integrate opacity with distance, so the
 // layer remains traversable and only occludes geometry behind it.
@@ -212,6 +341,7 @@ vec4 weather(vec3 dir,float km,float jitter){
     }
   }
   if(end<=start)return emptyAir;
+  if(firstLight>176.)return rising(origin,dir,start,end,jitter);
   float stride=(end-start)/64.;
   float transmit=1.;
   vec3 glow=vec3(0.);
@@ -293,19 +423,26 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   float phase=max(0.,dot(worldRay,mainDir));
   vec3 ray=worldRay*lengthKm;
   vec4 here=volume(eye[3].xyz+ray);
-  color*=mix(.32+.85*here.b,1.,smoothstep(.5,2.,luma(color)));
+  float level=luma(color);
+  float gain=mix(.32+.85*here.b,.17+1.28*here.b,power);
+  color*=mix(gain,1.,smoothstep(.5,2.,level));
+  // Soft fill where an observer can see into the dark grain of metal.
+  float fill=power*(1.-smoothstep(.04,1.4,lengthKm));
+  color*=1.+fill*.72/(1.+28.*level);
   vec3 glow=vec3(0.);
   float transmit=1.;
-  vec3 cool=mix(vec3(.13,.245,.33),vec3(.19,.58,1.17),blue);
-  vec3 warm=mix(vec3(.64,.42,.221),vec3(.14,.27,.46),blue)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
+  vec3 cool=mix(vec3(.204,.335,.444),vec3(.168,.645,1.56),blue);
+  vec3 warm=mix(vec3(.82,.55,.27),vec3(.09,.20,.41),blue)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
   // A dormant cylinder has no sunlight to integrate. One attenuation
   // term replaces 16 volume samples per pixel during the night walk.
   if(power==0.&&cloud==0.&&mist==0.)transmit=exp(-.059*lengthKm);
   else for(int j=0;j<16;j++){
     float t=(float(j)+.5+(jitter-.5)*.38)/16.;
     vec4 sampleAir=volume(eye[3].xyz+ray*t);
-    float remain=exp(-lengthKm*(.012+.108*sampleAir.a)/16.);
-    vec3 incident=cool*sampleAir.r+warm*sampleAir.g;
+    float remain=exp(-lengthKm*(.007+.106*sampleAir.a)/16.);
+    // Forward scattering lights the dust above the six bright trenches.
+    float high=sampleAir.r*sampleAir.r;
+    vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.38,.52,.73)*high;
     glow+=transmit*(1.-remain)*incident;
     transmit*=remain;
   }
@@ -424,7 +561,9 @@ export function atmosphere(renderer,model,rig){
     type:highRange?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false,
     minFilter:T.NearestFilter,magFilter:T.NearestFilter
   });
+  let banks,wisps;
   const uniforms={
+    firstLight:{value:0},
     weatherMap:{value:weatherTarget.texture},weatherSize:{value:new T.Vector2()},
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
     lightAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
@@ -453,7 +592,9 @@ export function atmosphere(renderer,model,rig){
       for(const name of ['power','blue','mist','cloud','flare'])
         uniforms[name].value=state[name]??(name==='power'?1:0);
       if(state.mist||state.cloud)uniforms.turbulence.value??=vapourNoise();
-      if(state.mist)uniforms.steamMap.value??=steam(model);
+      const dawn=state.dawn?.time||0;
+      uniforms.firstLight.value=dawn;
+      if(state.mist)uniforms.steamMap.value=dawn>176?(wisps??=firstMist(model)):(banks??=steam(model));
       const t=state.seconds||0;
       uniforms.wind.value.set(Math.cos(.014*t),Math.sin(.014*t),.041*t);
       renderer.getDrawingBufferSize(size);

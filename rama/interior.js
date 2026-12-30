@@ -1,7 +1,8 @@
+import {distanceDetail} from './distance-detail.js?v=18';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=17';
-import {createPatina,diffuser} from './patina.js?v=9';
+import {atmosphere} from './atmosphere.js?v=18';
+import {createPatina,diffuser} from './patina.js?v=18';
 import {surveyFlare} from './flare.js?v=13';
 import {ocean,updateIce,updateBreakup} from './ocean.js?v=17';
 
@@ -9,7 +10,7 @@ import {ocean,updateIce,updateBreakup} from './ocean.js?v=17';
 // so switching back also restores the original palette, maps and shadows.
 function finishes(vessel,data){
   const changes=[],cache=new Map();
-  const coat=createPatina();
+  const sun=new T.Vector3(),coat=createPatina(sun);
   const sea=ocean(data);
   function finish(mesh){
     const m=mesh.material.clone(), n=mesh.name;
@@ -61,7 +62,8 @@ function finishes(vessel,data){
     const c=m.isMeshBasicMaterial?m.color:m.emissive;
     dark.push([c,c.clone()]);
   }
-  return {light(power){
+  return {light(power,blue){
+    sun.set(1-.52*blue,.79-.045*blue,.47+.79*blue).multiplyScalar(power);
     for(const [c,original] of dark)c.copy(original).multiplyScalar(power);
   },swap(on){
     for(const [o,old,walk,cast,receive] of changes){
@@ -74,6 +76,7 @@ function finishes(vessel,data){
 }
 
 export function interior(renderer,vessel,model){
+  const detail=distanceDetail(renderer,vessel);
   const water=vessel.getObjectByName('Cylindrical Sea');
   const approach=vessel.getObjectByName('Alpha passage');
   const lamps=[];
@@ -105,7 +108,7 @@ export function interior(renderer,vessel,model){
       if(enabled){
         const {power,blue}=state;
         for(const u of lamps){u.power.value=power;u.blue.value=blue;}
-        surface.light(power);
+        surface.light(power,blue);
         rig.setPower(power);
         updateIce(water.material,state.shore,state.beam);
         updateBreakup(water.material,state.breakup);
@@ -117,7 +120,7 @@ export function interior(renderer,vessel,model){
         // The expedition has installed the searchlights by chapter 17.
         // The sea now responds to daylight once the moving pack subsides.
         if(state.spring)waterUniforms.signal.value.w=-1;
-        flare.illuminate(fill,()=>air.render(scene,camera,state,flare.pulse));
+        detail(camera,()=>flare.illuminate(fill,()=>air.render(scene,camera,state,flare.pulse)));
       }
       else renderer.render(scene,camera);
     }

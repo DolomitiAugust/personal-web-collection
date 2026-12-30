@@ -8,7 +8,7 @@
   <link rel="icon" href="icon.svg">
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
-  <link rel="stylesheet" href="space.css?v=17">
+  <link rel="stylesheet" href="space.css?v=18">
 </head>
 <body>
   <main>
@@ -197,6 +197,7 @@
           <button id="journey-next" hidden data-en="Towards Paris →">前往巴黎 →</button>
           <button id="sea-next" hidden data-en="To the sea →">前往柱面海 →</button>
           <button id="spring-next" hidden data-en="Camp Alpha →">前往阿尔法营地 →</button>
+          <button id="dawn-next" hidden data-en="First light →">继续 · 黎明 →</button>
           <button id="glass" hidden></button>
           <button id="inspect" hidden></button>
           <button id="grip" hidden></button>
@@ -243,7 +244,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=17').catch(error=>{
+    import('./viewer.js?v=18').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

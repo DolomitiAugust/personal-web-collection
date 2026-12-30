@@ -10,7 +10,7 @@ const smooth=T.MathUtils.smoothstep;
 
 // A single draw, articulated with rigid bones. Keep the skeleton in suit
 // coordinates so a finger doesn't lose precision 24 km from world zero.
-function tailor(scene){
+export function tailor(scene,detail){
   const xyz=[],colour=[],indices=[],joints=[],weights=[],bones=[],palette=new Map();
   function bone(){
     const part=new T.Bone();
@@ -57,6 +57,8 @@ function tailor(scene){
   }
   function segment(r,fore=false){
     const part=bone();
+    // A turned head can see the round shoulder seal from the back.
+    if(detail&&r===.092)pad(fold,0,0,0,r*.91,.21,r*.91);
     const rows=[[0,.72,web],[.04,.79,rubber],[.063,.92,fold],[.09,.981,suit],
       [.113,.963,suit],[.134,.924,fold],[.16,.996,chalk],[.196,1.005,suit],
       [.28,.974,suit],[.298,.96,fold],[.32,1,chalk],[.39,.99,suit],[.443,.963,suit],
@@ -91,6 +93,7 @@ function tailor(scene){
   // The same insulated glove curls over a transverse bar or around the
   // outer edge of the rail. The fluted fingertips move as a hinged group.
   function glove(s,rail){
+    if(!rail&&detail)return detail.glove(s,{bone,add,box,pad,rod});
     const hand=bone();
     pad(suit,-.102,.04,0,.074,.036,.06);
     pad(fold,-.142,.051,0,.043,.034,.048);
@@ -147,6 +150,7 @@ function tailor(scene){
     return {s,knee,elbow,boot:boot(),thigh:segment(.109),shin:segment(.089),
       arm:segment(.092),sleeve:segment(.075,true),grip:glove(s,false),brake:glove(s,true)};
   });
+  const fittings=detail?.hardware({bone,add,box,pad,rod});
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(colour,3));
@@ -163,12 +167,12 @@ function tailor(scene){
   mesh.frustumCulled=false;
   mesh.scale.setScalar(.001);
   scene.add(mesh);
-  return {mesh,trunk,sides,bones};
+  return {mesh,trunk,sides,bones,fittings};
 }
 
 // Two-link IK. Bend the elbow out from the pack, and the knee toward
 // the ladder. The anchors stay on the world geometry as the body moves.
-function limb(root,tip,pole,half,upper,lower,joint){
+export function limb(root,tip,pole,half,upper,lower,joint){
   const axis=tip.clone().sub(root).normalize();
   const turn=pole.addScaledVector(axis,-axis.dot(pole)).normalize();
   const bend=root.clone().lerp(tip,.5).addScaledVector(turn,
@@ -211,7 +215,7 @@ function placeGlove(side,point,angle,open,rail){
   return V(-.145,.05,0).applyQuaternion(angle).add(point);
 }
 
-function climb(side,pose,drift){
+export function climb(side,pose,drift){
   const {s,elbow,arm,sleeve,boot,thigh,shin,knee}=side;
   // During time compression coast with outstretched hands instead of
   // flashing a separate stroke at every passing rung.

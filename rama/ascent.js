@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {bowl,landings,first,poleX,grips,pitch,ladderHeight,flightProfile,half} from './north-profile.js?v=14';
 import {earthG} from './mechanics.js?v=11';
-import {climber} from './climber.js?v=14';
+import {climber} from './climber.js?v=18';
 import {evacuationGear} from './ascent-gear.js?v=17';
 
 // The way up uses the centre of the treads, not the descent rails.

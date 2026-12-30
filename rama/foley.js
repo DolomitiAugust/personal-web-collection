@@ -122,6 +122,42 @@ export function foley(){
       lastBreath=now;
     }
   }
+  // Sound reaches the listener through the suit. A dry double impact
+  // and the high resonance of the gate are followed by silence.
+  function dawn(p,now){
+    const t=p.time,crossed=n=>last.time<n&&t>=n;
+    const breathing=t<30?2.52:t<60?4.85:4.15;
+    if(now-lastBreath>breathing&&t<207&&!(t>65&&t<78)){
+      const deep=t>=29&&t<52,force=t<24?.15:deep?.12:.057;
+      rub(867,force,1.46,.37,0,1.42);
+      rub(391,force*1.12,1.79,.47,deep?1.91:1.32,1.19);
+      lastBreath=now;
+    }
+    if(crossed(36.6)||crossed(42.6)||crossed(48.3)||crossed(108.5)){
+      rub(341,.16,.61,.11);
+      rub(1580,.042,.46,.14,.24,1.7);
+    }
+    if(crossed(52)||crossed(112)){
+      rub(315,.61,.101,.003);
+      rub(1838,.39,.049,.001);
+      rub(4583,.15,.085,.001,.026,2);
+      rub(835,.39,.14,.001,.053);
+      for(const f of [1349,2872,5176])rub(f,.25,.257,.002,.056,35);
+    }
+    if(t>=56&&t<61&&Math.floor(t*1.2)>Math.floor(last.time*1.2)){
+      rub(462,.071,.083,.003);
+      rub(1742,.044,.175,.017,.04,3);
+    }
+    if(t>120&&t<145&&Math.floor(p.rung)!==Math.floor(last.rung)&&now-lastStep>.28){
+      rub(637,.12,.108,.007);
+      rub(1730,.063,.18,.011,.034);
+      lastStep=now;
+    }
+    if(crossed(149)||crossed(165)){
+      rub(171,.24,.44,.018);
+      rub(1097,.15,.18,.011,.025);
+    }
+  }
   function quiet(){
     last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
     if(!ctx)return;
@@ -149,6 +185,10 @@ export function foley(){
       if(!last){
         bus.gain.setTargetAtTime(.72,now,.035);
         last=p;
+      }
+      if(p.dawn){
+        if(last.time<=p.time&&p.time-last.time<=.81)dawn(p,now);
+        last=p;return;
       }
       if(p.spring){
         if(last.time<=p.time&&p.time-last.time<=.81)spring(p,now);

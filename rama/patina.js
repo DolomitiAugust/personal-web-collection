@@ -107,6 +107,15 @@ const finish=`
     localPoint=vec3(localPoint.x,8.*atan(axis.y,-axis.x),8.-radialDistance);
   }
 
+  // Preserve the large field pattern at altitude without making every
+  // patch of plain read as a separate tile. Beyond three km the fine
+  // machined finish is subpixel, even in the field glass.
+  float viewRange=length(vViewPosition);
+  if(finishSettings.w==0.&&finishSettings.x>52.){
+    float distant=smoothstep(1.5,10.,viewRange);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.198,.201,.19),.32*distant);
+  }
+  if(viewRange<3.1){
   vec3 p=localPoint*finishSettings.x;
   vec3 w=localNormal*localNormal;
   w*=w;
@@ -146,6 +155,30 @@ const finish=`
   float area=dot(dx,a);
   vec3 slope=(dFdx(h)*a+dFdy(h)*b)*sign(area)/max(abs(area),1.e-9);
   normal=normalize(normal-nearWeight*slope*inversesqrt(1.+8.*dot(slope,slope)));
+
+  // A broad satin lobe plus fine parallel tooling. Trace a single
+  // reflection ray onto the cylinder carrying the six valley lights;
+  // brightness follows the existing power slider, even on a cold start.
+  if(metalnessFactor>.15&&viewRange<.30){
+    float close=1.-smoothstep(.004,.30,viewRange);
+    vec4 brushed=texture2D(finishTile,uv*vec2(1.7,19.));
+    float grainLine=brushed.a-.5;
+    roughnessFactor=clamp(roughnessFactor+close*(.27*grainLine-.045),.23,.95);
+    vec3 toEye=normalize(vViewPosition);
+    vec3 dir=reflect(-toEye,normal)*mat3(viewMatrix);
+    float aa=max(1.e-6,dot(dir.yz,dir.yz));
+    float bb=dot(dir.yz,vFinishWorld.yz);
+    float cc=dot(vFinishWorld.yz,vFinishWorld.yz)-64.;
+    float ray=(-bb+sqrt(max(0.,bb*bb-aa*cc)))/aa;
+    vec3 hit=vFinishWorld+ray*dir;
+    float lobe=.06+.49*roughnessFactor*roughnessFactor;
+    float align=1.+cos(3.*(atan(hit.z,hit.y)+.125));
+    float reflection=exp(-align/(lobe*lobe))*(1.-smoothstep(4.,7.,abs(abs(hit.x)-11.5)));
+    float rim=pow(1.-clamp(dot(normal,toEye),0.,1.),4.);
+    float strength=(.024+.13*rim+reflection*(.11+.47*rim))*(.86+.74*grainLine);
+    totalEmissiveRadiance+=finishSun*close*metalnessFactor*strength;
+  }
+  }
 }
 `;
 
@@ -244,7 +277,7 @@ export function atlasPlain(material,island=false){
   };
 }
 
-export function createPatina() {
+export function createPatina(sun=new THREE.Vector3()) {
   const tile=makeTile();
   return function apply(material,type){
     const [count,joint,weather,relief]=settings[type]||settings.city;
@@ -255,12 +288,13 @@ export function createPatina() {
         shader.uniforms.islandOrigin={value:material.userData.origin};
         shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader;
       }
+      shader.uniforms.finishSun={value:sun};
       shader.uniforms.finishTile={value:tile};
       shader.uniforms.finishSettings={value:profile};
       shader.vertexShader='varying vec3 vFinishWorld;\n'+shader.vertexShader
         .replace('#include <project_vertex>',
           '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
-      shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
+      shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
           '#include <normal_fragment_maps>\n'+finish+(type==='plain'?paths:type==='paving'?paving:''));
     };

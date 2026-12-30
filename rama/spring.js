@@ -1,7 +1,7 @@
 // Chapters 16–17. Camp is a few paces beyond the point at which the
 // descent finishes. Use the same metre scale and +X view along the plain.
 import {Vector3,MathUtils} from './vendor/three.module.min.js';
-import * as up from './ascent.js?v=17';
+import * as up from './ascent.js?v=18';
 import {centre} from './floes.js?v=17';
 const {clamp,smoothstep:ease,lerp}=MathUtils;
 const {sin,cos,atan2,hypot,PI,exp}=Math;
