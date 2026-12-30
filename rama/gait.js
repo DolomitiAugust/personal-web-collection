@@ -16,10 +16,14 @@ export function footing(name,ice){
 export function gait(pilot,contact){
   let vx,vs,aim,tilt,step,foot,weight,lag,landing,elapsedHit,drift;
   const previous=new Vector3();
+  // Shared by the eye, pressure suit and its projected shadow. Keep the
+  // undisturbed eye anchor even while the camera catches up on stairs.
+  const motion={anchor:previous};
+  let along,across;
   let placed;
   function reset(){
     vx=vs=aim=tilt=step=weight=lag=landing=elapsedHit=drift=0;
-    foot=1;placed=false;
+    foot=1;placed=false;along=across=0;
   }
   reset();
 
@@ -110,6 +114,7 @@ export function gait(pilot,contact){
       }
     }else if(!standing||pace>=6)step=0;
 
+    let dip=0,offset=0;
     if(still){
       weight=lag=landing=elapsedHit=drift=0;
     }else{
@@ -126,8 +131,10 @@ export function gait(pilot,contact){
       const phase=step*PI;
       const sway=foot*sin(phase)*weight;
       const bob=-cos(phase*2)*weight;
-      const t=elapsedHit/.064,dip=landing*t*exp(1-t);
+      const t=elapsedHit/.064;
+      dip=landing*t*exp(1-t);
       const up=bounded(lag+.014*bob-.055*dip,.225);
+      offset=up;
       const lateral=.011*sway;
       // Camera offsets incl. the entire near plane fit inside the already
       // swept footprint. Never feed them back into the next physics step.
@@ -139,7 +146,17 @@ export function gait(pilot,contact){
       camera.rotateZ(.0026*sway);
       if(landing)elapsedHit+=dt;
     }
-    return {active:!!(aim||tilt||vx||vs||flying||weight||lag||landing||drift),rate,radius:R};
+    // A slide along a wall can have a different direction from the keys.
+    // Retain that direction while the final step settles.
+    if(!weight)along=across=0;
+    else if(distance>1e-5){
+      const k=1-exp(-dt/.055);
+      along+=k*((deltaX*c-arc*s)/distance-along);
+      across+=k*((-deltaX*s-arc*c)/distance-across);
+    }
+    Object.assign(motion,{step,foot,weight,along,across,stride,dip,offset,still,
+      heading:pilot.heading,grounded:pilot.grounded,ballistic:pilot.ballistic});
+    return {active:!!(aim||tilt||vx||vs||flying||weight||lag||landing||drift),rate,radius:R,motion};
   }
   return {reset,jump,advance,look(dx,dy){aim+=dx;tilt+=dy;}};
 }

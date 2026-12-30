@@ -352,6 +352,17 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **宇航服**　呼吸和调压阀的气流声留在头盔内。快步行走会让呼吸变重、变急，停步后逐渐平复。切换地点会清除上一处的回声，离开漫游后停止播放。
 - **模拟范围**　浏览器用 Web Audio 实时合成，无需录音文件或麦克风。近墙反射按估算距离和方位混合，远处混响按空间开阔程度压缩到数秒。运行 `node tests/sound-field.mjs` 检查声源方向与遮挡，在浏览器打开 `tests/acoustics.html` 离线检查回声衰减与呼吸强度。
 
+## 第二十九阶段 · 低头看见自己
+
+[北岸窄梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=steps&look=down#roam) · [北平原的影子](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=foot&look=down#roam) · [纽约岛环街](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=new-york&look=down#roam) · [第一环台低重力跳跃](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=leap&look=down#roam)
+
+在北岸窄梯低头，沿阶梯慢走几步。点扬声器，听哪只靴子先落地。抬头看向对岸，双手自然离开视野。上面的链接用 `look=down` 设定初始视线，普通漫游仍从原来的角度开始。
+
+- **脚下和身侧**　眼睛离地 1.68 米。手套、护膝、靴子和胸前束具共 13 个活动部件。手臂与对侧的腿同步向前，动作按实际位移计算。贴墙时收短动作，靴底分别寻找踏面。
+- **离地与落地**　在第一环台原地起跳，观察手臂抬起和双腿收拢。落地后屈膝缓冲。系统开启「减少动态效果」时保留稳定站姿。
+- **脚边的影子**　近处按头盔、躯干和关节位置近似投影，影子沿地面、台阶和墙面折转，随光线变暗或离地升高而淡出。开放水面不接收这层投影。
+- **范围与检查**　宇航服在自由步行、跳跃和升降时显示。中轴失重飞行、蜻蜓号和章节导览保留各自的视角。运行 `node tests/walker.mjs` 和 `node tests/gait.mjs` 检查落脚、动作范围、投影、停步和转向。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

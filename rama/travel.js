@@ -92,7 +92,7 @@ export function traveller(data,clearance,start='shore') {
     r-=Math.sign(d)*Math.max(0,Math.abs(d)*contact.time-floorSkin);
     return true;
   }
-  function go(id,aspect=1) {
+  function go(id,aspect=1,lookDown=false) {
     const [X,A,Y,P,lift=0,orbit]=id==='waterfall'&&aspect<.91?cascadePortrait:locations[id]||locations.shore;
     x=X;a=wrap(A);yaw=Y;pitch=P;
     // Frame the suit above the touch controls. On wide displays reserve
@@ -109,6 +109,7 @@ export function traveller(data,clearance,start='shore') {
       const feet=Math.atan(eye/(id==='shore'?.0085:.0118));
       pitch=Math.min(P,Math.atan(.645/Math.hypot(1,aspect))-feet);
     }
+    if(lookDown)pitch=-1.426;
     walking=grounded=!lift&&!orbit;tossed=false;
     surface='';landingSpeed=0;
     if(orbit){r=orbit;return;}

@@ -1,6 +1,6 @@
-import {gait} from './gait.js?v=26';
+import {gait} from './gait.js?v=33';
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=31';
+import {traveller} from './travel.js?v=33';
 import {eye,spatialIndex,sweeper} from './collision.js?v=27';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -10,6 +10,12 @@ import {makeClearance} from './clearance.js?v=27';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
+const loadSuit=()=>import('./walker.js?v=33');
+// A downward-facing bookmark must start with the boots already present.
+// Other views can defer the whole kit until a visitor starts walking.
+const entrySuit=globalThis.location?.hash==='#roam'&&
+  new URLSearchParams(location.search).get('look')==='down'
+  ?await loadSuit().catch(()=>null):null;
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight',
   'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}){
@@ -17,6 +23,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   let deck,pilot,clearance,flight,modelPlane,flash,active=false,last=0,held=0,scroll=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let body,sound,loading,effort=0,blurred=false;
+  let suit,tailoring,motion,geometry;
   let pan=null,thumb=null,joyX=0,joyY=0;
   const keys=new Set(),climb=new Map();
   let start=new URL(location.href).searchParams.get('start');
@@ -59,6 +66,11 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     if(!sound?.enabled||blurred||document.hidden)return;
     if(flight?.paused){sound.quiet();return;}
     sound.walk(model,camera,state,effort);
+  }
+  function dress(state,sun){
+    if(!suit)return;
+    if(!active||flight||standFrom||!motion){suit.hide();return;}
+    suit.update(motion,state,sun);
   }
   function actionName(){
     const {t}=ArchiveLang;
@@ -118,17 +130,30 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   }
   function go(id,resume=false){
     stop();sound?.quiet();
+    motion=null;suit?.hide();
     flight=id==='zero'||flights.includes(id)?flying(id,model,clearance):null;
     if(flight?.bicycle&&!modelPlane){modelPlane=dragonfly();scene.add(modelPlane.craft);}
     if(modelPlane)modelPlane.craft.visible=!!flight?.bicycle;
     prepareSound();
+    const url=new URL(location.href);
+    const down=url.searchParams.get('look')==='down'&&url.searchParams.get('start')===id;
     if(flight)flight.project(camera,modelPlane,0);
-    else {if(!resume)pilot.go(id,camera.aspect);pilot.project(camera);}
+    else {
+      if(entrySuit)suit??=entrySuit.walker(scene,geometry);
+      else if(!tailoring){
+        tailoring=loadSuit().then(({walker})=>{
+          suit=walker(scene,geometry);
+          if(active&&!flight)invalidate();
+        }).catch(error=>{tailoring=null;console.warn('Suit unavailable',error);});
+      }
+      if(!resume)pilot.go(id,camera.aspect,down);
+      pilot.project(camera);
+    }
     hint.classList.remove('fade');
     if(!resume)standFrom=null;
     start=id;
-    const url=new URL(location.href);
     if(url.searchParams.get('start')!==id){
+      url.searchParams.delete('look');
       url.searchParams.set('start',id);
       try{history.replaceState(history.state,'',url);}catch{/* Local file viewer. */}
     }
@@ -152,10 +177,12 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     deck=lookout(model);scene.add(deck);
     clearance=makeClearance(model,vessel,deck);
     const shell=clearance.each;
-    clearance.cast=sweeper((...args)=>{
+    const each=(...args)=>{
       shell(...args);
       if(site)site(...args);
-    });
+    };
+    clearance.cast=sweeper(each);
+    geometry={each,cast:clearance.cast};
     // A guide or a selected landmark supplies the first pose.
     pilot=traveller(model,clearance,null);
     body=gait(pilot,(...args)=>{if(!blurred)sound?.footfall(...args);});
@@ -195,6 +222,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       following=false;
     }else{
       stop();
+      motion=null;suit?.hide();
       clearance?.each.release();
       audioState();
       stage.removeAttribute('aria-describedby');
@@ -276,10 +304,12 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     const coast=inside?Math.sign(delta)*Math.min(Math.abs(delta),dt*(.0048+.047*run)):delta;
     scroll-=delta;
     if(Math.abs(scroll)<.00002)scroll=0;
-    const {active:settling,rate,radius}=body.advance(camera,dt,{
+    const result=body.advance(camera,dt,{
       forward:f*step,side:s*step,rise:rise*1000,wheel:coast*1000,
       pan:turn*1.36,nod:tilt*1.08,still:reduced.matches,ice
     });
+    const {active:settling,rate,radius}=result;
+    motion=result.motion;
     effort=pilot.grounded?Math.min(1,.23*rate):0;
     actionName();
     if(!moving&&!scroll&&!pilot.ballistic&&rate<.01){
@@ -386,7 +416,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,hear,stop:silence,guidePassage,dismount,obstacles,get active(){return active;},
+  return {enable,frame,hear,dress,stop:silence,guidePassage,dismount,obstacles,get active(){return active;},
     get waterfall(){return active&&start==='waterfall';},
     get airborne(){return active&&!!flight;}};
 }

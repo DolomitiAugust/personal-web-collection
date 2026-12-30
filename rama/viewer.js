@@ -6,7 +6,7 @@ import {build} from './model.js?v=30';
 import {dustEnergy} from './motes.js?v=31';
 import {interior} from './interior.js?v=31';
 import {detail} from './closeup.js?v=31';
-import {roaming} from './roam.js?v=32';
+import {roaming} from './roam.js?v=33';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -401,6 +401,7 @@ function draw(time){
   if(inside){
     if(mode!=='roam')groundLight();
     relight(state);
+    if(mode==='roam')explorer.dress(state,sun);
     // Finish the change of exposure when the visitor stops moving in
     // a dry district. The ordinary wave clock already covers the sea.
     if(mode==='roam'&&state.power>.05&&!state.instant){
@@ -503,7 +504,7 @@ function choose(next,resizing=false,entry){
     focus=entry?.focus;
     if(focus)url.searchParams.set('focus',focus);
     else url.searchParams.delete('focus');
-    if(!walking)url.searchParams.delete('start');
+    if(!walking){url.searchParams.delete('start');url.searchParams.delete('look');}
     if(!walking&&next!=='axis'&&next!=='island')url.searchParams.delete('light');
     if(next==='axis'||next==='island'||next==='exterior')url.searchParams.set('view',next);
     else url.searchParams.delete('view');
