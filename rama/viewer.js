@@ -1,8 +1,8 @@
 import {updateVoyage} from './ocean.js?v=20';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=22';
-import {interior} from './interior.js?v=22';
-import {detail} from './closeup.js?v=22';
+import {build} from './model.js?v=23';
+import {interior} from './interior.js?v=23';
+import {detail} from './closeup.js?v=23';
 import {roaming} from './roam.js?v=22';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
@@ -63,7 +63,7 @@ const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
 // The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=22');
+const loadJourney=()=>import('./landing.js?v=23');
 const chapter=route?await loadJourney():null;
 let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':

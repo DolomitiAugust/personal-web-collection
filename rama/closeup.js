@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {randomStream} from './surfaces.js?v=8';
-import {atlasPlain} from './patina.js?v=22';
+import {atlasPlain} from './patina.js?v=23';
 
 // A second, metre-scale layer keeps the near ground legible without
 // replacing each of the kilometre-scale maps with an enormous texture.

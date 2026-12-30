@@ -250,7 +250,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=22').catch(error=>{
+    import('./viewer.js?v=23').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

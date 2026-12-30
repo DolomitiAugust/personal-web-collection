@@ -247,6 +247,17 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **光与空气**　从阴影走进亮处时，曝光较快收敛。回到背光街道后，暗部细节慢慢显现。系统启用「减少动态效果」或定位到暂停画面时直接显示稳定亮度。近处光束按建筑投影估算，远处的空气透视随视线穿过的高度和距离变化。堤岸反光根据海冰、朝向和遮挡近似计算。色彩和散射强度为美术推演。
 - **运行**　测光复用画面中已有的缩小层级，只在图形处理器上交替保存两个像素。漫游按三角面包围盒的中心分布划分空间，再用原始三角面判断接触。没有新增外部贴图或音视频资源。
 
+## 第十九阶段 · 纽约岛的近景材质与管道
+
+[伸手摸墙](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=wallDetail) · [仰望跨街管道](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=underPipes) · [贴近路面](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=streetLevel) · [沿墙侧望](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=wallLevel)
+
+四个链接停在近景。拖动画面观察侧光和倒影，点播放继续跟队，或用「自由漫游」从原地接管。
+
+- **墙面**　按[第 23 章摸墙的分镜](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#23-05)保留连续的外壳。辐路两旁的墙角向内收圆，贴近时能看见表面纹理随光线改变。封闭的穹库也没有门缝。
+- **路面**　抛光纹理沿环道弯曲。低头能看到细粒和凹痕，站远后这些细节逐渐淡出。墙脚和十二座低罐的底部按轮廓估算接触阴影。细小起伏只影响反光和明暗，手套和脚底仍接触实际的三角面。
+- **管道**　三组建筑上共 36 处跨街管束，每处三根。管身沿原来的曲线延伸，经过暗环和弧形肩部嵌进两侧环墙。管口与墙角使用实体几何，参与碰撞。金属颜色、收口形状和材质尺度为美术推演。
+- **检查**　用 `node tests/conduits.mjs` 核对管口间距、嵌入深度与管身闭合情况。用 `node tests/city-walk.mjs` 检查横竖屏手套接触和沿途接管位置。近景复用 `patina.js` 生成的纹理，`island-finish.js` 在着色器中按观察距离和像素大小调整细节。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

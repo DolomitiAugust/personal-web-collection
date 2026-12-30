@@ -7,11 +7,15 @@ import {chart,datum} from './voyage.js?v=20';
 const {PI,cos,sin,hypot,abs,min,max}=Math,{clamp,smoothstep:E,lerp}=MathUtils;
 const V=(...a)=>new Vector3(...a);
 export const duration=612;
-export const stops={newYork:0,downDyke:21,apron:79,noDoor:107,factory:128,
+const chapters={newYork:0,downDyke:21,apron:79,noDoor:107,factory:128,
   spokes:158,lightBearing:184,recordStreet:232,quietStreet:278,earToGround:290,
   earToWall:309,ownPulse:318,farSide:347,southSteps:419,blackCliff:478,
   seaBeyond:492,blueRamp:508,airfield:551,sealedVault:581,emptyHand:593};
-export const ticks=Object.values(stops).slice(1);
+// Inspection links use the existing camera and play button. Opening
+// one pauses on the material without adding stops to the tour ruler.
+export const closeViews={wallDetail:120,underPipes:173,streetLevel:299,wallLevel:322};
+export const stops={...chapters,...closeViews};
+export const ticks=Object.values(chapters).slice(1);
 
 // Symmetric ease with a long constant-speed middle. Pauses are in
 // narrative seconds, including when the viewer chooses real time.

@@ -67,8 +67,22 @@ export function district(parent, feature, radius, height=h=>h) {
   }
   // A profile is a sequence of [radius, height, colour of the preceding band].
   // An open sector has solid end walls, leaving real radial streets between arcs.
-  function turn(x,y,n,profile,start=0,end=tau,aspect=1,endTint=iron) {
-    const section=(a,[r,h])=>[x+r*Math.cos(a),y+aspect*r*Math.sin(a),h];
+  function turn(x,y,n,profile,start=0,end=tau,aspect=1,endTint=iron,rounded=false) {
+    // Ease the four exposed vertical edges of each open ring. Two
+    // short chords approximate a metre-radius shoulder. Keep the long
+    // chords between them in place, including the two palm contacts.
+    const steps=rounded?n+4:n;
+    const middle=(profile[0][0]+profile.at(-1)[0])*.5;
+    function section(j,[r,h]){
+      let a;
+      if(rounded&&(j<=2||j>=steps-2)){
+        const phi=Math.min(j,steps-j)*Math.PI/4;
+        const arc=.0011*(1-Math.cos(phi));
+        a=j<=2?start+arc:end-arc;
+        r+=.001*(1-Math.sin(phi))*Math.sign(middle-r);
+      }else a=start+(end-start)*((rounded?j-2:j)/n);
+      return [x+r*Math.cos(a),y+aspect*r*Math.sin(a),h];
+    }
     for(let i=1;i<profile.length;i++) {
       const row=profile[i],c=row[2];
       if(feature.id==='new-york'&&profile[i+1]?.[2]===c&&
@@ -78,17 +92,16 @@ export function district(parent, feature, radius, height=h=>h) {
         const b=pool(c),first=i-1;
         while(profile[i+1]?.[2]===c)i++;
         const stride=i-first+1;
-        for(let j=0;j<=n;j++){
-          const a=start+(end-start)*(j/n);
+        for(let j=0;j<=steps;j++){
           for(let k=first;k<=i;k++){
             const m=b.positions.length/3;
-            vertex(b,section(a,profile[k]),c);
+            vertex(b,section(j,profile[k]),c);
             if(j&&k>first)b.indices.push(m-stride-1,m-stride,m-1,m-1,m-stride,m);
           }
         }
-      }else strip(n,c,t=>{
-        const a=start+(end-start)*t;
-        return [section(a,profile[i-1]),section(a,row)];
+      }else strip(steps,c,t=>{
+        const j=Math.round(t*steps);
+        return [section(j,profile[i-1]),section(j,row)];
       });
     }
     if(end-start<tau-1e-6) {
@@ -96,8 +109,8 @@ export function district(parent, feature, radius, height=h=>h) {
       // leave spurious caps across the narrow openings into an avenue.
       const shape=profile.map(([r,h])=>new THREE.Vector2(r,h));
       for(const [i,j,k] of THREE.ShapeUtils.triangulateShape(shape,[])){
-        face(endTint,[i,j,k].map(q=>section(start,profile[q])));
-        face(endTint,[k,j,i].map(q=>section(end,profile[q])));
+        face(endTint,[i,j,k].map(q=>section(0,profile[q])));
+        face(endTint,[k,j,i].map(q=>section(steps,profile[q])));
       }
     }
   }
@@ -112,6 +125,42 @@ export function district(parent, feature, radius, height=h=>h) {
     }
     for(const idx of tube.index.array) b.indices.push(start+idx);
     tube.dispose();
+  }
+  // Sweep both wall returns into the same skin as the high crossing.
+  // The centre line starts 16 m inside one drum and ends 17 m inside
+  // the other. Only bury the first and last section. At the inner wall
+  // adjacent conduits have just 7.66 m between their centres.
+  function conduit(c,path){
+    const b=pool(c),sides=12;
+    const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...world(p))));
+    const length=curve.getLength()*1000;
+    // Metres from the wall, radius in metres, metal tint. A tapered
+    // shoulder folds into a dark throat before meeting the plain tube.
+    const lip=[[-1.2,3.75,basalt],[.72,3.75,0x20292e],[1.18,3.76,0xc2c6b8],
+      [3.56,3.67,0x586769],[3.93,3.34,0x131e23],[4.63,3.54,0xb3b6a8],[5.7,3.4,c]];
+    const rows=lip.map(([d,r,tint])=>[16+d,r,tint]);
+    for(let i=1;i<7;i++)rows.push([21.7+(length-44.4)*i/7,3.4,c]);
+    for(let i=lip.length-1;i>=0;i--){
+      const [d,r,tint]=lip[i];
+      rows.push([length-17-d,r,tint]);
+    }
+    const first=b.positions.length/3;
+    for(const [d,r,tint] of rows){
+      const axis=curve.getTangentAt(d/length),p=curve.getPointAt(d/length);
+      const side=new THREE.Vector3().crossVectors(axis,new THREE.Vector3(0,-p.y,-p.z)).normalize();
+      const top=new THREE.Vector3().crossVectors(side,axis);
+      const start=b.positions.length/3;
+      for(let j=0;j<sides;j++){
+        const a=tau*j/sides;
+        const q=p.clone().addScaledVector(top,r*.001*Math.cos(a)).addScaledVector(side,r*.001*Math.sin(a));
+        b.positions.push(q.x,q.y,q.z);
+        b.colors.push(...color(tint));
+        if(start===first)continue;
+        // Share the wrap seam to keep normals continuous in raking light.
+        const u=start+j,v=start+(j+1)%sides;
+        b.indices.push(u-sides,v-sides,u,u,v-sides,v);
+      }
+    }
   }
   // Keep soft metal, stone and luminaires batched separately per city for culling.
   function finish() {
@@ -154,7 +203,7 @@ export function district(parent, feature, radius, height=h=>h) {
       for(let j=b;j<stop;j++)f.push(f[j]+offset);
     }
   }
-  return {turn,strip,slit,block,face,pipe,finish,repeatStone};
+  return {turn,strip,slit,block,face,pipe,conduit,finish,repeatStone};
 }
 
 // 23-47 to 23-49: broad empty aprons with long, closed half-round roofs.
@@ -244,12 +293,12 @@ function newYork(parent,island,radius) {
         turn(x,0,20,[[1.062,.062],[1.062,.073,ceramic],[1.06,.079,ceramic],[1.059,h-.023,ceramic],
           [1.057,h-.014,ceramic],[1.055,h-.011,nickel],[1.046,h-.007,pewter],[1.042,h,stone],
           [.944,h,stone],[.933,h-.007,nickel],[.925,h-.016,pewter],[.923,h-.029,ceramicShade],
-          [.923,.080,ceramicShade],[.921,.075,ceramicShade],[.921,.06,ceramicShade]],a,b,1,ceramicShade);
+          [.923,.080,ceramicShade],[.921,.075,ceramicShade],[.921,.06,ceramicShade]],a,b,1,ceramicShade,true);
         const innerA=a+(j?.004:.027),innerB=b-(j===3?.027:.004);
         turn(x,0,16,[[.861,.06],[.861,.074,ceramic],[.86,.08,ceramic],[.858,.19,ceramic],
           [.854,.209,nickel],[.852,.211,pewter],[.848,.262,stone],[.832,.274,stone],[.816,.277,pearl],
           [.74,.277,nickel],[.733,.265,pewter],[.733,.078,ceramicShade],[.732,.06,ceramicShade]],
-          innerA,innerB,1,ceramicShade);
+          innerA,innerB,1,ceramicShade,true);
       }
       turn(x,0,36,[[.366,.06],[.366,.071,iron],[.363,.152,0x73878f],[.357,.175,stone],
         [.292,.175,nickel],[.287,.07,iron],[.287,.06,basalt]],base+.125,base+third-.125);
@@ -274,8 +323,8 @@ function newYork(parent,island,radius) {
         const centre=base+(j+.5)*span;
         for(const k of [-1,0,1]){
           const a=centre+.009*k;
-          pipe(k?nickel:brass,.0034,[[.843,.146],[.862,.146],[.89,.152],[.923,.146],[.94,.146]]
-            .map(([r,h])=>[...polar(x,0,r,a),h]),12);
+          kit.conduit(k?nickel:brass,[[.843,.146],[.862,.146],[.89,.152],[.923,.146],[.94,.146]]
+            .map(([r,h])=>[...polar(x,0,r,a),h]));
         }
       }
       // Offset satellite stacks echo the larger central cooling tower.

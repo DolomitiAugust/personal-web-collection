@@ -1,3 +1,4 @@
+import {skinPoint,deckFinish,shellFinish,socketFinish} from './island-finish.js?v=23';
 import * as THREE from './vendor/three.module.min.js';
 
 // A periodic data tile: R = base reflectance, G = relief, B = runoff,
@@ -272,11 +273,22 @@ float footingLight;
   float cluster=abs(p.y)-.24*min(1.,floor(abs(p.y)/.24+.5));
   vec2 tip=abs(vec2(abs(u)-4.039,cluster))-vec2(.3125,.087);
   bay=min(bay,length(max(tip,vec2(0.))));
-  gap=max(0.,min(min(gap,tower),bay));
+  // The twelve flattened tanks flank the centre city. Project
+  // distance back from the circular profile to its elliptical base.
+  float station=clamp(floor((abs(p.y)-.41)/.213+.5),0.,2.);
+  vec2 tank=vec2(abs(u)-1.25,(abs(p.y)-.41-.213*station)/.68);
+  float tankGap=(length(tank)-(.106+.022*station))*
+    length(tank)/max(.0001,length(tank/vec2(1.,.68)));
+  gap=max(0.,min(min(gap,tower),min(tankGap,bay)));
   // The walk uses a 3.8 km shadow frustum. Within its first texel
   // remove light leaking through the base of a tower by the true plan.
   footingLight=.015+.985*smoothstep(.0018,.0056,gap);
-  float contact=.48*exp(-gap/.0025)+.25*exp(-gap/.018)+.14*exp(-gap/.092);
+  // Allow for the 10 cm sag of a ring chord. Keep a soft penumbra
+  // inside the coarser directional shadow, with a tight contact core.
+  float coreWidth=.00036+.68*aa;
+  float toe=.47*exp(-gap/coreWidth)*(1.-smoothstep(.0006,.006,aa));
+  float contact=.45*exp(-gap/.0025)+.25*exp(-gap/.018)+.14*exp(-gap/.092);
+  contact+=toe*(1.-contact);
   vec3 tint=mix(vec3(.454,.64,.95),vec3(.815,1.095,1.47),band*.74+verge*.26);
   diffuseColor.rgb*=tint*(1.-contact)*(1.+.23*satin);
   totalEmissiveRadiance*=1.-contact;
@@ -288,7 +300,7 @@ float footingLight;
 // from the dyke and from a few centimetres away. Project only the two
 // continuous channels of the shared tile. R and G contain plate joints.
 // Use a local tangent frame in metres so grain follows the bend of Rama.
-const foundry=`
+const foundry=deck=>`
 float dyke,seaView;
 {
   float range=length(vViewPosition);
@@ -296,11 +308,11 @@ float dyke,seaView;
   vec2 radial=vFinishWorld.yz/radius;
   vec3 nw=normal*mat3(viewMatrix);
   vec3 local=vec3(nw.x,dot(nw.yz,vec2(radial.y,-radial.x)),-dot(nw.yz,radial));
-  float h=(7.983-radius)*1000.;
+  float h=vSkin.z;
   // Distance to the ellipse (semi-axes 5 and 1.5 km) along its normal.
   // The dyke sees water down to its foot. Inside it, the crest occludes
   // the first 20 m of every wall and the inner arcs never see the sea.
-  float meridian=8.*atan(radial.y,-radial.x);
+  float meridian=vSkin.y*.001;
   float u=25.13274123-islandOrigin-meridian;
   vec2 axis=vec2(vFinishWorld.x,u*.09);
   float scale=inversesqrt(max(dot(axis,axis),1.e-5));
@@ -315,11 +327,11 @@ float dyke,seaView;
   float foot=wall*exp(-ground/13.);
   float contact=wall*exp(-ground/.61);
   float cavity=1.-.24*foot-.43*contact;
-  diffuseColor.rgb*=cavity;
+  cavity*=1.-.24*wall*exp(-ground/.19);
   if(range<3.1){
     // The folded shell has no panel grid or door outlines. Vary the
     // polish across a whole tower, then reveal fine directional grain.
-    vec3 p=vec3(vFinishWorld.x*1000.,meridian*1000.,h);
+    vec3 p=vSkin;
     vec3 w=local*local;
     w*=w;w/=max(.00001,w.x+w.y+w.z);
     vec2 q=p.xy;
@@ -332,6 +344,7 @@ float dyke,seaView;
                 texture2D(finishTile,q/vec2(32.,28.)+.15).b*w.z;
     float fade=1.-smoothstep(.94,3.,range);
     float cloud=(wash-.517)*.69+(bloom-.517)*.58;
+    ${deck?'':socketFinish}
     float micro=0., fleck=0.;
     if(range<.105){
       // Fade out near a projection transition rather than laying a
@@ -344,6 +357,7 @@ float dyke,seaView;
       vec2 pores=texture2D(finishTile,uv/vec2(.434,.576)).ba;
       fleck=((pores.y-.5)*.86+(brush.y-.5)*.81+(coat.y-.5)*.42)*weight;
       micro=((coat.x-.52)*.66+(pores.x-.52)*.39+(brush.x-.52)*.35)*weight;
+      ${deck?deckFinish:shellFinish}
       vec3 dx=-dFdx(vViewPosition)*1000.,dy=-dFdy(vViewPosition)*1000.;
       vec3 ex=cross(dy,normal),ey=cross(normal,dx);
       float area=dot(dx,ex);
@@ -368,9 +382,16 @@ float dyke,seaView;
     vec3 sky=mix(vec3(1.,.715,.496),vec3(.51,.827,1.4),smoothstep(-.24,.20,vertical));
     vec3 light=sky*(.009+.038*gloss+.068*fresnel)*(.65+.35*wall);
     light+=vec3(1.,.951,.84)*flare*gloss*(.016+.124*fresnel);
+    ${deck?'':`
+    // Mirror the bright axial trough and the warmer street in metal.
+    float ribbon=exp(-115.*(vertical-.23)*(vertical-.23));
+    light+=conduit*gloss*(vec3(.024,.051,.092)*flare+
+      vec3(.185,.30,.42)*ribbon+mix(vec3(.031,.042,.06),vec3(.085,.042,.016),bronze)*max(0.,-vertical));
+    `}
     light+=foot*vec3(.024,.019,.012);
     totalEmissiveRadiance+=light*finishSun*cavity*fade*max(.32,1.+.73*stain);
   }
+  diffuseColor.rgb*=cavity;
 }
 `;
 
@@ -450,8 +471,10 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
       island?'rama-foundry':city?'rama-city':type==='shore'?'rama-shore':'rama-patina-1';
     material.onBeforeCompile=shader=>{
       if(island){
+        const uv='varying vec3 vSkin;\n';
+        shader.vertexShader=uv+shader.vertexShader;
         shader.uniforms.islandOrigin={value:material.userData.origin};
-        shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader;
+        shader.fragmentShader=uv+'uniform float islandOrigin;\n'+shader.fragmentShader;
       }
       if(type==='paving'){
         shader.fragmentShader=shader.fragmentShader.replace(
@@ -471,10 +494,10 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
       shader.uniforms.finishSettings={value:profile};
       shader.vertexShader='varying vec3 vFinishWorld;\n'+shader.vertexShader
         .replace('#include <project_vertex>',
-          '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
+          '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;'+(island?skinPoint:''));
       shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun; uniform float wetFilm;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n'+(island?foundry:finish)+(type==='plain'?paths:type==='paving'?paving:''));
+          '#include <normal_fragment_maps>\n'+(island?foundry(type==='paving'):finish)+(type==='plain'?paths:type==='paving'?paving:''));
     };
     material.needsUpdate=true;
   };

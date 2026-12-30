@@ -1,6 +1,6 @@
 // node tests/city-walk.mjs · test the guide and the real roaming collision mesh.
 import {walk,project,stand,realStep,realTime,naturalDuration,autoTime,autoStep,
-  autoDuration,autoRate,stops,duration,cityLabel,length} from '../city-walk.js';
+  autoDuration,autoRate,stops,ticks,closeViews,duration,cityLabel,length} from '../city-walk.js';
 import {cityScene} from '../city-scene.js';
 import {voyage,project as lastView} from '../voyage.js';
 import assert from 'node:assert/strict';
@@ -48,6 +48,7 @@ for(const t of [48,85,163,290,320,380,435,559]){
   h.each(x-.0005,y-.002,z-.002,x+.0005,y+.002,z+.002,()=>candidates++);
   assert.ok(candidates>0&&candidates<500,'Street index at '+t+' yielded '+candidates);
 }
+stage.add(vessel);
 const street=cityScene(stage,camera,boat);
 const start=walk(0),end=voyage(420);
 close(start.eye.distanceTo(end.eye),0);
@@ -58,7 +59,29 @@ close(previous.angleTo(camera.quaternion),0,1e-5);
 assert.ok(length>5700&&length<5800);
 assert.equal(walk(299).silent,true);
 assert.equal(walk(322).listening,1);
-for(const t of [...Object.values(stops),120,239,299,320,485,597,612,0]){
+// The surface links are still poses, not new chapters. At the nearest
+// ones check the actual glove against the local triangle on both screens.
+for(const time of Object.values(closeViews))assert.ok(!ticks.includes(time));
+const district=vessel.getObjectByName('new-york');
+for(const aspect of [.49,16/9]){
+  camera.aspect=aspect;
+  for(const t of [closeViews.wallDetail,closeViews.streetLevel,closeViews.wallLevel]){
+    const p=walk(t,true);
+    project(camera,p);street(p);stage.updateMatrixWorld();
+    const ray=new T.Raycaster(p.eye,p.normal.clone().negate(),0,.002);
+    const hit=ray.intersectObject(district)[0];
+    assert.ok(hit?.object.name===(p.floor?'new-york-paving':'new-york-stone'));
+    const plane=new T.Plane().setFromNormalAndCoplanarPoint(hit.face.normal,hit.point);
+    const glove=stage.getObjectByName('Norton · open glove'),point=new T.Vector3();
+    let gap=Infinity;
+    for(let i=0;i<glove.geometry.attributes.position.count;i++){
+      glove.getVertexPosition(i,point).applyMatrix4(glove.matrixWorld);
+      gap=Math.min(gap,plane.distanceToPoint(point)*1e6);
+    }
+    assert.ok(gap>0&&gap<2,'Glove clearance at '+t+' = '+gap+' mm');
+  }
+}
+for(const t of [...Object.values(stops),239,320,485,597,612,0]){
   const p=walk(t);
   project(camera,p);street(p);
   stage.updateMatrixWorld();

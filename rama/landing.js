@@ -1,4 +1,4 @@
-import * as streets from './city-walk.js?v=22';
+import * as streets from './city-walk.js?v=23';
 import {cityScene} from './city-scene.js?v=21';
 import * as crossingSea from './voyage.js?v=20';
 import {resolution} from './resolution.js?v=21';
@@ -532,6 +532,7 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
       spring=Object.hasOwn(thaw.stops,route);
       dawn=Object.hasOwn(morning.stops,route);
       city=Object.hasOwn(streets.stops,route);
+      if(city&&Object.hasOwn(streets.closeViews,route))run=false;
       seaRoute=city?streets:crossingSea;
       voyage=Object.hasOwn(seaRoute.stops,route);
       if(voyage)boat??=resolution(scene,camera,data);
