@@ -1,11 +1,11 @@
 import {radiansPerPixel} from './optics.js?v=10';
 import {traveller} from './travel.js?v=19';
-import {eye,spatialIndex,sweeper} from './collision.js?v=10';
+import {eye,spatialIndex,sweeper} from './collision.js?v=20';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
 import {dragonfly} from './dragonfly.js?v=11';
 import {lookout} from './lookout.js?v=9';
-import {makeClearance} from './clearance.js?v=11';
+import {makeClearance} from './clearance.js?v=20';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);
@@ -115,7 +115,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   // Snapshot stationary expedition equipment on takeover. The temporary
   // obstacle index is independent of the hull and released on departure.
   let site;
-  function obstacles(group){site=group?spatialIndex([group]):null;}
+  function obstacles(group){site=group?spatialIndex(Array.isArray(group)?group:[group]):null;}
   let following=false;
   function prepare(){
     if(pilot)return;

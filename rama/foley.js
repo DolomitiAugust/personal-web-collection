@@ -214,8 +214,41 @@ export function foley(){
       lastBreath=now;
     }
   }
+  // The motor is behind the observer until disembarkation. Its two
+  // noisy bearings slow together, then leave only the slap of the sea.
+  let afloat;
+  function seaTrack(p,now){
+    const {t,pan}=p;
+    const drive=Math.min(1,p.speed/3.4);
+    const crossed=x=>last.t<x&&t>=x;
+    const pulse=1+.16*Math.sin(t*3.23)+.11*Math.sin(t*7.2);
+    const distance=Math.max(.035,1/Math.sqrt(1+p.eye.distanceTo(p.center)*1100));
+    if(crossed(16)||crossed(96)){quiet();last=p;bus.gain.setTargetAtTime(.72,now,.11);}
+    afloat??={air:bed('lowpass',545,.87),motor:bed('bandpass',120,.759),
+      clatter:bed('bandpass',1525,1.17),water:bed('bandpass',540,.962),
+      foam:bed('bandpass',3700,1.156)};
+    afloat.air(.074+.025*Math.sin(.83*t),.36*Math.cos(.49*t),405+175*drive);
+    afloat.motor(.61*drive*(1+.043*Math.cos(t*21)),pan*.59,53+95*drive);
+    afloat.clatter(.051*drive*pulse,.73*pan,741+1237*drive);
+    afloat.water(distance*(.084+.21*drive)*pulse,-pan*.38,495+341*drive);
+    afloat.foam(distance*(.021+.060*drive)*pulse,pan*.71);
+    if(crossed(18.1)||crossed(102.1)||crossed(292.8)||crossed(384)){
+      rub(483,.24,.17);rub(2205,.128,.096,.002,.028);
+    }
+    if(crossed(197.4)||crossed(198.2)||crossed(200.1)){
+      rub(1652,.114,.32,.047);rub(4179,.054,.19,.019,.073);
+    }
+    if(t>=300&&now-lastStep>.29&&(
+      Math.floor(p.step)!==Math.floor(last.step)||Math.floor(p.eye.x*1420)!==Math.floor(last.eye.x*1420))){
+      rub(155,.33,.25,.009);rub(609,.081,.12,.015);
+      rub(2420,.04,.14,.02,.035);lastStep=now;
+    }
+    if(t>=327&&now-lastBreath>4.18){
+      rub(746,.042,1.37,.46);rub(417,.061,1.76,.49,1.52);lastBreath=now;
+    }
+  }
   function quiet(){
-    weather=null;
+    weather=afloat=null;
     last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
     if(!ctx)return;
     bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
@@ -243,6 +276,7 @@ export function foley(){
         bus.gain.setTargetAtTime(.72,now,.035);
         last=p;
       }
+      if(p.kind==='voyage'){seaTrack(p,now);last=p;return;}
       if(p.stormTime!=null){
         weatherTrack(p,now);last=p;return;
       }

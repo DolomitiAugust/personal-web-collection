@@ -1,18 +1,20 @@
+import {updateVoyage} from './ocean.js?v=20';
+import {stops as voyages} from './voyage.js?v=20';
 import {stops as storms} from './storm.js?v=19';
 import {stops as dawns} from './dawn.js?v=18';
 import {stops as springs} from './spring.js?v=18';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=19';
-import {interior} from './interior.js?v=19';
+import {build} from './model.js?v=20';
+import {interior} from './interior.js?v=20';
 import {detail} from './closeup.js?v=19';
-import {roaming} from './roam.js?v=19';
+import {roaming} from './roam.js?v=20';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
 import {stops as shores} from './shore.js?v=16';
 import {stops as surveys} from './survey.js?v=15';
-import {landing} from './landing.js?v=19';
+import {landing} from './landing.js?v=20';
 import {stops,outer} from './passage.js?v=13';
 import {stops as descents} from './descent-motion.js?v=19';
 import {awakening,lighting} from './awakening.js?v=17';
@@ -67,14 +69,18 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route)||Object.hasOwn(springs,route)||Object.hasOwn(dawns,route)||Object.hasOwn(storms,route))?{view:'landing',route}:sceneFrom(query);
+let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route)||Object.hasOwn(springs,route)||Object.hasOwn(dawns,route)||Object.hasOwn(storms,route)||Object.hasOwn(voyages,route))?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
 let manual,starfield;
 const returnFlare=document.getElementById('return-flare');
 returnFlare.onclick=()=>choose('landing',false,{route:'flare',fire:true});
-function depart(){if(manual?.spring||manual?.dawn)trip.roamReturn(null);manual=null;tour.dismiss();}
+function depart(){
+  if(manual?.voyage)trip.roamSea(null);
+  if(manual?.spring||manual?.dawn)trip.roamReturn(null);
+  manual=null;tour.dismiss();
+}
 const timeline=awakening(invalidate,()=>choose('axis'),depart);
 // The party's lamp is fixed to the helmet. Dimensions are kilometres.
 // A broad penumbra and short range preserve the unlit distance.
@@ -166,7 +172,7 @@ let queued=false,ready=false,waveFrame;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const spin=rotationControl(reduceMotion,invalidate);
 const trip=landing({scene,camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
-  enter:route=>choose('landing',false,{route,run:true}),
+  data:model,enter:route=>choose('landing',false,{route,run:true}),
   exit:()=>choose('section'),take:entry=>choose('roam',false,{...entry,landed:true})
 });
 let falls;
@@ -306,9 +312,18 @@ function draw(time){
   const state=shot?lighting(0):timeline.frame(time);
   const spring=shot?.spring?shot.survey:manual?.spring;
   const dawn=shot?.dawn?shot.survey:manual?.dawn;
+  const voyage=shot?.voyage?shot.survey:manual?.voyage;
   const storm=shot?.storm?shot.survey:manual?.storm;
-  tracking.visible=!storm&&!dawn&&!!(shot?.survey||manual?.shore||spring);
-  if(storm){
+  tracking.visible=!voyage&&!storm&&!dawn&&!!(shot?.survey||manual?.shore||spring);
+  if(voyage){
+    if(shot)Object.assign(state,lighting(5,voyage.still?0:voyage.t));
+    else{
+      // Keep the hull and obstacle map fixed on takeover, but allow
+      // the surface ripples to continue from the same water clock.
+      voyage.origin??=state.seconds;
+      updateVoyage({...voyage,t:voyage.t+state.seconds-voyage.origin,speed:0,trail:null});
+    }
+  }else if(storm){
     if(shot){
       Object.assign(state,lighting(4,storm.still?0:storm.stormTime));
       const at=storm.stormTime,E=T.MathUtils.smoothstep;
@@ -335,7 +350,7 @@ function draw(time){
     const time=u<=1?45+24*u:69+82*(u-1);
     state.breakup={time,eye:camera.position,mix:E(u,.1,.34)*(1-E(u,1.32,1.5))};
   }
-  if(!storm&&(shot||manual)){
+  if(!voyage&&!storm&&(shot||manual)){
     state.survey=shot?.survey;
     state.shore=shot?.coast?shot.survey:manual?.shore;
     state.landing=!dawn;
@@ -348,7 +363,7 @@ function draw(time){
     }
   }
   if(starfield)starfield(camera,shot);
-  returnFlare.hidden=!!storm||!(manual&&(manual.signal==null||manual.signal>=20)&&
+  returnFlare.hidden=!!voyage||!!storm||!(manual&&(manual.signal==null||manual.signal>=20)&&
     camera.position.x>=-24.456&&camera.position.x<=-24.448&&
     Math.hypot(camera.position.y+.059,camera.position.z)<.003);
   const showFalls=inside&&(state.cloud>.001||explorer.waterfall);
@@ -365,7 +380,7 @@ function draw(time){
     const motion=showFalls||(!dawn&&state.mist)||(waves&&Math.abs(camera.position.x)<model.sea.width/2+.5);
     if(!document.hidden&&!queued&&!spin.playing){
       if(timeline.playing)invalidate();
-      else if(!shot?.storm&&motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
+      else if(!shot?.voyage&&!shot?.storm&&motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
     }
   }
   cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
@@ -417,8 +432,9 @@ function choose(next,resizing=false,entry){
   if(!resizing){
     const url=new URL(location.href);
     if(manual?.spring||manual?.dawn)trip.roamReturn(null);
+    if(manual?.voyage)trip.roamSea(null);
     trip.close();
-    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore,spring:entry.spring,dawn:entry.dawn,storm:entry.storm}:null;
+    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore,spring:entry.spring,dawn:entry.dawn,storm:entry.storm,voyage:entry.voyage}:null;
     if(manual?.spring||manual?.dawn)trip.roamReturn(manual.spring||manual.dawn);
     tour.select(entry,url);
     if(next==='landing'){

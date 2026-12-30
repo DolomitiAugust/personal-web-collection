@@ -31,7 +31,9 @@ function geometry(groups) {
           vertex.fromBufferAttribute(attr,j).applyMatrix4(matrix).toArray(p,(i*attr.count+j)*3);
         for(let j=0;j<index.length;j++)f[i*index.length+j]=i*attr.count+index[j];
       }
-      sources.push({p,f});
+      // The coastal cradle disappears when a moving or moored copy
+      // replaces it. Never collide with an empty berth.
+      sources.push({p,f,berth:m.parent?.name==='Resolution'?m.parent:null});
     });
   }
   return sources;
@@ -109,6 +111,7 @@ function query(nodes,order,sources) {
         stack[size++]=a;stack[size++]=b;
       }else for(let j=~a;j<b;j++){
         const key=order[j],g=sources[key>>>20],k=key&0xfffff;
+        if(g.berth&&!g.berth.visible)continue;
         visit(g.p,g.f[k]*3,g.f[k+1]*3,g.f[k+2]*3);
       }
     }

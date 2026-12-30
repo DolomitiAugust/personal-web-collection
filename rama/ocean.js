@@ -1,3 +1,5 @@
+import {wakeShader,wakeUniforms} from './wake.js?v=20';
+export {updateVoyage} from './wake.js?v=20';
 import {breakupShader,breakupUniforms} from './floes.js?v=17';
 export {updateBreakup} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
@@ -112,11 +114,13 @@ const fragmentShader=`
   uniform float halfSea;
   uniform vec2 cliffs;
   uniform float seconds;
+  ${wakeShader}
 
   // Integer circumferential frequencies wrap without a seam at the lid.
   // Each band has a different propagation direction and physical wavelength.
   vec3 band(vec2 uv0,vec2 along,vec2 across, float rate) {
-    vec3 w=texture2D(slopes,uv0.x*along+uv0.y*across-vec2(seconds*rate,0.)).rgb-.50196;
+    float tideTime=raftCentre.w<0.?seconds:raftHeading.z;
+    vec3 w=texture2D(slopes,uv0.x*along+uv0.y*across-vec2(tideTime*rate,0.)).rgb-.50196;
     return vec3(dot(w.xy,normalize(along)),dot(w.xy,normalize(across)),w.z);
   }
   float square(float x) { return x*x; }
@@ -217,9 +221,30 @@ const fragmentShader=`
     // changes the reflection even when the wind ripples are subpixel.
     // The y coefficients complete whole cycles around the 50 km ring.
     vec3 current=vec3(0.);
-    if(cloud>0.){
+    bool voyage=raftCentre.w>=0.;
+    if(cloud>0.||voyage){
       current=band(q,vec2(.34,-.21),vec2(1.,2.),.00024);
       slope+=cloud*(.041*current.xy+.034*chop.xy+.019*fine.xy);
+    }
+    vec4 wake=vec4(0.);
+    vec2 hull=vec2(0.);
+    float nearRaft=0.;
+    float rippleLight=0.;
+    if(voyage){
+      // Calm after the storm. Only capillary waves and the nearest
+      // facets pick up the individual reflections at seated eye level.
+      slope=.83*slope+current.xy*.028+fine.xy*.036;
+      vec3 wavelet=band(q,vec2(2760.,-1810.),vec2(9151.,13959.),.074);
+      slope+=.14*wavelet.xy;
+      rippleLight=dot(vec3(.62,.35,.41),vec3(wavelet.z,capillary.z,fine.z));
+      vec3 offset=(seaPoint-raftCentre.xyz)*1000.;
+      hull=aboard(vec2(offset.x,dot(offset.yz,vec2(raftCentre.z,-raftCentre.y))/seaRadius));
+      float pixel=max(length(dFdx(hull)),length(dFdy(hull)));
+      nearRaft=1.-smoothstep(32.,38.,length(offset));
+      if(nearRaft>0.){
+        wake=bowAndWake(hull,pixel,aboard(vec2(lightDir.x,-dot(lightDir,east))))*nearRaft;
+        slope+=wake.xy;
+      }
     }
     vec3 n=normalize(up+vec3(slope.x,0.,0.)+east*slope.y);
     vec3 reflection=reflect(-eye,n);
@@ -270,6 +295,24 @@ const fragmentShader=`
       environment=mix(environment,cloudTint,cloud*cover);
     }
 
+    if(voyage){
+      // Viewed straight up from the raft, the opposite strip of sea
+      // has its own local vertical. Diffuse fill from all six valleys
+      // keeps its green distinct from the adjacent gold-blue plains.
+      float scatter=saturate(.51+1.24*current.z+.54*swell.z+.23*chop.z);
+      float sector=-dot(up.yz,firstLight);
+      float skylight=.5+.5*sector*(4.*sector*sector-3.);
+      vec3 green=mix(vec3(.018,.109,.056),vec3(.099,.27,.061),scatter);
+      body=green*(.68+.30*sun+.16*skylight+.34*swell.z+.24*chop.z);
+      body*=(1.+.85*rippleLight)*(1.-.17*nearRaft);
+      environment*=vec3(.72,.94,.94);
+      environment+=vec3(.040,.081,.076)*(.35+.65*skylight);
+      // Silver scatter just outside the mirror image of a light well.
+      float glint=pow(max(0.,cosine*(4.*cosine*cosine-3.)),24.);
+      environment+=vec3(.85,.773,.576)*glint*smoothstep(5.,7.,xHit)*
+                   (1.-smoothstep(16.,20.,xHit));
+    }
+
     // The tall south cliff masks the sky for a much larger fan of rays.
     float tWall=(halfSea-sign(reflection.x)*seaPoint.x)/max(.00001,abs(reflection.x));
     float wallAltitude=seaRadius-length(seaPoint.yz+tWall*reflection.yz);
@@ -300,6 +343,11 @@ const fragmentShader=`
     // At water level grazing reflections fade into darker troughs.
     // A smooth lobe keeps tiny changes of wave slope visible near shore.
     fresnel+=cloud*.14*pow(1.-facing,6.);
+    if(voyage){
+      fresnel+=.21*pow(1.-facing,5.);
+      if(nearRaft>0.)
+        environment=raftImage(environment,hull,aboard(vec2(reflection.x,-tangent)),elevation);
+    }
     vec3 colour=mix(body,environment,fresnel);
 
     // Broad reflected light plus a narrow, much hotter glint. At a
@@ -317,6 +365,13 @@ const fragmentShader=`
     // lee of the ring complexes. Keep the frozen phases independent.
     foam+=cloud*(1.-shadow)*smoothstep(.31,.65,crest+.23*current.z)*.53;
     colour+=vec3(.37,.43,.38)*(foam+breakup*smoothstep(.32,.86,crest));
+    if(voyage){
+      colour*=1.-wake.w;
+      float sparkle=smoothstep(.24,.53,rippleLight+.25*slope.y);
+      colour+=vec3(.29,.355,.356)*sparkle*(1.-wake.w);
+      float spray=clamp(.84+.50*capillary.z+.33*fine.z,.46,1.17);
+      colour=mix(colour,vec3(.905,.984,.906)*spray,wake.z);
+    }
     if(ice>0.)colour=pack(colour,q,local,bank,facing,shadow,specular,lamps*power);
     if(signal.w>=0.){
       // There are no searchlights yet. The axial source strikes the
@@ -345,7 +400,7 @@ export function ocean(model) {
     name:'Cylindrical Sea · water',
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
-      ...frozenUniforms(), ...breakupUniforms(),
+      ...frozenUniforms(), ...breakupUniforms(), ...wakeUniforms,
       slopes:{value:spectrum()}, packMap:{value:packIce()},
       ice:{value:0},cloud:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},

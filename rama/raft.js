@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.min.js';
 // Resolution at the foot of the north stairs. The drums themselves are
 // the seats (22-09, 22-22). Work in metres, with the bow pointing south
 // and local +Z following the descent. Exact fittings and scale are inferred.
-export function raft(parent,data,a,x){
+export function raft(parent,data,a,x,underway=false){
   const r=data.projection.referenceRadius+data.sea.northCliff;
   const frame=new T.Group();
   frame.name='Resolution';
@@ -14,7 +14,7 @@ export function raft(parent,data,a,x){
   const milk=0xfff9e6,cream=0xe0dbcd,silver=0xb5b8b2,steel=0x6a7377;
   const orange=0xf6721c,bronze=0xc58848,rubber=0x1c2527,teal=0x206366;
   const wood=0xb06936,cord=0xffb734;
-  const batches=new Map();
+  const batches=new Map(),teeth=[];
   function part(type,colour,p,dims,rotation){
     if(!batches.has(type))batches.set(type,[]);
     const m=new T.Matrix4().compose(p,rotation,new T.Vector3(...dims));
@@ -116,6 +116,7 @@ export function raft(parent,data,a,x){
       gear(y,.193,radius*.34,bronze,.016);
       for(let i=0;i<12;i++){
         const a=i*Math.PI/6;
+        if(underway)teeth.push([batches.get(0).length,y,radius,a,s]);
         box(bronze,-1.645+Math.sin(a)*radius,y+Math.cos(a)*radius,s*.174,
           .017,.016,.021,0,0,-a);
       }
@@ -133,16 +134,18 @@ export function raft(parent,data,a,x){
 
   // A low mooring loop links the stern corner to a coil on the lip of
   // the landing. Keep the middle of the step free for a standing visitor.
-  rod(steel,[-2.525,.191,-.692],[-2.525,.236,-.692],.034);
-  rod(steel,[-2.525,.233,-.692],[-2.525,.247,-.692],.051);
-  const coil=[];
-  for(let i=0;i<=60;i++){
-    const t=i*Math.PI/8,r=.053+.00155*i;
-    coil.push([-2.525+r*Math.cos(t),.215+.005*i/60,-.692+r*Math.sin(t)]);
+  if(!underway){
+    rod(steel,[-2.525,.191,-.692],[-2.525,.236,-.692],.034);
+    rod(steel,[-2.525,.233,-.692],[-2.525,.247,-.692],.051);
+    const coil=[];
+    for(let i=0;i<=60;i++){
+      const t=i*Math.PI/8,r=.053+.00155*i;
+      coil.push([-2.525+r*Math.cos(t),.215+.005*i/60,-.692+r*Math.sin(t)]);
+    }
+    tube(cord,coil,.012);
+    tube(cord,[coil.at(-1),[-2.31,.218,-.822],[-2.08,.147,-.835],
+      [-1.855,.152,-.84],[-1.64,.219,-.862],[-1.424,.319,-.871]],.013);
   }
-  tube(cord,coil,.012);
-  tube(cord,[coil.at(-1),[-2.31,.218,-.822],[-2.08,.147,-.835],
-    [-1.855,.152,-.84],[-1.64,.219,-.862],[-1.424,.319,-.871]],.013);
 
   // Shared indexed primitives keep the collision mesh and the visible
   // assembly in the same frame, including the fine wire net.
@@ -156,6 +159,22 @@ export function raft(parent,data,a,x){
     mesh.name='Resolution '+(type?'tube '+type:'gear');
     mesh.castShadow=mesh.receiveShadow=true;
     frame.add(mesh);
+    // Change only the sprocket teeth in the existing draw. Both driven
+    // wheels have the same chain speed. The apparent speed is reduced
+    // to keep the small teeth readable during accelerated travel.
+    if(!type&&underway){
+      const pose=new T.Object3D();
+      pose.scale.set(.017,.016,.021);
+      frame.userData.chain=travel=>{
+        for(const [id,y,r,a,side] of teeth){
+          const angle=a+travel/r;
+          pose.position.set(-1.645+r*Math.sin(angle),y+r*Math.cos(angle),side*.174);
+          pose.rotation.z=-angle;
+          pose.updateMatrix();mesh.setMatrixAt(id,pose.matrix);
+        }
+        mesh.instanceMatrix.needsUpdate=true;
+      };
+    }
   }
   return frame;
 }
