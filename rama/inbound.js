@@ -1,5 +1,5 @@
 import {Vector3} from './vendor/three.module.min.js';
-import {fieldOfView} from './optics.js?v=10';
+import {fieldOfView} from './optics.js?v=22';
 import {omega} from './mechanics.js?v=11';
 
 export const arrivalDuration=34;

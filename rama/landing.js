@@ -1,4 +1,4 @@
-import * as streets from './city-walk.js?v=21';
+import * as streets from './city-walk.js?v=22';
 import {cityScene} from './city-scene.js?v=21';
 import * as crossingSea from './voyage.js?v=20';
 import {resolution} from './resolution.js?v=21';
@@ -14,7 +14,7 @@ import {alphaCamp} from './alpha-camp.js?v=17';
 import {dispatch} from './dispatch.js?v=17';
 import {halfSteps} from './ascent-gear.js?v=17';
 import {evacuate} from './ascent.js?v=18';
-import {fieldOfView} from './optics.js?v=10';
+import {fieldOfView} from './optics.js?v=22';
 import * as shoreWalk from './shore.js?v=16';
 import {shoreLabel} from './shore-labels.js?v=16';
 import {shadows} from './long-shadows.js?v=16';
@@ -25,7 +25,7 @@ import {surveyKit,shoreKit} from './survey-kit.js?v=17';
 import {surveyLabel} from './survey-labels.js?v=15';
 import {foley} from './foley.js?v=21';
 import {steps,offRail} from './descent-path.js?v=14';
-import {inbound} from './inbound.js?v=13';
+import {inbound} from './inbound.js?v=22';
 import {climber} from './climber.js?v=18';
 import {trail} from './trail.js?v=17';
 import {stops as descents,duration,ticks,ride,project,realStep} from './descent-motion.js?v=19';
@@ -393,7 +393,8 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
         const step=clamp(dt,0,walking?.12:.2);
         brake=clamp(brake+step*(braking?1.75:-2.5),0,1);
         const delta=step*pace()*(1-brake)**2;
-        at=real()?(voyage?seaRoute.realStep:storm?weather.realStep:dawn?morning.realStep:spring?thaw.realStep:coast?shoreWalk.realStep:walking?crossing.realStep:realStep)(at,delta):Math.min(limit,at+delta);
+        at=real()?(voyage?seaRoute.realStep:storm?weather.realStep:dawn?morning.realStep:spring?thaw.realStep:coast?shoreWalk.realStep:walking?crossing.realStep:realStep)(at,delta):
+          city&&pace()===1?streets.autoStep(at,delta):Math.min(limit,at+delta);
         if(brake===1||at===limit)play(false);
       }else{
         at=advance(at,dt);
@@ -406,12 +407,13 @@ export function landing({data,scene,camera,stage,vessel,explorer,motion,enter,ex
       if(playing)invalidate();
     }
     if(walking){
-      const p=city?streets.walk(at,motion.matches,real()):voyage?crossingSea.voyage(at,motion.matches):storm?weather.storm(at,motion.matches,real(),pace()*(1-brake)**2,brake):
+      const p=city?streets.walk(at,motion.matches,real(),pace()===4):voyage?crossingSea.voyage(at,motion.matches):storm?weather.storm(at,motion.matches,real(),pace()*(1-brake)**2,brake):
         (dawn?morning.dawn:spring?thaw.spring:coast?shoreWalk.shore:crossing.survey)(at,motion.matches,real());
       // Preserve the planted foot when switching time scales mid-step.
+      const gaitMode=city&&pace()===4?'fast':real();
       if(discontinuity)strideOffset=0;
-      else if(realGait!==real()&&shot?.survey)strideOffset=shot.survey.stride-p.stride;
-      realGait=real();
+      else if(realGait!==gaitMode&&shot?.survey)strideOffset=shot.survey.stride-p.stride;
+      realGait=gaitMode;
       p.stride+=strideOffset;
       if(voyage){
         if(seaRoute.lens(at)===1)glassChoice=undefined;

@@ -1,11 +1,11 @@
-import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=21';
-import {eye,spatialIndex,sweeper} from './collision.js?v=20';
+import {radiansPerPixel} from './optics.js?v=22';
+import {traveller} from './travel.js?v=22';
+import {eye,spatialIndex,sweeper} from './collision.js?v=22';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
 import {dragonfly} from './dragonfly.js?v=11';
 import {lookout} from './lookout.js?v=9';
-import {makeClearance} from './clearance.js?v=20';
+import {makeClearance} from './clearance.js?v=22';
 import {discharge} from './discharge.js';
 
 const $=id=>document.getElementById(id);

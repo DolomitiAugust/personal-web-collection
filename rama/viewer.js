@@ -1,12 +1,12 @@
 import {updateVoyage} from './ocean.js?v=20';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=21';
-import {interior} from './interior.js?v=21';
-import {detail} from './closeup.js?v=21';
-import {roaming} from './roam.js?v=21';
+import {build} from './model.js?v=22';
+import {interior} from './interior.js?v=22';
+import {detail} from './closeup.js?v=22';
+import {roaming} from './roam.js?v=22';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
-import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
+import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
 import {stars} from './starlight.js?v=13';
 import {outer} from './passage.js?v=13';
 import {awakening,lighting} from './awakening.js?v=17';
@@ -29,7 +29,7 @@ const {vessel,open}=build(model);
 const islandTilt=model.island.x/model.projection.referenceRadius-Math.PI;
 scene.add(vessel);
 detail(vessel);
-const cabin=interior(renderer,vessel,model);
+
 const vector=(...values)=>new T.Vector3(...values);
 const meridian=Math.PI+model.lights.relativeToStairsX/model.projection.referenceRadius;
 const origin=vector(0,0,0);
@@ -38,6 +38,7 @@ const light=(hex,intensity,x,y,z)=>{
   sun.position.set(x,y,z);scene.add(sun);return sun;
 };
 const sun=light(0xffe5c1,3.45,-32,42,13);
+const cabin=interior(renderer,vessel,model,sun);
 const rim=light(0x9acfff,2.35,8,3,-50);
 const bounce=light(0xc0dbff,.48,1,-12,19);
 const ambient=new T.HemisphereLight(0xdcf3ff,0x788a9d,.48);
@@ -62,7 +63,7 @@ const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
 // The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=21');
+const loadJourney=()=>import('./landing.js?v=22');
 const chapter=route?await loadJourney():null;
 let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
@@ -90,14 +91,18 @@ scene.add(tracking,tracking.target);
 function relight(state){
   const {power,blue,cloud,flare}=state;
   const pole=district==='north'||district==='horns';
+  // Sunlight diffused by the long troughs has a soft edge where it
+  // clears the rings. Keep the crisp silhouette of a nearby stair.
+  const low=district.startsWith('ring')||districts.some(d=>d.id===district);
+  sun.shadow.radius=low?1.85:1.27;
   const energy=(1-.37*cloud)*(1+.44*flare);
   sun.intensity=.063+3.987*power*energy;
   sun.color.setRGB(1-.56*blue,.74+.025*blue,.434+1.04*blue);
-  rim.intensity=.092+power*(pole?2.25:1.24);
+  rim.intensity=.092+power*(pole?2.25:low?.93:1.12);
   rim.color.setRGB(.49-.28*blue,.637+.017*blue,1.);
   ambient.color.setRGB(.43-.21*blue,.58-.057*blue,.65+.35*blue);
   ambient.groundColor.setRGB(.224-.094*blue,.25+.026*blue,.28+.20*blue);
-  ambient.intensity=.178+power*(.362+.28*cloud);
+  ambient.intensity=.178+power*((low?.304:.352)+.28*cloud);
   cores.forEach((l,i)=>{
     // The axial fill lights stand in for extended sources. Bound their
     // near-field gain when the bicycle passes the nominal point source.
@@ -164,6 +169,8 @@ window.addEventListener('archive-language',invalidate);
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
 const rotation=new T.Quaternion();
 let queued=false,ready=false,waveFrame;
+const lastEye=new T.Vector3(),lastSight=new T.Quaternion();
+let adaptUntil=0;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const spin=rotationControl(reduceMotion,invalidate);
 const createTrip=({landing})=>landing({scene,camera,stage,vessel,explorer,motion:reduceMotion,invalidate,
@@ -308,6 +315,9 @@ function draw(time){
   clearTimeout(waveFrame);
   const inside=shot?.inside||mode==='roam'||mode==='axis'||mode==='island';
   const state=shot?lighting(0):timeline.frame(time);
+  state.frameTime=time;
+  state.instant=reduceMotion.matches||(shot?!trip.playing:
+    mode!=='roam'&&!timeline.playing&&!spin.playing);
   const spring=shot?.spring?shot.survey:manual?.spring;
   const dawn=shot?.dawn?shot.survey:manual?.dawn;
   const voyage=shot?.voyage?shot.survey:manual?.voyage;
@@ -374,11 +384,21 @@ function draw(time){
   if(inside){
     if(mode!=='roam')groundLight();
     relight(state);
+    // Finish the change of exposure when the visitor stops moving in
+    // a dry district. The ordinary wave clock already covers the sea.
+    if(mode==='roam'&&state.power>.05&&!state.instant){
+      if(camera.position.distanceToSquared(lastEye)>1e-8||
+         Math.abs(camera.quaternion.dot(lastSight))<.99999){
+        adaptUntil=time+1800;
+        lastEye.copy(camera.position);lastSight.copy(camera.quaternion);
+      }
+    }else adaptUntil=0;
     const waves=!dawn&&!spring&&(state.breakup?.mix??0)<1&&state.ice<1;
     const motion=showFalls||(!dawn&&state.mist)||(waves&&Math.abs(camera.position.x)<model.sea.width/2+.5);
     if(!document.hidden&&!queued&&!spin.playing){
       if(timeline.playing)invalidate();
       else if(!shot?.voyage&&!shot?.storm&&motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
+      else if(time<adaptUntil)waveFrame=setTimeout(invalidate,80);
     }
   }
   cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
@@ -506,6 +526,7 @@ function choose(next,resizing=false,entry){
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.0018;sun.shadow.bias=-.00007;
   sun.target.position.set(0,mode==='island'?-7:0,0);
+  sun.shadow.radius=1;
   renderer.shadowMap.needsUpdate=true;
   if(mode==='landing'){
     baseFov=fieldOfView(camera.aspect);

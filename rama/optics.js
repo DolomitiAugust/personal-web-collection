@@ -41,7 +41,8 @@ export function islandOrbit(aspect){
   // remains upright, instead of rotating the horizon to fit the island.
   if(aspect<.88)return [PI/2,.52,14.4];
   // A panoramic display has little vertical space for the rising ends.
-  const heading=.148*min(1,max(0,3.3-aspect));
+  const heading=.215*min(1,max(0,3.3-aspect));
   const range=8+max(0,1.95-aspect)*2.3+max(0,aspect-3.1)*1.5;
-  return [heading,.74,min(14.4,range)];
+  // Lower the approach so the sea and the rising wall remain in view behind the crowns.
+  return [heading,.53,min(14.4,range)];
 }

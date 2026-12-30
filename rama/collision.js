@@ -62,20 +62,27 @@ export function spatialIndex(groups) {
   function split(lo,hi,depth) {
     const id=levels.length;
     const box=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+    const centres=box.slice();
     for(let i=lo;i<hi;i++){
       const t=order[i]*6;
       for(let d=0;d<3;d++){
-        box[d]=Math.min(box[d],bounds[t+d]);
-        box[d+3]=Math.max(box[d+3],bounds[t+d+3]);
+        const a=bounds[t+d],b=bounds[t+d+3];
+        box[d]=Math.min(box[d],a);
+        box[d+3]=Math.max(box[d+3],b);
+        centres[d]=Math.min(centres[d],a+b);
+        centres[d+3]=Math.max(centres[d+3],a+b);
       }
     }
     levels.push(box);
-    // Partition by the longest extent, avoiding pathological one-sided splits.
+    // Rama's long paving strips span most of the island. Split on the
+    // spread of their centres (doubled here), so that adjacent strips
+    // are separated even when their longest sides run in parallel.
+    // Always test the full conservative bounds above when traversing.
     if(hi-lo>12&&depth<28) {
       let d=0;
-      if(box[4]-box[1]>box[3]-box[0])d=1;
-      if(box[5]-box[2]>box[d+3]-box[d])d=2;
-      const mid=box[d]+box[d+3];
+      if(centres[4]-centres[1]>centres[3]-centres[0])d=1;
+      if(centres[5]-centres[2]>centres[d+3]-centres[d])d=2;
+      const mid=(centres[d]+centres[d+3])*.5;
       let cut=lo;
       for(let j=lo;j<hi;j++){
         const key=order[j], p=6*key+d;

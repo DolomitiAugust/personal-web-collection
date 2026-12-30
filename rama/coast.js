@@ -43,7 +43,7 @@ function grain(){
 function cliffFinish(sea,angle,north){
   return new T.ShaderMaterial({
     side:T.DoubleSide,
-    uniforms:{stone:{value:cliffTile??=grain()},waterRadius:{value:sea},
+    uniforms:{stone:{value:cliffTile??=grain()},waterRadius:{value:sea},seaLight:{value:-1},
       origin:{value:angle/tau},circumference:{value:tau*north}},
     vertexShader:`
       #include <common>
@@ -62,7 +62,7 @@ function cliffFinish(sea,angle,north){
       varying vec3 p;
       varying vec2 coord;
       uniform sampler2D stone;
-      uniform float waterRadius,origin,circumference;
+      uniform float waterRadius,origin,circumference,seaLight;
       void main(){
         #include <logdepthbuf_fragment>
         float north=step(p.x,0.);
@@ -91,7 +91,10 @@ function cliffFinish(sea,angle,north){
         float sheen=smoothstep(.03,.84,height/(500.-450.*north));
         c*=.72+.34*sheen;
         c+=vec3(.047,.079,.102)*edge*(1.+scale.r+drips.r);
-        c+=vec3(.018,.072,.079)*exp(-max(0.,height)*.049)*(.55+veil.r);
+        // Keep the atlas palette for the cutaway. In the chamber the
+        // reflected band follows the lamps and the retreat of the ice.
+        vec3 bounce=seaLight<0.?vec3(.018,.072,.079):vec3(.027,.093,.065)*seaLight;
+        c+=bounce*exp(-max(0.,height)*.049)*(.55+veil.r);
         c+=vec3(.122,.106,.077)*film*max(.05,.35+drips.r+veil.g);
         c*=1.-.44*wet;
         c+=vec3(.24,.18,.126)*(.64+metal.b)*(1.-smoothstep(0.,.13,down));

@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {armour,plain,water,sandwich,randomStream} from './surfaces.js?v=8';
 import {surveyor} from './crew.js?v=9';
 import {raft} from './raft.js?v=20';
-import {shoreline} from './coast.js';
+import {shoreline} from './coast.js?v=22';
 import {trenches} from './valleys.js?v=15';
 import {settlements} from './settlements.js?v=21';
 import {poles} from './poles.js?v=14';

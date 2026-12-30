@@ -1,6 +1,7 @@
+import {exposure} from './exposure.js?v=22';
 import {shafts} from './shafts.js?v=10';
 import * as T from './vendor/three.module.min.js';
-import {randomStream} from './surfaces.js';
+import {randomStream} from './surfaces.js?v=8';
 
 // Cache the stationary light field in vessel space. X covers 50 km, YZ
 // cover the inhabited cylinder. R/G hold two light colours, B the fraction
@@ -228,22 +229,31 @@ vec3 surface(vec2 uv){
   float z=exp2(texture2D(depth,uv).x*logFar)-1.;
   return vec3((2.*uv-1.+lensShift)*slope,-1.)*z;
 }
+// Occlude the sky hemisphere near a contact, from the small gap
+// under a boot out to the foot of a tower. Off-screen taps must not
+// extend the edge of the framebuffer into a false vertical wall.
 float contact(vec3 p,float jitter){
   vec3 normal=cross(dFdx(p),dFdy(p));
   normal*=inversesqrt(max(dot(normal,normal),1.e-35));
   float sum=0.;
-  vec2 dir=vec2(cos(jitter*6.283),sin(jitter*6.283));
-  float radius=clamp(.09*-p.z,.00035,.12);
-  for(int i=0;i<8;i++){
-    float f=(float(i)+.75)*.125;
-    vec2 offset=dir*(1.5+f*f*30.)*px;
-    vec3 d=surface(uvScreen+offset)-p;
-    float len=length(d);
-    float height=dot(d,normal)/max(len,.000001);
-    sum+=max(height-.07,0.)*(1.-smoothstep(radius*.12,radius,len));
+  float radius=clamp(.118*-p.z,.00025,.105);
+  float spread=clamp(radius/(-p.z*2.*slope.y*px.y),6.,32.);
+  vec2 dir=vec2(cos(jitter*3.14159),sin(jitter*3.14159));
+  for(int i=0;i<5;i++){
+    float f=(float(i)+.45)*.2;
+    vec2 offset=dir*(1.25+f*f*spread)*px;
+    for(int j=0;j<2;j++){
+      vec2 uv=uvScreen+(j==0?offset:-offset);
+      vec3 d=surface(uv)-p;
+      float len=length(d);
+      float horizon=dot(d,normal)/max(len,.000001);
+      float range=1.-smoothstep(radius*.12,radius,len);
+      float inside=step(max(abs(uv.x-.5),abs(uv.y-.5)),.5);
+      sum+=max(horizon-.082,0.)*range*inside;
+    }
     dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
   }
-  return exp(-.47*sum);
+  return .17+.83*exp(-.48*sum);
 }
 vec4 volume(vec3 p){
   return texture(air,p/vec3(50.,18.,18.)+.5);
@@ -514,12 +524,38 @@ float cloudBreak(vec3 p){
   return smoothstep(.35,.70,a+.38*(texture(turbulence,uv*4.1).r-.5));
 }
 ${shafts}
+uniform sampler2D adaptation;
+uniform highp sampler2DShadow sunMap;
+uniform mat4 intoSun;
+uniform vec3 keyDir;
+uniform float streets;
+// Island axes and meridian in the same chart as the city walk.
+uniform vec3 island;
+
+// The chamber voxels are wider than a street. Trace the closest 520 m
+// against the *same* orthographic shadow map as the lit architecture.
+// Project the ray once, then advance linearly in shadow coordinates.
+// Fade at the atlas boundary and stop at the first visible surface.
+float litAir(vec3 dir,float km,float noise){
+  float span=min(.52,km);
+  vec3 origin=(intoSun*vec4(eye[3].xyz,1.)).xyz;
+  vec3 stepRay=mat3(intoSun)*dir*span/8.;
+  vec3 uv=origin+stepRay*(.16+.68*noise);
+  float sum=0.;
+  for(int i=0;i<8;i++){
+    vec3 edge=abs(uv-.5);
+    float inside=1.-smoothstep(.455,.5,max(edge.x,max(edge.y,edge.z)));
+    sum+=inside*texture(sunMap,uv);
+    uv+=stepRay;
+  }
+  return sum*.125;
+}
 vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
-  float phase=max(0.,dot(worldRay,mainDir));
+  float phase=max(0.,dot(worldRay,keyDir));
   vec3 ray=worldRay*lengthKm;
   vec4 here=volume(eye[3].xyz+ray);
   float level=luma(color);
-  float gain=mix(.32+.85*here.b,.17+1.28*here.b,power);
+  float gain=mix(.32+.85*here.b,.115+1.27*here.b,power);
   color*=mix(gain,1.,smoothstep(.5,2.,level));
   // Soft fill where an observer can see into the dark grain of metal.
   if(cloud>.001&&eyeRadius+lengthKm>3.6&&bankFog<.65){
@@ -529,7 +565,7 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
       deck*(1.-smoothstep(.4,2.,level)));
   }
   float fill=power*(1.-smoothstep(.04,1.4,lengthKm));
-  color*=1.+fill*.72/(1.+28.*level);
+  color*=1.+fill*.48/(1.+29.*level);
   vec3 glow=vec3(0.);
   float transmit=1.;
   vec3 cool=mix(vec3(.204,.335,.444),vec3(.168,.645,1.56),blue);
@@ -538,32 +574,66 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
   // term replaces 16 volume samples per pixel during the night walk.
   if(bankFog>.64||(cloud>.001&&lengthKm<.016))transmit=exp(-.029*lengthKm);
   else if(power==0.&&cloud==0.&&mist==0.)transmit=exp(-.059*lengthKm);
-  else for(int j=0;j<16;j++){
-    float t=(float(j)+.5+(jitter-.5)*.38)/16.;
-    vec4 sampleAir=volume(eye[3].xyz+ray*t);
-    float remain=exp(-lengthKm*(.007+.106*sampleAir.a)/16.);
-    // Forward scattering lights the dust above the six bright trenches.
-    float high=sampleAir.r*sampleAir.r;
-    vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.38,.52,.73)*high;
-    if(cloud>.001&&j%4==1&&eyeRadius+lengthKm>3.6){
-      float radial=length((eye[3].xyz+ray*t).yz);
-      float deck=smoothstep(3.6,5.8,radial)*cloud;
-      if(deck>.001){
-        float gap=cloudBreak(eye[3].xyz+ray*t);
-        incident+=deck*gap*gap*2.68*vec3(.40,.287,.177)*(.14+sampleAir.g*3.+sampleAir.b*.31);
+  else {
+    // Short rays see only one or two 250 m voxels. Spend the saved
+    // taps on occlusion along the much finer street-scale light field.
+    int count=lengthKm<.14?2:lengthKm<.84?5:lengthKm<2.6?9:16;
+    float width=1./float(count);
+    for(int j=0;j<count;j++){
+      float t=(float(j)+.5+(jitter-.5)*.45)*width;
+      vec4 sampleAir=volume(eye[3].xyz+ray*t);
+      float remain=exp(-lengthKm*(.009+.123*sampleAir.a)*width);
+      // Forward scattering lights the dust above the six bright trenches.
+      float high=sampleAir.r*sampleAir.r;
+      vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.46,.63,.86)*high;
+      float fans=high*sampleAir.b*(1.-blue*.46);
+      incident+=vec3(.64,.69,.76)*fans*(.24+.6*phase*phase);
+      if(cloud>.001&&j%4==1&&eyeRadius+lengthKm>3.6){
+        float radial=length((eye[3].xyz+ray*t).yz);
+        float deck=smoothstep(3.6,5.8,radial)*cloud;
+        if(deck>.001){
+          float gap=cloudBreak(eye[3].xyz+ray*t);
+          incident+=deck*gap*gap*2.68*vec3(.40,.287,.177)*(.14+sampleAir.g*3.+sampleAir.b*.31);
+        }
       }
+      glow+=transmit*(1.-remain)*incident;
+      transmit*=remain;
     }
-    glow+=transmit*(1.-remain)*incident;
-    transmit*=remain;
   }
-  // The lowest layer is thinner than a voxel. Integrate a short stretch
-  // separately so successive rows of buildings recede into the light.
-  vec3 nearAir=eye[3].xyz+worldRay*min(.5,lengthKm)*.65;
+  // A few hundred metres of denser air hug each inhabited surface.
+  // Work with the actual radii, including both cliffs. A sightline
+  // looking upwards leaves this layer quickly even when it ends 16 km away.
+  vec3 nearAir=eye[3].xyz+worldRay*min(.72,lengthKm)*.52;
   float floorR=8.+.05*smoothstep(-5.1,-4.9,nearAir.x)-.5*smoothstep(4.96,5.04,nearAir.x);
-  float low=smoothstep(floorR-.28,floorR,length(nearAir.yz));
-  float veil=low*(.09*(1.-exp(-lengthKm*3.))+.155*(1.-exp(-lengthKm*.33)));
-  vec3 dust=mix(vec3(.066,.10,.122),vec3(.235,.154,.078),phase*phase);
+  float low=smoothstep(floorR-.42,floorR-.045,length(nearAir.yz));
+  float veil=low*(.135*(1.-exp(-lengthKm*2.1))+.29*(1.-exp(-lengthKm*.34)));
+  // Evaluate the deck footprint a short way along the view ray.
+  // From the dyke, a look inwards crosses lit dust, but a look out
+  // to the 500 m cliff crosses open water, even in the same shadow map.
+  float sea=1.-smoothstep(4.96,5.24,abs(nearAir.x));
+  float inland=1.;
+  if(sea>0.&&low>0.){
+    float arc=8.*(3.14159265-atan(nearAir.z,-nearAir.y))-island.x;
+    float edge=length(vec2(nearAir.x,arc)/island.yz);
+    inland=1.-smoothstep(.89,1.025,edge);
+  }
+  float marine=sea*(1.-inland);
+  veil*=1.-marine*.68;
+  vec3 dust=mix(vec3(.087,.129,.161),vec3(.31,.20,.107),phase*phase);
   dust=mix(dust,vec3(.046,.133,.24),blue);
+  dust=mix(dust,vec3(.065,.09,.105),marine*(1.-blue));
+  // Shafts in the streets fall across a cool, diffuse floor of skylight.
+  // No added air over a glove, a close-up of stone, or the unlit sea.
+  float local=streets*low*(1.-marine)*smoothstep(.007,.075,lengthKm);
+  if(local>.001){
+    float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float sunlit=litAir(worldRay,lengthKm,noise);
+    float extent=1.-exp(-min(.52,lengthKm)*2.8);
+    float forward=.115+.34*phase*phase+.85*pow(phase,12.);
+    vec3 source=mix(vec3(1.,.72,.418),vec3(.46,.79,1.35),blue);
+    glow+=source*(sunlit*forward*extent*.52*local);
+    dust*=mix(vec3(1.),vec3(.57,.73,.92)+.54*sunlit,local);
+  }
   // Dark adaptation preserves just the silhouette of the opposite
   // wall. Keep the dormant fans completely out of the night sky.
   vec3 night=vec3(.004,.009,.017)*(1.-transmit);
@@ -663,7 +733,7 @@ void main(){
   vec3 dir=mat3(eye)*normalize(pos);
   vec3 base=texture2D(lit,uvScreen).rgb;
   float ao=contact(pos,jitter);
-  base*=mix(ao,1.,smoothstep(.22,1.,luma(base)));
+  base*=mix(ao,1.,smoothstep(.32,1.36,luma(base)));
   vec3 c=scatter(base,dir,length(pos),jitter);
   // Dark adaptation brings out the distant contours without burning
   // out a nearby glove, the torch cone or a companion's helmet lens.
@@ -680,8 +750,20 @@ void main(){
     c=condensation(c,uvScreen,8.);
     c=condensation(c,uvScreen,17.);
   }
-  c*=1.-.21*dot(ndc,ndc);
-  c=mix(vec3(luma(c)),c,.81);
+  // Grade in scene-linear light. Let warm crests separate from blue
+  // skylight without colouring the flare, black level or whiteout.
+  vec2 code=texture2D(adaptation,vec2(.5)).rg;
+  float ev=dot(code,vec2(1.,1./255.))*2.-1.;
+  float day=power*(1.-blue)*(1.-cloud);
+  c*=exp2(ev*power);
+  float Y=luma(c);
+  vec3 shade=vec3(.78,.94,1.075);
+  vec3 sunlit=vec3(1.075,1.008,.93);
+  vec3 balance=mix(shade,sunlit,smoothstep(.03,.48,Y));
+  c*=mix(vec3(1.),balance,day*(1.-smoothstep(.9,2.,Y)));
+  c*=mix(1.,.78+.32*smoothstep(.008,.32,Y),day);
+  c*=1.-.17*dot(ndc,ndc);
+  c=mix(vec3(luma(c)),c,.81-.075*day);
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -691,7 +773,7 @@ void main(){
 `;
 
 // Interior views share a single HDR render target and the same volume.
-export function atmosphere(renderer,model,rig){
+export function atmosphere(renderer,model,rig,sun){
   const highRange=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
   // A multisampling limit does not guarantee that the float attachment
   // and depth buffer share that sample count. Avoid extra buffers on touch.
@@ -717,6 +799,9 @@ export function atmosphere(renderer,model,rig){
   });
   let banks,wisps;
   const uniforms={
+    island:{value:new T.Vector3(model.island.x,model.island.width*.5,model.island.length*.5)},
+    adaptation:{value:null},intoSun:{value:sun.shadow.matrix},sunMap:{value:null},
+    keyDir:{value:new T.Vector3()},streets:{value:0},
     visor:{value:new T.Vector2()},firstLight:{value:0},eyeRadius:{value:0},bankFog:{value:0},
     weatherMap:{value:weatherTarget.texture},weatherSize:{value:new T.Vector2()},
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
@@ -735,6 +820,7 @@ export function atmosphere(renderer,model,rig){
     defines:{WEATHER:1},depthTest:false,depthWrite:false}));
   vapour.frustumCulled=false;
   const lens=new T.Camera();
+  const meter=exposure(renderer,tri,vertexShader,output.texture);
   post.frustumCulled=false;
   return {
     render(scene,camera,state={},pulse){
@@ -759,6 +845,9 @@ export function atmosphere(renderer,model,rig){
       renderer.render(scene,camera);
       renderer.setRenderTarget(null);
       uniforms.eye.value=camera.matrixWorld;
+      uniforms.keyDir.value.subVectors(sun.position,sun.target.position).normalize();
+      uniforms.sunMap.value=sun.shadow.map.depthTexture;
+      uniforms.adaptation.value=meter.sample(camera,lens,state,size);
       uniforms.logFar.value=Math.log2(camera.far+1);
       uniforms.px.value.set(1/size.x,1/size.y);
       const proj=camera.projectionMatrix.elements;
@@ -775,6 +864,8 @@ export function atmosphere(renderer,model,rig){
       const cover=uniforms.cloud.value;
       const bank=cover*cover*E(Math.abs(camera.position.x),21.1,23.6)*E(r,2.65,2.98)*(1-E(r,3.57,3.81));
       uniforms.bankFog.value=bank;
+      uniforms.streets.value=sun.shadow.camera.right<2.1?
+        state.power*E(r,6.98,7.42)*(1-cover):0;
       if(uniforms.mist.value+cover>.001&&bank<.65){
         const half=uniforms.weatherSize.value;
         const scale=cover>.001?Math.min(.5,Math.sqrt(340000/(size.x*size.y))):.5;
@@ -786,6 +877,6 @@ export function atmosphere(renderer,model,rig){
       }
       renderer.render(post,lens);
     },
-    release(){output.dispose();weatherTarget.dispose();}
+    release(){output.dispose();weatherTarget.dispose();meter.reset();}
   };
 }

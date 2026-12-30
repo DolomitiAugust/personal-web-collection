@@ -1,8 +1,8 @@
 import {distanceDetail} from './distance-detail.js?v=18';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=19';
-import {createPatina,diffuser} from './patina.js?v=21';
+import {atmosphere} from './atmosphere.js?v=22';
+import {createPatina,diffuser} from './patina.js?v=22';
 import {surveyFlare} from './flare.js?v=13';
 import {ocean,updateIce,updateBreakup} from './ocean.js?v=20';
 
@@ -10,7 +10,7 @@ import {ocean,updateIce,updateBreakup} from './ocean.js?v=20';
 // so switching back also restores the original palette, maps and shadows.
 function finishes(vessel,data){
   const changes=[],cache=new Map();
-  const sun=new T.Vector3(),wet={value:0},coat=createPatina(sun,wet);
+  const sun=new T.Vector3(),wet={value:0},seaTint={value:0},coat=createPatina(sun,wet,seaTint);
   const sea=ocean(data);
   function finish(mesh){
     const m=mesh.material.clone(), n=mesh.name;
@@ -46,7 +46,7 @@ function finishes(vessel,data){
     }else{
       m.color.multiplyScalar(.63);
     }
-    if(!mesh.isInstancedMesh&&n!=='Ladder and stair treads')coat(m,type);
+    if(!mesh.isInstancedMesh&&n!=='Ladder and stair treads')coat(m,n==='North shore descent'?'shore':type);
     return m;
   }
   for(const name of ['Interior','Removable arc']){
@@ -62,7 +62,8 @@ function finishes(vessel,data){
     const c=m.isMeshBasicMaterial?m.color:m.emissive;
     dark.push([c,c.clone()]);
   }
-  return {light(power,blue,cloud){
+  return {light(power,blue,cloud,openWater){
+    seaTint.value=openWater;
     wet.value=cloud;
     sun.set(1-.52*blue,.79-.045*blue,.47+.79*blue).multiplyScalar(power);
     for(const [c,original] of dark)c.copy(original).multiplyScalar(power);
@@ -76,12 +77,15 @@ function finishes(vessel,data){
   }};
 }
 
-export function interior(renderer,vessel,model){
+export function interior(renderer,vessel,model,sun){
   const detail=distanceDetail(renderer,vessel);
   const water=vessel.getObjectByName('Cylindrical Sea');
   const approach=vessel.getObjectByName('Alpha passage');
-  const lamps=[];
-  vessel.traverse(o=>{if(o.name==='Linear sun')lamps.push(o.material.uniforms);});
+  const lamps=[],walls=new Set();
+  vessel.traverse(o=>{
+    if(o.name==='Linear sun')lamps.push(o.material.uniforms);
+    if(o.name==='Seawall')walls.add(o.material.uniforms.seaLight);
+  });
   const rig=approach.userData.searchlights;
   const searchlights=['Searchlight housings','Searchlight lenses'].map(n=>approach.getObjectByName(n));
   const flare=surveyFlare(vessel);
@@ -96,10 +100,13 @@ export function interior(renderer,vessel,model){
       if(enabled===on)return;
       if(on){
         surface??=finishes(vessel,model);
-        air??=atmosphere(renderer,model,rig);
+        air??=atmosphere(renderer,model,rig,sun);
       }else {iceField?.(null);air.release();}
       surface.swap(on);
-      if(!on)for(const u of lamps){u.power.value=1;u.blue.value=0;}
+      if(!on){
+        for(const u of lamps){u.power.value=1;u.blue.value=0;}
+        for(const u of walls)u.value=-1;
+      }
       enabled=on;
     },
     render(scene,camera,state,walking,fill){
@@ -113,7 +120,9 @@ export function interior(renderer,vessel,model){
       if(enabled){
         const {power,blue}=state;
         for(const u of lamps){u.power.value=power;u.blue.value=blue;}
-        surface.light(power,blue,state.cloud);
+        const openWater=1-state.ice;
+        for(const u of walls)u.value=power*openWater;
+        surface.light(power,blue,state.cloud,openWater);
         rig.setPower(power);
         updateIce(water.material,state.shore,state.beam);
         updateBreakup(water.material,state.breakup);

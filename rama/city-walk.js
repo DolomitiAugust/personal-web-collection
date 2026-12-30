@@ -98,33 +98,70 @@ function footing(u,v){
   return {h,stair};
 }
 
-// Integrate the physical walk once. Do not slow down deliberate rests,
-// close contacts or the opening hand-off from the previous expedition.
+// Preserve the original 612 s shot coordinates for the timeline and
+// fast-forward. In Auto, let close surfaces move slowly across the eye.
+// Clocks share a path and stop at the same points, including mid-stride.
+function speedLimit(t,u,v){
+  if(t<24)return 4.4;                  // crest, 10 m across
+  if(t>=510&&t<=532)return 2.15;      // sloping blue strip
+  const r=hypot(u,v);
+  const gap=min(abs(r-outer),abs(r-921),abs(r-inner),t>=546?wallEnd-u:Infinity);
+  return 1.65+4.35*E(gap,2,32)+3*E(gap,42,110);
+}
 const hz=20,table=new Float64Array(duration*hz+1),dist=table.slice(),phase=table.slice();
-let prior=plan(0);
-for(let i=1;i<table.length;i++){
-  const p=plan(i/hz),{u,v}=p,stairs=abs(v)>1412&&abs(v)<1490;
-  const step=hypot(v-prior.v,(u-prior.u)*(8050-footing(u,v).h)/8000);
-  dist[i]=dist[i-1]+step;
-  phase[i]=phase[i-1]+min(step,(stairs?1.65:1.5)/hz);
-  table[i]=table[i-1]+max(1/hz,step/(stairs?1.07:1.55));
-  prior=p;
+const auto=table.slice(),autoPhase=table.slice();
+{
+  // Limit acceleration in both directions so that we brake *before*
+  // approaching a wall. Each sample represents the middle of a step.
+  const speed2=table.slice(),accel=1.18;
+  let prior=plan(0);
+  for(let i=1;i<table.length;i++){
+    const p=plan(i/hz),{u,v}=p,stairs=abs(v)>1412&&abs(v)<1490;
+    const step=hypot(v-prior.v,(u-prior.u)*(8050-footing(u,v).h)/8000);
+    dist[i]=dist[i-1]+step;
+    phase[i]=phase[i-1]+min(step,(stairs?1.65:1.5)/hz);
+    table[i]=table[i-1]+max(1/hz,step/(stairs?1.07:1.55));
+    speed2[i]=min(step*hz,speedLimit(i/hz,u,v))**2;
+    prior=p;
+  }
+  for(let i=2;i<table.length;i++)
+    speed2[i]=min(speed2[i],speed2[i-1]+accel*(dist[i]-dist[i-2]));
+  for(let i=table.length-2;i>0;i--)
+    speed2[i]=min(speed2[i],speed2[i+1]+accel*(dist[i+1]-dist[i-1]));
+  for(let i=1;i<table.length;i++){
+    const step=dist[i]-dist[i-1];
+    const dt=step?max(1/hz,step/Math.sqrt(speed2[i])):1/hz;
+    auto[i]=auto[i-1]+dt;
+    // Anchor the gait to the stair treads. Elsewhere cap only the
+    // cadence, using elapsed seconds rather than compressed shot time.
+    const stairs=i>=24*hz&&i<=79*hz||i>=419*hz&&i<=476*hz;
+    autoPhase[i]=autoPhase[i-1]+min(step,(stairs?1.65:1.5)*dt);
+  }
 }
 function read(values,t){
   const s=clamp(t,0,duration)*hz,i=min(Math.floor(s),values.length-2);
   return lerp(values[i],values[i+1],s-i);
 }
-export const naturalDuration=table.at(-1),length=dist.at(-1);
+export const naturalDuration=table.at(-1),autoDuration=auto.at(-1),length=dist.at(-1);
 export const realTime=t=>read(table,t);
-export function realStep(t,dt){
-  const s=realTime(t)+dt;
-  if(s>=naturalDuration)return duration;
-  let lo=0,hi=table.length-1;
+export const autoTime=t=>read(auto,t);
+export const autoRate=t=>{
+  t=clamp(t,0,duration);
+  const a=max(0,t-1/hz),b=min(duration,t+1/hz);
+  return min(1,(b-a)/(autoTime(b)-autoTime(a)));
+};
+export const realStep=(t,dt)=>advance(table,t,dt);
+export const autoStep=(t,dt)=>advance(auto,t,dt);
+function advance(clock,t,dt){
+  const s=read(clock,t)+dt;
+  if(s>=clock.at(-1))return duration;
+  if(s<=0)return 0;
+  let lo=0,hi=clock.length-1;
   while(hi>lo+1){
     const i=(hi+lo)>>1;
-    if(table[i]<s)lo=i;else hi=i;
+    if(clock[i]<s)lo=i;else hi=i;
   }
-  return (lo+(s-table[lo])/(table[hi]-table[lo]))/hz;
+  return (lo+(s-clock[lo])/(clock[hi]-clock[lo]))/hz;
 }
 
 // The companions generally lead by a few metres. At the wall or by a
@@ -164,7 +201,7 @@ function companions(p){
       const tm=clamp(t,enter,leave);
       const x=plan(tm).v-(north?-1489.08:1416.08)+lead;
       const correction=.2*(E(x,16.6,18.4)+E(x,35.6,37.4)+E(x,54.6,56.4));
-      const delta=x+correction-(read(p.real?dist:phase,tm)+lead);
+      const delta=x+correction-(read(strides(p.real,p.fast),tm)+lead);
       travelled+=line*(delta-1.28*Math.round(delta/1.28));
     }
     const ramp=t>=510&&t<532?x=>footing(U,W-x).h-h:null;
@@ -178,37 +215,56 @@ const look=[0,1.666815,4,.15,7,1.60,18,1.53,24,0,35,-.08,47,.12,59,-.13,75,0,
   152,.07,157,-.23,161,-1.57,182,-1.09,187,-1.047,193,.522,200,.522,205,-1.047,
   228,-.53,232,-.92,238,-.48,245,.96,250,.64,254,-.5,279,.22,290,.22,306,.22,
   310,1.64,313,1.64,318,angle-PI/2,330,angle-PI/2,337,1.49,345,angle-PI/2,
-  353,.42,363,.67,386,1.39,394,1.55,399,0,408,.19,418,.02,436,-.11,448,.086,
+  353,.42,363,.67,386,1.39,394,1.55,399,0,402,.08,403.6,-.47,406,.02,408,.19,418,.02,436,-.11,448,.086,
   469,0,478,0,484,-.12,490,.17,495,1.34,498,1.41,505,PI,510,PI,531,PI,
-  541,PI+.12,546,4.67,557,4.79,570,4.94,580,4.70,592,4.71,601,4.71,608,2.16,612,1.99];
+  541,PI+.12,546,4.67,551,3.94,557,4.79,570,4.94,580,4.70,592,4.71,601,4.71,608,2.16,612,1.99];
 const pitch=[0,-.55,4,-.11,8,-.19,16,.30,22,-.21,27,-.47,38,-.26,46,.1,57,-.34,70,-.20,
   78,.19,86,.07,95,.50,105,.69,112,-.11,116,-.16,126,-.16,129,.64,135,.45,145,.19,
-  155,.43,163,.08,175,.43,185,.08,190,.94,195,.855,200,.9,205,.06,220,.33,232,.07,
+  155,.43,163,.08,168,.22,173,1.15,176,.43,180,.16,185,.08,190,.94,195,.855,200,.9,205,.06,220,.33,232,.07,
   242,.18,249,.19,260,.76,270,.47,278,.085,285,.065,290,-.24,294,-.59,296,-.16,303,-.16,
-  307,-.21,310,.09,314,.125,318,-.03,330,-.03,334,.06,339,.8,345,.15,360,.33,380,.12,
-  389,.52,399,.06,418,.15,427,.34,452,.17,470,.33,477,-.054,481,.031,490,.03,
-  495,.34,498,.47,506,-.03,514,-.32,528,-.21,540,.05,554,.23,569,.12,581,.54,
+  307,-.21,310,.09,314,.125,318,-.03,330,-.03,334,.06,339,.8,345,.15,360,.33,366,.72,371,.19,380,.12,
+  389,.52,399,.06,402,.17,403.6,.91,406,.17,418,.15,427,.34,452,.17,470,.33,477,-.054,481,.031,490,.03,
+  495,.34,498,.47,506,-.03,514,-.32,528,-.21,540,.05,546,.14,551,.68,557,.13,569,.12,581,.54,
   589,.11,593,-.16,601,-.16,605,.43,609,-.15,612,-.09];
 
-export function walk(t,still=false,real=false){
+// Look up along real roof edges as their apparent elevations increase.
+// The shell profiles in settlements.js share the 500 m central tower's
+// vertical scale. Keep a little of the wall in front of us, even at its foot.
+const outerLip=ring(1042,first),innerLip=ring(848,angle);
+function gaze(t,u,v){
+  let bearing=key(t,look),tilt=key(t,pitch);
+  function follow([x,y],height,weight){
+    const dx=(x-u)*(8050-67)/8000,dy=y-v;
+    const azimuth=Math.atan2(-dx,dy);
+    bearing+=weight*Math.atan2(sin(azimuth-bearing),cos(azimuth-bearing));
+    tilt=lerp(tilt,min(1.25,Math.atan2(height-1.68,hypot(dx,dy))),weight);
+  }
+  if(t>89&&t<111)follow(outerLip,140*500/746,E(t,89,97)-E(t,104,111));
+  if(t>334&&t<345)follow(innerLip,195*500/746,E(t,334,338)-E(t,340,345));
+  if(t>573&&t<589)follow([wallEnd,1080],64,E(t,573,581)-E(t,584,589));
+  return {bearing,tilt};
+}
+const strides=(real,fast)=>real?dist:fast?phase:autoPhase;
+export function walk(t,still=false,real=false,fast=false){
   t=clamp(t,0,duration);
   const p=plan(t),{v,u}=p,{h,stair}=footing(u,v);
   const band=(a,b,c,d)=>E(t,a,b)-E(t,c,d);
   const speed=(read(dist,t+.05)-read(dist,t-.05))*10;
-  const warp=max(1,(realTime(t+.05)-realTime(t-.05))*10);
-  const stride=read(real?dist:phase,t),gait=E(speed,.015,.85);
+  const rate=real||fast?1:autoRate(t);
+  const warp=real?1:max(1,(realTime(t+.05)-realTime(t-.05))*10*rate);
+  const stride=read(strides(real,fast),t),gait=E(speed*rate,.015,.85);
   const up=V(0,-cos(datum+u/8000),-sin(datum+u/8000));
   const floor=band(290,296,303,308),brace=band(315,318,330,333);
   const touch=band(115,118,123,126),release=band(593,596,598,601);
-  const sway=still||stair?0:.011*gait*sin(stride*PI/.69);
+  const sway=still||stair?0:.007*gait*(1-E(warp,1.1,2.9))*sin(stride*PI/.69);
   const eye=chart(v,u,h+1.68-1.545*floor+sway);
-  const bearing=key(t,look),tilt=key(t,pitch);
+  const {bearing,tilt}=gaze(t,u,v);
   const arm=brace>0?angle:release>0?-PI/2:first;
   const toward=V(cos(arm),sin(arm)*sin(datum+u/8000),-sin(arm)*cos(datum+u/8000));
   const normal=floor>0?up.clone():toward.negate();
   const gap=brace>0?hypot(u,v)-inner:floor>0?1.68-floor*1.545:release>0?wallEnd-u:hypot(u,v)-outer;
   const contact=eye.clone().addScaledVector(normal,-gap*.001);
-  Object.assign(p,{kind:'city',t,still,real,warp,stride,gait,stair,h,eye,up,tilt,bearing,
+  Object.assign(p,{kind:'city',t,still,real,fast,warp,stride,gait,stair,h,eye,up,tilt,bearing,
     touch,brace,release,floor,normal,contact,gap,optic:1,metres:read(dist,t),
     cameraLift:band(232,235,248,251),listening:band(317,319,329,331),
     level:band(295,296,303,304),silent:t>=296&&t<303,

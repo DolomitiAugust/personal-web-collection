@@ -289,6 +289,7 @@ float footingLight;
 // continuous channels of the shared tile. R and G contain plate joints.
 // Use a local tangent frame in metres so grain follows the bend of Rama.
 const foundry=`
+float dyke,seaView;
 {
   float range=length(vViewPosition);
   float radius=length(vFinishWorld.yz);
@@ -296,15 +297,29 @@ const foundry=`
   vec3 nw=normal*mat3(viewMatrix);
   vec3 local=vec3(nw.x,dot(nw.yz,vec2(radial.y,-radial.x)),-dot(nw.yz,radial));
   float h=(7.983-radius)*1000.;
+  // Distance to the ellipse (semi-axes 5 and 1.5 km) along its normal.
+  // The dyke sees water down to its foot. Inside it, the crest occludes
+  // the first 20 m of every wall and the inner arcs never see the sea.
+  float meridian=8.*atan(radial.y,-radial.x);
+  float u=25.13274123-islandOrigin-meridian;
+  vec2 axis=vec2(vFinishWorld.x,u*.09);
+  float scale=inversesqrt(max(dot(axis,axis),1.e-5));
+  float setback=max(0.,2.25-dot(axis,vec2(vFinishWorld.x,u)))*.5*scale;
+  float facing=max(0.,dot(axis,vec2(local.x,-local.y))*scale);
+  dyke=1.-smoothstep(.003,.010,setback);
+  float offset=u-2.5*clamp(floor(u*.4+.5),-1.,1.);
+  float outer=smoothstep(.86,1.12,vFinishWorld.x*vFinishWorld.x+offset*offset);
+  seaView=facing*max(dyke,.47*outer*smoothstep(20.,75.,h)*(1.-smoothstep(.16,.67,setback)));
   float wall=clamp(1.-abs(local.z),0.,1.);
-  float foot=wall*exp(-abs(h)/13.);
-  float contact=wall*exp(-abs(h)/.61);
+  float ground=abs(h+67.*dyke);
+  float foot=wall*exp(-ground/13.);
+  float contact=wall*exp(-ground/.61);
   float cavity=1.-.24*foot-.43*contact;
   diffuseColor.rgb*=cavity;
   if(range<3.1){
     // The folded shell has no panel grid or door outlines. Vary the
     // polish across a whole tower, then reveal fine directional grain.
-    vec3 p=vec3(vFinishWorld.x*1000.,8000.*atan(radial.y,-radial.x),h);
+    vec3 p=vec3(vFinishWorld.x*1000.,meridian*1000.,h);
     vec3 w=local*local;
     w*=w;w/=max(.00001,w.x+w.y+w.z);
     vec2 q=p.xy;
@@ -359,6 +374,43 @@ const foundry=`
 }
 `;
 
+// Estimate sky visibility in the local gravity frame. The three urban
+// ground radii are different. Darken the base of a tall wall gradually
+// over a street width and keep the cool sky fill off downward faces.
+function districtLight(island){
+  const ground=island?'7.983+.067*dyke':'(vFinishWorld.x<0.?8.:7.55)';
+  return `
+  {
+    vec3 n=normal*mat3(viewMatrix);
+    float r=length(vFinishWorld.yz);
+    float up=-dot(n.yz,vFinishWorld.yz)/r;
+    float height=max(0.,${ground}-r);
+    float sky=height/(height+.084);
+    float daylight=saturate(1.266*finishSun.g);
+    float wall=daylight*(1.-smoothstep(.32,.94,up));
+    float lower=wall*(1.-sky);
+    float shade=1.-smoothstep(.018,.21,dot(reflectedLight.directDiffuse,vec3(.21,.72,.07)));
+    reflectedLight.directDiffuse*=1.-lower*(.26+.11*shade);
+    reflectedLight.indirectDiffuse*=1.-lower*vec3(.46,.36,.24);
+    float fill=wall*shade*saturate(.63+.7*up)*(.25+.75*sky);
+    reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.016,.048,.093)*fill;
+    ${island?`
+    float water=daylight*openSea*seaView*(1.-smoothstep(.006,.245,height));
+    reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.031,.21,.135)*water;
+    reflectedLight.indirectSpecular+=vec3(.004,.018,.015)*water*(1.-roughnessFactor);
+    `:''}
+  }`;
+}
+
+const shoreLight=`
+{
+  float height=max(0.,8.05-length(vFinishWorld.yz));
+  vec3 n=normal*mat3(viewMatrix);
+  float water=openSea*saturate(1.266*finishSun.g)*saturate(.33+.67*n.x);
+  water*=1.-smoothstep(.001,.051,height);
+  reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.026,.17,.113)*water;
+}`;
+
 // In the cutaway there is no atmosphere pass. Bake a soft pool of light
 // around each trench in the same world coordinates as its luminous floor.
 export function atlasPlain(material,island=false){
@@ -387,21 +439,31 @@ export function atlasPlain(material,island=false){
   };
 }
 
-export function createPatina(sun=new THREE.Vector3(),wet={value:0}) {
+export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={value:0}) {
   const tile=makeTile();
   return function apply(material,type){
     const island=material.userData.origin!==undefined;
-    const [count,joint,weather,relief]=settings[type]||settings.city;
+    const [count,joint,weather,relief]=type==='shore'?settings.machinery:settings[type]||settings.city;
+    const city=type==='city'||type==='paris'||type==='sealed';
     const profile=new THREE.Vector4(count/(16*Math.PI),joint,weather,relief);
     material.customProgramCacheKey=()=>type==='plain'?'rama-plain':type==='paving'?'rama-paving':
-      island?'rama-foundry':'rama-patina-1';
+      island?'rama-foundry':city?'rama-city':type==='shore'?'rama-shore':'rama-patina-1';
     material.onBeforeCompile=shader=>{
-      if(type==='paving'){
+      if(island){
         shader.uniforms.islandOrigin={value:material.userData.origin};
-        shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader.replace(
+        shader.fragmentShader='uniform float islandOrigin;\n'+shader.fragmentShader;
+      }
+      if(type==='paving'){
+        shader.fragmentShader=shader.fragmentShader.replace(
           '#include <lights_fragment_end>',`#include <lights_fragment_end>
           reflectedLight.directDiffuse*=footingLight;
           reflectedLight.directSpecular*=footingLight;`);
+      }
+      if(city||type==='shore'){
+        shader.uniforms.openSea=seaTint;
+        shader.fragmentShader='uniform float openSea;\n'+shader.fragmentShader.replace(
+          '#include <lights_fragment_end>','#include <lights_fragment_end>\n'+
+          (city?districtLight(island):shoreLight));
       }
       shader.uniforms.finishSun={value:sun};
       shader.uniforms.wetFilm=wet;
