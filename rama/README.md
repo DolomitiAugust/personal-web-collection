@@ -341,6 +341,17 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **微尘**　在白昼的纽约岛环街或巴黎长街停下，逆光看缓慢漂浮的亮点。它们随空气移动，受墙体遮挡。浓雾、水下和望远放大时逐渐淡出。
 - **范围与检查**　雾的浓度、流速和凝珠分布是美术推演。沿用原有天气、阴影和深度缓冲，跟随系统的「减少动态效果」设置。运行 `node tests/air-budget.mjs` 检查水线附近的雾层范围、微尘显隐和资源回收，运行 `node tests/scale.mjs` 检查环墙近景的视线与沿墙通行。
 
+## 第二十八阶段 · 沉浸式空间音效
+
+[北岸水线](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=waterline#roam) · [纽约岛环墙](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=ringwall#roam) · [五百米长廊](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=gallery#roam) · [北平原](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=foot#roam) · [第五环台瀑布](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud&start=waterfall#roam)
+
+从北岸水线出发，戴上耳机，点顶部扬声器开启声音。原地转半圈，听拍岸声移向另一侧。切到「冰封」，水声沉寂，头盔里的呼吸还在。声音默认关闭，导览和漫游在同一页面内共用开关。
+
+- **空腔回声**　在五百米长廊里走几步，停下，再到北平原试一次。近墙的反射来得早，平原则留下更长的尾音。纽约岛环街的墙体还会挡住大部分海声。
+- **柱面海与瀑布**　近岸的浪涌和水沫随波面起伏，离岸后高频细响先淡去。北端瀑布有独立的声源位置。在第五环台转动视角，能听出水流来自哪个方向。
+- **宇航服**　呼吸和调压阀的气流声留在头盔内。快步行走会让呼吸变重、变急，停步后逐渐平复。切换地点会清除上一处的回声，离开漫游后停止播放。
+- **模拟范围**　浏览器用 Web Audio 实时合成，无需录音文件或麦克风。近墙反射按估算距离和方位混合，远处混响按空间开阔程度压缩到数秒。运行 `node tests/sound-field.mjs` 检查声源方向与遮挡，在浏览器打开 `tests/acoustics.html` 离线检查回声衰减与呼吸强度。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

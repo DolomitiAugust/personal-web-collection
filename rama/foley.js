@@ -1,21 +1,59 @@
 import {impacts} from './survey.js?v=15';
+import {sampleSwell} from './swell.js?v=25';
+import {Vector3} from './vendor/three.module.min.js';
+import {acousticField} from './sound-field.js?v=32';
+import {chamber} from './reverb.js?v=32';
+import {suitAudio} from './suit-audio.js?v=32';
 
-// Dry, local sound effects. No audio data is fetched or persisted.
-// Start the graph only on a user gesture, with no room reverberation.
+// The tour and the walk share the visitor's switch. No context,
+// microphone or sound file is needed to open the page.
+let shared;
+export const environment=()=>shared??=foley();
+
 export function foley(){
   const Context=window.AudioContext||window.webkitAudioContext;
-  let ctx,bus,noise,enabled=false,last=null,lastStep=-1,lastBreath=-5,lastGust=-2;
-  const voices=new Set();
+  let ctx,noise,enabled=false,last=null,lastStep=-1,lastBreath=-5,lastGust=-2;
+  let bus,room,outer,air,suit,water,falls,soles;
+  const right=new Vector3(),voices=new Set();
   function init(){
     ctx=new Context();
-    bus=ctx.createGain();
-    bus.gain.value=0;
-    bus.connect(ctx.destination);
     noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
     const samples=noise.getChannelData(0);
     for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
   }
-  function rub(freq,level,length,attack=.008,delay=0,q=.8,out=bus){
+  // Keep a direct body path. Impacts also excite the chamber, while
+  // broadly distributed sea and wind have a much smaller wet send.
+  function channel(send){
+    const dry=ctx.createGain(),tap=ctx.createGain();
+    tap.gain.value=send;
+    dry.connect(bus);dry.connect(tap).connect(room.input);
+    return dry;
+  }
+  function begin(){
+    if(bus)return;
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    bus=ctx.createGain();
+    bus.gain.value=0;
+    bus.connect(ctx.destination);
+    room=chamber(ctx,bus);
+    outer=channel(.79);
+    air=channel(.27);
+    bus.gain.setTargetAtTime(.72,ctx.currentTime,.025);
+  }
+  function suspendIfIdle(){
+    if(!bus&&ctx.state==='running')ctx.suspend().catch(()=>{});
+  }
+  function locate(data,camera,state){
+    right.set(1,0,0).applyQuaternion(camera.quaternion);
+    const field=acousticField(data,camera.position,right,state);
+    room.update(field);
+    return field;
+  }
+  // Breath, regulator and pulse conduct directly through the suit.
+  function inside(hz,level,len,rise,delay,q){
+    rub(hz,level,len,rise,delay,q,bus);
+  }
+  function rub(freq,level,length,attack=.008,delay=0,q=.8,out=outer){
     const at=ctx.currentTime+delay;
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
     src.buffer=noise;
@@ -31,21 +69,20 @@ export function foley(){
   }
   // Free walking: one contact from the collision solver, never a looping
   // gait. The heel travels through the suit first, then the sole settles.
-  let soles;
   function footfall(surface,force,foot,landed){
-    if(!enabled||document.hidden||ctx.state!=='running'||!(force>0))return;
+    if(!enabled||document.hidden||!(force>0))return;
+    begin();
     const now=ctx.currentTime;
     if(!landed&&now-lastStep<.13)return;
-    if(lastStep<0)bus.gain.setTargetAtTime(.68,now,.003);
     lastStep=now;
     soles??=[-.12,.12].map(side=>{
       const pan=ctx.createStereoPanner?.();
-      if(!pan)return bus;
+      if(!pan)return outer;
       pan.pan.value=side;
-      pan.connect(bus);
+      pan.connect(outer);
       return pan;
     });
-    const out=landed?bus:soles[foot<0?0:1];
+    const out=landed?outer:soles[foot<0?0:1];
     const weight=(.18+.82*Math.min(force,1))*(landed?1.19:1);
     const tint=.95+.1*Math.random();
     const hit=(hz,gain,len,rise=.003,delay=0,q=.8)=>
@@ -161,8 +198,8 @@ export function foley(){
     }
     const sealed=t>192;
     if(now-lastBreath>(sealed?3.45:4.2)&&!(t>31&&t<39)){
-      rub(sealed?820:540,sealed?.075:.027,1.49,.39,0,1.3);
-      rub(sealed?493:385,sealed?.093:.036,1.67,.42,1.53,1.7);
+      inside(sealed?820:540,sealed?.075:.027,1.49,.39,0,1.3);
+      inside(sealed?493:385,sealed?.093:.036,1.67,.42,1.53,1.7);
       lastBreath=now;
     }
   }
@@ -173,8 +210,8 @@ export function foley(){
     const breathing=t<30?2.52:t<60?4.85:4.15;
     if(now-lastBreath>breathing&&t<207&&!(t>65&&t<78)){
       const deep=t>=29&&t<52,force=t<24?.15:deep?.12:.057;
-      rub(867,force,1.46,.37,0,1.42);
-      rub(391,force*1.12,1.79,.47,deep?1.91:1.32,1.19);
+      inside(867,force,1.46,.37,0,1.42);
+      inside(391,force*1.12,1.79,.47,deep?1.91:1.32,1.19);
       lastBreath=now;
     }
     if(crossed(36.6)||crossed(42.6)||crossed(48.3)||crossed(108.5)){
@@ -205,21 +242,89 @@ export function foley(){
   // The water is audible before the bend is visible. Wind fills both
   // ears, but the revealed jet has a stable bearing in the bowl frame.
   let weather;
-  function bed(type,hz,rate){
+  function bed(type,hz,rate,band=0){
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
     const pan=ctx.createStereoPanner?.();
     src.buffer=noise;src.loop=true;src.playbackRate.value=rate;
     filter.type=type;filter.frequency.value=hz;filter.Q.value=.6;
     env.gain.value=0;
     src.connect(filter).connect(env);
-    if(pan)env.connect(pan).connect(bus);else env.connect(bus);
+    // Slow seamless gain curves keep the sea moving between frames,
+    // even when a reduced-motion display stops repainting.
+    let curve,flow=env;
+    if(band){
+      const n=2176,buf=ctx.createBuffer(1,n,ctx.sampleRate),values=buf.getChannelData(0);
+      for(let i=0;i<n;i++){
+        const x=i*2*Math.PI/n;
+        const rise=.5+.26*Math.sin(3*x)+.16*Math.sin(4*x+.37)+.08*Math.sin(7*x-.31);
+        const crest=.5+.31*Math.sin(6*x-.72)+.19*Math.sin(11*x+.23);
+        values[i]=band===1?.72+.56*rise:band===2?.46+.73*rise+.34*crest:
+          .28+1.28*rise*rise+.64*crest;
+      }
+      curve=ctx.createBufferSource();
+      curve.buffer=buf;curve.loop=true;
+      curve.playbackRate.value=128/ctx.sampleRate;
+      flow=ctx.createGain();flow.gain.value=0;
+      curve.connect(flow.gain);env.connect(flow);curve.start();
+    }
+    if(pan)flow.connect(pan).connect(air);else flow.connect(air);
     voices.add(src);src.start(0,Math.random());
-    src.onended=()=>{voices.delete(src);src.disconnect();env.disconnect();filter.disconnect();pan?.disconnect();};
-    return (level,bearing,corner=hz)=>{
-      env.gain.setTargetAtTime(level,ctx.currentTime,.12);
-      filter.frequency.setTargetAtTime(corner,ctx.currentTime,.18);
-      pan?.pan.setTargetAtTime(bearing,ctx.currentTime,.17);
+    src.onended=()=>{
+      voices.delete(src);src.disconnect();filter.disconnect();env.disconnect();pan?.disconnect();
+      if(curve){curve.stop();curve.disconnect();flow.disconnect();}
     };
+    let volume,position,cutoff;
+    return (level,bearing,corner=hz)=>{
+      const now=ctx.currentTime;
+      if(level!==volume)env.gain.setTargetAtTime(level,now,.12);
+      if(corner!==cutoff)filter.frequency.setTargetAtTime(corner,now,.18);
+      if(bearing!==position)pan?.pan.setTargetAtTime(bearing,now,.10);
+      volume=level;position=bearing;cutoff=corner;
+    };
+  }
+  // Sum slowly moving bands for swell, breaking waves and spray.
+  // In addition to the audio-clock swell, the fast wash responds to
+  // the visible water simulation at the nearest cliff or dyke.
+  function breaking(data,position,state){
+    const R=data.projection.referenceRadius,r=1000*(R+data.sea.northCliff);
+    const x=1000*position.x,half=500*data.sea.width;
+    const a=Math.atan2(position.z,position.y)-data.island.x/R;
+    const s=r*Math.atan2(Math.sin(a),Math.cos(a));
+    let u=Math.sign(x)*half,v=s;
+    if(Math.abs(x)<half*.5){
+      const width=500*data.island.width,length=.5*data.island.length*r/R;
+      const theta=Math.atan2(s/length,x/width);
+      u=width*Math.cos(theta);v=length*Math.sin(theta);
+    }
+    return sampleSwell(u,v,state.seconds??0,1+.65*(state.cloud??0))[3];
+  }
+  function waterTrack(field,data,position,state){
+    const {sea,pan,foam,jetPan}=field;
+    if(sea>.0001||water){
+      water??={
+        deep:bed('lowpass',165,.81,1),
+        surge:bed('bandpass',530,1.07,2),
+        spray:bed('bandpass',2680,1.163,3)
+      };
+      const wash=foam>.01?breaking(data,position,state):0;
+      const swell=sea*(1+.24*(state.cloud??0));
+      water.deep(.39*swell,.61*pan,132+77*foam);
+      water.surge(swell*(.064+.087*foam+.027*wash),.91*pan,310+395*foam);
+      water.spray(swell*foam*(.024+.042*wash),pan,1350+1740*foam+590*wash);
+    }
+    if(field.falls>.0001||falls){
+      falls??={base:bed('lowpass',240,.77,1),jet:bed('bandpass',1450,1.27,2)};
+      falls.base(.49*field.falls,.62*jetPan);
+      falls.jet(.16*field.falls,jetPan,720+1200*field.falls);
+    }
+  }
+  function walk(data,camera,state,effort){
+    if(!enabled||document.hidden)return;
+    begin();
+    suit??=suitAudio(ctx,noise,bus);
+    suit.update(effort);
+    const field=locate(data,camera,state);
+    waterTrack(field,data,camera.position,state);
   }
   function weatherTrack(p,now){
     const t=p.stormTime;
@@ -253,8 +358,8 @@ export function foley(){
     }
     if(now-lastBreath>4.08||crossed(119)){
       const amplitude=t>225&&t<244?.023:.073;
-      rub(731,amplitude,1.81,.42,0,1.25);
-      rub(401,amplitude*1.23,1.84,.54,1.62,1.4);
+      inside(731,amplitude,1.81,.42,0,1.25);
+      inside(401,amplitude*1.23,1.84,.54,1.62,1.4);
       lastBreath=now;
     }
   }
@@ -267,7 +372,6 @@ export function foley(){
     const crossed=x=>last.t<x&&t>=x;
     const pulse=1+.16*Math.sin(t*3.23)+.11*Math.sin(t*7.2);
     const distance=Math.max(.035,1/Math.sqrt(1+p.eye.distanceTo(p.center)*1100));
-    if(crossed(16)||crossed(96)){quiet();last=p;bus.gain.setTargetAtTime(.72,now,.11);}
     afloat??={air:bed('lowpass',545,.87),motor:bed('bandpass',120,.759),
       clatter:bed('bandpass',1525,1.17),water:bed('bandpass',540,.962),
       foam:bed('bandpass',3700,1.156)};
@@ -288,7 +392,7 @@ export function foley(){
       rub(2420,.04,.14,.02,.035);lastStep=now;
     }
     if(t>=327&&now-lastBreath>4.18){
-      rub(746,.042,1.37,.46);rub(417,.061,1.76,.49,1.52);lastBreath=now;
+      inside(746,.042,1.37,.46);inside(417,.061,1.76,.49,1.52);lastBreath=now;
     }
   }
   // No machine underneath the street. While the right ear rests on
@@ -304,10 +408,10 @@ export function foley(){
     if(listening>0){
       if(now>=nextBeat){
         const k=listening*(1+.055*Math.sin(now*1.4));
-        rub(76,1.48*k,.256,.021,0,1.65);
-        rub(164,.31*k,.134,.015);
-        rub(102,1.01*k,.196,.016,.18,1.35);
-        rub(213,.19*k,.114,.01,.185);
+        inside(76,1.48*k,.256,.021,0,1.65);
+        inside(164,.31*k,.134,.015);
+        inside(102,1.01*k,.196,.016,.18,1.35);
+        inside(213,.19*k,.114,.01,.185);
         nextBeat=now+.84+.035*Math.sin(now*1.77);
       }
       return;
@@ -328,10 +432,20 @@ export function foley(){
     weather=afloat=surf=null;
     nextBeat=0;
     last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
-    if(!ctx)return;
-    bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
-    for(const voice of voices)voice.stop(ctx.currentTime+.04);
+    if(!bus)return;
+    // Detach this room before a seek or teleport. A new position can
+    // fade in immediately without reviving a distant reflection.
+    const closing=bus,helmet=suit;
+    closing.gain.setTargetAtTime(0,ctx.currentTime,.008);
+    for(const voice of voices)voice.stop(ctx.currentTime+.05);
     voices.clear();
+    room.stop();
+    bus=room=outer=air=suit=water=falls=soles=null;
+    setTimeout(()=>{
+      helmet?.stop();
+      closing.disconnect();
+      suspendIfIdle();
+    },70);
   }
   return {
     available:!!Context,
@@ -342,18 +456,20 @@ export function foley(){
         if(!ctx)init();
         await ctx.resume();
         enabled=ctx.state==='running';
+        // The switch can be used during a paused or silent chapter.
+        if(enabled)setTimeout(suspendIfIdle,250);
       }catch{enabled=false;}
     },
-    quiet,footfall,
-    frame(p,playing,seek){
-      if(!enabled||!playing)return;
+    quiet,footfall,walk,
+    frame(p,playing,seek,data,camera){
+      if(!enabled)return;
+      if(!playing||document.hidden||p.silent){if(bus)quiet();return;}
       const now=ctx.currentTime;
-      if(p.silent){if(last)quiet();return;}
-      if(seek)quiet();
-      if(!last){
-        bus.gain.setTargetAtTime(.72,now,.035);
-        last=p;
-      }
+      if(seek||p.kind==='voyage'&&last&&
+        (last.t<16&&p.t>=16||last.t<96&&p.t>=96))quiet();
+      begin();
+      if(data&&camera)locate(data,camera,{});
+      if(!last)last=p;
       if(p.kind==='city'){cityTrack(p,now);last=p;return;}
       if(p.kind==='voyage'){seaTrack(p,now);last=p;return;}
       if(p.stormTime!=null){
@@ -388,8 +504,8 @@ export function foley(){
         if(last.kind!==p.kind)rub(1140,.042,.42,.075);
       }
       if(now-lastBreath>4.25){
-        rub(620,.039,1.63,.45,0,1.4);
-        rub(470,.048,1.85,.36,1.67,1.15);
+        inside(620,.039,1.63,.45,0,1.4);
+        inside(470,.048,1.85,.36,1.67,1.15);
         lastBreath=now;
       }
       last=p;

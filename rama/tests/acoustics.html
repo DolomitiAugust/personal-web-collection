@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rama · offline acoustics</title>
+<pre>Rendering…</pre>
+<script type="module">
+import {chamber} from '../reverb.js';
+import {acousticField} from '../sound-field.js';
+import {suitAudio} from '../suit-audio.js';
+
+const out=document.querySelector('pre'),rate=48000;
+const model=await fetch('../map.json').then(r=>r.json());
+function check(ok,msg){
+  if(!ok){out.textContent='FAIL '+msg;throw Error(msg);}
+}
+const field=(x,y,z)=>acousticField(model,{x,y,z},{x:0,y:0,z:1},{});
+const energy=(buffer,i,from,to)=>buffer.getChannelData(i).subarray(from*rate,to*rate)
+  .reduce((sum,x)=>sum+x*x,0);
+
+async function impulse(f){
+  const ctx=new OfflineAudioContext(2,2*rate,rate);
+  const room=chamber(ctx,ctx.destination),src=ctx.createBufferSource();
+  room.update(f);
+  src.buffer=ctx.createBuffer(1,1,rate);
+  src.buffer.getChannelData(0)[0]=1;
+  src.connect(room.input);src.start();
+  const b=await ctx.startRendering();
+  room.stop();
+  return {left:energy(b,0,0,.035),right:energy(b,1,0,.035),
+    tail:energy(b,0,1,2)+energy(b,1,1,2),total:energy(b,0,0,2)+energy(b,1,0,2)};
+}
+const lock=await impulse(field(-24.963,-.059,.002));
+const plain=await impulse(field(-14,-7.99832,0));
+const submerged=await impulse(field(-4.99345,-8.051,0));
+check(lock.right>10*lock.left,'wrong wall bearing');
+check(plain.tail>.00001&&plain.tail>100*lock.tail,'weak or fixed decay');
+check(plain.total<1&&lock.total<1&&submerged.total===0,'unstable or leaking return');
+
+// A dry centred helmet must keep breathing without animation frames.
+async function breathe(effort){
+  const ctx=new OfflineAudioContext(2,6*rate,rate);
+  const noise=ctx.createBuffer(1,rate*2,rate);
+  let seed=8801;
+  const x=noise.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(seed=seed*16807%2147483647)/1073741824-1;
+  const suit=suitAudio(ctx,noise,ctx.destination);
+  suit.update(effort);
+  const b=await ctx.startRendering();
+  suit.stop();
+  const e=energy(b,0,2,6);
+  check(e>0&&e===energy(b,1,2,6),'helmet off centre');
+  return e;
+}
+check(await breathe(1)>1.5*await breathe(0),'effort response');
+out.textContent='PASS';
+</script>

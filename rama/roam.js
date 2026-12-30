@@ -16,7 +16,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   const stick=$('stick'), hint=$('tips'), jump=$('jump');
   let deck,pilot,clearance,flight,modelPlane,flash,active=false,last=0,held=0,scroll=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let body,boots,loading;
+  let body,sound,loading,effort=0,blurred=false;
   let pan=null,thumb=null,joyX=0,joyY=0;
   const keys=new Set(),climb=new Map();
   let start=new URL(location.href).searchParams.get('start');
@@ -33,27 +33,33 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   listen.id='foot-audio';
   $('light').before(listen);
   function audioState(){
-    const on=!!boots?.enabled;
-    listen.hidden=!active||!!flight||!boots?.available;
+    const on=!!sound?.enabled;
+    listen.hidden=!active||!sound?.available;
     listen.setAttribute('aria-pressed',String(on));
-    listen.title=ArchiveLang.t(on?'关闭脚步声':'开启脚步声',on?'Mute footsteps':'Enable footsteps');
+    listen.title=ArchiveLang.t(on?'关闭空间音效':'开启空间音效',on?'Mute spatial audio':'Enable spatial audio');
     listen.setAttribute('aria-label',listen.title);
   }
-  function prepareBoots(){
-    if(!loading&&!boots&&(window.AudioContext||window.webkitAudioContext)){
-      loading=import('./foley.js?v=26').then(({foley})=>{
-        boots=foley();audioState();
+  function prepareSound(){
+    if(!loading&&!sound&&(window.AudioContext||window.webkitAudioContext)){
+      loading=import('./foley.js?v=32').then(({environment})=>{
+        sound=environment();audioState();
+        if(active&&sound.enabled)invalidate();
       }).catch(()=>{loading=null;});
     }
   }
   listen.onclick=async()=>{
-    if(!active||flight||!boots)return;
+    if(!active||!sound)return;
     stage.focus({preventScroll:true});
     listen.disabled=true;
-    await boots.toggle();
+    await sound.toggle();
     listen.disabled=false;
-    audioState();
+    audioState();invalidate();
   };
+  function hear(state){
+    if(!sound?.enabled||blurred||document.hidden)return;
+    if(flight?.paused){sound.quiet();return;}
+    sound.walk(model,camera,state,effort);
+  }
   function actionName(){
     const {t}=ArchiveLang;
     const label=!flight?t('跳跃','Jump'):!flight.bicycle?t('制动','Stop'):
@@ -105,17 +111,17 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   function stop(){
     pace.textContent='';lastReading=0;
     keys.clear();climb.clear();pan=null;last=held=scroll=0;
-    body?.reset();boots?.quiet();
+    body?.reset();effort=0;
     centerStick();
     stage.classList.remove('drag');
     for(const b of document.querySelectorAll('[data-rise]'))b.classList.remove('held');
   }
   function go(id,resume=false){
-    stop();
+    stop();sound?.quiet();
     flight=id==='zero'||flights.includes(id)?flying(id,model,clearance):null;
     if(flight?.bicycle&&!modelPlane){modelPlane=dragonfly();scene.add(modelPlane.craft);}
     if(modelPlane)modelPlane.craft.visible=!!flight?.bicycle;
-    if(!flight)prepareBoots();
+    prepareSound();
     if(flight)flight.project(camera,modelPlane,0);
     else {if(!resume)pilot.go(id,camera.aspect);pilot.project(camera);}
     hint.classList.remove('fade');
@@ -152,7 +158,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     });
     // A guide or a selected landmark supplies the first pose.
     pilot=traveller(model,clearance,null);
-    body=gait(pilot,(...args)=>boots?.footfall(...args));
+    body=gait(pilot,(...args)=>{if(!blurred)sound?.footfall(...args);});
   }
   function guidePassage(metres,heading,elevation){
     if(!following){
@@ -172,6 +178,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     return following;
   }
   function enable(on,destination,resume=false){
+    if(active&&!on)sound?.quiet();
     active=on;
     if(on)prepare();
     if(deck)deck.visible=on;
@@ -234,6 +241,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       flight.look(turn*dt*1.36,tilt*dt*1.08);
       const running=flight.move(dt,f,Math.max(-1,Math.min(1,s)),Math.sign(lift),boost);
       flight.project(camera,modelPlane,dt);
+      effort=flight.bicycle&&running?Math.max(.18,Math.min(1,f)):0;
       actionName();
       if(!lastReading||time-lastReading>130||!running){
         const r=Math.hypot(camera.position.y,camera.position.z);
@@ -272,6 +280,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       forward:f*step,side:s*step,rise:rise*1000,wheel:coast*1000,
       pan:turn*1.36,nod:tilt*1.08,still:reduced.matches,ice
     });
+    effort=pilot.grounded?Math.min(1,.23*rate):0;
     actionName();
     if(!moving&&!scroll&&!pilot.ballistic&&rate<.01){
       pace.textContent='';lastReading=0;
@@ -304,8 +313,16 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     e.preventDefault();
   });
   window.addEventListener('keyup',e=>keys.delete(e.code));
-  window.addEventListener('blur',stop);
-  document.addEventListener('visibilitychange',stop);
+  function silence(){
+    stop();
+    if(active)sound?.quiet();
+  }
+  window.addEventListener('blur',()=>{blurred=true;silence();});
+  window.addEventListener('focus',()=>{blurred=false;if(active)invalidate();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)silence();
+    else if(active)invalidate();
+  });
   document.addEventListener('pointerlockchange',stop);
   function look(dx,dy){
     const gain=radiansPerPixel(camera,stage.clientHeight);
@@ -369,7 +386,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,guidePassage,dismount,obstacles,get active(){return active;},
+  return {enable,frame,hear,stop:silence,guidePassage,dismount,obstacles,get active(){return active;},
     get waterfall(){return active&&start==='waterfall';},
     get airborne(){return active&&!!flight;}};
 }

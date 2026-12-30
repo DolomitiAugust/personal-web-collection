@@ -23,7 +23,7 @@ import * as crossing from './survey.js?v=15';
 import {expedition,shoreParty} from './expedition.js?v=17';
 import {surveyKit,shoreKit} from './survey-kit.js?v=17';
 import {surveyLabel} from './survey-labels.js?v=15';
-import {foley} from './foley.js?v=26';
+import {environment} from './foley.js?v=32';
 import {steps,offRail} from './descent-path.js?v=14';
 import {inbound} from './inbound.js?v=22';
 import {climber} from './climber.js?v=18';
@@ -52,7 +52,7 @@ export function landing({data,scene,camera,stage,vessel,hull,explorer,motion,ent
   let at=0,last=null,playing=false,yaw=0,pitch=0;
   let shot;
   const down=$('descend'),grip=$('grip'),rate=$('speed');
-  const sound=foley();
+  const sound=environment();
   const next=$('journey-next'),listen=$('listen'),inspect=$('inspect');
   // These distant unlit settlements are outside the tracking beam.
   // Keep the cylinder, bowls and roof overhead, and leave collision
@@ -496,7 +496,7 @@ export function landing({data,scene,camera,stage,vessel,hull,explorer,motion,ent
         kit??=surveyKit(scene,camera);team??=expedition(scene,camera);
         kit(p);team(p);
       }
-      sound.frame(p,playing&&!document.hidden,discontinuity);
+      sound.frame(p,playing&&!document.hidden,discontinuity,data,camera);
       discontinuity=false;
       shot={inside:true,metres:p.station??552,stage:p.kind,survey:p,coast,spring,dawn,storm,voyage,at};
       paint();

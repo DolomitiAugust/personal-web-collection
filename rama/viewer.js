@@ -6,7 +6,7 @@ import {build} from './model.js?v=30';
 import {dustEnergy} from './motes.js?v=31';
 import {interior} from './interior.js?v=31';
 import {detail} from './closeup.js?v=31';
-import {roaming} from './roam.js?v=31';
+import {roaming} from './roam.js?v=32';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -65,7 +65,7 @@ const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
 // The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=27');
+const loadJourney=()=>import('./landing.js?v=32');
 const chapter=route?await loadJourney():null;
 let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
@@ -377,6 +377,12 @@ function draw(time){
       manual.time=time;
       invalidate();
     }
+  }
+  // Listen from the final pose, after expedition takeovers have
+  // restored the local time, weather and fraction of open water.
+  if(mode==='roam'){
+    state.waterfall=explorer.waterfall;
+    explorer.hear(state);
   }
   if(starfield)starfield(camera,shot);
   returnFlare.hidden=!!voyage||!!storm||!(manual&&(manual.signal==null||manual.signal>=20)&&
