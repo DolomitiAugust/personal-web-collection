@@ -1,7 +1,7 @@
 import {updateVoyage} from './ocean.js?v=20';
 import * as T from './vendor/three.module.min.js';
 import {build} from './model.js?v=23';
-import {interior} from './interior.js?v=23';
+import {interior} from './interior.js?v=24';
 import {detail} from './closeup.js?v=23';
 import {roaming} from './roam.js?v=22';
 import {rotationControl} from './spin.js?v=11';
@@ -401,6 +401,9 @@ function draw(time){
       else if(time<adaptUntil)waveFrame=setTimeout(invalidate,80);
     }
   }
+  // Dust stays with the local air. No extra animation loop on a
+  // paused tour, a stationary street or a reduced-motion display.
+  state.airborne=inside&&(mode==='roam'||!!shot?.inside)&&zoom<1.35;
   cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
   tour.draw(camera,width,height);
   if(!ready&&!renderer.getContext().isContextLost()){

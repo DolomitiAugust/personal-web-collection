@@ -1,3 +1,5 @@
+import {airColumn} from './air-column.js?v=24';
+import {motes} from './motes.js?v=24';
 import {exposure} from './exposure.js?v=22';
 import {shafts} from './shafts.js?v=10';
 import * as T from './vendor/three.module.min.js';
@@ -6,7 +8,7 @@ import {randomStream} from './surfaces.js?v=8';
 // Cache the stationary light field in vessel space. X covers 50 km, YZ
 // cover the inhabited cylinder. R/G hold two light colours, B the fraction
 // of direct light, A the density of the air. One voxel spans about 250 m.
-function chamber(data){
+function chamber(data,decks){
   const nx=160,n=72,field=new Uint8ClampedArray(nx*n*n*4);
   const random=randomStream(8231);
   const seed=Float32Array.from({length:16384},()=>random()-.5);
@@ -20,34 +22,40 @@ function chamber(data){
   }
   const troughs=data.stairs.angles.map(deg=>{
     const a=deg*Math.PI/180+data.lights.relativeToStairsX/data.projection.referenceRadius;
-    return [7.8*Math.cos(a),7.8*Math.sin(a)];
+    return [Math.cos(a),Math.sin(a)];
   });
   const edge=data.sea.width/2+data.lights.shoreGap;
-  for(let k=0;k<n;k++)for(let j=0;j<n;j++){
-    const y=18*((j+.5)/n-.5),z=18*((k+.5)/n-.5),r=Math.hypot(y,z);
-    // Light from the sunset-side valley shines through the humid air.
-    // Distance measured along the beam and across its spreading penumbra.
-    const [sy,sz]=troughs[2], fall=(sy-y+z-sz)*.5, side=(y-sy+z-sz)*.707;
+  // Three valleys on each plain. Integrate the angular footprint once
+  // for each cross-section, at the radius of its actual trough mouths.
+  function section(y,z,radius){
+    const sy=troughs[2][0]*radius,sz=troughs[2][1]*radius;
+    const fall=(sy-y+z-sz)*.5,side=(y-sy+z-sz)*.707;
     const sheet=Math.exp(-((side/(.35+.195*Math.max(0,fall)))**2)-Math.max(0,fall)*.14)*sat(fall+.6);
-    // Six fan beams (18-23). Resolve the radial and perpendicular
-    // distances in each lamp's own frame. The narrow bright spine and
-    // the penumbra both widen as the fan passes through the axis.
     let dyz=Infinity,fan=0;
     for(const [a,b] of troughs){
-      dyz=Math.min(dyz,(y-a)**2+(z-b)**2);
-      const h=Math.max(0,7.8-(a*y+b*z)/7.8);
-      const lateral=(z*a-y*b)/7.8;
-      const width=.13+h*.285,off=Math.abs(lateral)/width;
-      const core=lateral/(.142+h*.044);
-      const fringe=(off-.43)*6;
-      // A bright narrow spine, a rib on each side and a diffuse fringe.
-      fan+=(.36*Math.exp(-off*off)+.81*Math.exp(-core*core)+.16*Math.exp(-fringe*fringe))/(1+.16*h);
+      const height=radius-(a*y+b*z),lateral=z*a-y*b;
+      dyz=Math.min(dyz,height*height+lateral*lateral);
+      const h=Math.max(0,height);
+      // Convolve the 100 m mouth with one 250 m voxel. A narrow
+      // silvery crest spreads into two softer lobes on either side.
+      const width=data.lights.width*.5+.085;
+      const spine=lateral/(width+h*.048);
+      const off=Math.abs(lateral)/(width+h*.31);
+      const fringe=(off-.52)*5.2;
+      fan+=(.39*Math.exp(-off*off)+.79*Math.exp(-spine*spine)+
+        .24*Math.exp(-fringe*fringe))/(1+.16*h);
     }
+    return {dyz,fan,sheet,fall,side};
+  }
+  for(let k=0;k<n;k++)for(let j=0;j<n;j++){
+    const y=18*((j+.5)/n-.5),z=18*((k+.5)/n-.5),r=Math.hypot(y,z);
+    const north=section(y,z,decks.x),south=section(y,z,decks.z);
     // Dust and droplets concentrate at the wall. The axial air stays
     // clear enough to see the horn sockets through 45 km of atmosphere.
     const radial=sat(r/6.4),haze=radial*radial*(3-2*radial);
     for(let i=0;i<nx;i++){
       const p=4*(i+nx*(j+n*k)),x=50*((i+.5)/nx-.5),ax=Math.abs(x);
+      const {dyz,fan,sheet,fall,side}=x<0?north:south;
       const dx=Math.max(0,edge-ax,ax-edge-data.lights.length);
       const lamp=1/(1+.44*(dyz+dx*dx));
       const origin=x+fall*1.5;
@@ -60,13 +68,13 @@ function chamber(data){
       const beam=sat(.49+g*1.25);
       const mist=noise(.43*x+z*.22,(r-6)*2.3)+.46*noise(x*1.2+z,.9*y-z);
       const marine=Math.exp(-.026*x*x)*Math.exp(-((r-7.7)**2)*1.4);
-      const fans=fan*(.22+.78*haze)/(1+dx*dx*1.28);
-      field[p]=255*sat(.035+.39*lamp+.026*beam+.048*mist+fans*(.63+.32*beam));
+      const fans=fan*(.16+.84*haze)/(1+dx*dx*1.55);
+      field[p]=255*sat(.035+.39*lamp+.026*beam+.048*mist+fans*(.59+.46*beam));
       field[p+1]=255*sat(.009+.28*beam**3+.21*lamp+.16*marine*beam+1.9*rays);
       // The light reaching the facing wall follows the same footprint
       // as the fan in the air, including its two axial falloffs.
       field[p+2]=255*sat(.13+.90*beam+.49*lamp+.6*rays+.94*fans+.38*sat((ax-21)*.6));
-      field[p+3]=255*sat((.07+.93*haze)*(.29+marine*.38+mist*(.22+.25*marine)));
+      field[p+3]=255*sat((.052+.948*haze)*(.32+marine*.26+mist*(.24+.24*marine)));
     }
   }
   const map=new T.Data3DTexture(new Uint8Array(field.buffer),nx,n,n);
@@ -258,7 +266,8 @@ float contact(vec3 p,float jitter){
 vec4 volume(vec3 p){
   return texture(air,p/vec3(50.,18.,18.)+.5);
 }
-uniform float eyeRadius,bankFog;
+uniform vec3 decks;
+uniform float coast,eyeRadius,bankFog;
 #ifdef WEATHER
 uniform float firstLight;
 // Clip to the annulus from sea level to 1.15 km altitude. In the
@@ -415,8 +424,9 @@ vec4 cloudBank(vec3 origin,vec3 dir,float km,float jitter){
   float axial=1.-smoothstep(1.5,2.62,sqrt(r2));
   if(axial>.001&&a>.0001){
     float b=dot(origin.yz,dir.yz);
-    vec3 hit=origin+dir*((sqrt(b*b+a*(64.-r2))-b)/a);
-    float w=dot(hit.yz*.125,lightAxis);
+    vec3 hit=origin+dir*((sqrt(b*b+a*(decks.x*decks.x-r2))-b)/a);
+    if(hit.x>coast)hit=origin+dir*((sqrt(b*b+a*(decks.z*decks.z-r2))-b)/a);
+    float w=dot(normalize(hit.yz),lightAxis);
     float d2=max(0.,(1.-(4.*w*w-3.)*w)*14.22);
     float x=max(0.,abs(abs(hit.x)-11.5)-5.);
     float d=d2+x*x;
@@ -447,6 +457,9 @@ vec4 steamLayer(vec3 dir,float km,float jitter){
   // Let steam rise from the sea first. Once the clouds have started
   // forming, the crests disperse in place rather than sinking again.
   float front=8.05-(.23+5.42*smoothstep(0.,1.,mist+1.5*cloud));
+  // The radial norm is convex along a chord. If both ends are
+  // below the plume front, the whole sea interval is clear.
+  if(max(length(origin.yz+dir.yz*start),length(origin.yz+dir.yz*end))<=max(2.3,front-.3))return emptyAir;
   for(int j=0;j<64;j++){
     float t=start+(float(j)+.5+(jitter-.5)*.93)*stride;
     vec3 p=origin+dir*t;
@@ -497,17 +510,19 @@ uniform vec2 weatherSize;
 // Integrate the slowly varying weather at half resolution. Reconstruct
 // the RGB radiance and transmittance independently of surface colour.
 // Reject samples across depth edges to keep rails and crew in silhouette.
-vec3 resolveWeather(vec3 sceneAir){
+vec3 resolveWeather(vec3 sceneAir,float front){
   vec2 centre=uvScreen*weatherSize;
-  float front=texture2D(depth,uvScreen).r;
   vec4 total=vec4(0.);
   float weight=0.;
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
     vec2 pos=floor(centre)+vec2(x,y)+.5;
     vec2 uv=pos/weatherSize;
-    float dz=(texture2D(depth,uv).r-front)*logFar;
+    // Compare distances, not stored log depths. A glove at 13 cm
+    // and the street beyond it are close in the log depth buffer.
+    float z=exp2(texture2D(depth,uv).r*logFar)-1.;
+    float dz=(z-front)/max(.001,min(front,z));
     vec2 d=pos-centre;
-    float w=exp2(-1.56*dot(d,d))/(1.+260.*dz*dz);
+    float w=exp2(-1.56*dot(d,d))/(1.+94.*dz*dz);
     total+=texture2D(weatherMap,uv)*w;
     weight+=w;
   }
@@ -524,6 +539,7 @@ float cloudBreak(vec3 p){
   return smoothstep(.35,.70,a+.38*(texture(turbulence,uv*4.1).r-.5));
 }
 ${shafts}
+${airColumn}
 uniform sampler2D adaptation;
 uniform highp sampler2DShadow sunMap;
 uniform mat4 intoSun;
@@ -536,8 +552,7 @@ uniform vec3 island;
 // against the *same* orthographic shadow map as the lit architecture.
 // Project the ray once, then advance linearly in shadow coordinates.
 // Fade at the atlas boundary and stop at the first visible surface.
-float litAir(vec3 dir,float km,float noise){
-  float span=min(.52,km);
+float litAir(vec3 dir,float span,float noise){
   vec3 origin=(intoSun*vec4(eye[3].xyz,1.)).xyz;
   vec3 stepRay=mat3(intoSun)*dir*span/8.;
   vec3 uv=origin+stepRay*(.16+.68*noise);
@@ -550,7 +565,7 @@ float litAir(vec3 dir,float km,float noise){
   }
   return sum*.125;
 }
-vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
+vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
   float phase=max(0.,dot(worldRay,keyDir));
   vec3 ray=worldRay*lengthKm;
   vec4 here=volume(eye[3].xyz+ray);
@@ -579,15 +594,24 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
     // taps on occlusion along the much finer street-scale light field.
     int count=lengthKm<.14?2:lengthKm<.84?5:lengthKm<2.6?9:16;
     float width=1./float(count);
+    float corridor=smoothstep(1.2,14.,lengthKm);
+    float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     for(int j=0;j<count;j++){
-      float t=(float(j)+.5+(jitter-.5)*.45)*width;
+      // Decorrelate successive strata. Long rays otherwise align
+      // into rings where a 10 km light trough enters the next cell.
+      float u=fract(offset+float(j)*.61803399+jitter*.56);
+      float t=(float(j)+.5+mix((jitter-.5)*.45,(u-.5)*.62,corridor))*width;
       vec4 sampleAir=volume(eye[3].xyz+ray*t);
-      float remain=exp(-lengthKm*(.009+.123*sampleAir.a)*width);
+      float remain=exp(-lengthKm*(.009+.13*sampleAir.a)*width);
       // Forward scattering lights the dust above the six bright trenches.
       float high=sampleAir.r*sampleAir.r;
       vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.46,.63,.86)*high;
       float fans=high*sampleAir.b*(1.-blue*.46);
-      incident+=vec3(.64,.69,.76)*fans*(.24+.6*phase*phase);
+      // Droplets pick up the cold centre of each fan. Dust on
+      // either side gets the warmer grazing light from the plain.
+      incident+=vec3(.52,.72,1.03)*fans*(.51+.8*phase*phase);
+      incident+=vec3(.015,.029,.047)*corridor*(.19+.81*sampleAir.b);
+      incident+=warm*sampleAir.g*sampleAir.g*(1.-blue)*.50;
       if(cloud>.001&&j%4==1&&eyeRadius+lengthKm>3.6){
         float radial=length((eye[3].xyz+ray*t).yz);
         float deck=smoothstep(3.6,5.8,radial)*cloud;
@@ -600,51 +624,63 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
       transmit*=remain;
     }
   }
-  // A few hundred metres of denser air hug each inhabited surface.
-  // Work with the actual radii, including both cliffs. A sightline
-  // looking upwards leaves this layer quickly even when it ends 16 km away.
-  vec3 nearAir=eye[3].xyz+worldRay*min(.72,lengthKm)*.52;
-  float floorR=8.+.05*smoothstep(-5.1,-4.9,nearAir.x)-.5*smoothstep(4.96,5.04,nearAir.x);
-  float low=smoothstep(floorR-.42,floorR-.045,length(nearAir.yz));
-  float veil=low*(.135*(1.-exp(-lengthKm*2.1))+.29*(1.-exp(-lengthKm*.34)));
-  // Evaluate the deck footprint a short way along the view ray.
-  // From the dyke, a look inwards crosses lit dust, but a look out
-  // to the 500 m cliff crosses open water, even in the same shadow map.
-  float sea=1.-smoothstep(4.96,5.24,abs(nearAir.x));
-  float inland=1.;
-  if(sea>0.&&low>0.){
-    float arc=8.*(3.14159265-atan(nearAir.z,-nearAir.y))-island.x;
-    float edge=length(vec2(nearAir.x,arc)/island.yz);
-    inland=1.-smoothstep(.89,1.025,edge);
-  }
-  float marine=sea*(1.-inland);
-  veil*=1.-marine*.68;
-  vec3 dust=mix(vec3(.087,.129,.161),vec3(.31,.20,.107),phase*phase);
-  dust=mix(dust,vec3(.046,.133,.24),blue);
-  dust=mix(dust,vec3(.065,.09,.105),marine*(1.-blue));
-  // Shafts in the streets fall across a cool, diffuse floor of skylight.
-  // No added air over a glove, a close-up of stone, or the unlit sea.
-  float local=streets*low*(1.-marine)*smoothstep(.007,.075,lengthKm);
-  if(local>.001){
-    float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    float sunlit=litAir(worldRay,lengthKm,noise);
-    float extent=1.-exp(-min(.52,lengthKm)*2.8);
-    float forward=.115+.34*phase*phase+.85*pow(phase,12.);
-    vec3 source=mix(vec3(1.,.72,.418),vec3(.46,.79,1.35),blue);
-    glow+=source*(sunlit*forward*extent*.52*local);
-    dust*=mix(vec3(1.),vec3(.57,.73,.92)+.54*sunlit,local);
+  // Resolve the boundary layer separately from the 250 m light
+  // field. Clip it against both coastlines and the first visible
+  // surface. A view across the axis can cross the shallow layer twice.
+  float veil=0.;
+  vec3 dust=vec3(0.);
+  if(lengthKm>.004&&power>.001&&bankFog<.65){
+    vec2 column=lowColumn(eye[3].xyz,ray);
+    float path=column.x+column.y;
+    if(path>.0001){
+      float wet=column.y/path;
+      float sunward=phase*phase;
+      float tau=.43*(1.-exp(-path*.36))+.108*(1.-exp(-path*2.4));
+      // The thin maritime layer has lower contrast than backlit
+      // dust over the plain. Keep the 500 m south cliff dark.
+      veil=(1.-exp(-tau))*mix(1.,.48,wet)*smoothstep(.004,.045,lengthKm);
+      dust=mix(vec3(.095,.148,.183),vec3(.34,.217,.118),sunward);
+      dust=mix(dust,vec3(.048,.078,.101),wet);
+      dust=mix(dust,vec3(.049,.154,.31),blue);
+      // Only the nearby part of a ray can cast urban shafts. The
+      // dyke looks out on water and inwards on the dusty streets.
+      if(streets>.001&&lengthKm>.007){
+        float span=min(.52,lengthKm);
+        vec3 nearAir=eye[3].xyz+worldRay*span*.5;
+        float sea=1.-smoothstep(coast-.03,coast+.11,abs(nearAir.x));
+        float land=1.;
+        if(sea>0.){
+          float arc=8.*(3.14159265-atan(nearAir.z,-nearAir.y))-island.x;
+          float edge=length(vec2(nearAir.x,arc)/island.yz);
+          land=1.-sea*smoothstep(.89,1.025,edge);
+        }
+        float altitude=mix(nearAir.x<0.?decks.x:decks.z,decks.y,sea)-length(nearAir.yz);
+        float local=streets*land*(1.-smoothstep(.11,.425,altitude))*smoothstep(.007,.075,lengthKm);
+        if(local>.001){
+          float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+          float sunlit=litAir(worldRay,span,noise);
+          float extent=1.-exp(-span*2.8);
+          float forward=.114+.33*sunward+1.08*pow(phase,12.);
+          vec3 source=mix(vec3(1.,.715,.414),vec3(.46,.79,1.35),blue);
+          glow+=source*(sunlit*forward*extent*.52*local);
+          dust*=mix(vec3(1.),vec3(.57,.73,.92)+.54*sunlit,local);
+        }
+      }
+    }
   }
   // Dark adaptation preserves just the silhouette of the opposite
   // wall. Keep the dormant fans completely out of the night sky.
   vec3 night=vec3(.004,.009,.017)*(1.-transmit);
-  vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust*mix(.03,1.,power),veil);
+  vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust,veil*power);
   // Half-resolution weather must not spread over centimetre-wide rails.
   // In the whiteout use native depth for each glove, tread and helmet.
   if(mist+cloud>.001){
     float gap=max(2.10-eyeRadius,eyeRadius-3.97);
-    if(bankFog<.65&&(mist>.001||lengthKm>gap)){
+    float x=eye[3].x;
+    bool seaRay=min(x,x+ray.x)<coast&&max(x,x+ray.x)>-coast;
+    if(bankFog<.65&&((mist>.001&&seaRay)||(cloud>.001&&lengthKm>gap))){
       float nearEye=1.-smoothstep(0.,.48,bankFog);
-      sceneAir=mix(sceneAir,resolveWeather(sceneAir),nearEye);
+      sceneAir=mix(sceneAir,resolveWeather(sceneAir,frontZ),nearEye);
     }
     if(bankFog>.001){
       vec3 draft=eye[3].xyz+worldRay*.016;
@@ -734,7 +770,7 @@ void main(){
   vec3 base=texture2D(lit,uvScreen).rgb;
   float ao=contact(pos,jitter);
   base*=mix(ao,1.,smoothstep(.32,1.36,luma(base)));
-  vec3 c=scatter(base,dir,length(pos),jitter);
+  vec3 c=scatter(base,dir,length(pos),-pos.z,jitter);
   // Dark adaptation brings out the distant contours without burning
   // out a nearby glove, the torch cone or a companion's helmet lens.
   if(pupil>0.){
@@ -785,7 +821,10 @@ export function atmosphere(renderer,model,rig,sun){
     samples=[2,4].find(n=>color?.includes(n)&&depth?.includes(n))||0;
   }
   const size=new T.Vector2();
-  const lightField=chamber(model);
+  const north=model.projection.referenceRadius,water=north+model.sea.northCliff;
+  const decks=new T.Vector3(north,water,water-model.sea.southCliff);
+  const lightField=chamber(model,decks);
+  const dust=motes(sun);
   const angle=model.stairs.angles[0]*Math.PI/180+model.lights.relativeToStairsX/model.projection.referenceRadius;
   const output=new T.WebGLRenderTarget(1,1,{
     type:highRange?T.HalfFloatType:T.UnsignedByteType,
@@ -799,6 +838,7 @@ export function atmosphere(renderer,model,rig,sun){
   });
   let banks,wisps;
   const uniforms={
+    decks:{value:decks},coast:{value:model.sea.width*.5},
     island:{value:new T.Vector3(model.island.x,model.island.width*.5,model.island.length*.5)},
     adaptation:{value:null},intoSun:{value:sun.shadow.matrix},sunMap:{value:null},
     keyDir:{value:new T.Vector3()},streets:{value:0},
@@ -842,7 +882,7 @@ export function atmosphere(renderer,model,rig,sun){
       renderer.getDrawingBufferSize(size);
       output.setSize(size.x,size.y);
       renderer.setRenderTarget(output);
-      renderer.render(scene,camera);
+      dust.render(renderer,scene,camera,state,size);
       renderer.setRenderTarget(null);
       uniforms.eye.value=camera.matrixWorld;
       uniforms.keyDir.value.subVectors(sun.position,sun.target.position).normalize();
@@ -877,6 +917,6 @@ export function atmosphere(renderer,model,rig,sun){
       }
       renderer.render(post,lens);
     },
-    release(){output.dispose();weatherTarget.dispose();meter.reset();}
+    release(){dust.dispose();output.dispose();weatherTarget.dispose();meter.reset();}
   };
 }

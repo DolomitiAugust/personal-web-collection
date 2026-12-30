@@ -258,6 +258,15 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **管道**　三组建筑上共 36 处跨街管束，每处三根。管身沿原来的曲线延伸，经过暗环和弧形肩部嵌进两侧环墙。管口与墙角使用实体几何，参与碰撞。金属颜色、收口形状和材质尺度为美术推演。
 - **检查**　用 `node tests/conduits.mjs` 核对管口间距、嵌入深度与管身闭合情况。用 `node tests/city-walk.mjs` 检查横竖屏手套接触和沿途接管位置。近景复用 `patina.js` 生成的纹理，`island-finish.js` 在着色器中按观察距离和像素大小调整细节。
 
+## 第二十阶段 · 大气与空间纵深
+
+[中轴看黎明](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=dawn) · [从北岸看纽约岛](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=shore#roam) · [走向第一道环墙](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=apron) · [云筒里的南极](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud)
+
+- **远景**　从北岸沿海面平视，再抬头看对面的筒壁。平视时视线在低空停留很久，仰望时很快进入清澈的轴心，临近对面才重新穿过低空。南北平原与海面的半径分别为 8、7.55 和 8.05 公里。计算会在两道海岸处分段，遇到近处物体就停下。
+- **体积光**　两侧各三条光带分别对准各自的直谷。黎明的散射偏蓝，白昼能看见背光建筑之间的暖光。起雾和云筒阶段根据遮挡物的实际距离合成雾气，保留前景栏杆、队员与手套的轮廓。
+- **近处微粒**　走进日照下的街道，在逆光处缓慢转身。微粒在罗摩坐标中轻微漂移，受建筑投影和视线遮挡。十二米外淡出，中轴、暗场、浓云和望远镜下停用。它们随场景更新，不单独唤醒静止画面。
+- **建模假设与检查**　低空层厚度 460 米、密度曲线、空气颜色及微粒均为视觉推演。通过 HTTP 打开 [WebGL 2 光程测试](tests/air-column.html)，可用 50 条视线将实际着色器与独立的数值积分对照。测试不随模型加载。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

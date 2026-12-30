@@ -1,0 +1,92 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rama · air column test</title>
+<pre>Checking WebGL 2…</pre>
+<script type="module">
+import {airColumn} from '../air-column.js';
+
+const out=document.querySelector('pre'),g=document.createElement('canvas').getContext('webgl2');
+function check(ok,msg){
+  if(!ok){out.textContent='FAIL '+msg;throw Error(msg);}
+}
+check(g,'WebGL 2 unavailable');
+const program=g.createProgram();
+function shader(type,body){
+  const s=g.createShader(type);
+  g.shaderSource(s,'#version 300 es\nprecision highp float;\n'+body);
+  g.compileShader(s);
+  check(g.getShaderParameter(s,g.COMPILE_STATUS),g.getShaderInfoLog(s));
+  g.attachShader(program,s);
+}
+shader(g.VERTEX_SHADER,`
+  uniform vec3 origin,ray,decks;
+  uniform float coast;
+  out vec2 path;
+  ${airColumn}
+  void main(){path=lowColumn(origin,ray);gl_Position=vec4(0.,0.,0.,1.);}
+`);
+shader(g.FRAGMENT_SHADER,'out vec4 c;void main(){c=vec4(1.);}');
+g.transformFeedbackVaryings(program,['path'],g.INTERLEAVED_ATTRIBS);
+g.linkProgram(program);
+check(g.getProgramParameter(program,g.LINK_STATUS),g.getProgramInfoLog(program));
+g.useProgram(program);
+const loc=k=>g.getUniformLocation(program,k),target=g.TRANSFORM_FEEDBACK_BUFFER;
+g.uniform3f(loc('decks'),8,8.05,7.55);
+g.uniform1f(loc('coast'),5);
+g.bindBufferBase(target,0,g.createBuffer());
+g.bufferData(target,8,g.STREAM_READ);
+g.enable(g.RASTERIZER_DISCARD);
+const got=new Float32Array(2);
+let count=0,worst=0;
+
+function test(p,q){
+  const d=q.map((x,i)=>Math.fround(x-p[i]));
+  p=p.map(Math.fround);
+  g.uniform3fv(loc('origin'),p);
+  g.uniform3fv(loc('ray'),d);
+  g.beginTransformFeedback(g.POINTS);
+  g.drawArrays(g.POINTS,0,1);
+  g.endTransformFeedback();
+  g.getBufferSubData(target,0,got);
+  check(!g.getError(),'GPU read failed');
+
+  // Independent midpoint integration. Split only at the two coastlines.
+  const cuts=[0,1],ref=[0,0],km=Math.hypot(...d),N=8192;
+  for(const x of [-5,5]){
+    const t=(x-p[0])/d[0];
+    if(t>0&&t<1)cuts.push(t);
+  }
+  cuts.sort((a,b)=>a-b);
+  for(let i=1;i<cuts.length;i++){
+    const a=cuts[i-1],b=cuts[i],x=p[0]+d[0]*(a+b)/2;
+    const R=x< -5?8:x>5?7.55:8.05,lo=(R-.46)**2;
+    let sum=0;
+    for(let j=0;j<N;j++){
+      const t=a+(b-a)*(j+.5)/N;
+      const r2=(p[1]+t*d[1])**2+(p[2]+t*d[2])**2;
+      sum+=Math.max(0,Math.min(1,(r2-lo)/(R*R-lo)));
+    }
+    ref[+(R===8.05)]+=km*(b-a)*sum/N;
+  }
+  for(let i=0;i<2;i++){
+    const err=Math.abs(ref[i]-got[i])*1000;
+    check(got[i]>=0&&err<.08,`origin ${p}, ray ${d}, got ${got}, expected ${ref}`);
+    worst=Math.max(worst,err);
+  }
+  count++;
+}
+function both(p,q){test(p,q);test(q,p);}
+both([-19,0,0],[19,0,0]);
+both([-19,7.99,0],[19,-7.54,0]);
+both([-19,7.99,0],[19,7.26,0]);
+both([-5.0002,7.99,-.12],[-4.9999,7.99,.08]);
+for(const [x,y,R] of [[-19,-5.01,8],[-4.99,4.99,8.05],[5.01,19,7.55]]){
+  const h=R-.46;
+  both([x,h-.00015,0],[y,h+.00015,0]);
+  both([x,0,0],[x,0,R-.001]);
+  both([x,0,R-.002],[x+.000001,0,R-.002]);
+  both([x,R-.002,0],[y,R-.002,0]);
+  for(const dh of [-.01,0,.01])both([x,h+dh,-2],[y,h+dh,2]);
+}
+out.textContent=`PASS · ${count} rays · max error ${worst.toFixed(4)} m`;
+</script>
