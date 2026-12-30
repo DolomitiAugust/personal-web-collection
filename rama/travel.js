@@ -23,6 +23,8 @@ export function traveller(data,clearance,start='shore') {
   };
   // Look up from the open lane about 35 m before the first crossing.
   const crossing=PI/12-.039;
+  // Hover outside the nearest nickel shoulder, clear of its flared lip.
+  const collar=PI/12-.0232;
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
@@ -50,6 +52,7 @@ export function traveller(data,clearance,start='shore') {
     southquay:[1.495,island,0,.065],
     'new-york':[-.892,island+.041/R,-PI/2+.095,.156],
     pipes:[-.896*cos(crossing),island+.896*sin(crossing)/R,-PI/2+.265,.985],
+    collar:[-.872*cos(collar),island+.872*sin(collar)/R,-.69,-.42,.05855],
     plaza:[1.27,island+.82/R,-2.01,.19],
     paris:town('paris',0,-.0275,.02,.13),
     london:town('london',0,-.512,.01,.174),

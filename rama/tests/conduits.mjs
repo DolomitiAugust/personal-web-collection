@@ -2,13 +2,14 @@
 // batch, including the crossings outside the expedition's walking route.
 import assert from 'node:assert/strict';
 import {Group} from '../vendor/three.module.min.js';
+import {skyline} from '../distance-detail.js';
 import {settlements} from '../settlements.js';
 import data from '../map.json' with {type:'json'};
 
 const island=new Group();
 settlements(island,{...data,cities:[]});
 const {geometry}=island.getObjectByName('new-york-metal');
-const {position}=geometry.attributes,indices=geometry.index.array;
+const {position,aConduit}=geometry.attributes,indices=geometry.index.array;
 assert(indices instanceof Uint16Array,'Keep the island metal batch within 16-bit indices');
 const R=data.projection.referenceRadius,deck=R+data.sea.northCliff-.067;
 const pipes=[],ends=new Map();
@@ -31,6 +32,32 @@ for(let i=0;i<position.count;i++){
 }
 assert.equal(ends.size,3*12*3);
 
+// Walk the same strips independently of their construction. Every
+// profile runs from inside one wall to inside the other, with one
+// complete turn per row and no duplicated vertex at the meridian.
+assert(aConduit.array instanceof Uint16Array);
+assert.equal(aConduit.count,position.count);
+const profiles=new Map();
+for(let i=0;i<position.count;i++){
+  const packed=aConduit.getX(i);
+  if(!pipes[i]){assert.equal(packed,0);continue;}
+  const key=pipes[i].key;
+  if(!profiles.has(key))profiles.set(key,[]);
+  const profile=profiles.get(key);
+  const distance=(packed>>4)/64-2;
+  assert.equal(packed%16,profile.length%12);
+  if(profile.length%12)assert.equal(distance,profile.at(-1));
+  else if(profile.length)assert(distance>profile.at(-1));
+  profile.push(distance);
+}
+for(const profile of profiles.values()){
+  assert.equal(profile.length,20*12);
+  assert(profile[0]<-1&&profile.at(-1)>61);
+}
+const far=skyline(geometry);
+assert.equal(far.attributes.aConduit.count,far.attributes.position.count);
+assert(far.attributes.aConduit.array.some(Boolean));
+
 // Opposite edges of neighbouring triangles cancel. Any remaining edge
 // must lie entirely inside one drum, including the back side of the tube.
 const edges=new Map();
@@ -49,4 +76,4 @@ for(const [i,j] of edges.values()){
   ends.set(key,ends.get(key)|side);
 }
 for(const [key,sides] of ends)assert.equal(sides,3,'Missing wall return at '+key);
-console.log('108 conduit spans, clearances and embedded ends passed');
+console.log('108 conduit spans, swept material coordinates, clearances and embedded ends passed');

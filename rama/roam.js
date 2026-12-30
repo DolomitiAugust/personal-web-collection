@@ -1,6 +1,6 @@
 import {gait} from './gait.js?v=26';
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=28';
+import {traveller} from './travel.js?v=30';
 import {eye,spatialIndex,sweeper} from './collision.js?v=27';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
@@ -24,7 +24,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   let lastReading=0;
   const aerial=$('altitude');
   const settlements=[...model.cities,model.island];
-  const islandStops=['pier','quay','southquay','pipes','plaza'];
+  const islandStops=['pier','quay','southquay','pipes','collar','plaza'];
   const action=$('action');
   const gText=r=>earthG(r).toFixed(r<1.5?3:2)+' g';
   // The same small speaker control as in the guided walk. Keep free

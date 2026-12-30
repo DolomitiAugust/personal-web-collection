@@ -29,8 +29,10 @@ export function skyline(source,cell=.003){
   // this distant mesh, so eviction never frees a nearby mesh's attributes.
   const normal=source.attributes.normal.array,color=source.attributes.color.array;
   const xyz=new Float32Array(3*vertices),normals=new Int8Array(xyz.length),rgb=new Uint8Array(xyz.length);
+  const turn=source.attributes.aConduit?.array,arc=turn&&new Uint16Array(vertices);
   for(let i=0;i<remap.length;i++){
     if(remap[i]<0)continue;
+    if(arc)arc[remap[i]]=turn[i];
     for(let j=0;j<3;j++){
       const from=3*i+j,to=3*remap[i]+j;
       xyz[to]=snapped[from];
@@ -42,6 +44,7 @@ export function skyline(source,cell=.003){
   small.setAttribute('position',new BufferAttribute(xyz,3));
   small.setAttribute('normal',new BufferAttribute(normals,3,true));
   small.setAttribute('color',new BufferAttribute(rgb,3,true));
+  if(arc)small.setAttribute('aConduit',new BufferAttribute(arc,1));
   const Index=vertices<65535?Uint16Array:Uint32Array;
   small.setIndex(new BufferAttribute(new Index(kept.subarray(0,n)),1));
   if(!source.boundingSphere)source.computeBoundingSphere();

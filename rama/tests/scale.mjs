@@ -102,5 +102,37 @@ for(const aspect of [16/9,390/794,21/9]){
   }
   assert.equal(spans,3);
   assert(!under&&start.distanceTo(camera.position)>.070,'Did not clear the crossing');
+
+  // Hold outside the first return. Moving in, across the metal or
+  // dropping back down to street level must use the same solid skin.
+  function clear(){
+    pilot.project(camera);
+    const {x,y,z}=camera.position;
+    assert.equal(clearance.cast(x,Math.atan2(z,y),Math.hypot(y,z),0,0,0).time,1);
+  }
+  visit('collar');
+  clear();
+  assert(!pilot.grounded);
+  const lip=hit(camera.position,camera.getWorldDirection(new T.Vector3()),[metal,stone]);
+  assert(lip?.object===metal&&lip.distance>.002&&lip.distance<.016,'Lost the collar in frame');
+  for(const [forward,side] of [[.024,0],[0,-.024]]){
+    visit('collar');
+    // Face the inner wall squarely, or strafe into the nearest pipe
+    // at its centre height, instead of glancing along its shoulder.
+    pilot.look(angle-pilot.heading,0);
+    if(side)pilot.move(0,0,-.006,1);
+    clear();
+    const from=camera.position.clone();
+    for(let i=0;i<30;i++){
+      pilot.move(forward/30,side/30,0,.05);
+      clear();
+    }
+    const metres=1000*from.distanceTo(camera.position);
+    assert(metres>6&&metres<14,`Expected ${side?'pipe':'wall'} contact, moved ${metres} m`);
+  }
+  visit('collar');
+  pilot.move(0,0,-.075,1);
+  clear();
+  assert(pilot.grounded,'Did not reach the street below the shoulder');
 }
 console.log('Island crew perspective, eye height, three overhead pipes and street shadows passed');

@@ -321,6 +321,16 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **适应明暗**　细长灯带掠过视野时，周围亮度变化更小。走出阴影，大面积亮处会让眼睛更快适应。光晕按视角计算，缩放和动态分辨率切换时保持稳定。
 - **推定与检查**　主光方向、空气散射和局部反光是美术近似。仍用同一组阴影、空气和测光缓冲区。运行 `node tests/air-budget.mjs` 和 `node tests/coast.mjs` 核对光束位置、光晕尺度、倒影开口和六处谷底几何。
 
+## 第二十六阶段 · 材质精细化
+
+[管道近景](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=collar#roam) · [摸索墙面](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=wallDetail) · [贴近路面](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=streetLevel) · [巴黎长街](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=paris#roam) · [伦敦罐群](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=london#roam)
+
+在「漫游 → 前往」里选「纽约岛 · 管道近景」。起点悬在环街上方约 60 米，能看到三根管道嵌进同一面墙。左右移动，看冷色和暖色金属上的亮带经过弧形接头。原地按 Q 降到街面，再抬头看三根管道离地有多高。
+
+- **金属**　108 根管道各自沿弧线展开纹理。管身有纵向细纹，接头收窄的地方更暗，两边的凸缘更亮。纹理绕管身一周时保持连续。
+- **墙与地面**　纽约岛的墙体保留封闭曲面，斜光下可以看到像熔体冷却留下的浅纹。街面有两层疏密不同的细纹，随视距和观察角度淡出。巴黎灰墙的反光较宽，其他五座城市的金属罐体和管路比底座更亮。
+- **推定与检查**　合金色泽、纹理和反光强度是美术推演。沿用原有尺寸、碰撞面和共享纹理。运行 `node tests/conduits.mjs` 和 `node tests/scale.mjs` 检查纹理坐标、接头封闭性、近景构图、靠近管壁和降回街面的过程。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

@@ -130,8 +130,9 @@ export function district(parent, feature, radius, height=h=>h) {
   // The centre line starts 16 m inside one drum and ends 17 m inside
   // the other. Only bury the first and last section. At the inner wall
   // adjacent conduits have just 7.66 m between their centres.
+  const sides=12;
   function conduit(c,path){
-    const b=pool(c),sides=12;
+    const b=pool(c);
     const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...world(p))));
     const length=curve.getLength()*1000;
     // Metres from the wall, radius in metres, metal tint. A tapered
@@ -150,6 +151,10 @@ export function district(parent, feature, radius, height=h=>h) {
       const side=new THREE.Vector3().crossVectors(axis,new THREE.Vector3(0,-p.y,-p.z)).normalize();
       const top=new THREE.Vector3().crossVectors(side,axis);
       const start=b.positions.length/3;
+      // Store the arc on a common 60 m span and the azimuth in one
+      // word. The 2 m bias reserves zero for the rest of the metal.
+      const along=60*(d-16)/(length-33);
+      (b.rows??=[]).push(start,Math.round((along+2)*64)*16);
       for(let j=0;j<sides;j++){
         const a=tau*j/sides;
         const q=p.clone().addScaledVector(top,r*.001*Math.cos(a)).addScaledVector(side,r*.001*Math.sin(a));
@@ -166,11 +171,18 @@ export function district(parent, feature, radius, height=h=>h) {
   function finish() {
     const group=new THREE.Group();
     group.name=feature.id;
-    meshData.forEach(({positions,colors,indices},batch)=>{
+    meshData.forEach(({positions,colors,indices,rows},batch)=>{
       if (!positions.length) return;
       const geometry=new THREE.BufferGeometry();
       geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
       geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      if(rows){
+        const turn=new Uint16Array(positions.length/3);
+        for(let i=0;i<rows.length;i+=2){
+          for(let j=0;j<sides;j++)turn[rows[i]+j]=rows[i+1]+j;
+        }
+        geometry.setAttribute('aConduit',new THREE.BufferAttribute(turn,1));
+      }
       geometry.setIndex(indices);
       geometry.computeVertexNormals();
       geometry.computeBoundingSphere();
@@ -179,6 +191,7 @@ export function district(parent, feature, radius, height=h=>h) {
           vertexColors:true, roughness:batch===1?.4:.72, metalness:batch===1?.46:.1,
           emissive:batch===1?0x211c12:0x101518
         });
+      if(rows)material.userData.turned=true;
       const mesh=new THREE.Mesh(geometry,material);
       mesh.userData.district=feature.id;
       if(feature.id==='new-york')material.userData.origin=feature.x;

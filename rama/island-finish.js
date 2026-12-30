@@ -43,6 +43,19 @@ export const deckFinish=`
   // A polished facet reflects more strongly along a grazing sightline.
   // Feed the same relief to the lighting normal, with no displacement.
   float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+  // Thin vitreous layers run through the casting below the polish.
+  // Bend both scales with the existing wash. Estimate each footprint
+  // before wrapping, so even a grazing view loses the fine layers first.
+  float fold=dot(across,vec2(.77,-.47))+.34*cloud+.036*lustre+
+    .28*sin(.63*across.x+1.15*across.y+1.84*wash);
+  vec2 phase=fold*vec2(9.17,38.64)+vec2(4.5*cloud,10.*bloom);
+  vec2 strata=sin(phase)*(1.-smoothstep(vec2(.72),vec2(2.64),fwidth(phase)));
+  float glass=weight*(1.-smoothstep(.017,.038,range))*
+    smoothstep(.31,.66,glaze.x+.56*cloud+.27*drawn*ringWeight);
+  float vein=glass*(.68*strata.x+.46*strata.y);
+  roughnessFactor-=(.087+.091*grazing)*vein;
+  diffuseColor.rgb*=1.+vec3(.029,.052,.086)*vein;
+  micro+=.045*vein;
   micro+=silk*.67+.19*chip-.23*pit;
   roughnessFactor-=.046*grazing*weight+.64*silk+.057*chip;
   diffuseColor.rgb*=1.+vec3(.02,.065,.14)*chip;
@@ -84,16 +97,64 @@ if(range<.65&&h>30.&&h<83.){
   }
 }`;
 
+// Decode before interpolation. The unit circle crosses the shared
+// vertex at noon continuously, including the curved wall returns.
+export const turnPoint=`
+  float angle=mod(aConduit,16.)*.523598776;
+  vTurn=vec3(floor(aConduit/16.)/64.-2.,cos(angle),sin(angle));`;
+
+// Draw the alloy out along the sweep. Both frequencies close after
+// one turn. Differentiate the circle instead of the wrapped angle so
+// the mip level stays the same on both sides of the atan cut.
+export const turnFinish=`
+{
+  vec3 tx=dFdx(vTurn),ty=dFdy(vTurn);
+  if(vTurn.x>-1.8){
+    float s=vTurn.x;
+    vec2 circle=vTurn.yz;
+    float turn=atan(circle.y,circle.x)*.159154943;
+    vec2 tangent=.159154943*vec2(-circle.y,circle.x)/max(.5,dot(circle,circle));
+    vec2 du=vec2(tx.x,dot(tx.yz,tangent)),dv=vec2(ty.x,dot(ty.yz,tangent));
+    float twist=6.2831853*(3.*turn+.014*s);
+    float phase=turn+.002*sin(twist);
+    du.y+=.01257*cos(twist)*(3.*du.y+.014*du.x);
+    dv.y+=.01257*cos(twist)*(3.*dv.y+.014*dv.x);
+    // The long axis of the grain in the shared tile is Y.
+    vec2 flow=vec2(phase,s),broad=vec2(5.,.082),fine=vec2(23.,.28);
+    vec2 draw=textureGrad(finishTile,flow*broad,du.yx*broad,dv.yx*broad).ba;
+    vec2 thread=textureGrad(finishTile,flow*fine,du.yx*fine,dv.yx*fine).ba;
+    float close=1.-smoothstep(.028,.102,range);
+    float grain=(draw.x-.517)*.64+(thread.x-.517)*.52;
+    micro=close*grain;
+    fleck=close*((draw.y-.5)*.62+(thread.y-.5)*.47);
+
+    // Deep oxide at the throat, burnished crests either side. Widen
+    // the narrowest returns by a pixel and lose them in the distance.
+    float edge=min(s,60.-s);
+    float px=abs(tx.x)+abs(ty.x);
+    float lip=close*(1.-smoothstep(.05,.38,px));
+    float crest=lip*((1.-smoothstep(.018,.102+px,abs(edge-1.12)))+
+                 .78*(1.-smoothstep(.03,.14+px,abs(edge-4.53))));
+    float throat=lip*(1.-smoothstep(.052,.38+px,abs(edge-3.82)));
+    float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    float wave=.5+.5*sin(6.2831853*(phase*6.+.019*s)+3.6*grazing+.64*draw.x);
+    vec3 tint=mix(vec3(.46,.81,1.18),vec3(1.19,.76,.32),bronze);
+    float temper=close*(wave-.5);
+    diffuseColor.rgb*=1.+.42*crest+temper*.74*(tint-.75);
+    cavity*=1.-.61*throat;
+    roughnessFactor+=.18*throat-.11*crest-.082*temper;
+    metalnessFactor+=.19*close;
+    polish=close*(.38+.79*wave+2.1*crest-.29*throat+.97*grain)*tint;
+  }
+}`;
+
 // Ceramic walls remain uninterrupted. The folds catch a sheen with
 // streaks at two scales, slanting very slightly with the cooling flow.
-// The same finish on the nickel skin is drawn along the pipe axis.
 export const shellFinish=`
 {
   float pixel=1000.*max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition)));
   float close=weight*(1.-smoothstep(.006,.042,pixel));
-  vec2 surface=uv;
-  if(conduit>0.)surface=vec2(span,uv.y+dot(q,vec2(.4,.7)));
-  vec2 drawn=surface+vec2(.026*coat.x+.03*bloom,.023*coat.x);
+  vec2 drawn=uv+vec2(.026*coat.x+.03*bloom,.023*coat.x);
   // Vary the grain direction inside the ceramic to keep the two
   // lattices from reading as the warp and weft of a woven fabric.
   vec2 mottled=mat2(.842,.54,-.54,.842)*drawn+.008*(brush.xy-.5);
@@ -109,6 +170,26 @@ export const shellFinish=`
   fleck=.77*fleck+close*(.26*silk+.29*(pores.x-.52));
   roughnessFactor-=.39*stria+close*.36*brushLine;
   diffuseColor.rgb*=1.+stria*vec3(.23,.18,.12);
+
+  // Cooling fronts in one continuous casting. Use chart coordinates so
+  // the broad flow runs around a curved corner without a projection seam.
+  float ceramic=wall*(1.-step(.3,metalnessFactor))*(1.-smoothstep(.051,.102,range));
+  float fold=sin(.42*h+.055*across.x)+.61*sin(.79*h-.044*across.y)+
+             .34*sin(.133*h+.092*across.y)+.91*cloud;
+  float width=fwidth(fold);
+  float body=ceramic*(1.-smoothstep(.29,.86,width));
+  float temper=body*(smoothstep(-.74,.63,fold)-.5);
+  float front=body*(1.-smoothstep(.025,.19+width,abs(fold)))*
+              (1.-smoothstep(.11,.39,width));
+  // At arm's length, grains in the glassy layer resolve into fine
+  // translucent streaks. They catch more skylight at a raking angle.
+  float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+  float glaze=(satin.x-.52)+.63*(coat.x-.52)-.53*(frost.x-.52);
+  float grain=ceramic*close*(smoothstep(.057,.175,glaze)-.14);
+  roughnessFactor-=(.10*temper+.083*front+.135*grain)*(.67+.73*grazing);
+  diffuseColor.rgb*=1.+vec3(.075,.047,.024)*temper+
+                    vec3(.018,.035,.054)*front+vec3(.041,.056,.067)*grain;
+  micro+=.034*grain;
 }`;
 
 // The directional shadow covers a whole 3.8 km district. Resolve just

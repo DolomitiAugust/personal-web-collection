@@ -1,5 +1,5 @@
 import {islandCrew} from './street.js?v=28';
-import {bootContact,skinPoint,deckFinish,shellFinish,socketFinish} from './island-finish.js?v=28';
+import {bootContact,skinPoint,deckFinish,shellFinish,socketFinish,turnPoint,turnFinish} from './island-finish.js?v=30';
 import * as THREE from './vendor/three.module.min.js';
 
 // A periodic data tile: R = base reflectance, G = relief, B = runoff,
@@ -95,7 +95,37 @@ const settings={
   machinery: [4096, .95,.83,.014]
 };
 
-const finish=`
+// Paris has sealed grey blocks with a satin skin. On the other
+// settlements distinguish the warm alloy and nickel batches of the
+// pipework and vessels from their darker, mineral supports.
+const townSkin=`
+    float satin=1.-finishSettings.y;
+    float alloy=smoothstep(.3,.53,metalnessFactor);
+    float height=max(0.,1000.*((vFinishWorld.x<0.?8.:7.55)-radialDistance)-1.25*satin);
+    float side=1.-smoothstep(.27,.96,abs(localNormal.z));
+    float foot=side*exp2(-height*mix(.16,1.24,satin));
+    float resolved=1.-smoothstep(.012,.070,max(length(dx),length(dy)));
+    float stroke=(brushed.b-.52)*axisWeight*resolved;
+    float polish=((wash.b-.52)*.67+(scuff.b-.52)*.76+stroke)*axisWeight;
+    float glaze=close*(.28+alloy*.54+satin*.37);
+    diffuseColor.rgb*=1.+glaze*(polish*vec3(.42,.37,.29)-.39*foot);
+    roughnessFactor=clamp(roughnessFactor-glaze*(.16+.88*polish-.19*foot),.23,.95);
+    metalnessFactor+=glaze*alloy*(.15+.42*stroke);
+
+    // The horizon in a curved street follows local gravity. The
+    // broad satin reflection breaks into narrower streaks on metal.
+    float lift=-dot(dir.yz,vFinishWorld.yz)/radialDistance;
+    float edge=1.-saturate(dot(normal,toEye));
+    float warm=alloy*smoothstep(.018,.15,diffuseColor.r-diffuseColor.b);
+    vec3 sky=mix(vec3(.18,.155,.125),vec3(.58,.89,1.42),smoothstep(-.38,.36,lift));
+    vec3 tint=mix(vec3(1.),vec3(1.22,.81,.43),warm);
+    float gloss=1.-roughnessFactor;
+    float band=exp2(-mix(9.,58.,alloy)*lift*lift);
+    totalEmissiveRadiance+=finishSun*glaze*tint*(1.-.66*foot)*gloss*
+      (sky*(.054+.23*edge*edge)+band*vec3(.118,.137,.157)*(.33+.67*side));
+`;
+
+const finish=city=>`
 {
   vec3 localPoint=vFinishWorld;
   vec3 localNormal=normal*mat3(viewMatrix);
@@ -163,11 +193,16 @@ const finish=`
   // brightness follows the existing power slider, even on a cold start.
   if(metalnessFactor>.15&&viewRange<.30){
     float close=1.-smoothstep(.004,.30,viewRange);
-    vec4 brushed=texture2D(finishTile,uv*vec2(1.7,19.));
+    // Turn the drawn grain around the tanks. The long wash places
+    // the polish independently of the seams of the shared data tile.
+    vec4 brushed=texture2D(finishTile,${city?
+      '(metalnessFactor>.4?uv.yx*vec2(9.4,.56):uv*vec2(1.33,5.7))+.19*wash.b':
+      'uv*vec2(1.7,19.)'});
     float grainLine=brushed.a-.5;
     roughnessFactor=clamp(roughnessFactor+close*(.27*grainLine-.045),.23,.95);
     vec3 toEye=normalize(vViewPosition);
     vec3 dir=reflect(-toEye,normal)*mat3(viewMatrix);
+    ${city?townSkin:''}
     // Fine drops collect on the rails as the cloud wraps the bowl.
     // Project in metres and integrate to a thin film beyond arm's reach.
     if(wetFilm>0.&&vFinishWorld.x < -20.){
@@ -331,7 +366,7 @@ const ringBounce=`
 // from the dyke and from a few centimetres away. Project only the two
 // continuous channels of the shared tile. R and G contain plate joints.
 // Use a local tangent frame in metres so grain follows the bend of Rama.
-const foundry=deck=>`
+const foundry=(deck,turned)=>`
 float dyke,seaView,pavingBounce=0.;
 {
   float range=length(vViewPosition);
@@ -376,6 +411,7 @@ float dyke,seaView,pavingBounce=0.;
     float fade=1.-smoothstep(.94,3.,range);
     float cloud=(wash-.517)*.69+(bloom-.517)*.58;
     ${deck?'':socketFinish+ringBounce}
+    ${turned?'vec3 polish=vec3(0.);':''}
     float micro=0., fleck=0.;
     if(range<.105){
       // Fade out near a projection transition rather than laying a
@@ -388,7 +424,7 @@ float dyke,seaView,pavingBounce=0.;
       vec2 pores=texture2D(finishTile,uv/vec2(.434,.576)).ba;
       fleck=((pores.y-.5)*.86+(brush.y-.5)*.81+(coat.y-.5)*.42)*weight;
       micro=((coat.x-.52)*.66+(pores.x-.52)*.39+(brush.x-.52)*.35)*weight;
-      ${deck?deckFinish:shellFinish}
+      ${deck?deckFinish:turned?turnFinish:shellFinish}
       vec3 dx=-dFdx(vViewPosition)*1000.,dy=-dFdy(vViewPosition)*1000.;
       vec3 ex=cross(dy,normal),ey=cross(normal,dx);
       float area=dot(dx,ex);
@@ -419,6 +455,7 @@ float dyke,seaView,pavingBounce=0.;
     light+=conduit*gloss*(vec3(.024,.051,.092)*flare+
       vec3(.185,.30,.42)*ribbon+mix(vec3(.031,.042,.06),vec3(.085,.042,.016),bronze)*max(0.,-vertical));
     `}
+    ${turned?'light+=polish*gloss*(.044+.078*flare+.16*ribbon+.055*fresnel);':''}
     light+=foot*vec3(.024,.019,.012);
     totalEmissiveRadiance+=light*finishSun*cavity*fade*max(.32,1.+.73*stain);
   }
@@ -504,15 +541,16 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
   const tile=makeTile();
   return function apply(material,type){
     const island=material.userData.origin!==undefined;
+    const turned=material.userData.turned;
     const [count,joint,weather,relief]=type==='shore'?settings.machinery:settings[type]||settings.city;
     const city=type==='city'||type==='paris'||type==='sealed';
     const profile=new THREE.Vector4(count/(16*Math.PI),joint,weather,relief);
     material.customProgramCacheKey=()=>type==='plain'?'rama-plain':type==='paving'?'rama-paving':
-      island?'rama-foundry':city?'rama-city':type==='shore'?'rama-shore':'rama-patina-1';
+      turned?'rama-conduits':island?'rama-foundry':city?'rama-city':type==='shore'?'rama-shore':'rama-patina-1';
     material.onBeforeCompile=shader=>{
       if(island){
-        const uv='varying vec3 vSkin;\n';
-        shader.vertexShader=uv+shader.vertexShader;
+        const uv='varying vec3 vSkin;\n'+(turned?'varying vec3 vTurn;\n':'');
+        shader.vertexShader=uv+(turned?'attribute float aConduit;\n':'')+shader.vertexShader;
         shader.uniforms.islandOrigin={value:material.userData.origin};
         shader.uniforms.streetWalk=onFoot;
         shader.fragmentShader=uv+'uniform float islandOrigin;uniform bool streetWalk;\n'+
@@ -541,10 +579,10 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
       shader.uniforms.finishSettings={value:profile};
       shader.vertexShader='varying vec3 vFinishWorld;\n'+shader.vertexShader
         .replace('#include <project_vertex>',
-          '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;'+(island?skinPoint:''));
+          '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;'+(island?skinPoint:'')+(turned?turnPoint:''));
       shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun; uniform float wetFilm;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n'+(island?foundry(type==='paving'):finish)+(type==='plain'?paths:type==='paving'?paving+bootContact:''));
+          '#include <normal_fragment_maps>\n'+(island?foundry(type==='paving',turned):finish(city))+(type==='plain'?paths:type==='paving'?paving+bootContact:''));
     };
     material.needsUpdate=true;
   };

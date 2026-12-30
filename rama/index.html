@@ -91,6 +91,7 @@
             <option value="quay" data-en="North embankment">北堤入口</option>
             <option value="new-york" data-en="New York · Ring streets">纽约岛 · 环街</option>
             <option value="pipes" data-en="New York · Beneath the conduits">纽约岛 · 仰望管道</option>
+            <option value="collar" data-en="New York · Conduit close-up">纽约岛 · 管道近景</option>
             <option value="plaza" data-en="South apron">南部广场</option>
             <option value="southquay" data-en="South embankment">南堤远望</option>
           </optgroup>
@@ -252,7 +253,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=29').catch(error=>{
+    import('./viewer.js?v=30').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};
