@@ -28,7 +28,7 @@ export function traveller(data,clearance) {
     waterfall:cascadeView,
     eye:[-23.96,trench,0,-.105,0,.135],
     lamps:[-24.4511,PI-.027,.20,-.104],
-    icefield:[-3.94,island-7.90/R,-1.045,-.316,1.09],
+    icefield:[-3.94,PI/2+.315,.918,-.196,1.09],
     alpha:[-24.999,PI,0,.065],
     gallery:[-24.963,PI,0,.04],
     threshold:[-24.4607,PI,0,.058],

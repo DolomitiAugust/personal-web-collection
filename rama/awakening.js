@@ -21,7 +21,7 @@ export function lighting(at,seconds=0,running=false){
   const mist=ease(2,3,at)*(1-ease(3,4,at));
   const cloud=ease(3.05,4,at)*(1-ease(4,5,at));
   const flare=running?power*(1-ease(1.57,1.99,at)):0;
-  return {ice:clamp(ice),power,blue,mist,cloud,flare,seconds};
+  return {phase:at,ice:clamp(ice),power,blue,mist,cloud,flare,seconds};
 }
 
 export function awakening(invalidate,enter,depart){

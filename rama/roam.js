@@ -1,6 +1,6 @@
 import {radiansPerPixel} from './optics.js?v=10';
-import {traveller} from './travel.js?v=15';
-import {eye} from './collision.js?v=10';
+import {traveller} from './travel.js?v=17';
+import {eye,spatialIndex,sweeper} from './collision.js?v=10';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
 import {dragonfly} from './dragonfly.js?v=11';
@@ -112,11 +112,20 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     stage.focus({preventScroll:true});
     invalidate();
   }
+  // Snapshot stationary expedition equipment on takeover. The temporary
+  // obstacle index is independent of the hull and released on departure.
+  let site;
+  function obstacles(group){site=group?spatialIndex([group]):null;}
   let following=false;
   function prepare(){
     if(pilot)return;
     deck=lookout(model);scene.add(deck);
     clearance=makeClearance(model,vessel,deck);
+    const shell=clearance.each;
+    clearance.cast=sweeper((...args)=>{
+      shell(...args);
+      if(site)site(...args);
+    });
     pilot=traveller(model,clearance);
   }
   function guidePassage(metres,heading,elevation){
@@ -332,7 +341,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
       climb.delete(e.pointerId);b.classList.remove('held');
     });
   }
-  return {enable,frame,stop,guidePassage,dismount,get active(){return active;},
+  return {enable,frame,stop,guidePassage,dismount,obstacles,get active(){return active;},
     get waterfall(){return active&&start==='waterfall';},
     get airborne(){return active&&!!flight;}};
 }

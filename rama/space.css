@@ -340,11 +340,11 @@ main:has(#guide:not([hidden]),#light-panel:not([hidden])) #return-flare {visibil
 #listen {margin:-6px 4px 0 auto;align-self:flex-start;opacity:.86}
 #listen[aria-pressed=true] {color:var(--gold)}
 #listen[aria-pressed=false] path:nth-child(2),#listen[aria-pressed=true] path:last-child {display:none}
-#journey-next,#sea-next,#glass,#inspect {
+#journey-next,#sea-next,#spring-next,#glass,#inspect {
   border:1px solid #f6d29c80;padding:0 22px;color:var(--gold);background:#090e15bf;
   border-radius:24px;font-size:15px;letter-spacing:.06em;
 }
-#journey-next:hover,#sea-next:hover,#glass:hover,#inspect:hover {background:#ebcca6;color:#141514}
+#journey-next:hover,#sea-next:hover,#spring-next:hover,#glass:hover,#inspect:hover {background:#ebcca6;color:#141514}
 @media(max-width:370px) {
   #glass,#inspect {padding:0 14px;font-size:14px}
   #journey.survey #measure {font-size:12px;letter-spacing:0}

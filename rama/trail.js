@@ -9,7 +9,7 @@ const additive={transparent:true,blending:T.AdditiveBlending,depthWrite:false};
 // A small volume of motes in ship space, in metres. Wrap the volume
 // outside the light. Turning the helmet sweeps the beam over the dust
 // without dragging the dust with it. Seeking restores the same particles.
-function dust(parent){
+export function dust(parent){
   const seed=randomStream(1033),cells=new T.BufferGeometry();
   cells.setAttribute('position',new T.Float32BufferAttribute(
     Float32Array.from({length:3*1800},()=>seed()*15),3));
@@ -88,7 +88,7 @@ function glint(parent,x,y,rear){
 // A tapered shaft seen through the air. Sample the shortest distance
 // between the eye ray and the lamp's axis, with a finite penumbra and
 // falloff. Only the front surface contributes. No extra scene lights.
-function headlamp(frame){
+export function headlamp(frame){
   const lamp=new T.Group();
   lamp.position.set(.188,1.821,0);
   const housing=new T.Mesh(new T.CylinderGeometry(.038,.032,.105,12).rotateZ(-Math.PI/2),
@@ -137,7 +137,7 @@ function headlamp(frame){
 // Reuse the shore suit's textile, visor and breathing pack. The two
 // distant body poses are baked once in suit space. Never reshape the
 // shared geometry used by the ordinary walk and its collision mesh.
-function ridingSuit(base){
+export function ridingSuit(base){
   const geo=base.clone(),position=geo.attributes.position;
   const ladder=position.clone(),rail=position.clone();
   // Keep each connected cuff, glove or sleeve rigid. The sewn pieces

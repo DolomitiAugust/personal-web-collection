@@ -1,18 +1,19 @@
+import {stops as springs} from './spring.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=16';
-import {interior} from './interior.js?v=16';
+import {build} from './model.js?v=17';
+import {interior} from './interior.js?v=17';
 import {detail} from './closeup.js?v=9';
-import {roaming} from './roam.js?v=15';
+import {roaming} from './roam.js?v=17';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=11';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=10';
 import {stars} from './starlight.js?v=13';
 import {stops as shores} from './shore.js?v=16';
 import {stops as surveys} from './survey.js?v=15';
-import {landing} from './landing.js?v=16';
+import {landing} from './landing.js?v=17';
 import {stops,outer} from './passage.js?v=13';
 import {stops as descents} from './descent-motion.js?v=14';
-import {awakening,lighting} from './awakening.js?v=12';
+import {awakening,lighting} from './awakening.js?v=17';
 import {guide,sceneFrom} from './guide.js?v=12';
 import {approach} from './approach.js?v=12';
 import {heavens} from './surfaces.js?v=8';
@@ -64,14 +65,14 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
 const query=new URL(location.href).searchParams;
 const route=query.get('landing');
-let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route))?{view:'landing',route}:sceneFrom(query);
+let opening=(Object.hasOwn(stops,route)||Object.hasOwn(descents,route)||Object.hasOwn(surveys,route)||Object.hasOwn(shores,route)||Object.hasOwn(springs,route))?{view:'landing',route}:sceneFrom(query);
 let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
   query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
 let manual,starfield;
 const returnFlare=document.getElementById('return-flare');
 returnFlare.onclick=()=>choose('landing',false,{route:'flare',fire:true});
-function depart(){manual=null;tour.dismiss();}
+function depart(){if(manual?.spring)trip.roamSpring(null);manual=null;tour.dismiss();}
 const timeline=awakening(invalidate,()=>choose('axis'),depart);
 // The party's lamp is fixed to the helmet. Dimensions are kilometres.
 // A broad penumbra and short range preserve the unlit distance.
@@ -110,7 +111,16 @@ function relight(state){
     rim.intensity+=.15*adapt;
     sun.intensity+=.19*adapt;
   }
-  if(state.shore){
+  if(state.spring){
+    const {time,beam,light}=state.spring;
+    tracking.angle=.016;
+    tracking.intensity=(time<41?.05:2.35)*(1-light);
+    tracking.target.position.copy(beam);
+    if(light<1)state.beam=beam;
+    const night=1-light;
+    ambient.intensity*=1-.50*night;sun.intensity*=1-.51*night;
+    state.pupil=night;
+  }else if(state.shore){
     const p=state.shore;
     tracking.angle=.005+.021*p.reveal;
     tracking.intensity=1.32+3.4*p.reveal;
@@ -133,6 +143,11 @@ function relight(state){
   torch.penumbra=descent?.88:.78;
   torch.color.set(descent?0xffebcc:0xffdeb0);
   torch.intensity=descent?.021:(1-power)*(explorer.airborne?.0008:.017);
+  if(state.spring){
+    const {time,light}=state.spring;
+    torch.intensity*=(.33+.67*T.MathUtils.smoothstep(time,108,127))*(1-light);
+    if(time>=29&&time<39)torch.intensity*=.26;
+  }
   torch.position.copy(camera.position);
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
@@ -284,7 +299,22 @@ function draw(time){
   clearTimeout(waveFrame);
   const inside=shot?.inside||mode==='roam'||mode==='axis'||mode==='island';
   const state=shot?lighting(0):timeline.frame(time);
-  tracking.visible=!!(shot?.survey||manual?.shore);
+  const spring=shot?.spring?shot.survey:manual?.spring;
+  tracking.visible=!!(shot?.survey||manual?.shore||spring);
+  if(spring){
+    const {time,light}=spring;
+    state.spring=spring;
+    state.ice=1-.515*T.MathUtils.smoothstep(time,52,90)-.41*light;
+    state.power=light;
+    state.flare=spring.flash;
+    state.seconds=time;
+    if(time<116)state.breakup=spring;
+  }else if(inside&&!shot&&!manual&&state.phase>.1&&state.phase<1.5){
+    // The short awakening tour shares the fracture and the same slab.
+    const u=state.phase,E=T.MathUtils.smoothstep;
+    const time=u<=1?45+24*u:69+82*(u-1);
+    state.breakup={time,eye:camera.position,mix:E(u,.1,.34)*(1-E(u,1.32,1.5))};
+  }
   if(shot||manual){
     state.survey=shot?.survey;
     state.shore=shot?.coast?shot.survey:manual?.shore;
@@ -311,7 +341,8 @@ function draw(time){
   if(inside){
     if(mode!=='roam')groundLight();
     relight(state);
-    const motion=showFalls||state.mist||(state.ice<1&&Math.abs(camera.position.x)<model.sea.width/2+.5);
+    const waves=!spring&&(state.breakup?.mix??0)<1&&state.ice<1;
+    const motion=showFalls||state.mist||(waves&&Math.abs(camera.position.x)<model.sea.width/2+.5);
     if(!document.hidden&&!queued&&!spin.playing){
       if(timeline.playing)invalidate();
       else if(motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
@@ -365,8 +396,10 @@ function choose(next,resizing=false,entry){
   document.getElementById('land').hidden=!ready||next!=='section';
   if(!resizing){
     const url=new URL(location.href);
+    if(manual?.spring)trip.roamSpring(null);
     trip.close();
-    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore}:null;
+    manual=entry?.landed?{signal:entry.signal,adapted:entry.adapted,shore:entry.shore,spring:entry.spring}:null;
+    if(manual?.spring)trip.roamSpring(manual.spring);
     tour.select(entry,url);
     if(next==='landing'){
       trip.start(entry.route,entry.run||!reduceMotion.matches,entry.fire);

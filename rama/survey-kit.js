@@ -839,3 +839,23 @@ export function shoreKit(scene,camera){
     if(hand)gesture(gear,p);
   };
 }
+
+// Reuse the surveyor's stitched sleeves and articulated leather grip
+// for handheld equipment at Alpha, without building the other props.
+export function receiverArm(root){
+  const textile=parka();
+  const dye=new Map([[green,0x364556],[moss,0x576878],[dark,0x1b2937]]);
+  function add(name,make){
+    const mesh=piece(name,textile,make,dye);
+    root.add(mesh);
+    return mesh;
+  }
+  const glove=add('Receiver grip',g=>fist(g,-1));
+  const arm={s:-1,upper:add('Norton · parka',sleeve),lower:add('Norton · cuff',sleeve)};
+  const wrist=V(-.09,-.013,-.032);
+  return grip=>{
+    glove.position.copy(grip.position);
+    glove.quaternion.copy(grip.quaternion);
+    reach(arm,glove,wrist);
+  };
+}

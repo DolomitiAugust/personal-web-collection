@@ -334,7 +334,7 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float jitter){
     vec3 off=worldRay-axis*d;
     float k=max(dot(off,off),1.e-7);
     float at=clamp(-dot(off,perpendicular)/k,0.,lengthKm);
-    float width=max(.0004,.0042*(x+at*d));
+    float width=max(.0004,tracking.w*(x+at*d));
     float radial=length(perpendicular+at*off)/width;
     float chord=width*inversesqrt(k);
     float fog=(min(lengthKm,at+chord)-max(0.,at-chord))/width;
@@ -448,7 +448,7 @@ export function atmosphere(renderer,model,rig){
       uniforms.signal.value.copy(pulse);
       uniforms.pupil.value=state.pupil||0;
       const beam=state.beam;
-      if(beam)uniforms.tracking.value.set(beam.x,beam.y,beam.z,1);
+      if(beam)uniforms.tracking.value.set(beam.x,beam.y,beam.z,state.spring?.012:.0042);
       else uniforms.tracking.value.w=0;
       for(const name of ['power','blue','mist','cloud','flare'])
         uniforms[name].value=state[name]??(name==='power'?1:0);

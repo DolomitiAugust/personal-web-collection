@@ -44,7 +44,7 @@ export function searchlights(hub){
     out.put(g,m,c,x,y,z);
   }
   // Targets match the two pools of light in ocean.js.
-  for(const [side,x,u] of [[-1,-3.61,.13],[1,-2.42,-5.76]]){
+  for(const [side,x,u] of [[-1,-3.61,.13],[1,-2,4*Math.PI-26.4]]){
     const a=(26.4+u)/8;
     const target=V(x,8.05*Math.cos(a),8.05*Math.sin(a));
     const pivot=V(551.48,-.76,side*2.98);

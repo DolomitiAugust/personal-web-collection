@@ -10,7 +10,7 @@ const rubber=0x181c1e, graphite=0x303537, steel=0x869496, bone=0xdecfae,
 
 // Rigid patches on a local skeleton keep the pack and soles from flexing
 // with the coat. All the folded fabric, metalwork and skin share a draw.
-function outfit(joe,shore=false){
+export function outfit(joe,shore=false){
   const peter=joe&&shore;
   const distant=[];
   const joints=[],pos=[],col=[],faces=[],skin=[],weight=[];
@@ -291,7 +291,7 @@ function outfit(joe,shore=false){
 const down=V(0,-1,0);
 // Two-link inverse kinematics. Anchor the boot throughout the support
 // phase. On the bank, solve for the rope instead of swinging the arms.
-function bend(upper,lower,from,to,through,a,b){
+export function bend(upper,lower,from,to,through,a,b){
   const axis=to.clone().sub(from),d=min(axis.length(),a+b);
   axis.normalize();
   const along=.5*(d+(a*a-b*b)/max(.001,d));
@@ -351,7 +351,7 @@ function observe(figure,p,peter){
     a=joint;
   }
 }
-function animate(figure,p,joe){
+export function animate(figure,p,joe){
   const {mesh,trunk,head,limbs,joints}=figure;
   mesh.material.opacity=p.pair;
   const brace=p.guard?p.rope:0, gait=p.guard?0:p.gait, t=p.time+(joe?0:2.8);

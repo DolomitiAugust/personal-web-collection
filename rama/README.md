@@ -1,6 +1,6 @@
 # 罗摩 · 三维模型与内部展开图
 
-[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [登陆罗摩](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=1) · [向深渊下降](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=descent) · [穿越北平原](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=crossing) · [冰封的柱面海](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=shore) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
+[三维模型](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh) · [登陆罗摩](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=1) · [向深渊下降](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=descent) · [穿越北平原](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=crossing) · [冰封的柱面海](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=shore) · [罗摩的春天](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=spring) · [剖面标注](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&labels=1) · [章节导览](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&shot=03-16) · [罗摩的苏醒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=wake) · [蜻蜓号](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&start=dragonfly#roam) · [整体白模](https://dolomitiaugust.github.io/personal-web-collection/rama/white.html?lang=zh) · [第一人称漫游](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh#roam) · [English](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=en) · [交互展开图](https://dolomitiaugust.github.io/personal-web-collection/rama/map.html?lang=zh) · [高清图版](rama-map.webp) · [建模坐标](map.json)
 
 [![打开罗摩三维剖面，外壳切口内依次可见北平原、柱面海与南端碗壁。](cutaway.webp)](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh)
 
@@ -79,7 +79,7 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 | [云筒 · 中轴](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud) | [风暴之后](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-05)，云层在中轴四周合拢成直径约 5 至 6 公里的空心筒，光线转暖。 |
 | [白昼 · 北岸平台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day#roam) | 云雾散去，露出[绿色的海水与蓝金色平原](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#21-46)。 |
 
-演示压缩了故事中的时间。分镜没有写明六道灯谷逐条点亮的顺序，这里让它们同时亮起。探照灯的位置、光色与天气过渡为视觉推演。冰裂、浪沫及云雾由着色器生成，海面高度和碰撞面保持不变。
+演示压缩了故事中的时间。分镜没有写明六道灯谷逐条点亮的顺序，这里让它们同时亮起。探照灯的位置、光色与天气过渡为视觉推演。破冰时可看到与第十三阶段相同的三维冰板。大范围冰裂、浪沫及云雾由着色器生成，海面的碰撞高度保持不变。
 
 ### 观察位置与比例
 
@@ -181,6 +181,18 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **近看**　[无护栏的窄梯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#15-27)沿用模型的 250 级，每级高约 20 厘米，宽约 1.6 米。北崖 50 米，南崖 500 米。到达冰面后可观察靴底、气泡、[冰样](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#15-32)和融水。暂停取样时点「重新取样」重播。脚步、冰裂、落瓶和[风声](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#15-47)均由浏览器合成，默认关闭。
 - **接管**　拖动画面可停下环顾，双击回正。选择「自由漫游」保留位置、朝向和冰面状态，蹲姿切换为站姿，并恢复完整漫游场景。窄梯踏步、岛城管线与罐体、服装、手势、反光和融化速度为建模推演。裂纹、取样凹痕和靴底倒影用材质表现，冰层仍能承重。
 
+## 第十三阶段 · 罗摩的春天
+
+[阿尔法营地](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=spring) · [地球来电](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=warning) · [午夜值守](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=watch) · [海边的巨响](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=shock) · [沿岸追光](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=sweep) · [冰盖断裂](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=fracture) · [冰门升起](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=door) · [冰下涌浪](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=surge) · [迟来的春天](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=pack) · [撤离北平原](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=retreat) · [头灯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=lightsUp) · [第三层平台](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=oxygen) · [人员集结](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=muster) · [阿尔法直梯](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=vertical) · [天亮了](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&landing=daybreak)
+
+在「第一缕风」结束时点「前往阿尔法营地 →」。这次从诺顿的视角守夜。先看风向袋和四公里外的灯。午夜的巨响过后，跟着探照灯望向柱面海。最后一个离开平原，沿五段扶梯回到直梯。数到第 1250 根横档，光从背后照了过来。
+
+- **营地**　[铺盖、折叠椅、发电机](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#16-08)与两名队员分列两侧。手持终端显示的 [200 公里每小时](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#16-26) 是预报警告。营地位置、布置、仪表与动作是推演。环境音默认关闭，点右上角喇叭可听风声、冰裂、脚步和呼吸，天亮时声音收住。
+- **破冰**　[灯光扫过四分之一圈](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-13)，照见[宽约 250 米的冰板](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-19)翘起、滑落和[扩散的浪峰](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-21)。视点始终在营地，距破冰处约 21.24 公里。望远镜自动放大，宽屏最高 52 倍，窄屏按画幅降低倍率。可切回原视角，暂停后点「重看破冰」。破冰方位、冰厚与运动均为推演。局部用 272 块三维冰体、飞溅水滴与三道浪峰表现，远处冰层用材质表现。浮力、撞击和涌浪作了简化。
+- **撤离**　踏上五段扶梯后，能看到[走在前面的头灯](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-40)。在[距中轴约 3 公里的第三层平台](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-43)穿戴供氧装备。最后沿直梯保持[约 20 米的间隔](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-49)。为兼顾[下降](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#10-22)和[返程计数](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-52)，在原有 750 根主横档之间推定有 749 根细横档，返程两种都计数，梯长与船体尺寸保持不变。[黎明](https://dolomitiaugust.github.io/library/rama/01-rendezvous-with-rama/#17-54)在 0.74 秒内到来，视线停在双手之间。
+- **时间**　路线约 9.90 公里，自动约 4 分 48 秒，快进约 1 分 12 秒。实时模式按模型行进速度计约 4 小时 30 分 13 秒，包含一小时及半小时的两次休整。守夜和海面平息仍是节选。慢帧会延长播放。系统开启减少动态效果时，直接打开链接先暂停，关闭自动望远镜和闪光，亮度缓变。
+- **接管**　拖动环顾，双击回正。点「自由漫游」可就地转身，姿势调整到可通行的位置。营地按接管时的队员姿态保留碰撞范围，返程时细横档也会留在梯上。接近破冰处时，动态冰体在 2.55 至 1.85 公里之间逐渐隐去，漫游沿用原海面碰撞高度。接管位置和动作只在当前页面保留。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。
@@ -255,6 +267,7 @@ R = 8 km
 - `landing.js` 控制登陆过程，`inbound.js` 和 `starlight.js` 处理抵近镜头与星空，`passage.js` 定义长廊中的速度和视线。`flare.js` 驱动手套、投掷物、引信和局部光源。用 `node tests/inbound.mjs`、`node tests/landing.mjs`、`node tests/flare.mjs` 检查外部间距与开门、平台通行、倒放定位、视角接管和照明弹轨迹。
 - `north-profile.js` 为北端模型和路线提供同一组断面。`descent-path.js` 和 `descent-motion.js` 计算行进路线、速度、朝向和重力。`climber.js` 生成近身宇航服，`trail.js` 生成队员、灯束和微尘。运行 `node tests/descent.mjs` 检查定位、交界、速度与漫游接管。
 - `bank.js` 共享坡面断面，`survey.js` 把路线投回柱面并转换播放时间。`expedition.js` 和 `survey-kit.js` 生成队员与近景装备，`foley.js` 生成环境音。运行 `node tests/survey.mjs` 检查梯脚衔接、镜头连续性、碰撞和接管。
+- `spring.js` 控制守夜与破冰，`alpha-camp.js`、`dispatch.js` 生成营地与预警终端，`floes.js` 生成冰板和涌浪，`ascent.js` 与 `ascent-gear.js` 控制撤离路线及装备。运行 `node tests/spring.mjs` 检查光束落点、接管、计时、横档和黎明。
 - `guide.js` 串联地标、章节、插画与展开图。`landmarks.js` 按剖口边界计算标注可见性，`chapters.js` 保存中英文场景和镜号，`approach.js` 控制北端盘和手轮的近景。用 `node tests/guide.mjs` 可核对链接解析、地点、时段、剖口遮挡和近景轨道。
 - `mechanics.js` 与 `spin.js` 计算自由运动与自转，`cascade.js` 生成水流，`dragonfly.js`、`flight.js`、`airframe.js` 分别负责机体、操纵和空中防碰撞。运行 `node tests/physics.mjs` 和 `node tests/airframe.mjs` 可复测跳跃、贴壁滑动、失重、巡航和机翼安全距离。
 - `roam.js` 处理漫游操作，`travel.js` 控制柱坐标下的移动和视线，`clearance.js` 确定初始落点，`collision.js` 沿移动路径连续检测身体与三角面的接触。`lookout.js` 生成北岸平台，`closeup.js` 添加近景纹理。

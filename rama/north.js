@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {gallery} from './north-gallery.js';
-import {searchlights} from './searchlight.js?v=10';
+import {searchlights} from './searchlight.js?v=17';
 import {finish} from './north-metal.js?v=13';
 
 // All dimensions in this assembly are metres. The datum is the back of

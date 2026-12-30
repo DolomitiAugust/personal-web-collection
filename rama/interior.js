@@ -1,8 +1,9 @@
+import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=15';
+import {atmosphere} from './atmosphere.js?v=17';
 import {createPatina,diffuser} from './patina.js?v=9';
 import {surveyFlare} from './flare.js?v=13';
-import {ocean,updateIce} from './ocean.js?v=16';
+import {ocean,updateIce,updateBreakup} from './ocean.js?v=17';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -84,21 +85,21 @@ export function interior(renderer,vessel,model){
     const uniform=o.material?.uniforms?.signal;
     if(uniform)uniform.value=flare.pulse;
   });
-  let surface,air,enabled=false;
+  let surface,air,iceField,enabled=false;
   return {
     enable(on){
       if(enabled===on)return;
       if(on){
         surface??=finishes(vessel,model);
         air??=atmosphere(renderer,model,rig);
-      }else air.release();
+      }else {iceField?.(null);air.release();}
       surface.swap(on);
       if(!on)for(const u of lamps){u.power.value=1;u.blue.value=0;}
       enabled=on;
     },
     render(scene,camera,state,walking,fill){
       flare.sample(state);
-      for(const mesh of searchlights)mesh.visible=!state.landing;
+      for(const mesh of searchlights)mesh.visible=!state.landing||!!state.spring;
       approach.visible=walking&&camera.position.x< -22.5;
       if(approach.visible)approach.userData.align(camera.position.x);
       if(enabled){
@@ -107,9 +108,15 @@ export function interior(renderer,vessel,model){
         surface.light(power);
         rig.setPower(power);
         updateIce(water.material,state.shore,state.beam);
+        updateBreakup(water.material,state.breakup);
+        if(state.breakup)iceField??=floes(scene);
+        iceField?.(state.breakup);
         const waterUniforms=water.material.uniforms;
         for(const key of ['power','blue','ice','seconds'])waterUniforms[key].value=state[key];
         waterUniforms.signal.value.copy(flare.pulse);
+        // The expedition has installed the searchlights by chapter 17.
+        // The sea now responds to daylight once the moving pack subsides.
+        if(state.spring)waterUniforms.signal.value.w=-1;
         flare.illuminate(fill,()=>air.render(scene,camera,state,flare.pulse));
       }
       else renderer.render(scene,camera);

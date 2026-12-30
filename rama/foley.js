@@ -62,6 +62,66 @@ export function foley(){
       lastGust=now;
     }
   }
+  // Low impact travels through the hull, then brittle splinters and a
+  // long wash. Leave gaps between impacts, including total silence at dawn.
+  function spring(p,now){
+    const t=p.time,crossed=n=>last.time<n&&t>=n;
+    if(crossed(16.75)||crossed(22.55)){
+      rub(1470,.095,.09,.004);
+      rub(580,.12,.15,.012,.047);
+    }
+    if(crossed(38)||crossed(76.6)){
+      rub(59,1.95,1.94,.042);
+      rub(116,.86,1.89,.105,.04);
+      rub(412,.39,1.36,.023,.093);
+      for(let i=0;i<12;i++){
+        const delay=.132+.039*i+.003*i*i;
+        rub(890+607*(i%5),.152-.007*i,.44,.008,delay,2.8);
+      }
+    }
+    if(t>38&&t<97&&now-lastGust>.41){
+      const w=t<53?.29:t<62?.64:t<76?.42:t<87?.98:.37;
+      rub(73+23*Math.sin(t*2),.98*w,1.81,.31);
+      rub(323,.24*w,1.75,.47,.07);
+      rub(860,.089*w,1.63,.24,.23,1.4);
+      lastGust=now;
+    }else if(p.wind>.01&&now-lastGust>.38){
+      rub(175+38*Math.sin(t),.33*p.wind,1.72,.29);
+      rub(702+165*Math.cos(t*.7),.078*p.wind,1.47,.36,.1,1.25);
+      lastGust=now;
+    }
+    if(t>52&&t<96&&Math.floor(t*1.74)>Math.floor(last.time*1.74)){
+      const w=.25+.15*Math.sin(t*13);
+      rub(290,w,.37,.012);
+      rub(1020,w*.36,.23,.006,.03,1.86);
+      rub(2350,w*.28,.21,.004,.083,3.5);
+    }
+    if(crossed(191.9)||crossed(194.1)){
+      rub(1380,.26,.124,.002);
+      rub(496,.19,.28,.014,.05);
+      rub(2320,.066,1.39,.12,.14);
+    }
+    if(p.gait>.02&&now-lastStep>.265){
+      if(p.kind==='ladder'&&Math.floor(p.rung)!==Math.floor(last.rung)){
+        rub(702,.129,.145,.011);
+        rub(1680,.077,.26,.026,.028,2.25);
+        rub(363,.13,.152,.023,.04);
+        lastStep=now;
+      }else if(p.kind!=='ladder'&&Math.floor(p.stride/.72)!==Math.floor(last.stride/.72)){
+        const w=.36+.63*Math.sqrt(p.gravity/.56);
+        rub(110,.51*w,.25,.008);
+        rub(378,.155*w,.19,.008,.019);
+        rub(1490,.052*w,.29,.044,.023);
+        lastStep=now;
+      }
+    }
+    const sealed=t>192;
+    if(now-lastBreath>(sealed?3.45:4.2)&&!(t>31&&t<39)){
+      rub(sealed?820:540,sealed?.075:.027,1.49,.39,0,1.3);
+      rub(sealed?493:385,sealed?.093:.036,1.67,.42,1.53,1.7);
+      lastBreath=now;
+    }
+  }
   function quiet(){
     last=null;lastStep=-1;lastBreath=-5;lastGust=-2;
     if(!ctx)return;
@@ -84,10 +144,16 @@ export function foley(){
     frame(p,playing,seek){
       if(!enabled||!playing)return;
       const now=ctx.currentTime;
+      if(p.silent){if(last)quiet();return;}
       if(seek)quiet();
       if(!last){
         bus.gain.setTargetAtTime(.72,now,.035);
         last=p;
+      }
+      if(p.spring){
+        if(last.time<=p.time&&p.time-last.time<=.81)spring(p,now);
+        last=p;
+        return;
       }
       if(last.time<=p.time&&p.time-last.time<=.81){
         const coast=p.fracture!==undefined,stair=p.kind==='stair'||p.kind==='climb';

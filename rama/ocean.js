@@ -1,3 +1,5 @@
+import {breakupShader,breakupUniforms} from './floes.js?v=17';
+export {updateBreakup} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
 import {frozenShader,frozenUniforms} from './frozen.js?v=16';
 export {updateIce} from './frozen.js?v=16';
@@ -121,9 +123,12 @@ const fragmentShader=`
   // The expedition's searchlights catch the breaking ice before dawn.
   // Distances in the tangent plane are km. Keep the footprints fixed on
   // the surface as the visitor looks up at the far side of the cylinder.
+  // Second lamp above the ice door. As in searchlight.js, the chart
+  // uses radius 8 km and measures circumferentially from New York.
+  const vec2 breach=vec2(-2.,4.*PI-26.4);
   float searchlight(vec2 p) {
     vec2 a=(p-vec2(-3.61,.13))/vec2(1.18,.42);
-    vec2 b=(p-vec2(-2.42,-5.76))/vec2(1.09,.52);
+    vec2 b=(p-breach)/vec2(1.09,.52);
     a.y+=a.x*.42;
     b.y-=b.x*.55;
     float r=min(dot(a,a),dot(b,b));
@@ -144,7 +149,7 @@ const fragmentShader=`
     // The sheet fails beneath a searchlight. A broken ring of foam
     // spreads from the opening (17-21), before the lamps come on.
     float retreat=1.-ice;
-    vec2 vent=local-vec2(-2.42,-5.76);
+    vec2 vent=local-breach;
     float r=length(vent*vec2(1.06,.93))+.31*warp.x+.13*shear.y+.045*chips.y;
     float front=r-retreat*1.28;
     float surge=smoothstep(.18,.55,ice)*(1.-smoothstep(.68,.98,ice));
@@ -177,11 +182,18 @@ const fragmentShader=`
   }
 
   ${frozenShader}
+  ${breakupShader}
   void main() {
     #include <logdepthbuf_fragment>
     vec3 eye=normalize(cameraPosition-seaPoint);
     vec3 up=vec3(0.,-normalize(seaPoint.yz));
     vec3 east=vec3(0.,up.z,-up.y);
+    if(springMix>=1.){
+      gl_FragColor=vec4(melt(seaPoint,length(vViewPosition)),1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return;
+    }
     if(iceBeam.w>0.){
       gl_FragColor=vec4(glassSea(up,east,eye),1.);
       #include <tonemapping_fragment>
@@ -285,6 +297,7 @@ const fragmentShader=`
       colour=mix(dark,colour,power);
     }
     colour*=mix(vec3(1.),vec3(.69,.96,1.24),blue*power);
+    if(springMix>0.)colour=mix(colour,melt(seaPoint,length(vViewPosition)),springMix);
     gl_FragColor=vec4(colour,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -298,7 +311,7 @@ export function ocean(model) {
     name:'Cylindrical Sea · water',
     side:T.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
-      ...frozenUniforms(),
+      ...frozenUniforms(), ...breakupUniforms(),
       slopes:{value:spectrum()}, packMap:{value:packIce()},
       ice:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},
