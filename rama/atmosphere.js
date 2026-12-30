@@ -1,6 +1,6 @@
 import {profile} from './bank.js?v=15';
 import {airColumn} from './air-column.js?v=24';
-import {motes} from './motes.js?v=24';
+import {motes} from './motes.js?v=31';
 import {exposure} from './exposure.js?v=29';
 import {shafts} from './shafts.js?v=10';
 import * as T from './vendor/three.module.min.js';
@@ -283,6 +283,8 @@ vec4 volume(vec3 p){
 }
 uniform vec3 decks;
 uniform float coast,eyeRadius,bankFog;
+uniform vec3 keyDir,island;
+uniform vec4 marine;
 #ifdef WEATHER
 uniform float firstLight;
 // Clip to the annulus from sea level to 1.15 km altitude. In the
@@ -380,6 +382,12 @@ vec4 cloudBank(vec3 origin,vec3 dir,float km,float jitter){
   float span=end-start-jump;
   if(span<=0.)return airOnly;
   mat2 spin=mat2(wind.x,-wind.y,wind.y,wind.x);
+  // The inner curls lead the bulk flow by ~5 m/s at the bore.
+  // Rotate two sampling frames independently so shear never builds
+  // up into stretched or pinched streaks over a long flight.
+  float lead=.041*wind.z;
+  vec2 turn=vec2(cos(lead),sin(lead));
+  mat2 shear=mat2(turn.x,-turn.y,turn.y,turn.x)*spin;
   // Grazing rays can run for tens of kilometres through the bank.
   // Spend shorter intervals on nearby cloud and integrate each actual
   // interval, preserving optical depth and avoiding a stack of ridges.
@@ -397,16 +405,17 @@ vec4 cloudBank(vec3 origin,vec3 dir,float km,float jitter){
     if(t>split)t+=jump;
     vec3 p=origin+dir*t;
     float r=length(p.yz);
-    vec3 q=vec3(p.x,spin*p.yz);
+    vec3 q=vec3(p.x-.078*wind.z,spin*p.yz);
     vec3 uv=q*vec3(.127,.194,.194);
     float swell=texture(turbulence,uv).r-.5;
-    float grain=texture(turbulence,q.yzx*.58).r-.5;
+    vec2 curl=shear*p.yz;
+    float grain=texture(turbulence,vec3(curl,p.x-.164*wind.z)*.58).r-.5;
     float steps=smoothstep(21.1,23.6,abs(p.x));
     float base=3.21+.49*steps+.04*smoothstep(-18.,-4.,p.x);
     float wave=swell*.78+grain*.31;
     float inside=min(r-2.72+wave,base-r+wave*.67);
     if(inside<-.29)continue;
-    float edge=texture(turbulence,q.zxy*1.97).r-.5;
+    float edge=texture(turbulence,vec3(curl.y,p.x-.229*wind.z,curl.x)*1.97).r-.5;
     float exposed=smoothstep(-.15,.16,inside+.30*edge);
     if(exposed<.002)continue;
     float veil=smoothstep(2.68,3.03,r)*(1.-smoothstep(base-.2,base,r));
@@ -468,7 +477,9 @@ vec4 steamLayer(vec3 dir,float km,float jitter){
   float stride=(end-start)/64.;
   float transmit=1.;
   vec3 glow=vec3(0.);
-  mat2 spin=mat2(wind.x,-wind.y,wind.y,wind.x);
+  float phase=.91*wind.z;
+  vec2 sway=vec2(cos(phase),sin(phase));
+  mat2 gust=mat2(sway.x,-sway.y,sway.y,sway.x);
   // Let steam rise from the sea first. Once the clouds have started
   // forming, the crests disperse in place rather than sinking again.
   float front=8.05-(.23+5.42*smoothstep(0.,1.,mist+1.5*cloud));
@@ -479,14 +490,22 @@ vec4 steamLayer(vec3 dir,float km,float jitter){
     float t=start+(float(j)+.5+(jitter-.5)*.93)*stride;
     vec3 p=origin+dir*t;
     float r=length(p.yz);
-    vec3 q=vec3(p.x,spin*p.yz);
     if(r<=2.3)continue;
-    float plume=mist*texture(steamMap,p/vec3(10.,16.1,16.1)+.5).r;
+    // Keep every source fixed on the water. The head bends in a
+    // passing gust whose phase differs along and around the cylinder.
+    float h=max(0.,8.05-r);
+    vec2 drift=gust*p.yz;
+    float lean=.0016*h*(drift.x+.15*p.x*drift.y);
+    vec3 src=p+vec3(.004*h*drift.y,vec2(p.z,-p.y)*lean);
+    float plume=mist*texture(steamMap,src/vec3(10.,16.1,16.1)+.5).r;
     plume*=smoothstep(front-.3,front+.3,r);
     if(plume<.005)continue;
-    q.x+=wind.z;
-    float grain=texture(turbulence,q*vec3(.25,.36,.36)).r-.5;
-    float edge=texture(turbulence,q.yzx*1.2).r-.5;
+    // Follow the arch of the plume as it rises towards the spindle.
+    // Whole numbers of repeats join the two sides of the atan cut.
+    float turn=atan(p.z,p.y)*.159154943-.0035*h*h;
+    vec3 q=vec3(p.x,turn,h-.39*wind.z);
+    float grain=texture(turbulence,q*vec3(.25,15.,.36)).r-.5;
+    float edge=texture(turbulence,q.yzx*vec3(53.,1.2,1.2)-vec3(0.,.11*wind.z,0.)).r-.5;
     float cover=plume*max(0.,1.55+grain*2.2+edge*2.);
     float extinction=1.-exp(-stride*(cover*.85+plume*.9));
     vec4 lamp=volume(p);
@@ -504,6 +523,54 @@ vec4 steamLayer(vec3 dir,float km,float jitter){
   }
   return vec4(glow,transmit);
 }
+// A veil on the first few metres of open water. Integrate only the
+// visible chord in the existing weather pass. The distant plume atlas
+// has 105 m voxels, too coarse to follow wisps past the boat.
+vec4 seaVeil(vec3 dir,float km,float jitter,vec4 behind){
+  float start=0.,end=min(156.,1000.*km);
+  float x=1000.*eye[3].x;
+  if(abs(dir.x)>.00001){
+    vec2 cut=(vec2(-coast,coast)*1000.-x)/dir.x;
+    start=max(start,min(cut.x,cut.y));
+    end=min(end,max(cut.x,cut.y));
+  }else if(abs(x)>1000.*coast)return behind;
+  vec2 n=eye[3].yz/eyeRadius;
+  float down=dot(n,dir.yz),side=dot(vec2(-n.y,n.x),dir.yz);
+  // A 156 m tangent falls at most 1.54 m below a flat datum. Clip
+  // conservatively against the tangent, then restore curvature below.
+  if(abs(down)>.00001){
+    vec2 cut=(marine.y-vec2(0.,12.))/down;
+    start=max(start,min(cut.x,cut.y));
+    end=min(end,max(cut.x,cut.y));
+  }else if(marine.y>12.)return behind;
+  if(end<=start)return behind;
+  int count=economy?7:12;
+  float stepM=(end-start)/float(count),column=0.;
+  // Rise, drift with the rotation, then break into thinner curls.
+  // Both noise periods divide the full circumference at the chart seam.
+  vec3 drift=marine.w*vec3(.58,1.62,.31);
+  for(int i=0;i<count;i++){
+    float s=start+(float(i)+.24+.52*jitter)*stepM;
+    float arc=side*s;
+    float h=marine.y-down*s-arc*arc/(2000.*eyeRadius);
+    if(h<=.03||h>=10.)continue;
+    vec2 p=vec2(x+dir.x*s,marine.x+arc*8./eyeRadius);
+    vec2 q=p*.001/island.yz;
+    float open=smoothstep(1.,1.018,dot(q,q));
+    if(open<=0.)continue;
+    vec3 parcel=vec3(p,h)-drift;
+    vec3 uv=parcel/vec3(94.,125.663706,27.);
+    float body=texture(turbulence,uv).r;
+    float curl=texture(turbulence,uv*vec3(3.7,3.,2.4)+.47*body+vec3(.03*h,0.,.012*marine.w)).r;
+    float cloudlet=smoothstep(.43,.78,body+.54*(curl-.5)-.022*h);
+    float edge=smoothstep(.03,.56,h)*(1.-smoothstep(2.,10.,h));
+    column+=open*cloudlet*edge*(1.-smoothstep(64.,156.,s));
+  }
+  float extinction=1.-exp(-.026*stepM*column*marine.z);
+  float forward=max(0.,dot(keyDir,dir));
+  vec3 light=mix(vec3(.49,.47,.41),vec3(.38,.61,.83),blue)*(.73+.64*pow(forward,6.));
+  return mix(behind,vec4(light,0.),extinction);
+}
 void main(){
   vec3 p=surface(uvScreen);
   // Interleaved offsets distribute samples across each neighbourhood.
@@ -517,6 +584,7 @@ void main(){
     float side=smoothstep(2.9,3.5,length(eye[3].yz));
     fog=vec4(mix(fog.rgb+fog.a*steam.rgb,steam.rgb+steam.a*fog.rgb,side),fog.a*steam.a);
   }
+  if(marine.z>.001)fog=seaVeil(dir,km,jitter,fog);
   gl_FragColor=fog;
 }
 #else
@@ -547,7 +615,6 @@ vec3 resolveWeather(vec3 sceneAir,float front){
 // Trace through a moving, projected cloud shadow and its penumbra.
 // Coordinates are constant on a line parallel to the dominant rays,
 // so the warm breaks in the haze meet sunlit patches on the plain.
-uniform vec3 keyDir;
 float cloudBreak(vec3 p){
   vec3 q=p-dot(p,keyDir)*keyDir;
   vec3 uv=q*.064+vec3(.003,-.009,.008)*wind.z;
@@ -560,8 +627,6 @@ uniform sampler2D adaptation;
 uniform highp sampler2DShadow sunMap;
 uniform mat4 intoSun;
 uniform float streets,walkDay;
-// Island axes and meridian in the same chart as the city walk.
-uniform vec3 island;
 
 // The chamber voxels are wider than a street. Trace the closest 520 m
 // against the *same* orthographic shadow map as the lit architecture.
@@ -716,7 +781,7 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
     float gap=max(2.10-eyeRadius,eyeRadius-3.97);
     float x=eye[3].x;
     bool seaRay=min(x,x+ray.x)<coast&&max(x,x+ray.x)>-coast;
-    if(bankFog<.48&&((mist>.001&&seaRay)||(cloud>.001&&lengthKm>gap))){
+    if(bankFog<.48&&(((mist>.001||marine.z>.001)&&seaRay)||(cloud>.001&&lengthKm>gap))){
       float nearEye=1.-smoothstep(0.,.48,bankFog);
       sceneAir=mix(sceneAir,resolveWeather(sceneAir,frontZ),nearEye);
     }
@@ -916,6 +981,7 @@ export function atmosphere(renderer,model,rig,sun){
     island:{value:new T.Vector3(model.island.x,model.island.width*.5,model.island.length*.5)},
     adaptation:{value:null},intoSun:{value:sun.shadow.matrix},sunMap:{value:null},
     keyDir:{value:new T.Vector3()},streets:{value:0},walkDay:{value:0},
+    marine:{value:new T.Vector4()},
     visor:{value:new T.Vector2()},firstLight:{value:0},eyeRadius:{value:0},bankFog:{value:0},
     weatherMap:{value:null},weatherSize:{value:new T.Vector2()},
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
@@ -962,7 +1028,8 @@ export function atmosphere(renderer,model,rig,sun){
       uniforms.firstLight.value=dawn;
       const t=state.seconds||0;
       uniforms.visor.value.set(state.condensate||0,t);
-      const spin=(.014-.011*uniforms.cloud.value)*t;
+      // Changing cloud cover must not multiply the accumulated time.
+      const spin=.003*t;
       uniforms.wind.value.set(Math.cos(spin),Math.sin(spin),.041*t);
       renderer.getDrawingBufferSize(size);
       // Keep a dead band between dropping MSAA and restoring it. A resize
@@ -1007,6 +1074,15 @@ export function atmosphere(renderer,model,rig,sun){
       uniforms.bankFog.value=bank;
       uniforms.streets.value=sun.shadow.camera.right<2.1?
         state.power*E(r,6.98,7.42)*(1-cover):0;
+      // Unroll relative to the island without a cut through the city.
+      // Stop before the first light expedition sees the steam start.
+      const {x,y,z}=camera.position,h=1000*(water-r);
+      const longitude=Math.atan2(z,y)-model.island.x/north;
+      const arc=1000*north*Math.atan2(Math.sin(longitude),Math.cos(longitude));
+      const marine=uniforms.power.value*Math.min(1,mist+.48*cover)*
+        (1-E(Math.abs(x)-uniforms.coast.value,.09,.156))*
+        E(h,-.08,.16)*(1-E(h,62,148))*(1-E(state.ice||0,0,.075));
+      uniforms.marine.value.set(arc,h,marine,t);
       const weather=mist>.001||cover>.001;
       bindVolume(uniforms.turbulence,weather?(noise??=vapourNoise()):null);
       let atlas=null;

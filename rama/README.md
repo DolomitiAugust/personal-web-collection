@@ -331,6 +331,16 @@ Blender 中以米为单位，含「纵向剖面」与「完整船体」两个正
 - **墙与地面**　纽约岛的墙体保留封闭曲面，斜光下可以看到像熔体冷却留下的浅纹。街面有两层疏密不同的细纹，随视距和观察角度淡出。巴黎灰墙的反光较宽，其他五座城市的金属罐体和管路比底座更亮。
 - **推定与检查**　合金色泽、纹理和反光强度是美术推演。沿用原有尺寸、碰撞面和共享纹理。运行 `node tests/conduits.mjs` 和 `node tests/scale.mjs` 检查纹理坐标、接头封闭性、近景构图、靠近管壁和降回街面的过程。
 
+## 第二十七阶段 · 环境生命感
+
+[小筏前的水汽](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=mist&start=raft#roam) · [环墙凝水](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud&start=ringwall#roam) · [管道上的水痕](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud&start=collar#roam) · [白昼的环街](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=day&start=new-york#roam) · [中轴看云筒](https://dolomitiaugust.github.io/personal-web-collection/rama/?lang=zh&light=cloud&view=axis)
+
+在「起雾」时从决心号小筏望向纽约岛。船头前的薄雾贴水横移，远处蒸汽从固定位置升起，越接近中轴，弯曲越明显。切换到「云筒」，从中轴看云层内缘的细卷逐渐越过后面的云团。
+
+- **冷凝水**　在「漫游 → 前往」里选「纽约岛 · 环墙近景」，把光照切到「起雾」或「云筒」。沿墙走几步，能看到凝珠沿墙面滑下。管道两侧的水痕绕着管身朝街面汇聚。切回「白昼」后表面恢复干燥。
+- **微尘**　在白昼的纽约岛环街或巴黎长街停下，逆光看缓慢漂浮的亮点。它们随空气移动，受墙体遮挡。浓雾、水下和望远放大时逐渐淡出。
+- **范围与检查**　雾的浓度、流速和凝珠分布是美术推演。沿用原有天气、阴影和深度缓冲，跟随系统的「减少动态效果」设置。运行 `node tests/air-budget.mjs` 检查水线附近的雾层范围、微尘显隐和资源回收，运行 `node tests/scale.mjs` 检查环墙近景的视线与沿墙通行。
+
 ## 第一人称漫游
 
 点「漫游」从北岸平台出发，穿上 1.85 米高的宇航服后，眼睛离地约 1.68 米。面向南端，正前方约 3.5 公里是纽约岛北墙，岛中央离岸约 5 公里。按每秒 1.6 米行走，走完前 3.5 公里约需 36 分钟。可以加速，也可以在「前往」里直接选择北岸、纽约岛、六座城市、北端大扶梯或南端尖塔。

@@ -2,6 +2,7 @@
 // disposal events without creating a GPU context or reading any pixels.
 import assert from 'node:assert/strict';
 import * as T from '../vendor/three.module.min.js';
+import {dustEnergy,motes} from '../motes.js';
 import {atmosphere} from '../atmosphere.js';
 import data from '../map.json' with {type:'json'};
 
@@ -108,6 +109,26 @@ assert.equal(freed(),1);
 camera.position.set(0,0,0);
 draw({mist:1});
 const steam=u.steamMap.value,evicted=disposals(steam);
+// Only a viewer within reach of the open sea needs the small wisps.
+// Near and far use the same depth, turbulence, clock and render target.
+const water=projection.referenceRadius+sea.northCliff,at=-sea.width/2+.007;
+const spray={mist:1,seconds:65};
+assert.equal(u.marine.value.z,0);
+camera.position.set(at,-water+.0017,0);
+assert.equal(draw(spray).weather,weather);
+assert.equal(u.marine.value.z,1);
+assert.equal(u.marine.value.w,spray.seconds);
+assert(Math.abs(u.marine.value.y-1.7)<1e-6);
+assert.equal(u.turbulence.value,noise);
+const rotation=u.wind.value.clone();
+draw({...spray,mist:.15,cloud:.8});
+assert.deepEqual(u.wind.value,rotation,'Cloud strength reset the wind phase');
+assert(u.marine.value.z>0&&u.marine.value.z<1);
+for(const [x,r,ice] of [[at,water+.001,0],[at,water-.0017,.075],[at,water-.18,0],[at-1,water-.0017,0]]){
+  camera.position.set(x,-r,0);
+  assert.equal(draw({...spray,ice}).u.marine.value.z,0);
+}
+camera.position.set(0,0,0);
 draw({mist:1,dawn:{time:182}});
 const wisps=disposals(u.steamMap.value);
 assert.equal(evicted(),1);
@@ -137,4 +158,35 @@ for(const [options,type,samples] of [
   assert.equal(output.samples,samples);
   s.release();
 }
+// Keep dust inside a lit, clear street and share the opaque depth
+// pass. A zoomed view, a dense fog bank and the ocean stay clean.
+const street=new T.Vector3(-.892,-7.981,0),day={airborne:true,power:1,seconds:30};
+assert(dustEnergy(street,day)>.9);
+for(const hidden of [{power:0},{airborne:false},{cloud:1},{mist:1},{ice:1}])
+  assert.equal(dustEnergy(street,{...day,...hidden}),0);
+assert.equal(dustEnergy(street,day,1.4),0);
+assert.equal(dustEnergy(new T.Vector3(0,water+.001,0),day),0);
+const sun=new T.DirectionalLight(),scene=new T.Scene(),dust=motes(sun);
+sun.shadow.map={depthTexture:new T.DepthTexture()};
+camera.position.copy(street);
+let points,frames=0;
+const renderer={render(s){
+  frames++;
+  const current=s.children[0];
+  assert(current.material.depthTest&&!current.material.depthWrite);
+  current.onBeforeRender();
+  assert.equal(current.material.uniforms.direct.value,sun.shadow.map.depthTexture);
+  if(points)assert.equal(current,points);
+  points=current;
+}};
+for(const seconds of [0,1,65]){
+  dust.render(renderer,scene,camera,{...day,seconds},size);
+  assert.equal(scene.children.length,0);
+  assert.equal(points.material.uniforms.clock.value,seconds);
+}
+assert.equal(frames,3);
+const gone=disposals(points.geometry);
+dust.dispose();
+assert.equal(gone(),1);
+
 console.log('Atmosphere formats, sample transitions, weather reuse and GPU disposal events passed');

@@ -110,6 +110,16 @@ for(const aspect of [16/9,390/794,21/9]){
     const {x,y,z}=camera.position;
     assert.equal(clearance.cast(x,Math.atan2(z,y),Math.hypot(y,z),0,0,0).time,1);
   }
+  visit('ringwall');
+  clear();
+  assert(pilot.grounded);
+  const wall=hit(camera.position,camera.getWorldDirection(new T.Vector3()),[metal,stone]);
+  assert(wall?.object===stone&&wall.distance<.005,'Wet wall out of reach');
+  const startAtWall=camera.position.clone();
+  pilot.move(.002,0,0,.5);
+  clear();
+  assert(pilot.grounded&&startAtWall.distanceTo(camera.position)>.001,'Cannot follow the wall');
+
   visit('collar');
   clear();
   assert(!pilot.grounded);

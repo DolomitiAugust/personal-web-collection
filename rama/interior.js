@@ -2,8 +2,8 @@ import {waterline} from './wave-grid.js?v=27';
 import {distanceDetail} from './distance-detail.js?v=30';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=29';
-import {createPatina,diffuser} from './patina.js?v=30';
+import {atmosphere} from './atmosphere.js?v=31';
+import {createPatina,diffuser} from './patina.js?v=31';
 import {surveyFlare} from './flare.js?v=13';
 import {ocean,updateIce,updateBreakup} from './ocean.js?v=29';
 
@@ -12,7 +12,8 @@ import {ocean,updateIce,updateBreakup} from './ocean.js?v=29';
 function finishes(vessel,data){
   const changes=[],cache=new Map();
   const sun=new T.Vector3(),wet={value:0},seaTint={value:0},onFoot={value:false};
-  const coat=createPatina(sun,wet,seaTint,onFoot);
+  const dew={value:0},airSeconds={value:0};
+  const coat=createPatina(sun,wet,seaTint,onFoot,dew,airSeconds);
   const sea=ocean(data);
   function finish(mesh){
     const m=mesh.material.clone(), n=mesh.name;
@@ -64,8 +65,11 @@ function finishes(vessel,data){
     const c=m.isMeshBasicMaterial?m.color:m.emissive;
     dark.push([c,c.clone()]);
   }
-  return {light(power,blue,cloud,openWater,walking){
-    onFoot.value=!!walking;
+  return {light(state,openWater){
+    const {power,blue,mist,cloud}=state;
+    onFoot.value=!!state.onFoot;
+    dew.value=power*openWater*Math.min(1,.82*mist+cloud);
+    airSeconds.value=state.seconds;
     seaTint.value=openWater;
     wet.value=cloud;
     sun.set(1-.52*blue,.79-.045*blue,.47+.79*blue).multiplyScalar(power);
@@ -136,7 +140,7 @@ export function interior(renderer,vessel,model,sun){
         }
         const openWater=1-state.ice;
         for(const u of walls)u.value=power*openWater;
-        surface.light(power,blue,state.cloud,openWater,state.onFoot);
+        surface.light(state,openWater);
         rig.setPower(power);
         updateIce(water.material,state.shore,state.beam);
         updateBreakup(water.material,state.breakup);

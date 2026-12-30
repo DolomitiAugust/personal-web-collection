@@ -103,6 +103,77 @@ export const turnPoint=`
   float angle=mod(aConduit,16.)*.523598776;
   vTurn=vec3(floor(aConduit/16.)/64.-2.,cos(angle),sin(angle));`;
 
+// A drop follows the surface downhill, not screen Y. On the tubes use
+// arc length down either side of the crown. On a wall, use the unrolled
+// meridian and height. Wet trails remain visible after beads go subpixel.
+const dew=turned=>`
+    if(condensate>0.&&range<.036){
+      ${turned?`
+      // Offset the catchments on each pipe and on opposite flanks.
+      float sector=atan(offset,-.001*q.x)*1.90985932;
+      float lane=floor((fract(sector)-.5)*58.17764+.5);
+      float id=36.*floor(u*.4+.5)+3.*floor(sector)+lane;
+      vec2 run=vec2(s,21.36*abs(turn))+vec2(.41,.73)*(2.*id+step(0.,turn));
+      float wet=condensate*smoothstep(.035,.36,abs(circle.y));
+      float pixel=1000.*max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition)));
+      `:`
+      vec2 run=vec2(uv.x,-h);
+      float wet=condensate*ceramic*weight;
+      `}
+      wet*=1.-smoothstep(.009,.036,range);
+      // Stagger both ends of every run. Grow slowly until the drops
+      // coalesce, then accelerate. Fade at both ends before recycling.
+      vec2 cell=run*vec2(2.73,.61);
+      cell.y+=fract(.618034*floor(cell.x));
+      vec3 hash=fract(floor(cell).xyx*vec3(.1031,.11369,.13787));
+      hash+=dot(hash,hash.yxz+30.61);
+      vec3 seed=fract((hash.xxy+hash.yzz)*hash.zyx);
+      float age=fract(seed.y+airSeconds*(.079+.11*seed.z));
+      float pulse=smoothstep(.0,.14,age)*(1.-smoothstep(.74,.998,age));
+      float y=fract(cell.y);
+      float depth=y-(.12+.78*age*age);
+      float x=(fract(cell.x)-.5)*.366+.188*(seed.x-.5)+
+              .009*sin(16.*y+seed.z*15.)+.0022*sin(65.*y+seed.x*30.);
+      float tail=smoothstep(.035,.19,y)*(1.-smoothstep(-.021,.007,depth));
+      float band=(1.-smoothstep(.002,.028+pixel,abs(x)))*(1.-smoothstep(.014,.073,pixel));
+      // A widening pixel covers a smaller fraction of the wet line.
+      float film=tail*band*pulse*(.26+.74*seed.y)/sqrt(1.+4700.*pixel*pixel);
+      vec2 cap=vec2(x,1.64*depth);
+      float head=1.-smoothstep(.003,.013+pixel,length(cap));
+      head*=pulse*(1.-smoothstep(.007,.028,pixel));
+
+      // Millimetre beads feed the leading edge. Leave a cleared path
+      // behind the larger drop. Filter the glint before the meniscus.
+      float bead=0.,shine=0.;
+      if(pixel<.008){
+        vec2 fine=run*24.;
+        vec3 grain=fract(floor(fine).xyx*vec3(.1051,.1239,.0973));
+        grain+=dot(grain,grain.zxy+31.17);
+        vec3 spot=fract((grain.xxy+grain.yzz)*grain.zyx);
+        vec2 gap=(fract(fine)-.5+.55*(spot.xy-.5))/24.;
+        float swell=.87+.13*sin(.74*airSeconds+6.28*spot.x);
+        float radius=(.0011+.0033*spot.z*spot.z)*swell;
+        float size=radius+.48*pixel;
+        vec2 pin=gap/size;
+        float sharp=1.-smoothstep(.48,1.8,pixel/radius);
+        bead=sharp*(1.-smoothstep(.47,1.,dot(pin,pin)))*(1.-film);
+        shine=bead*sharp*exp(-17.*dot(pin+vec2(.22,.39),pin+vec2(.22,.39)));
+      }
+      float drop=wet*(head+bead*(1.-head));
+      float trail=wet*film;
+      roughnessFactor-=.068*wet+.17*trail+.24*drop;
+      diffuseColor.rgb*=1.-.077*wet-.28*trail-.31*drop;
+      micro+=.22*drop;
+      vec2 spark=cap+vec2(.002,.003);
+      float lobe=1.+12000.*pixel*pixel;
+      float glint=exp(-64000.*dot(spark,spark)/lobe)/lobe;
+      totalEmissiveRadiance+=finishSun*cavity*vec3(.67,.89,1.09)*wet*
+        (.48*shine+head*(.054+.69*glint));
+      // The wet channel transmits less of the broad sky reflection.
+      // Retain the sharp catchlight above the darker meniscus.
+      cavity*=1.-.24*trail-.35*drop;
+    }`;
+
 // Draw the alloy out along the sweep. Both frequencies close after
 // one turn. Differentiate the circle instead of the wrapped angle so
 // the mip level stays the same on both sides of the atan cut.
@@ -145,6 +216,7 @@ export const turnFinish=`
     roughnessFactor+=.18*throat-.11*crest-.082*temper;
     metalnessFactor+=.19*close;
     polish=close*(.38+.79*wave+2.1*crest-.29*throat+.97*grain)*tint;
+    ${dew(true)}
   }
 }`;
 
@@ -190,6 +262,7 @@ export const shellFinish=`
   diffuseColor.rgb*=1.+vec3(.075,.047,.024)*temper+
                     vec3(.018,.035,.054)*front+vec3(.041,.056,.067)*grain;
   micro+=.034*grain;
+  ${dew(false)}
 }`;
 
 // The directional shadow covers a whole 3.8 km district. Resolve just

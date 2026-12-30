@@ -3,9 +3,10 @@ import {updateVoyage} from './wake.js?v=25';
 import * as T from './vendor/three.module.min.js';
 import {streetLight} from './street.js?v=28';
 import {build} from './model.js?v=30';
-import {interior} from './interior.js?v=30';
-import {detail} from './closeup.js?v=30';
-import {roaming} from './roam.js?v=30';
+import {dustEnergy} from './motes.js?v=31';
+import {interior} from './interior.js?v=31';
+import {detail} from './closeup.js?v=31';
+import {roaming} from './roam.js?v=31';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -387,6 +388,9 @@ function draw(time){
     falls.group.visible=showFalls;
     if(showFalls)falls.update(state,explorer.waterfall);
   }
+  // The viewer's field of view and the expedition optics both magnify.
+  state.zoom=zoom*camera.zoom;
+  state.airborne=inside&&(mode==='roam'||!!shot?.inside)&&state.zoom<1.35;
   if(spin.playing&&!document.hidden)waveFrame=setTimeout(invalidate,33);
   if(inside){
     if(mode!=='roam')groundLight();
@@ -406,11 +410,12 @@ function draw(time){
       if(timeline.playing)invalidate();
       else if(!shot?.voyage&&!shot?.storm&&motion&&!reduceMotion.matches)waveFrame=setTimeout(invalidate,50);
       else if(time<adaptUntil)waveFrame=setTimeout(invalidate,80);
+      // Away from the waves a lit street can still have moving dust.
+      // Use the existing idle timer, only where the particles render.
+      else if(mode==='roam'&&!manual&&!reduceMotion.matches&&dustEnergy(camera.position,state,state.zoom)>.01)
+        waveFrame=setTimeout(invalidate,100);
     }
   }
-  // Dust stays with the local air. No extra animation loop on a
-  // paused tour, a stationary street or a reduced-motion display.
-  state.airborne=inside&&(mode==='roam'||!!shot?.inside)&&zoom<1.35;
   // The airlocks are visible from the spindle, even with the camera inside.
   hull(!inside||camera.position.x< -24.44&&Math.hypot(camera.position.y,camera.position.z)<.2);
   precision(time,state);

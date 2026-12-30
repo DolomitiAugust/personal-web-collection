@@ -1,5 +1,5 @@
 import {islandCrew} from './street.js?v=28';
-import {bootContact,skinPoint,deckFinish,shellFinish,socketFinish,turnPoint,turnFinish} from './island-finish.js?v=30';
+import {bootContact,skinPoint,deckFinish,shellFinish,socketFinish,turnPoint,turnFinish} from './island-finish.js?v=31';
 import * as THREE from './vendor/three.module.min.js';
 
 // A periodic data tile: R = base reflectance, G = relief, B = runoff,
@@ -537,7 +537,7 @@ export function atlasPlain(material,island=false){
 const streetShadows=THREE.ShaderChunk.shadowmap_pars_fragment.replace(
   'interleavedGradientNoise( gl_FragCoord.xy )','(streetWalk?.31:$&)');
 
-export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={value:0},onFoot={value:false}) {
+export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={value:0},onFoot={value:false},condensate={value:0},airSeconds={value:0}) {
   const tile=makeTile();
   return function apply(material,type){
     const island=material.userData.origin!==undefined;
@@ -553,6 +553,11 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
         shader.vertexShader=uv+(turned?'attribute float aConduit;\n':'')+shader.vertexShader;
         shader.uniforms.islandOrigin={value:material.userData.origin};
         shader.uniforms.streetWalk=onFoot;
+        if(type!=='paving'){
+          shader.uniforms.condensate=condensate;
+          shader.uniforms.airSeconds=airSeconds;
+          shader.fragmentShader='uniform float condensate,airSeconds;\n'+shader.fragmentShader;
+        }
         shader.fragmentShader=uv+'uniform float islandOrigin;uniform bool streetWalk;\n'+
           shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',streetShadows);
       }

@@ -25,6 +25,9 @@ export function traveller(data,clearance,start='shore') {
   const crossing=PI/12-.039;
   // Hover outside the nearest nickel shoulder, clear of its flared lip.
   const collar=PI/12-.0232;
+  // Look along the lower wall from arm's length, with a clear lane
+  // to one side. Keep the entire suit outside the chord of the drum.
+  const wall=.108;
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
@@ -51,6 +54,7 @@ export function traveller(data,clearance,start='shore') {
     pier:[-1.5005,island+.003/R,-PI/2,.22],
     southquay:[1.495,island,0,.065],
     'new-york':[-.892,island+.041/R,-PI/2+.095,.156],
+    ringwall:[-.86146*cos(wall),island+.86146*sin(wall)/R,-PI/2+wall+.27,.12],
     pipes:[-.896*cos(crossing),island+.896*sin(crossing)/R,-PI/2+.265,.985],
     collar:[-.872*cos(collar),island+.872*sin(collar)/R,-.69,-.42,.05855],
     plaza:[1.27,island+.82/R,-2.01,.19],
@@ -99,6 +103,7 @@ export function traveller(data,clearance,start='shore') {
       if(id==='london')look(.077,.083);
       if(id==='shore')look(.195,.05);
       if(id==='new-york')look(-.022,-.066);
+      if(id==='ringwall')look(-.14,0);
       if(id==='pipes')look(-.275,0);
     }else if(id==='shore'||id==='new-york'){
       const feet=Math.atan(eye/(id==='shore'?.0085:.0118));
