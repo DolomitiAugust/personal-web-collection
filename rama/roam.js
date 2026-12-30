@@ -1,11 +1,11 @@
 import {gait} from './gait.js?v=26';
 import {radiansPerPixel} from './optics.js?v=22';
-import {traveller} from './travel.js?v=27';
+import {traveller} from './travel.js?v=28';
 import {eye,spatialIndex,sweeper} from './collision.js?v=27';
 import {earthG} from './mechanics.js?v=11';
 import {flying,flights} from './flight.js?v=11';
 import {dragonfly} from './dragonfly.js?v=11';
-import {lookout} from './lookout.js?v=9';
+import {lookout} from './lookout.js?v=28';
 import {makeClearance} from './clearance.js?v=27';
 import {discharge} from './discharge.js';
 
@@ -24,7 +24,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
   let lastReading=0;
   const aerial=$('altitude');
   const settlements=[...model.cities,model.island];
-  const islandStops=['pier','quay','southquay','plaza'];
+  const islandStops=['pier','quay','southquay','pipes','plaza'];
   const action=$('action');
   const gText=r=>earthG(r).toFixed(r<1.5?3:2)+' g';
   // The same small speaker control as in the guided walk. Keep free
@@ -119,15 +119,7 @@ export function roaming({model,vessel,scene,stage,camera,invalidate,exit,depart}
     if(flight)flight.project(camera,modelPlane,0);
     else {if(!resume)pilot.go(id,camera.aspect);pilot.project(camera);}
     hint.classList.remove('fade');
-    // Keep the near figure in frame on tall phones, without moving it.
     if(!resume)standFrom=null;
-    if(!resume&&!flight&&camera.aspect<.65){
-      if(id==='shore')pilot.look(.13,0);
-      if(id==='floor')pilot.look(-.055,0);
-      if(id==='paris')pilot.look(-.122,0);
-      if(id==='london')pilot.look(.077,.083);
-      if(id==='new-york')pilot.look(.012,.019);
-    }
     start=id;
     const url=new URL(location.href);
     if(url.searchParams.get('start')!==id){

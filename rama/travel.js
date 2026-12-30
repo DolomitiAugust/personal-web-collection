@@ -21,6 +21,8 @@ export function traveller(data,clearance,start='shore') {
     const c=city(id);
     return [c.z-20+v,(c.x+u)/R,yaw,pitch,lift];
   };
+  // Look up from the open lane about 35 m before the first crossing.
+  const crossing=PI/12-.039;
   const cast=clearance.cast;
   // x, angle, heading, pitch, altitude over ground or explicit orbital radius
   const locations={
@@ -32,7 +34,7 @@ export function traveller(data,clearance,start='shore') {
     alpha:[-24.999,PI,0,.065],
     gallery:[-24.963,PI,0,.04],
     threshold:[-24.4607,PI,0,.058],
-    shore:[-4.987,deck,-.035,.12],
+    shore:[-4.987,deck,-.035,.115],
     plain:[-17.45,PI+.14,.18,-.22,1.18],
     valley:[-16.484,trench+.05085/R,.25,-.16],
     floor:[-16.452,trench,0,.10],
@@ -46,7 +48,8 @@ export function traveller(data,clearance,start='shore') {
     quay:[-1.491,island,0,-.06],
     pier:[-1.5005,island+.003/R,-PI/2,.22],
     southquay:[1.495,island,0,.065],
-    'new-york':[-.892,island+.041/R,-PI/2+.05,.157],
+    'new-york':[-.892,island+.041/R,-PI/2+.095,.156],
+    pipes:[-.896*cos(crossing),island+.896*sin(crossing)/R,-PI/2+.265,.985],
     plaza:[1.27,island+.82/R,-2.01,.19],
     paris:town('paris',0,-.0275,.02,.13),
     london:town('london',0,-.512,.01,.174),
@@ -85,6 +88,19 @@ export function traveller(data,clearance,start='shore') {
   function go(id,aspect=1) {
     const [X,A,Y,P,lift=0,orbit]=id==='waterfall'&&aspect<.91?cascadePortrait:locations[id]||locations.shore;
     x=X;a=wrap(A);yaw=Y;pitch=P;
+    // Frame the suit above the touch controls. On wide displays reserve
+    // room for the boots as the vertical field narrows. Only turn the head.
+    if(aspect<.65){
+      if(id==='floor')look(-.055,0);
+      if(id==='paris')look(-.122,0);
+      if(id==='london')look(.077,.083);
+      if(id==='shore')look(.195,.05);
+      if(id==='new-york')look(-.022,-.066);
+      if(id==='pipes')look(-.275,0);
+    }else if(id==='shore'||id==='new-york'){
+      const feet=Math.atan(eye/(id==='shore'?.0085:.0118));
+      pitch=Math.min(P,Math.atan(.645/Math.hypot(1,aspect))-feet);
+    }
     walking=grounded=!lift&&!orbit;tossed=false;
     surface='';landingSpeed=0;
     if(orbit){r=orbit;return;}

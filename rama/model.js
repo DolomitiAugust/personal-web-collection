@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {armour,plain,water,sandwich,randomStream} from './surfaces.js?v=8';
+import {islandCrew} from './street.js?v=28';
 import {surveyor} from './crew.js?v=9';
 import {raft} from './raft.js?v=20';
 import {shoreline} from './coast.js?v=25';
@@ -233,7 +234,7 @@ export function build(data,{lazyHull=false}={}) {
     }
   }
   // On the island the expedition wears flotation vests (23-02).
-  for(const [u,v,heading] of [[.054,-.888,-1.5],[.065,-.897,-1.73]]){
+  for(const [u,v,heading] of islandCrew){
     surveyor(interior,v,sea-.067,(data.island.x+u)/north,heading,true);
   }
   poles(interior,data);

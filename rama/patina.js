@@ -1,4 +1,5 @@
-import {skinPoint,deckFinish,shellFinish,socketFinish} from './island-finish.js?v=23';
+import {islandCrew} from './street.js?v=28';
+import {bootContact,skinPoint,deckFinish,shellFinish,socketFinish} from './island-finish.js?v=28';
 import * as THREE from './vendor/three.module.min.js';
 
 // A periodic data tile: R = base reflectance, G = relief, B = runoff,
@@ -460,7 +461,13 @@ export function atlasPlain(material,island=false){
   };
 }
 
-export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={value:0}) {
+// At ground level a single shadow texel can cover much of the screen.
+// Keep the five PCF taps steady across that whole patch. The pinned Three
+// chunk retains its usual noise everywhere outside the walk.
+const streetShadows=THREE.ShaderChunk.shadowmap_pars_fragment.replace(
+  'interleavedGradientNoise( gl_FragCoord.xy )','(streetWalk?.31:$&)');
+
+export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={value:0},onFoot={value:false}) {
   const tile=makeTile();
   return function apply(material,type){
     const island=material.userData.origin!==undefined;
@@ -474,10 +481,17 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
         const uv='varying vec3 vSkin;\n';
         shader.vertexShader=uv+shader.vertexShader;
         shader.uniforms.islandOrigin={value:material.userData.origin};
-        shader.fragmentShader=uv+'uniform float islandOrigin;\n'+shader.fragmentShader;
+        shader.uniforms.streetWalk=onFoot;
+        shader.fragmentShader=uv+'uniform float islandOrigin;uniform bool streetWalk;\n'+
+          shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',streetShadows);
       }
       if(type==='paving'){
-        shader.fragmentShader=shader.fragmentShader.replace(
+        const poses=islandCrew.map(([u,x,yaw])=>{
+          const a=(u+material.userData.origin)/8;
+          return new THREE.Vector4(x,Math.sin(a),-Math.cos(a),yaw);
+        });
+        shader.uniforms.crewStance={value:poses};
+        shader.fragmentShader=`uniform vec4 crewStance[${poses.length}];\n`+shader.fragmentShader.replace(
           '#include <lights_fragment_end>',`#include <lights_fragment_end>
           reflectedLight.directDiffuse*=footingLight;
           reflectedLight.directSpecular*=footingLight;`);
@@ -497,7 +511,7 @@ export function createPatina(sun=new THREE.Vector3(),wet={value:0},seaTint={valu
           '#include <project_vertex>\n vFinishWorld=(modelMatrix*vec4(transformed,1.)).xyz;'+(island?skinPoint:''));
       shader.fragmentShader='varying vec3 vFinishWorld;\nuniform vec3 finishSun; uniform float wetFilm;\nuniform vec4 finishSettings;\nuniform sampler2D finishTile;\n'+
         shader.fragmentShader.replace('#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n'+(island?foundry(type==='paving'):finish)+(type==='plain'?paths:type==='paving'?paving:''));
+          '#include <normal_fragment_maps>\n'+(island?foundry(type==='paving'):finish)+(type==='plain'?paths:type==='paving'?paving+bootContact:''));
     };
     material.needsUpdate=true;
   };

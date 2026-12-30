@@ -1,10 +1,11 @@
 import {renderBudget,bufferRatio} from './render-budget.js?v=27';
 import {updateVoyage} from './wake.js?v=25';
 import * as T from './vendor/three.module.min.js';
-import {build} from './model.js?v=27';
-import {interior} from './interior.js?v=27';
-import {detail} from './closeup.js?v=27';
-import {roaming} from './roam.js?v=27';
+import {streetLight} from './street.js?v=28';
+import {build} from './model.js?v=28';
+import {interior} from './interior.js?v=28';
+import {detail} from './closeup.js?v=28';
+import {roaming} from './roam.js?v=28';
 import {rotationControl} from './spin.js?v=11';
 import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
@@ -94,9 +95,11 @@ function relight(state){
   // Sunlight diffused by the long troughs has a soft edge where it
   // clears the rings. Keep the crisp silhouette of a nearby stair.
   const low=district.startsWith('ring')||districts.some(d=>d.id===district);
-  sun.shadow.radius=low?1.85:1.27;
+  const street=district.startsWith('ring-street');
+  sun.shadow.radius=street?.98:low?1.85:1.27;
   const energy=(1-.37*cloud)*(1+.44*flare);
   sun.intensity=.063+3.987*power*energy;
+  if(street)sun.intensity*=.55;
   sun.color.setRGB(1-.56*blue,.74+.025*blue,.434+1.04*blue);
   rim.intensity=.092+power*(pole?2.25:low?.93:1.12);
   rim.color.setRGB(.49-.28*blue,.637+.017*blue,1.);
@@ -196,7 +199,7 @@ const districts=model.cities.map(c=>{
   return {id:c.id,x,a,r,span:c.id==='paris'?.84:1.41};
 });
 let district='';
-function groundLight(){
+function groundLight(onFoot=false){
   const {x,y,z}=camera.position;
   const aCam=Math.atan2(z,y);
   const city=districts.find(d=>Math.abs(d.x-x)<2.3&&Math.cos(aCam-d.a)>.955&&Math.hypot(y,z)>4.5);
@@ -204,7 +207,8 @@ function groundLight(){
   const offset=Math.atan2(Math.sin(aCam-islandTilt-Math.PI),Math.cos(aCam-islandTilt-Math.PI));
   const ring=Math.max(-1,Math.min(1,Math.round(offset*model.projection.referenceRadius/2.5)));
   const onIsland=Math.abs(x)<1.7&&Math.abs(offset)<.63&&Math.hypot(y,z)>7.3;
-  const key=onIsland?'ring'+ring:city?.id||(x< -16?'north':x>14?'horns':x<3?'quay':'south');
+  const street=onIsland&&onFoot;
+  const key=onIsland?(street?'ring-street':'ring')+ring:city?.id||(x< -16?'north':x>14?'horns':x<3?'quay':'south');
   if(key===district)return;
   district=key;
   const [at,a,span]=onIsland?[0,Math.PI+islandTilt+ring*2.5/8,1.9]:city?[city.x,city.a,city.span]:{
@@ -219,7 +223,8 @@ function groundLight(){
   sun.shadow.camera.near=city||onIsland?25:key==='north'?23:pole?10:2;
   sun.shadow.camera.far=pole?44:100;
   sun.target.position.set(at,distance*Math.cos(a),distance*Math.sin(a));
-  sun.position.set(key==='horns'?-7:21,14,-14);
+  if(street)sun.position.set(...streetLight);
+  else sun.position.set(key==='horns'?-7:21,14,-14);
   if(city||onIsland){
     sun.position.applyAxisAngle(X,a-Math.PI);
     rim.position.applyAxisAngle(X,a-Math.PI);
@@ -303,7 +308,8 @@ function draw(time){
     }
   }else if(mode==='roam'){
     explorer.frame(time,state.ice);
-    groundLight();
+    state.onFoot=!manual&&!explorer.airborne;
+    groundLight(state.onFoot);
   }else if(focus){
     approach(camera,focus,angle0,angle1);
   }else if(mode==='island'){

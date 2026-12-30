@@ -2,6 +2,34 @@ import * as T from './vendor/three.module.min.js';
 import {surveyor} from './crew.js?v=9';
 import {randomStream} from './surfaces.js';
 
+// The roughness/metalness sheet has two free channels. Use those for a
+// single three-metre patch in the suit frame, independent of plate seams.
+// R holds contact shade, A the scuffs from the last few steps.
+function bootMarks(finish,n){
+  const random=randomStream(351),scale=n/3;
+  function stamp(x,z,angle,wear){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const u=(x+2.5)*scale,v=(z+1.5)*scale,r=.27*scale;
+    for(let j=Math.floor(v-r);j<=v+r;j++)for(let i=Math.floor(u-r);i<=u+r;i++){
+      const a=(i+.5-u)/scale,b=(j+.5-v)/scale;
+      const along=c*a+s*b,across=c*b-s*a;
+      const d=Math.hypot(Math.max(0,Math.abs(along)-.106),Math.max(0,Math.abs(across)-.034));
+      const k=4*(i+j*n);
+      if(!wear){
+        finish[k]=Math.min(finish[k],255*(.44+.56*T.MathUtils.smoothstep(d,.036,.143)));
+      }else if(d<.046){
+        // Five 30 mm tread bars on 61 mm centres, matching crew.js.
+        const bar=(along+.128)/.061;
+        if(Math.abs(bar-Math.round(bar))<.246)finish[k+3]=255*wear*random();
+      }
+    }
+  }
+  for(const side of [-1,1])stamp(.038+side*.071,side*.164,0,0);
+  stamp(-.49,.119,.09,.97);
+  stamp(-1.12,-.1,-.07,.65);
+  stamp(-1.81,.116,.11,.4);
+}
+
 // A three-metre sheet of rolled steel. Roughness, oxide and punched recesses
 // share the same seed, so highlights follow the scuffs in the surface.
 function rolledSteel() {
@@ -34,7 +62,6 @@ function rolledSteel() {
     finish[i]=255;
     finish[i+1]=169+variation*59+grainLine*105+grit*65-(scratch?58:0);
     finish[i+2]=145-variation*61-grit*90+(scratch?70:0);
-    finish[i+3]=255;
     height[p]=variation*.09+grainLine*.058+(d===5?-.17:0)+(inset?-.48:lip?.21:0);
   }
   // Hairline scratches use independent lengths and angles across the rolling grain.
@@ -62,6 +89,7 @@ function rolledSteel() {
     map.needsUpdate=true;
     return map;
   }
+  bootMarks(finish,n);
   const packed=texture(finish);
   return {map:texture(tint),normalMap:texture(normal),metalnessMap:packed,roughnessMap:packed};
 }
@@ -95,7 +123,6 @@ function projectedShade(parts,tilt,visitor) {
     ctx.lineTo(x-l/2+dx*t,z-w/2+dz*t);
     ctx.fill();
   }
-  visitor.updateMatrix();
   const {index,attributes}=visitor.children[0].geometry;
   const v=new T.Vector3();
   ctx.fillStyle='#080808';
@@ -120,18 +147,27 @@ function projectedShade(parts,tilt,visitor) {
 
 function deckSurface(parts,tilt,visitor) {
   const material=new T.MeshStandardMaterial({...rolledSteel(),metalness:.84,roughness:.87});
+  visitor.updateMatrix();
   const atlas=projectedShade(parts,tilt,visitor);
+  const toSuit=visitor.matrix.clone().invert();
   material.onBeforeCompile=shader=>{
     shader.uniforms.deckShade={value:atlas};
-    shader.vertexShader='varying vec2 deckCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    shader.uniforms.toSuit={value:toSuit};
+    shader.vertexShader='varying vec4 deckCoord;uniform mat4 toSuit;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       `#include <begin_vertex>
-       deckCoord=((instanceMatrix*vec4(position,1.)).xz+vec2(24.,15.))/vec2(36.,30.);`);
-    shader.fragmentShader='varying vec2 deckCoord;uniform sampler2D deckShade;\n'+shader.fragmentShader
+       vec4 deckPoint=instanceMatrix*vec4(position,1.);
+       deckCoord.xy=(deckPoint.xz+vec2(24.,15.))/vec2(36.,30.);
+       deckCoord.zw=((toSuit*deckPoint).xz+vec2(2.5,1.5))/3.;`);
+    shader.fragmentShader='varying vec4 deckCoord;uniform sampler2D deckShade;\n'+shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        vec2 marks=texture2D(roughnessMap,deckCoord.zw).ra;
+        diffuseColor.rgb*=marks.x*(1.-.38*marks.y);
+        roughnessFactor=mix(roughnessFactor,.91,marks.y);`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-        float coverage=texture2D(deckShade,deckCoord).r;
+        float coverage=texture2D(deckShade,deckCoord.xy).r;
         vec3 shade=mix(vec3(.145,.182,.228),vec3(1.),coverage);
         reflectedLight.directDiffuse*=shade;
-        reflectedLight.directSpecular*=shade;
+        reflectedLight.directSpecular*=shade*marks.x;
         reflectedLight.indirectDiffuse*=.7+.3*coverage;`);
   };
   return material;
@@ -154,6 +190,35 @@ function plateGeometry(){
   return g;
 }
 
+// Two ribbed rubber pads in the cap between each pair of posts. The same
+// bay coordinate wraps across the cap and its lip, including at the corners.
+function handrails(die,steel,count,pads){
+  const bays=new T.InstancedBufferAttribute(new Float32Array(count*2),2);
+  for(const [i,x,z] of pads)bays.setXY(i,x,z);
+  die.setAttribute('bays',bays);
+  steel.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec2 bays;varying float bay;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+        bay=dot(position.xz+.5,bays);`);
+    shader.fragmentShader='varying float bay;\n'+shader.fragmentShader
+      .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+        float pixel=fwidth(bay);
+        if(bay>0.&&pixel<.08){
+          float d=abs(abs(fract(bay)-.5)-.09);
+          float aa=clamp(.5*pixel,.0003,.012);
+          float fade=1.-smoothstep(.015,.08,pixel);
+          float pad=fade*(1.-smoothstep(.032-aa,.032+aa,d));
+          float rim=fade*(1.-smoothstep(.038-aa,.038+aa,d))-pad;
+          // Fade the eight ribs before their pitch drops below two pixels.
+          float ribs=cos(250.*PI*d)*(1.-smoothstep(.001,.004,pixel));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.227,.126),rim);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.016,.021,.022)*(1.+.22*ribs),pad);
+          roughnessFactor=mix(roughnessFactor,.86,pad);
+          metalnessFactor*=1.-pad;
+        }`);
+  };
+}
+
 export function lookout(data) {
   const group=new T.Group();
   const a=data.island.x/data.projection.referenceRadius+.006;
@@ -164,7 +229,7 @@ export function lookout(data) {
 
   const shadow=0x20282d, graphite=0x3f484b, metal=0x62696a, pale=0x989e98;
   const brass=0x90704c, edge=0xb29c73, amber=0xff9a41, lit=0xffda8d;
-  const hull=[], lamps=[], sheets=[];
+  const hull=[], lamps=[], sheets=[], pads=[];
   const box=(color,x,y,z,l,h,w,tilt=0)=>{
     const batch=color===amber||color===lit?lamps:hull;
     batch.push([color,x,y,z,l,h,w,tilt]);
@@ -201,9 +266,12 @@ export function lookout(data) {
       beam(graphite,.058,span,.116,.237);
       beam(metal,.405,span,.032,.043);
       beam(shadow,.943,span,.094,.143);
-      beam(metal,1.002,span,.051,.135);
-      beam(edge,1.029,span,.011,.101);
       const count=Math.ceil(span/2.68);
+      // 14–16 cm per palm, 40–46 cm apart.
+      for(const [c,y,h,w] of [[metal,1.002,.051,.135],[edge,1.029,.011,.101]]){
+        pads.push([hull.length,cross?0:count,cross?count:0]);
+        beam(c,y,span,h,w);
+      }
       for(let j=1;j<=count;j++) {
         const u=(j/count-.5)*span;
         const px=x+(cross?0:u), pz=z+(cross?side*u:0);
@@ -253,6 +321,7 @@ export function lookout(data) {
     metalness:.39,roughness:.87,map:surface.map,
     roughnessMap:surface.roughnessMap,emissive:0x080909
   });
+  handrails(die,steel,hull.length,pads);
   for(const [items,material,geometry,name] of [
     [sheets,surface,plateGeometry(),'Rolled steel'],
     [hull,steel,die,'Deck and rails'],

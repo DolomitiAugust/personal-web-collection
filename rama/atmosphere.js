@@ -547,7 +547,7 @@ uniform sampler2D adaptation;
 uniform highp sampler2DShadow sunMap;
 uniform mat4 intoSun;
 uniform vec3 keyDir;
-uniform float streets;
+uniform float streets,walkDay;
 // Island axes and meridian in the same chart as the city walk.
 uniform vec3 island;
 
@@ -574,7 +574,8 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
   vec4 here=volume(eye[3].xyz+ray);
   float level=luma(color);
   float gain=mix(.32+.85*here.b,.115+1.27*here.b,power);
-  color*=mix(gain,1.,smoothstep(.5,2.,level));
+  float highlight=smoothstep(.5,2.,level);
+  color*=mix(gain,1.,highlight);
   // Soft fill where an observer can see into the dark grain of metal.
   if(cloud>.001&&eyeRadius+lengthKm>3.6&&bankFog<.65){
     float deck=smoothstep(3.6,5.8,length((eye[3].xyz+ray).yz))*cloud;
@@ -672,10 +673,22 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
       }
     }
   }
+  vec3 tint=vec3(1.);
+  if(walkDay>0.){
+    // A sightline to the opposite plain crosses less low dust than a
+    // grazing ray to a nearer ridge. Use the full chord for colour,
+    // so the wall keeps receding as it bends overhead.
+    float reach=lengthKm/(lengthKm+.45*decks.x);
+    tint+=walkDay*(1.-highlight)*mix(vec3(.064,.004,-.052),vec3(-.20,-.012,.158),reach);
+    // Clear the foreground and roll off only the light scattered on
+    // long sunward paths. Leave the lamps and lit surfaces intact.
+    veil*=1.-.40*walkDay*fill;
+    glow/=1.+walkDay*reach*max(0.,luma(glow)-.08);
+  }
   // Dark adaptation preserves just the silhouette of the opposite
   // wall. Keep the dormant fans completely out of the night sky.
   vec3 night=vec3(.004,.009,.017)*(1.-transmit);
-  vec3 sceneAir=mix(color*transmit+mix(night,glow,power),dust,veil*power);
+  vec3 sceneAir=tint*mix(color*transmit+mix(night,glow,power),dust,veil*power);
   // Half-resolution weather must not spread over centimetre-wide rails.
   // In the whiteout use native depth for each glove, tread and helmet.
   if(mist+cloud>.001){
@@ -875,7 +888,7 @@ export function atmosphere(renderer,model,rig,sun){
     decks:{value:decks},coast:{value:model.sea.width*.5},
     island:{value:new T.Vector3(model.island.x,model.island.width*.5,model.island.length*.5)},
     adaptation:{value:null},intoSun:{value:sun.shadow.matrix},sunMap:{value:null},
-    keyDir:{value:new T.Vector3()},streets:{value:0},
+    keyDir:{value:new T.Vector3()},streets:{value:0},walkDay:{value:0},
     visor:{value:new T.Vector2()},firstLight:{value:0},eyeRadius:{value:0},bankFog:{value:0},
     weatherMap:{value:null},weatherSize:{value:new T.Vector2()},
     lampOrigin:{value:rig.sources},lampAim:{value:rig.targets},
@@ -957,6 +970,10 @@ export function atmosphere(renderer,model,rig,sun){
       const r=Math.hypot(camera.position.y,camera.position.z),E=T.MathUtils.smoothstep;
       uniforms.eyeRadius.value=r;
       const cover=uniforms.cloud.value,mist=uniforms.mist.value;
+      // Fade continuously from the last clouds into free daylight.
+      // Keep the original grade for chapter lighting and axial views.
+      uniforms.walkDay.value=state.onFoot?
+        E(r,decks.z-.64,decks.z-.12)*uniforms.power.value*(1-uniforms.blue.value)*(1-cover)*(1-mist):0;
       const bank=cover*cover*E(Math.abs(camera.position.x),21.1,23.6)*E(r,2.65,2.98)*(1-E(r,3.57,3.81));
       uniforms.bankFog.value=bank;
       uniforms.streets.value=sun.shadow.camera.right<2.1?

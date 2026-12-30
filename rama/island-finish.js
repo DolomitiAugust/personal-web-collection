@@ -9,6 +9,28 @@ export const deckFinish=`
   vec2 flow=vec2(drum+.024*sin(across.y*1.27+across.x*.64),across.x);
   float drawn=texture2D(finishTile,flow/vec2(1.83,12.7)).b-.52;
   float silk=drawn*ringWeight*(1.-smoothstep(.018,.064,range));
+  // At standing height the large wash is almost flat and the pores
+  // quickly disappear. The same tile at 14 x 27 mm per texel carries
+  // a softer, roughly stride-sized variation in the polish underneath.
+  vec2 glaze=texture2D(finishTile,(across+vec2(.12*cloud,.07*bloom))/vec2(7.13,13.79)).ba;
+  float lustre=(glaze.x-.52)*weight;
+  micro+=.52*lustre;
+  fleck+=.39*(glaze.y-.5)*(1.-smoothstep(.009,.037,range));
+
+  // A pass of the polishing head leaves two fine shoulders. Vary the
+  // pitch and break up the run with the coat so no complete lines form.
+  // Measure the pixel across the sweep BEFORE wrapping the phase. The
+  // two lobes cancel as they merge, even when looking along the grain.
+  float sweep=flow.x+.019*sin(17.1*drum);
+  float footprint=fwidth(sweep);
+  float width=sqrt(.007*.007+.64*footprint*footprint);
+  float t=clamp((fract(sweep/.197)-.5)*.197/width,-1.,1.);
+  float edge=1.-t*t;
+  float cut=3.5*t*edge*edge*(.007/width)*(1.-smoothstep(.012,.036,footprint));
+  cut*=ringWeight*smoothstep(.48,.64,coat.x+.41*lustre)*(1.-smoothstep(.005,.022,range));
+  diffuseColor.rgb*=1.+.16*cut;
+  roughnessFactor-=.14*cut+.42*lustre;
+
   // A few bright inclusions and shallow pits at 5–9 mm. Filter the
   // parent field first, then suppress the tails at oblique footprints.
   float pixel=1000.*max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition)));
@@ -88,3 +110,32 @@ export const shellFinish=`
   roughnessFactor-=.39*stria+close*.36*brushLine;
   diffuseColor.rgb*=1.+stria*vec3(.23,.18,.12);
 }`;
+
+// The directional shadow covers a whole 3.8 km district. Resolve just
+// the few centimetres at each sole in the wearer's local tangent plane.
+// The shadowed area stays fixed in metres at any viewing angle.
+export const bootContact=`
+{
+  float pixel=1000.*max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition)));
+  if(streetWalk&&pixel<.38&&length(vViewPosition)<.12){
+    for(int i=0;i<crewStance.length();i++){
+      vec4 pose=crewStance[i];
+      vec2 d=1000.*vec2(vFinishWorld.x-pose.x,dot(vFinishWorld.yz,pose.yz));
+      float d2=dot(d,d);
+      if(d2<1.){
+        vec2 f=vec2(cos(pose.w),sin(pose.w));
+        vec2 foot=vec2(dot(f,d)-.038,dot(vec2(-f.y,f.x),d));
+        vec2 stride=vec2(.071,.164);
+        vec2 sole=abs(foot-(foot.y<0.?-stride:stride));
+        float dist=length(max(sole-vec2(.106,.034),vec2(0.)));
+        float edge=1.-smoothstep(.034,.147+pixel*.4,dist);
+        float soft=(1.-smoothstep(.04,.95,d2))*.32;
+        float shade=(soft+.46*edge)*(1.-smoothstep(.042,.38,pixel));
+        footingLight*=1.-shade;
+        diffuseColor.rgb*=1.-shade;
+        totalEmissiveRadiance*=1.-shade;
+      }
+    }
+  }
+}
+`;
