@@ -1,6 +1,7 @@
+import {profile} from './bank.js?v=15';
 import {airColumn} from './air-column.js?v=24';
 import {motes} from './motes.js?v=24';
-import {exposure} from './exposure.js?v=22';
+import {exposure} from './exposure.js?v=29';
 import {shafts} from './shafts.js?v=10';
 import * as T from './vendor/three.module.min.js';
 import {randomStream} from './surfaces.js?v=8';
@@ -24,7 +25,10 @@ function chamber(data,decks){
     const a=deg*Math.PI/180+data.lights.relativeToStairsX/data.projection.referenceRadius;
     return [Math.cos(a),Math.sin(a)];
   });
-  const edge=data.sea.width/2+data.lights.shoreGap;
+  const {length,width,depth,shoreGap}=data.lights;
+  const edge=data.sea.width/2+shoreGap;
+  const foot=profile(width*1000,depth*1000).foot*.001;
+  const voxel=18/n;
   // Three valleys on each plain. Integrate the angular footprint once
   // for each cross-section, at the radius of its actual trough mouths.
   function section(y,z,radius){
@@ -36,14 +40,17 @@ function chamber(data,decks){
       const height=radius-(a*y+b*z),lateral=z*a-y*b;
       dyz=Math.min(dyz,height*height+lateral*lateral);
       const h=Math.max(0,height);
-      // Convolve the 100 m mouth with one 250 m voxel. A narrow
-      // silvery crest spreads into two softer lobes on either side.
-      const width=data.lights.width*.5+.085;
-      const spine=lateral/(width+h*.048);
-      const off=Math.abs(lateral)/(width+h*.31);
-      const fringe=(off-.52)*5.2;
-      fan+=(.39*Math.exp(-off*off)+.79*Math.exp(-spine*spine)+
-        .24*Math.exp(-fringe*fringe))/(1+.16*h);
+      // Project the rim onto the luminous floor. Much less of the
+      // 52.6 m diffuser is visible at a grazing angle. Widen only the
+      // unresolved mouth by the transverse footprint of one voxel.
+      const half=width*.5+voxel*.34;
+      const projected=foot*h;
+      const overlap=sat(.5+(half*(h+depth)-Math.abs(lateral)*depth)/
+        (2*projected+voxel*depth));
+      const spine=lateral/(half+.042*h);
+      const angle=lateral/(half+.235*h);
+      const skirt=overlap/(1+angle*angle);
+      fan+=(.89*Math.exp(-spine*spine)+.49*skirt)/(1+.235*h);
     }
     return {dyz,fan,sheet,fall,side};
   }
@@ -68,12 +75,18 @@ function chamber(data,decks){
       const beam=sat(.49+g*1.25);
       const mist=noise(.43*x+z*.22,(r-6)*2.3)+.46*noise(x*1.2+z,.9*y-z);
       const marine=Math.exp(-.026*x*x)*Math.exp(-((r-7.7)**2)*1.4);
-      const fans=fan*(.16+.84*haze)/(1+dx*dx*1.55);
-      field[p]=255*sat(.035+.39*lamp+.026*beam+.048*mist+fans*(.59+.46*beam));
-      field[p+1]=255*sat(.009+.28*beam**3+.21*lamp+.16*marine*beam+1.9*rays);
+      // Integrate the finite line along X once, when building the
+      // shared volume. Fade at the actual ends rather than extending
+      // a uniform column across the water. Keep the central air clear.
+      const d2=dyz+voxel*voxel;
+      const start=edge-ax,end=start+length;
+      const span=.5*(end/Math.sqrt(d2+end*end)-start/Math.sqrt(d2+start*start));
+      const fans=fan*(.05+.95*haze)*span;
+      field[p]=255*sat(.027+.32*lamp+.021*beam+.036*mist+fans*(.64+.56*beam));
+      field[p+1]=255*sat(.007+.25*beam**3+.18*lamp+.13*marine*beam+1.98*rays);
       // The light reaching the facing wall follows the same footprint
       // as the fan in the air, including its two axial falloffs.
-      field[p+2]=255*sat(.13+.90*beam+.49*lamp+.6*rays+.94*fans+.38*sat((ax-21)*.6));
+      field[p+2]=255*sat(.084+.93*beam+.46*lamp+.68*rays+1.02*fans+.32*sat((ax-21)*.6));
       field[p+3]=255*sat((.052+.948*haze)*(.32+marine*.26+mist*(.24+.24*marine)));
     }
   }
@@ -225,7 +238,6 @@ uniform float power,blue,mist,cloud,flare,pupil;
 uniform vec4 tracking;
 uniform vec4 signal;
 varying vec2 uvScreen;
-const vec3 mainDir=normalize(vec3(21.,14.,-14.));
 float hash(vec2 p){
   vec3 a=fract(p.xyx*.1031);
   a+=dot(a,a.yzx+33.33);
@@ -535,8 +547,9 @@ vec3 resolveWeather(vec3 sceneAir,float front){
 // Trace through a moving, projected cloud shadow and its penumbra.
 // Coordinates are constant on a line parallel to the dominant rays,
 // so the warm breaks in the haze meet sunlit patches on the plain.
+uniform vec3 keyDir;
 float cloudBreak(vec3 p){
-  vec3 q=p-dot(p,mainDir)*mainDir;
+  vec3 q=p-dot(p,keyDir)*keyDir;
   vec3 uv=q*.064+vec3(.003,-.009,.008)*wind.z;
   float a=texture(turbulence,uv).r;
   return smoothstep(.35,.70,a+.38*(texture(turbulence,uv*4.1).r-.5));
@@ -546,7 +559,6 @@ ${airColumn}
 uniform sampler2D adaptation;
 uniform highp sampler2DShadow sunMap;
 uniform mat4 intoSun;
-uniform vec3 keyDir;
 uniform float streets,walkDay;
 // Island axes and meridian in the same chart as the city walk.
 uniform vec3 island;
@@ -587,7 +599,7 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
   color*=1.+fill*.48/(1.+29.*level);
   vec3 glow=vec3(0.);
   float transmit=1.;
-  vec3 cool=mix(vec3(.204,.335,.444),vec3(.168,.645,1.56),blue);
+  vec3 cool=mix(vec3(.204,.335,.444),vec3(.126,.49,1.16),blue);
   vec3 warm=mix(vec3(.82,.55,.27),vec3(.09,.20,.41),blue)*(.48+.89*pow(phase,4.)+2.75*pow(phase,26.));
   // A dormant cylinder has no sunlight to integrate. One attenuation
   // term replaces 16 volume samples per pixel during the night walk.
@@ -600,17 +612,26 @@ vec3 scatter(vec3 color,vec3 worldRay,float lengthKm,float frontZ,float jitter){
     if(economy)count=lengthKm<.14?2:lengthKm<.84?4:lengthKm<2.6?6:10;
     float width=1./float(count);
     float corridor=smoothstep(1.2,14.,lengthKm);
+    // Between two faces of the cylinder most of the luminous dust
+    // sits at the ends of the ray. Spend shorter, steadier steps near
+    // those faces and recover the distance through the clear core.
+    float bend=.78*corridor*smoothstep(5.4,7.52,eyeRadius);
+    float entry=0.;
     float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     for(int j=0;j<count;j++){
       // Decorrelate successive strata. Long rays otherwise align
       // into rings where a 10 km light trough enters the next cell.
       float u=fract(offset+float(j)*.61803399+jitter*.56);
-      float t=(float(j)+.5+mix((jitter-.5)*.45,(u-.5)*.62,corridor))*width;
+      float q=(float(j)+1.)*width;
+      float exitAt=mix(q,q*q*(3.-2.*q),bend);
+      float stride=exitAt-entry;
+      float t=entry+(.5+mix((jitter-.5)*.45,(u-.5)*(.54-.47*bend),corridor))*stride;
+      entry=exitAt;
       vec4 sampleAir=volume(eye[3].xyz+ray*t);
-      float remain=exp(-lengthKm*(.009+.13*sampleAir.a)*width);
+      float remain=exp(-lengthKm*(.009+.13*sampleAir.a)*stride);
       // Forward scattering lights the dust above the six bright trenches.
       float high=sampleAir.r*sampleAir.r;
-      vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.46,.63,.86)*high;
+      vec3 incident=cool*sampleAir.r+warm*sampleAir.g+vec3(.58,.72,.90)*high;
       float fans=high*sampleAir.b*(1.-blue*.46);
       // Droplets pick up the cold centre of each fan. Dust on
       // either side gets the warmer grazing light from the plain.
@@ -775,9 +796,15 @@ vec3 condensation(vec3 light,vec2 screen,float scale){
   float glint=exp(-15.*dot(q-.32,q-.32))+.35*max(0.,-q.y);
   return mix(light,lens+vec3(.51,.59,.60)*glint,body*grow*.86);
 }
+// Extract only the bright tail of the existing HDR mip chain. Limit
+// veiling glare from the 10 km diffusers even when a whole pixel is lit.
+// Three angular radii remain stable through resizing and budget changes.
+uniform float haloLevel;
 vec3 glare(float level){
   vec3 c=textureLod(lit,uvScreen,level).rgb;
-  return c*smoothstep(.11,.85,luma(c));
+  float y=luma(c);
+  float shoulder=smoothstep(.18,.96,y);
+  return c*shoulder/(1.+.23*max(0.,y-1.));
 }
 void main(){
   vec2 ndc=2.*uvScreen-1.;
@@ -795,7 +822,7 @@ void main(){
     vec3 lifted=c*(.55+2.85*farField)/(1.+luma(c)*21.);
     c+=lifted*pupil*vec3(.94,.99,1.);
   }
-  vec3 bloom=.036*glare(2.5)+.055*glare(4.)+.077*glare(5.5);
+  vec3 bloom=.063*glare(haloLevel)+.058*glare(haloLevel+1.45)+.042*glare(haloLevel+3.);
   c+=bloom*(1.-.64*cloud);
   // A soft, bounded halo at ignition leaves nearby silhouettes legible.
   c+=flare*(vec3(.036,.084,.145)+min(bloom*.7,vec3(.31)))*smoothstep(.0,.36,length(pos));
@@ -884,7 +911,7 @@ export function atmosphere(renderer,model,rig,sun){
   });
   let banks,wisps,noise;
   const uniforms={
-    economy:{value:false},
+    economy:{value:false},haloLevel:{value:0},
     decks:{value:decks},coast:{value:model.sea.width*.5},
     island:{value:new T.Vector3(model.island.x,model.island.width*.5,model.island.length*.5)},
     adaptation:{value:null},intoSun:{value:sun.shadow.matrix},sunMap:{value:null},
@@ -960,6 +987,8 @@ export function atmosphere(renderer,model,rig,sun){
       uniforms.px.value.set(1/size.x,1/size.y);
       const proj=camera.projectionMatrix.elements;
       uniforms.slope.value.set(1/proj[0],1/proj[5]);
+      // 0.46 degrees for the inner lobe, capped at high magnification.
+      uniforms.haloLevel.value=T.MathUtils.clamp(Math.log2(.004*size.y*proj[5]),0,5.5);
       // Reconstruct off-centre rays too, so zooming toward a fingertip
       // keeps the shafts and wisps registered with the geometry.
       uniforms.lensShift.value.set(proj[8],proj[9]);

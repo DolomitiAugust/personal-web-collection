@@ -57,8 +57,27 @@ const fragmentShader=`
   centroid varying vec3 p, eyeRay, face;
   uniform sampler2D grain;
   uniform float power,blue;
-  uniform vec3 bounds;
-  uniform vec2 observer;
+  uniform vec3 bounds,keyDir;
+  uniform vec2 observer,radial;
+  #ifndef DIFFUSER
+  // Diffuse view factor of the long luminous floor. At each wall
+  // integrate cosines over the visible width in section. Clip out the
+  // strip behind the local horizon as the 60 degree bank rounds over.
+  float floorLight(vec3 n,float height){
+    float h=max(.018,height);
+    vec2 reach=abs(p.y)+vec2(-bounds.y,bounds.y);
+    if(abs(n.x)>.9){
+      // Looking down the long dimension from a square end.
+      return (atan(reach.y,h)-atan(reach.x,h))*(.5/PI);
+    }
+    float c=clamp(-dot(n.yz,radial),0.,1.);
+    float s=sqrt(1.-c*c);
+    vec2 q=max(reach,vec2(h*c/max(.001,s)));
+    vec2 edges=(s*h+c*q)*inversesqrt(h*h+q*q);
+    float end=bounds.x-abs(p.x);
+    return max(0.,edges.x-edges.y)*(.25+.25*end*inversesqrt(end*end+h*h));
+  }
+  #endif
   void main(){
     #include <logdepthbuf_fragment>
     float rangeKm=length(eyeRay);
@@ -96,15 +115,15 @@ const fragmentShader=`
       vec4 wash=texture2D(grain,uv*vec2(.014,.05));
       float brushed=texture2D(grain,uv*vec2(.25,4.)).g;
       float rough=.63+.41*wash.g+.22*fine.r+.09*fine.a+.09*brushed;
-      vec3 sun=normalize(vec3(21.,14.,-14.));
-      float uplight=exp(-.091*above);
+      vec3 sun=keyDir;
+      float uplight=floorLight(n,above);
       float warm=max(.0,dot(sun,n));
       float glint=pow(max(0.,dot(reflect(-eye,n),sun)),42.);
-      vec3 colour=vec3(.015,.021,.024)+vec3(.074,.061,.047)*warm;
-      colour+=ice*(.44*uplight+.044*f+.17*exp(-above*.8));
+      vec3 colour=vec3(.015,.021,.024)+vec3(.096,.071,.049)*warm*smoothstep(.0,.85,1.-above/bounds.z);
+      colour+=ice*(1.28*uplight+.03*f+.29*exp(-above*1.7));
       colour+=vec3(1.,.79,.47)*(glint*.38+exp(-max(.0,p.z)*15.)*.11);
       colour*=rough*(.82+.18*smoothstep(.0,5.,bounds.x-abs(p.x)));
-      colour+=ice*farView*(.36+uplight);
+      colour+=ice*farView*(.26+1.28*uplight);
     #endif
     // Before dawn the diffuser is opaque milk glass. In the
     // search party's lamp its mineral details are still visible.
@@ -158,14 +177,15 @@ export function trenches(parent,r,x,a,{length,width,depth},observer){
       }
     }
   }
-  const power={value:1},blue={value:0};
+  const power={value:1},blue={value:0},keyDir={value:new T.Vector3(21,14,-14).normalize()};
   function emit(name,defines={}){
     const geo=new T.BufferGeometry();
     for(const [attr,data] of [['position',positions],['normal',normals],['section',coords]])
       geo.setAttribute(attr,new T.Float32BufferAttribute(data,3));
     geo.setIndex(faces.slice());
     const mat=new T.ShaderMaterial({vertexShader,fragmentShader,defines,side:T.DoubleSide,
-      uniforms:{power,blue,bounds:{value:bounds},observer:{value:observer??new T.Vector2(10000,0)},grain:{value:grain??=mineral()}}});
+      uniforms:{power,blue,keyDir,bounds:{value:bounds},radial:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
+        observer:{value:observer??new T.Vector2(10000,0)},grain:{value:grain??=mineral()}}});
     const mesh=new T.Mesh(geo,mat);
     mesh.name=name;
     parent.add(mesh);

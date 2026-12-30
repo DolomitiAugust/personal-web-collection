@@ -297,12 +297,42 @@ float footingLight;
 }
 `;
 
+// A long strip of sunlit paving reflects into the ring street. Integrate
+// the projected solid angle between its two edges. The wall sees the
+// difference of their cosines, a pipe underside the difference of sines.
+const ringBounce=`
+#if NUM_DIR_LIGHTS > 0
+  vec2 outward=vec2(vSkin.x,offset*1000.);
+  float ring=length(outward);
+  float warm=max(0.,finishSun.r-.38*finishSun.b)*(1.-.85*wetFilm);
+  if(warm>0.&&ring>844.&&ring<940.&&h>0.&&h<142.){
+    outward/=ring;
+    vec3 key=directionalLights[0].direction*mat3(viewMatrix);
+    float altitude=-dot(key.yz,radial);
+    vec2 east=vec2(-radial.y,radial.x);
+    float slope=dot(vec2(key.x,dot(key.yz,east)),outward)/max(.01,altitude);
+    // Recess the reflecting strip 2 m from each wall. Project the
+    // inner and outer parapets onto the street along the key light.
+    vec2 lit=vec2(863.,919.)-vec2(125.*min(slope,0.),88.*max(slope,0.));
+    if(altitude>0.&&lit.y>lit.x){
+      vec2 dx=lit-ring;
+      vec2 inv=inversesqrt(dx*dx+h*h);
+      float acrossLane=dot(vec2(local.x,-local.y),outward);
+      float side=max(0.,acrossLane*h*(inv.x-inv.y))*(1.-conduit);
+      float under=conduit*max(0.,-local.z)*(dx.y*inv.y-dx.x*inv.x);
+      float edge=smoothstep(844.,859.,ring)*(1.-smoothstep(925.,940.,ring));
+      pavingBounce=.5*warm*altitude*edge*(side+under)*fade;
+    }
+  }
+#endif
+`;
+
 // 23-05, 23-35, 23-36, 23-49. The same solid skin has to hold up
 // from the dyke and from a few centimetres away. Project only the two
 // continuous channels of the shared tile. R and G contain plate joints.
 // Use a local tangent frame in metres so grain follows the bend of Rama.
 const foundry=deck=>`
-float dyke,seaView;
+float dyke,seaView,pavingBounce=0.;
 {
   float range=length(vViewPosition);
   float radius=length(vFinishWorld.yz);
@@ -345,7 +375,7 @@ float dyke,seaView;
                 texture2D(finishTile,q/vec2(32.,28.)+.15).b*w.z;
     float fade=1.-smoothstep(.94,3.,range);
     float cloud=(wash-.517)*.69+(bloom-.517)*.58;
-    ${deck?'':socketFinish}
+    ${deck?'':socketFinish+ringBounce}
     float micro=0., fleck=0.;
     if(range<.105){
       // Fade out near a projection transition rather than laying a
@@ -417,6 +447,9 @@ function districtLight(island){
     float fill=wall*shade*saturate(.63+.7*up)*(.25+.75*sky);
     reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.016,.048,.093)*fill;
     ${island?`
+    vec3 bounce=vec3(.29,.165,.068)*pavingBounce*(.42+.58*shade);
+    reflectedLight.indirectDiffuse+=material.diffuseColor*bounce;
+    reflectedLight.indirectSpecular+=material.specularColorBlended*bounce*(1.-roughnessFactor);
     float water=daylight*openSea*seaView*(1.-smoothstep(.006,.245,height));
     reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(.031,.21,.135)*water;
     reflectedLight.indirectSpecular+=vec3(.004,.018,.015)*water*(1.-roughnessFactor);

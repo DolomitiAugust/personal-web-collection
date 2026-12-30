@@ -1,6 +1,7 @@
 // Run with node tests/coast.mjs. Only canvas painting is stubbed.
 import assert from 'node:assert/strict';
 import * as T from '../vendor/three.module.min.js';
+import {ocean} from '../ocean.js';
 import {build} from '../model.js';
 import {lookout} from '../lookout.js';
 import {makeClearance} from '../clearance.js';
@@ -33,6 +34,20 @@ assert.equal(banks.length,6);
 
 function near(actual,expected,tolerance,label){
   assert(Math.abs(actual-expected)<tolerance,label+' (km): '+actual+' vs '+expected);
+}
+// A sea reflection must look through the same aperture the walker
+// can enter. Compare against the drawn diffuser, including its fillets.
+const optics=ocean(data).uniforms;
+assert.deepEqual(optics.trough.value.toArray(),[start,start+length,width/2,depth]);
+for(const lamp of lamps){
+  const {radial,keyDir}=lamp.material.uniforms;
+  const {section}=lamp.geometry.attributes;
+  const bounds=new T.Box3().setFromBufferAttribute(section);
+  near(bounds.max.y/1000,optics.floorWidth.value,1e-7,'Reflecting half-width');
+  near(bounds.min.z/1000,optics.trough.value.w,1e-7,'Reflecting depth');
+  const c=radial.value.dot(optics.firstLight.value);
+  assert(Math.abs(c*(4*c*c-3)-1)<1e-6,'Wrong lamp meridian');
+  assert(banks.some(b=>b.material.uniforms.keyDir===keyDir),'Detached bank illumination');
 }
 // Compare the swept body stop with an independent ray through the drawn
 // surface. Cover both sides of the lid seam and the middle of a facet.

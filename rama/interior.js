@@ -2,10 +2,10 @@ import {waterline} from './wave-grid.js?v=27';
 import {distanceDetail} from './distance-detail.js?v=27';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=28';
-import {createPatina,diffuser} from './patina.js?v=28';
+import {atmosphere} from './atmosphere.js?v=29';
+import {createPatina,diffuser} from './patina.js?v=29';
 import {surveyFlare} from './flare.js?v=13';
-import {ocean,updateIce,updateBreakup} from './ocean.js?v=27';
+import {ocean,updateIce,updateBreakup} from './ocean.js?v=29';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -108,7 +108,10 @@ export function interior(renderer,vessel,model,sun){
       }else {iceField?.(null);air.release();waves.release();detail.release();}
       surface.swap(on);
       if(!on){
-        for(const u of lamps){u.power.value=1;u.blue.value=0;}
+        for(const u of lamps){
+          u.power.value=1;u.blue.value=0;
+          u.keyDir.value.set(21,14,-14).normalize();
+        }
         for(const u of walls)u.value=-1;
       }
       enabled=on;
@@ -123,7 +126,14 @@ export function interior(renderer,vessel,model,sun){
       }
       if(enabled){
         const {power,blue}=state;
-        for(const u of lamps){u.power.value=power;u.blue.value=blue;}
+        // The ocean, diffuser banks and architecture use the same
+        // dominant light in vessel coordinates, including at the poles.
+        const waterUniforms=water.material.uniforms;
+        const direction=waterUniforms.keyDir.value.subVectors(sun.position,sun.target.position).normalize();
+        for(const u of lamps){
+          u.power.value=power;u.blue.value=blue;
+          u.keyDir.value.copy(direction);
+        }
         const openWater=1-state.ice;
         for(const u of walls)u.value=power*openWater;
         surface.light(power,blue,state.cloud,openWater,state.onFoot);
@@ -132,7 +142,6 @@ export function interior(renderer,vessel,model,sun){
         updateBreakup(water.material,state.breakup);
         if(state.breakup)iceField??=floes(scene);
         iceField?.(state.breakup);
-        const waterUniforms=water.material.uniforms;
         for(const key of ['power','blue','ice','cloud'])waterUniforms[key].value=state[key];
         waterUniforms.signal.value.copy(flare.pulse);
         // The expedition has installed the searchlights by chapter 17.

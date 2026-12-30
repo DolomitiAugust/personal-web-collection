@@ -1,4 +1,5 @@
 import {waterOptics} from './water-optics.js?v=25';
+import {profile} from './bank.js?v=15';
 import {swellShader} from './swell.js?v=25';
 import {wakeShader,wakeUniforms} from './wake.js?v=25';
 export {updateVoyage} from './wake.js?v=25';
@@ -135,6 +136,9 @@ const fragmentShader=`
   uniform float seaRadius;
   uniform vec4 island;
   uniform vec2 firstLight;
+  uniform vec3 keyDir;
+  uniform vec4 trough;
+  uniform float floorWidth;
   uniform float halfSea;
   uniform vec2 cliffs;
   ${wakeShader}
@@ -227,7 +231,7 @@ const fragmentShader=`
       #include <colorspace_fragment>
       return;
     }
-    vec3 lightDir=normalize(vec3(21.,14.,-14.));
+    vec3 lightDir=keyDir;
     vec2 q=seaUV-vec2(.5);
     vec3 swell=band(q,vec2(6.15,-2.2),vec2(11.,31.),.0019);
     vec3 chop=band(q,vec2(23.4,9.5),vec2(-48.,118.),.0042);
@@ -306,24 +310,49 @@ const fragmentShader=`
     float facing=saturate(dot(n,eye));
     float sun=saturate(dot(lightDir,up)*.78+.22);
 
-    // A reflected ray meets the inside of the same cylinder. Resolve the
-    // longitudinal lamps there, using their 120 degree rotational symmetry.
+    // A lamp is only visible above the nearer coast. The 500 m south
+    // cliff masks a much larger fan of reflected rays than the north.
+    float tWall=(halfSea-sign(reflection.x)*seaPoint.x)/max(.00001,abs(reflection.x));
+    float wallAltitude=seaRadius-length(seaPoint.yz+tWall*reflection.yz);
+    float rim=reflection.x<0.?cliffs.x:cliffs.y;
+    float blur=.00018+.009*min(tWall,1.);
+    float clearWall=smoothstep(rim-blur,rim+blur,wallAltitude);
+
+    // Intersect the plain beyond the coast. Fold its three meridians
+    // into a signed offset in km. sin(3a)/3 is linear across the mouth.
     float beam2=max(.00001,dot(reflection.yz,reflection.yz));
     float radial=length(seaPoint.yz);
-    float deck=seaRadius-(reflection.x<0.?cliffs.x:cliffs.y);
+    float deck=seaRadius-rim;
     float rd=radial*elevation;
     float chord=rd*rd-beam2*(radial-deck)*(radial+deck);
-    float travel=(rd+sqrt(max(0.,chord)))/beam2;
-    vec2 hit=normalize(seaPoint.yz+max(0.,travel)*reflection.yz);
+    float root=sqrt(max(0.,chord));
+    float travel=max(0.,rd+root)/beam2;
+    vec2 hit=normalize(seaPoint.yz+travel*reflection.yz);
     float xHit=abs(seaPoint.x+travel*reflection.x);
     float cosine=dot(hit,firstLight);
-    // A 100 m luminous core in a broader penumbra. The north and south
-    // plains are at different radii, so a ray can miss the higher one.
-    float gap=max(0.,1.-cosine*(4.*cosine*cosine-3.));
-    float passage=smoothstep(6.3,6.7,xHit)*(1.-smoothstep(16.3,16.7,xHit))
-                  *step(0.,chord)*step(0.,travel);
-    float lamps=((1.-smoothstep(.0001,.00043,gap))*3.7+
-                 (1.-smoothstep(.00023,.026,gap))*.67)*passage;
+    float triple=cosine*(4.*cosine*cosine-3.);
+    float sine=dot(hit,vec2(-firstLight.y,firstLight.x));
+    float offset=deck*sine*(4.*cosine*cosine-1.)/3.;
+    float endGap=min(xHit-trough.x,trough.y-xHit);
+    float passage=clearWall*step(0.,triple)*step(0.,chord)*smoothstep(-.16,.16,endGap);
+
+    // A ray through the opening can still terminate on a bank or the
+    // square end. Intersect the deeper diffuser and clip its projected
+    // interval against the lip before filtering, preserving thin glints.
+    float dr2=trough.w*(2.*deck+trough.w);
+    float depthRay=dr2/(sqrt(root*root+beam2*dr2)+root);
+    float shift=depthRay*dot(reflection.yz,vec2(-hit.y,hit.x))*deck/(deck+trough.w);
+    float lo=max(-trough.z,-floorWidth-shift);
+    float hi=min( trough.z, floorWidth-shift);
+    float pen=.009+.0009*min(25.,travel)+min(.7,.5*fwidth(offset));
+    float core=max(0.,smoothstep(lo-pen,lo+pen,offset)-smoothstep(hi-pen,hi+pen,offset));
+    core*=smoothstep(-.08,.08,trough.y-xHit-depthRay*abs(reflection.x));
+    float lip=smoothstep(-trough.z-pen,-trough.z+pen,offset)-smoothstep(trough.z-pen,trough.z+pen,offset);
+    float spill=1.-smoothstep(.055,.59,abs(offset));
+    // The path back to the eye receives its own atmospheric attenuation.
+    // Here account only for the incoming leg between lamp and wave.
+    passage/=1.+travel*(.021+.027*cloud);
+    float lamps=(2.5*core+1.2*lip+.63*spill)*passage;
 
     // Only a few metres of the illuminated surface contribute to the body
     // colour. At low incidence the reflected wall and sky dominate.
@@ -370,16 +399,11 @@ const fragmentShader=`
       environment*=vec3(.72,.94,.94);
       environment+=vec3(.040,.081,.076)*(.35+.65*skylight);
       // Silver scatter just outside the mirror image of a light well.
-      float glint=pow(max(0.,cosine*(4.*cosine*cosine-3.)),24.);
+      float glint=pow(max(0.,triple),24.);
       environment+=vec3(.59,.506,.317)*glint*passage;
     }
 
-    // The tall south cliff masks the sky for a much larger fan of rays.
-    float tWall=(halfSea-sign(reflection.x)*seaPoint.x)/max(.00001,abs(reflection.x));
-    float wallAltitude=seaRadius-length(seaPoint.yz+tWall*reflection.yz);
-    float rim=reflection.x<0.?cliffs.x:cliffs.y;
-    float blur=.00018+.009*min(tWall,1.);
-    float wall=smoothstep(-blur,0.,wallAltitude+.00016)*(1.-smoothstep(rim-blur,rim+blur,wallAltitude));
+    float wall=smoothstep(-blur,0.,wallAltitude+.00016)*(1.-clearWall);
     vec3 face=reflection.x<0.?vec3(.19,.24,.26):vec3(.014,.02,.023);
     environment=mix(environment,face,wall*exp(-.22*tWall));
 
@@ -531,6 +555,8 @@ const fragmentShader=`
 export function ocean(model) {
   const R=model.projection.referenceRadius;
   const a=model.stairs.angles[0]*Math.PI/180+model.lights.relativeToStairsX/R;
+  const {length,width,depth,shoreGap}=model.lights;
+  const lip=model.sea.width/2+shoreGap;
   const material=new T.ShaderMaterial({
     name:'Cylindrical Sea · water',
     side:T.DoubleSide, vertexShader, fragmentShader,
@@ -542,6 +568,9 @@ export function ocean(model) {
       ice:{value:0},cloud:{value:0},power:{value:1},blue:{value:0},signal:{value:new T.Vector4(0,0,0,-1)},
       seaRadius:{value:R+model.sea.northCliff},
       firstLight:{value:new T.Vector2(Math.cos(a),Math.sin(a))},
+      keyDir:{value:new T.Vector3(21,14,-14).normalize()},
+      trough:{value:new T.Vector4(lip,lip+length,width/2,depth)},
+      floorWidth:{value:profile(width*1000,depth*1000).foot*.001},
       island:{value:new T.Vector4(model.island.x/(2*Math.PI*R),2*Math.PI*R,
         model.island.width/2,model.island.length/2)},
       halfSea:{value:model.sea.width/2},

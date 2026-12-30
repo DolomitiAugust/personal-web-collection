@@ -53,7 +53,35 @@ assert.equal(output.texture.format,T.RGBFormat);
 assert.equal(output.texture.generateMipmaps,true);
 assert.equal(output.samples,4);
 assert.equal(u.weatherMap.value,null);
-const resets=disposals(output),chamber=u.air.value,unloaded=disposals(chamber);
+const chamber=u.air.value,unloaded=disposals(chamber);
+// A smaller rendering buffer must preserve the angular size of glare.
+const lobe=()=>2**u.haloLevel.value/(size.y*camera.projectionMatrix.elements[5]);
+const reference=lobe();
+size.multiplyScalar(.5);draw();
+assert(Math.abs(lobe()-reference)<1e-8);
+camera.zoom=1.4;camera.updateProjectionMatrix();draw();
+assert(Math.abs(lobe()-reference)<1e-8);
+size.multiplyScalar(2);camera.zoom=1;camera.updateProjectionMatrix();draw();
+
+// Probe the cached volume about 750 m above each of the six openings.
+// The crest must fall on the same meridian as the drawn valley and
+// taper on both ends, without carrying a stripe across the sea.
+const {width,height,depth,data:voxels}=chamber.image;
+const {lights,stairs,sea,projection}=data;
+for(const deg of stairs.angles)for(const side of [-1,1]){
+  const R=projection.referenceRadius,theta=deg*Math.PI/180+lights.relativeToStairsX/R;
+  const r=R-.75+(side<0?0:sea.northCliff-sea.southCliff);
+  function flux(x,a=theta){
+    const i=Math.floor((.5+side*x/50)*width);
+    const j=Math.floor((.5+r*Math.cos(a)/18)*height);
+    const k=Math.floor((.5+r*Math.sin(a)/18)*depth);
+    return voxels[(i+width*(j+height*k))*4];
+  }
+  const start=sea.width/2+lights.shoreGap,mid=start+lights.length/2;
+  const fringe=Math.max(flux(start-2),flux(start+lights.length+2),flux(mid,theta+.14),flux(mid,theta-.14));
+  assert(flux(mid)>fringe*1.8,'Misplaced light shaft at '+[side,deg]);
+}
+const resets=disposals(output);
 for(const quality of [.88,.76,.76,.6,.88,.76,.88]){
   assert.equal(draw({quality}).output,output);
 }
