@@ -1,20 +1,11 @@
-import * as T from './vendor/three.module.min.js';
-
 const tau=Math.PI*2;
 export function randomStream(seed){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 }
 function sheet(w,h){
+  if(typeof document==='undefined')return new OffscreenCanvas(w,h).getContext('2d');
   const c=document.createElement('canvas'); c.width=w;c.height=h;
   return c.getContext('2d');
-}
-function tex(ctx){
-  const t=new T.CanvasTexture(ctx.canvas);
-  t.colorSpace=T.SRGBColorSpace;
-  t.wrapS=t.wrapT=T.RepeatWrapping;
-  t.anisotropy=8;
-  t.flipY=false;
-  return t;
 }
 function grain(g,rnd,strength){
   const {width:w,height:h}=g.canvas, pix=g.getImageData(0,0,w,h), d=pix.data;
@@ -111,7 +102,7 @@ export function armour(){
     g.fillStyle='#43342546';g.fillRect(1024+Math.cos(a)*r,450+Math.sin(a)*r*.86,1+rnd()*2,1+rnd()*3);
   }
   grain(g,rnd,23);
-  return tex(g);
+  return g.canvas;
 }
 export function plain(){
   const g=sheet(1024,3072), rnd=randomStream(184);
@@ -148,7 +139,7 @@ export function plain(){
     g.fillRect(x,y,2+2*Math.floor(rnd()*7),2+2*Math.floor(rnd()*4));
   }
   grain(g,rnd,17);
-  return tex(g);
+  return g.canvas;
 }
 export function water({island,sea,projection}){
   const w=512,h=2048,g=sheet(w,h), rnd=randomStream(98972),noise=field(rnd);
@@ -176,7 +167,7 @@ export function water({island,sea,projection}){
     g.fillStyle='rgba(221,244,229,'+rnd()*.23+')';
     g.fillRect(rnd()*w,rnd()*h,rnd()*1.2,rnd()*3);
   }
-  return tex(g);
+  return g.canvas;
 }
 export function sandwich(){
   const w=2048,h=192,g=sheet(w,h),rnd=randomStream(72);
@@ -197,5 +188,5 @@ export function sandwich(){
     g.fillStyle='#e5ccb0';g.fillRect(0,y,w,1);
     for(let x=0;x<w;x+=18){g.fillStyle='#4d4437';g.fillRect(x,y,1.4,b);}
   }
-  return tex(g);
+  return g.canvas;
 }

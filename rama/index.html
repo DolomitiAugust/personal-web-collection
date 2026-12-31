@@ -7,7 +7,29 @@
   <title data-en="Rama in 3D">罗摩 · 三维模型</title>
   <link rel="icon" href="icon.svg">
   <script type="importmap">
-    {"imports":{"./surfaces.js":"./surfaces.js?v=8","./poles.js?v=7":"./poles.js?v=14"}}
+    {"imports":{"./surfaces.js":"./surfaces.js?v=35","./surfaces.js?v=8":"./surfaces.js?v=35","./poles.js?v=7":"./poles.js?v=14"}}
+  </script>
+  <link rel="modulepreload" href="./viewer.js?v=35">
+  <link rel="modulepreload" href="./vendor/three.module.min.js">
+  <link rel="modulepreload" href="./model.js?v=35">
+  <link rel="preload" href="map.json?v=9" as="fetch" crossorigin>
+  <script>
+    // A direct bookmark can request its tools while the common model loads.
+    // A chapter's destination is resolved later from the guide.
+    {
+      const q=new URLSearchParams(location.search);
+      const journey=!!q.get('landing'),walk=journey||location.hash==='#roam';
+      const preload=href=>{
+        const link=document.createElement('link');
+        link.rel='modulepreload';link.href=href;document.head.append(link);
+      };
+      if(journey||!q.has('shot')&&!q.has('chapter')&&!q.has('labels')){
+        if(walk||['axis','island'].includes(q.get('view'))||
+          (q.has('light')&&q.get('view')!=='exterior'))preload('./interior.js?v=35');
+        if(walk)preload('./roam.js?v=34');
+        if(journey)preload('./landing.js?v=34');
+      }
+    }
   </script>
   <script src="../assets/language.js"></script>
   <link rel="stylesheet" href="../assets/type.css">
@@ -259,7 +281,7 @@
   </main>
   <script>
     document.getElementById('lang').onclick=()=>ArchiveLang.set(ArchiveLang.t('en','zh'));
-    import('./viewer.js?v=34').catch(error=>{
+    import('./viewer.js?v=35').catch(error=>{
       console.error(error);
       const text=document.getElementById('status');
       const fallback=()=>{text.hidden=false;text.textContent=ArchiveLang.t('三维视图不可用，当前为剖面静图','3D unavailable. Showing a still view.')};

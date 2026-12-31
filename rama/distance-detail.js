@@ -1,4 +1,4 @@
-import {BufferGeometry,BufferAttribute,Vector2,Matrix4,Frustum,Sphere} from './vendor/three.module.min.js';
+import {BufferGeometry,BufferAttribute,Vector2,Matrix4,Frustum,Sphere,Box3} from './vendor/three.module.min.js';
 
 // Snap adjoining strips to one grid, keeping separate normals and colours
 // for their sharp corners. A 3 m grid moves a vertex at most 2.6 m, under
@@ -58,13 +58,64 @@ function shown(mesh){
   return true;
 }
 
+// The island rings and the two pole assemblies cover kilometres in a
+// single indexed mesh. Bound short runs of the original triangle order.
+// Keep a small margin for Float32 projection at the edge of the screen.
+const stride=256*3;
+function boundRuns(boxes,geometry,budget){
+  const indices=geometry.index.array,p=geometry.attributes.position.array;
+  for(let i=boxes.length*stride;budget&&i<indices.length;budget--){
+    const end=Math.min(i+stride,indices.length),box=new Box3();
+    const a=box.min,b=box.max;
+    for(;i<end;i++){
+      const k=3*indices[i],x=p[k],y=p[k+1],z=p[k+2];
+      if(x<a.x)a.x=x;if(x>b.x)b.x=x;
+      if(y<a.y)a.y=y;if(y>b.y)b.y=y;
+      if(z<a.z)a.z=z;if(z>b.z)b.z=z;
+    }
+    boxes.push(box.expandByScalar(.00002));
+  }
+  return budget;
+}
+
+// Skip only complete runs outside the frustum. Bridge short gaps and
+// keep at most three large gaps per mesh to bound the draw-call cost.
+// No duplicate vertices, rewritten indices or per-frame buffer uploads.
+function ranges(boxes,view,count){
+  const runs=[];
+  let first=-1,end=0;
+  for(let i=0;i<boxes.length;i++){
+    if(!view.intersectsBox(boxes[i]))continue;
+    const start=i*stride;
+    if(first<0)first=start;
+    if(start-end>=stride*8&&end)runs.push({from:end,to:start});
+    end=Math.min(start+stride,count);
+  }
+  if(first<0)return [];
+  if(first===0&&end===count&&!runs.length)return null;
+  if(runs.length>3){
+    runs.sort((a,b)=>(b.to-b.from)-(a.to-a.from));
+    runs.length=3;
+    runs.sort((a,b)=>a.from-b.from);
+  }
+  const groups=[];
+  for(const gap of runs){
+    groups.push({start:first,count:gap.from-first,materialIndex:0});
+    first=gap.to;
+  }
+  groups.push({start:first,count:end-first,materialIndex:0});
+  return groups;
+}
+
 export function distanceDetail(renderer,vessel,sun){
   const batches=[],cache=new Map(),size=new Vector2();
   const view=new Frustum(),matrix=new Matrix4(),sphere=new Sphere();
+  const clips=new WeakMap(),local=new Frustum(),projection=new Matrix4();
   let frame=0;
   vessel.traverse(mesh=>{
     const suit=mesh.name==='Survey suit',shore=mesh.name==='North shore descent';
-    if(!suit&&!shore&&!mesh.userData.district&&mesh.name!=='Three stairways and five terraces')return;
+    const fixed=mesh.name==='Great horn and six satellites'||mesh.name==='Bowl cladding';
+    if(!fixed&&!suit&&!shore&&!mesh.userData.district&&mesh.name!=='Three stairways and five terraces')return;
     const fine=mesh.geometry;
     if(fine.index.count<900||!fine.attributes.normal||!fine.attributes.color)return;
     if(!fine.boundingSphere)fine.computeBoundingSphere();
@@ -72,7 +123,7 @@ export function distanceDetail(renderer,vessel,sun){
     // The five figures share just two suits. The same originals also dress
     // expedition actors outside the vessel, who control their own lifetime.
     if(!cache.has(fine))cache.set(fine,{fine,suit,cell:suit?.09:shore?.0005:.003});
-    batches.push({mesh,entry:cache.get(fine),bounds:mesh.boundingSphere||fine.boundingSphere,far:false});
+    batches.push({mesh,fixed,entry:cache.get(fine),bounds:mesh.boundingSphere||fine.boundingSphere,far:false});
   });
 
   function release(before=Infinity){
@@ -102,6 +153,9 @@ export function distanceDetail(renderer,vessel,sun){
       sun.shadow.updateMatrices(sun);
       shadow=sun.shadow.getFrustum();
     }
+    // Limit warm-up work across *all* batches. A partial index always
+    // draws the complete mesh. A stopped camera reuses the last ranges.
+    let budget=128;
     // Use the actual drawing buffer, field of view and binocular zoom.
     const perKm=2/(renderer.getDrawingBufferSize(size).y*camera.projectionMatrix.elements[5]);
     try{
@@ -113,19 +167,50 @@ export function distanceDetail(renderer,vessel,sun){
         if(!view.intersectsSphere(sphere)&&!(mesh.castShadow&&shadow?.intersectsSphere(sphere)))continue;
         const px=perKm*(sphere.center.distanceTo(camera.position)-sphere.radius);
         const cell=e.cell*mesh.matrixWorld.getMaxScaleOnAxis();
-        b.far=px>cell*(b.far?4.6:5.6)/3;
+        b.far=!b.fixed&&px>cell*(b.far?4.6:5.6)/3;
         if(b.far){
           e.small??=skyline(e.fine,e.cell);
           mesh.geometry=e.small;
           e.lastSmall=frame;
         }
-        if(mesh.geometry===e.fine)e.lastFine=frame;
+        const g=mesh.geometry;
+        // Keep complete casters during a shadow update, even behind the
+        // eye. Only static, single-material batches have contiguous runs.
+        if(!shadow&&!e.suit&&!mesh.isInstancedMesh&&g.index.count>=3*18000&&
+          !g.groups.length&&!Array.isArray(mesh.material)&&!mesh.children.length){
+          if(!clips.has(g))clips.set(g,{boxes:[],last:new Matrix4(),groups:null});
+          const clip=clips.get(g);
+          if(clip.boxes.length*stride<g.index.count)
+            budget=boundRuns(clip.boxes,g,budget);
+          projection.multiplyMatrices(matrix,mesh.matrixWorld);
+          if(clip.boxes.length*stride>=g.index.count&&!clip.last.equals(projection)){
+            local.setFromProjectionMatrix(clip.last.copy(projection));
+            clip.groups=ranges(clip.boxes,local,g.index.count);
+          }
+          const {groups}=clip;
+          if(groups){
+            if(!groups.length){
+              mesh.visible=false;b.hidden=true;
+              continue;
+            }
+            b.material=mesh.material;b.groups=g.groups;
+            mesh.material=[mesh.material];g.groups=groups;
+          }
+        }
+        if(g===e.fine)e.lastFine=frame;
       }
       draw();
     }finally{
       // Queries outside the draw always see original geometry. Keep a short
       // history across camera turns and zooms without scheduling idle frames.
-      for(const b of batches)b.mesh.geometry=b.entry.fine;
+      for(const b of batches){
+        if(b.hidden){b.mesh.visible=true;b.hidden=false;}
+        if(b.material){
+          b.mesh.material=b.material;b.material=null;
+          b.mesh.geometry.groups=b.groups;
+        }
+        b.mesh.geometry=b.entry.fine;
+      }
       release(frame-90);
     }
   }

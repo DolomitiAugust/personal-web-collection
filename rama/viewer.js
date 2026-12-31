@@ -1,24 +1,76 @@
 import {renderBudget,bufferRatio} from './render-budget.js?v=27';
-import {updateVoyage} from './wake.js?v=25';
 import * as T from './vendor/three.module.min.js';
 import {streetLight} from './street.js?v=28';
-import {build} from './model.js?v=30';
-import {dustEnergy} from './motes.js?v=31';
-import {interior} from './interior.js?v=31';
+import {build} from './model.js?v=35';
+import {distanceDetail} from './distance-detail.js?v=35';
 import {detail} from './closeup.js?v=31';
-import {roaming} from './roam.js?v=34';
 import {rotationControl} from './spin.js?v=11';
-import {waterfall} from './cascade.js?v=19';
 import {fieldOfView,radiansPerPixel,axialView,islandView,islandOrbit} from './optics.js?v=22';
 import {stars} from './starlight.js?v=13';
 import {outer} from './passage.js?v=13';
 import {awakening,lighting} from './awakening.js?v=17';
 import {guide,sceneFrom} from './guide.js?v=12';
 import {approach} from './approach.js?v=12';
-import {heavens} from './surfaces.js?v=8';
+import {heavens} from './surfaces.js?v=35';
 
 const stage=document.querySelector('#stage'), nav=document.querySelector('nav');
-const model=await fetch('map.json?v=9').then(r=>r.json());
+const query=new URL(location.href).searchParams,route=query.get('landing');
+let opening=sceneFrom(query);
+let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
+  query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
+
+// Fetch only the modules used by this view. An expedition can step straight
+// into walking, so it prepares both controllers in parallel. A resolved
+// import never changes the camera or registers any controls by itself.
+let indoor,walk,chapter;
+function prepare(next){
+  const jobs=[];
+  if(next!=='section'&&next!=='exterior'&&!indoor)
+    jobs.push(import('./interior.js?v=35').then(m=>{indoor=m;}));
+  if((next==='roam'||next==='landing')&&!walk)
+    jobs.push(import('./roam.js?v=34').then(m=>{walk=m;}));
+  if(next==='landing'&&!chapter)
+    jobs.push(import('./landing.js?v=34').then(m=>{chapter=m;}));
+  if(jobs.length)return Promise.all(jobs);
+}
+const [model]=await Promise.all([fetch('map.json?v=9').then(r=>r.json()),prepare(route?'landing':mode)]);
+if(chapter?.hasRoute(route)){
+  opening={view:'landing',route};
+  mode='landing';
+}
+// The procedural painters do not depend on Three or on the GPU scene.
+// Run the independent work alongside mesh construction, once per visit.
+// A blocked worker, old browser or missed deadline uses the same painters
+// on the main thread. Never wait for maps from another view.
+function paintMaps(){
+  if(mode==='exterior'||mode==='landing'||typeof Worker==='undefined'||
+    !globalThis.OffscreenCanvas?.prototype.transferToImageBitmap)return;
+  let worker;
+  try{
+    worker=new Worker(new URL('./paint.js?v=35',import.meta.url),{type:'module'});
+  }catch{return;}
+  let cancel,started=false,timer;
+  const result=new Promise(resolve=>{
+    cancel=()=>resolve();
+    worker.onmessage=e=>{
+      if(e.data==='painting'){
+        started=true;
+        clearTimeout(timer);
+      }else resolve(e.data);
+    };
+    worker.onerror=e=>{e.preventDefault();cancel();};
+    worker.onmessageerror=cancel;
+    worker.postMessage({model,section:mode==='section'});
+  });
+  return async()=>{
+    // Bound a stalled download. Once painting starts, a slow device
+    // should finish the job once, not restart it on the main thread.
+    if(!started)timer=setTimeout(cancel,5000);
+    try{return await result;}
+    finally{clearTimeout(timer);worker.terminate();}
+  };
+}
+const painting=paintMaps(),maps={};
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
 const canvas=renderer.domElement;
 renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -28,10 +80,13 @@ renderer.shadowMap.type=T.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(31,1,.015,300);
-const {vessel,open,hull}=build(model,{lazyHull:true});
+// Let the browser paint the poster and dispatch the worker's imports
+// before starting the largest synchronous geometry job.
+if(painting)await new Promise(resolve=>setTimeout(resolve,0));
+const {vessel,open,hull,populate}=build(model,{lazyHull:true,lazyDiagram:true,lazyInterior:mode==='exterior',maps});
 const islandTilt=model.island.x/model.projection.referenceRadius-Math.PI;
 scene.add(vessel);
-detail(vessel);
+if(painting)Object.assign(maps,await painting());
 
 const vector=(...values)=>new T.Vector3(...values);
 const meridian=Math.PI+model.lights.relativeToStairsX/model.projection.referenceRadius;
@@ -41,7 +96,7 @@ const light=(hex,intensity,x,y,z)=>{
   sun.position.set(x,y,z);scene.add(sun);return sun;
 };
 const sun=light(0xffe5c1,3.45,-32,42,13);
-const cabin=interior(renderer,vessel,model,sun);
+let cabin,drawDetail,explorer;
 const rim=light(0x9acfff,2.35,8,3,-50);
 const bounce=light(0xc0dbff,.48,1,-12,19);
 const ambient=new T.HemisphereLight(0xdcf3ff,0x788a9d,.48);
@@ -62,14 +117,6 @@ const sky=document.querySelector('#sky');
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const X=vector(1,0,0), Y=vector(0,1,0);
-const query=new URL(location.href).searchParams;
-const route=query.get('landing');
-// The model, island view and free roaming don't need expedition assets.
-const loadJourney=()=>import('./landing.js?v=34');
-const chapter=route?await loadJourney():null;
-let opening=chapter?.hasRoute(route)?{view:'landing',route}:sceneFrom(query);
-let mode=opening?.view||(location.hash==='#roam'?'roam':query.get('view')==='exterior'?'exterior':query.get('view')==='island'?'island':
-  query.get('view')==='axis'||query.has('light')?'axis':'section'),previous='section';
 let focus=mode==='exterior'&&['disc','wheel'].includes(query.get('focus'))?query.get('focus'):null;
 let manual,starfield;
 const returnFlare=document.getElementById('return-flare');
@@ -156,7 +203,7 @@ function relight(state){
   torch.angle=descent?.72:.58;
   torch.penumbra=descent?.88:.78;
   torch.color.set(descent?0xffebcc:0xffdeb0);
-  torch.intensity=descent?.021:(1-power)*(explorer.airborne?.0008:.017);
+  torch.intensity=descent?.021:(1-power)*(explorer?.airborne?.0008:.017);
   if(state.spring){
     const {time,light}=state.spring;
     torch.intensity*=(.33+.67*T.MathUtils.smoothstep(time,108,127))*(1-light);
@@ -167,9 +214,7 @@ function relight(state){
   camera.getWorldDirection(torch.target.position).add(camera.position);
 }
 let portrait,width=1,height=1;
-const explorer=roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart,
-  daylight:()=>timeline.enable(true,'day')});
-const tour=guide({model,choose,stop:explorer.stop});
+const tour=guide({model,choose,stop:()=>explorer?.stop()});
 window.addEventListener('archive-language',invalidate);
 let distance=1, baseFov, zoom=1, angle0=0, angle1=0, adjusted=false;
 const rotation=new T.Quaternion();
@@ -182,9 +227,24 @@ const createTrip=({landing})=>landing({scene,camera,stage,vessel,hull,explorer,m
   data:model,enter:route=>choose('landing',false,{route,run:true}),
   exit:()=>choose('section'),take:entry=>choose('roam',false,{...entry,landed:true})
 });
-let trip=chapter&&createTrip(chapter),request=0;
+let trip,request=0;
+function install(next){
+  if(next!=='exterior'&&!drawDetail){
+    populate();
+    detail(vessel);
+    vessel.getObjectByName('Alpha passage').visible=false;
+    drawDetail=distanceDetail(renderer,vessel,sun);
+  }
+  if(next==='section'||next==='exterior')return;
+  cabin??=indoor.interior(renderer,vessel,model,sun,drawDetail);
+  if(next==='roam'||next==='landing'){
+    explorer??=walk.roaming({model,vessel,scene,stage,camera,invalidate,exit:()=>choose(previous),depart,
+      daylight:()=>timeline.enable(true,'day')});
+  }
+  if(next==='landing')trip??=createTrip(chapter);
+}
 const land=document.getElementById('land');
-if(!trip)land.onclick=()=>choose('landing',false,{route:'1',run:true});
+land.onclick=()=>choose('landing',false,{route:'1',run:true});
 let falls;
 reduceMotion.addEventListener('change',invalidate);
 document.addEventListener('visibilitychange',()=>{
@@ -339,7 +399,7 @@ function draw(time){
       // Keep the hull and obstacle map fixed on takeover, but allow
       // the surface ripples to continue from the same water clock.
       voyage.origin??=state.seconds;
-      updateVoyage({...voyage,t:voyage.t+state.seconds-voyage.origin,speed:0,trail:null});
+      indoor.updateVoyage({...voyage,t:voyage.t+state.seconds-voyage.origin,speed:0,trail:null});
     }
   }else if(storm){
     if(shot){
@@ -389,11 +449,11 @@ function draw(time){
   returnFlare.hidden=!!voyage||!!storm||!(manual&&(manual.signal==null||manual.signal>=20)&&
     camera.position.x>=-24.456&&camera.position.x<=-24.448&&
     Math.hypot(camera.position.y+.059,camera.position.z)<.003);
-  const showFalls=inside&&(state.cloud>.001||explorer.waterfall);
-  if(showFalls&&!falls){falls=waterfall(model,vessel);scene.add(falls.group);}
+  const showFalls=inside&&(state.cloud>.001||explorer?.waterfall);
+  if(showFalls&&!falls){falls=indoor.waterfall(model,vessel);scene.add(falls.group);}
   if(falls){
     falls.group.visible=showFalls;
-    if(showFalls)falls.update(state,explorer.waterfall);
+    if(showFalls)falls.update(state,explorer?.waterfall);
   }
   // The viewer's field of view and the expedition optics both magnify.
   state.zoom=zoom*camera.zoom;
@@ -423,14 +483,16 @@ function draw(time){
       else if(time<adaptUntil)waveFrame=setTimeout(invalidate,80);
       // Away from the waves a lit street can still have moving dust.
       // Use the existing idle timer, only where the particles render.
-      else if(mode==='roam'&&!manual&&!reduceMotion.matches&&dustEnergy(camera.position,state,state.zoom)>.01)
+      else if(mode==='roam'&&!manual&&!reduceMotion.matches&&indoor.dustEnergy(camera.position,state,state.zoom)>.01)
         waveFrame=setTimeout(invalidate,100);
     }
   }
   // The airlocks are visible from the spindle, even with the camera inside.
   hull(!inside||camera.position.x< -24.44&&Math.hypot(camera.position.y,camera.position.z)<.2);
   precision(time,state);
-  cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
+  if(cabin)cabin.render(scene,camera,state,mode==='roam'||!!shot?.inside,cores[0]);
+  else if(drawDetail)drawDetail(camera,()=>renderer.render(scene,camera));
+  else renderer.render(scene,camera);
   tour.draw(camera,width,height);
   if(!ready&&!renderer.getContext().isContextLost()){
     ready=true;
@@ -473,23 +535,36 @@ function fit(direction,tilt){
   shiftY=(Math.max(...py)+Math.min(...py))*.5;
 }
 function choose(next,resizing=false,entry){
-  if(!resizing)request++;
-  if(next==='landing'&&!trip){
+  if(!resizing){
+    request++;
+    stage.removeAttribute('aria-busy');
+    land.disabled=false;
+  }
+  const pending=prepare(next);
+  if(pending){
     const token=request;
-    land.disabled=true;
-    loadJourney().then(module=>{
-      if(request!==token)return;
-      trip??=createTrip(module);
-      choose(next,resizing,entry);
-    },()=>{
-      if(request!==token)return;
-      // A failed module fetch is cached by browsers. Retry on a fresh page.
-      const url=new URL(location.href);
-      url.searchParams.set('landing',entry.route);
+    stage.setAttribute('aria-busy','true');
+    land.disabled=next==='landing';
+    pending.then(()=>{
+      if(token===request)choose(next,resizing,entry);
+    },error=>{
+      if(token!==request)return;
+      console.error(error);
+      // The browser caches failed module requests. Preserve the requested
+      // destination across a fresh page load, including guide bookmarks.
+      const url=new URL(location.href),p=url.searchParams;
+      for(const key of ['landing','shot','chapter','view','labels','start','look'])p.delete(key);
+      url.hash=next==='roam'?'roam':'';
+      if(entry?.shot)p.set('shot',entry.shot);
+      else if(next==='landing')p.set('landing',entry.route);
+      else if(next==='roam')p.set('start',entry?.start||'shore');
+      else p.set('view',next);
+      if(entry?.light)p.set('light',entry.light);
       location.assign(url);
-    }).finally(()=>{land.disabled=false;});
+    });
     return;
   }
+  install(next);
   const walking=next==='roam', switching=mode!==next;
   if(walking&&switching)previous=mode==='landing'?'section':mode;
   document.getElementById('land').hidden=!ready||next!=='section';
@@ -502,6 +577,8 @@ function choose(next,resizing=false,entry){
     if(manual?.spring||manual?.dawn)trip.roamReturn(manual.spring||manual.dawn);
     tour.select(entry,url);
     if(next==='landing'){
+      // Restore the occupants first so a voyage can hide its static crew.
+      if(mode==='exterior')open(false,'landing');
       trip.start(entry.route,entry.run||!reduceMotion.matches,entry.fire);
       url.searchParams.set('landing',entry.route);
     }else url.searchParams.delete('landing');
@@ -524,16 +601,16 @@ function choose(next,resizing=false,entry){
   spin.select(focus?'detail':mode,resizing);
   if(mode!=='exterior')vessel.rotation.x=0;
   const inside=walking||mode==='axis'||mode==='island';
-  open(mode==='section',mode==='exterior'?'hull':null);
+  open(mode==='section',mode==='exterior'?'hull':mode==='landing'?'landing':null);
   timeline.enable(inside,entry?.id?'day':entry?.light);
-  if(mode!=='landing')cabin.enable(inside);
+  if(mode!=='landing')cabin?.enable(inside);
   torch.intensity=0;
   const cap=walking||mode==='landing'?(matchMedia('(pointer: coarse)').matches?900000:1450000):3400000;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(cap/(width*height)));
   nativeRatio=ratio;
   budget.reset();gestureChanged=false;
   if(!ready||resizing||ratio!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,ratio);
-  if(!resizing||explorer.active!==walking)explorer.enable(walking,entry?.start,entry?.resume);
+  if(explorer&&(!resizing||explorer.active!==walking))explorer.enable(walking,entry?.start,entry?.resume);
   for(const option of nav.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option.dataset.view===mode));
   scene.fog=null;
   sky.hidden=inside||mode==='landing';
@@ -670,7 +747,7 @@ stage.addEventListener('keydown',e=>{
 });
 for (const button of nav.querySelectorAll('button'))button.onclick=()=>choose(button.dataset.view);
 canvas.addEventListener('webglcontextlost',()=>{
-  explorer.stop();
+  explorer?.stop();
   trip?.pause();tour.hide();
   if(mode==='landing')document.getElementById('journey').hidden=true;
   document.getElementById('land').hidden=true;
@@ -688,7 +765,10 @@ canvas.addEventListener('webglcontextrestored',()=>{
   document.querySelector('#poster').hidden=document.querySelector('#status').hidden=true;
 });
 window.addEventListener('hashchange',()=>choose(location.hash==='#roam'?'roam':previous));
-if(mode==='roam')await explorer.life.preload(query.get('start'));
+if(mode==='roam'){
+  install(mode);
+  await explorer.life.preload(opening?.start||query.get('start'));
+}
 resize();
 stage.append(canvas);
 new ResizeObserver(resize).observe(stage);

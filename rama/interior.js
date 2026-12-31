@@ -1,11 +1,15 @@
 import {waterline} from './wave-grid.js?v=27';
-import {distanceDetail} from './distance-detail.js?v=30';
+import {distanceDetail} from './distance-detail.js?v=35';
 import {floes} from './floes.js?v=17';
 import * as T from './vendor/three.module.min.js';
-import {atmosphere} from './atmosphere.js?v=31';
+import {atmosphere} from './atmosphere.js?v=35';
 import {createPatina,diffuser} from './patina.js?v=31';
 import {surveyFlare} from './flare.js?v=13';
 import {ocean,updateIce,updateBreakup} from './ocean.js?v=29';
+
+export {dustEnergy} from './motes.js?v=31';
+export {waterfall} from './cascade.js?v=19';
+export {updateVoyage} from './wake.js?v=25';
 
 // The diagram and the walk share geometry. Give the walk its own finishes
 // so switching back also restores the original palette, maps and shadows.
@@ -84,8 +88,7 @@ function finishes(vessel,data){
   }};
 }
 
-export function interior(renderer,vessel,model,sun){
-  const detail=distanceDetail(renderer,vessel,sun);
+export function interior(renderer,vessel,model,sun,detail=distanceDetail(renderer,vessel,sun)){
   const belts=vessel.getObjectsByProperty('name','Cylindrical Sea');
   const water=belts[0],waves=waterline(vessel,model,belts);
   const approach=vessel.getObjectByName('Alpha passage');

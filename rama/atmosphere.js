@@ -54,41 +54,53 @@ function chamber(data,decks){
     }
     return {dyz,fan,sheet,fall,side};
   }
-  for(let k=0;k<n;k++)for(let j=0;j<n;j++){
-    const y=18*((j+.5)/n-.5),z=18*((k+.5)/n-.5),r=Math.hypot(y,z);
-    const north=section(y,z,decks.x),south=section(y,z,decks.z);
+  // The axial and radial factors of the light falloff are independent.
+  // Evaluate them per station and cross-section, not for each voxel.
+  const axial=Array.from({length:nx},(_,i)=>{
+    const x=50*((i+.5)/nx-.5),ax=Math.abs(x);
+    const start=edge-ax,end=start+length,dx=Math.max(0,start,ax-edge-length);
+    return {x,start,end,dx2:dx*dx,humidity:Math.exp(-.026*x*x),cap:.32*sat((ax-21)*.6)};
+  });
+  // Each half-row shares one set of trough angles and one radius.
+  function halfRow(offset,y,z,r,lo,deck){
+    const {dyz,fan,sheet,fall,side}=section(y,z,deck);
     // Dust and droplets concentrate at the wall. The axial air stays
     // clear enough to see the horn sockets through 45 km of atmosphere.
     const radial=sat(r/6.4),haze=radial*radial*(3-2*radial);
-    for(let i=0;i<nx;i++){
-      const p=4*(i+nx*(j+n*k)),x=50*((i+.5)/nx-.5),ax=Math.abs(x);
-      const {dyz,fan,sheet,fall,side}=x<0?north:south;
-      const dx=Math.max(0,edge-ax,ax-edge-data.lights.length);
-      const lamp=1/(1+.44*(dyz+dx*dx));
+    const moisture=Math.exp(-((r-7.7)**2)*1.4),v=.707*(z+y);
+    const d2=dyz+voxel*voxel;
+    for(let i=lo;i<lo+nx/2;i++){
+      const p=4*(i+offset),{x,start,end,dx2,cap,humidity}=axial[i];
+      const lamp=1/(1+.44*(dyz+dx2));
       const origin=x+fall*1.5;
-      const rays=sheet*sat((origin-edge)*.8)*sat((edge+data.lights.length-origin)*.8)*
+      const lit=sheet*sat((origin-edge)*.8)*sat((edge+length-origin)*.8);
+      const rays=lit===0?0:lit*
         (.55+noise(origin*1.16,side*.78)*.72+.32*noise(origin*.55,side));
       // Planes perpendicular to the principal light. The broad shafts
       // remain stationary as the eye turns and crosses the axis.
-      const u=.55*x-.825*y,v=.707*(z+y);
+      const u=.55*x-.825*y;
       const g=noise(u*.24,v*.28)+.55*noise(u*.73,v*.72)+.22*noise(u*2,v*2);
       const beam=sat(.49+g*1.25);
       const mist=noise(.43*x+z*.22,(r-6)*2.3)+.46*noise(x*1.2+z,.9*y-z);
-      const marine=Math.exp(-.026*x*x)*Math.exp(-((r-7.7)**2)*1.4);
+      const marine=humidity*moisture;
       // Integrate the finite line along X once, when building the
       // shared volume. Fade at the actual ends rather than extending
       // a uniform column across the water. Keep the central air clear.
-      const d2=dyz+voxel*voxel;
-      const start=edge-ax,end=start+length;
       const span=.5*(end/Math.sqrt(d2+end*end)-start/Math.sqrt(d2+start*start));
       const fans=fan*(.05+.95*haze)*span;
       field[p]=255*sat(.027+.32*lamp+.021*beam+.036*mist+fans*(.64+.56*beam));
-      field[p+1]=255*sat(.007+.25*beam**3+.18*lamp+.13*marine*beam+1.98*rays);
+      field[p+1]=255*sat(.007+.25*(beam*beam*beam)+.18*lamp+.13*marine*beam+1.98*rays);
       // The light reaching the facing wall follows the same footprint
       // as the fan in the air, including its two axial falloffs.
-      field[p+2]=255*sat(.084+.93*beam+.46*lamp+.68*rays+1.02*fans+.32*sat((ax-21)*.6));
+      field[p+2]=255*sat(.084+.93*beam+.46*lamp+.68*rays+1.02*fans+cap);
       field[p+3]=255*sat((.052+.948*haze)*(.32+marine*.26+mist*(.24+.24*marine)));
     }
+  }
+  for(let k=0;k<n;k++)for(let j=0;j<n;j++){
+    const y=18*((j+.5)/n-.5),z=18*((k+.5)/n-.5),r=Math.hypot(y,z);
+    const row=nx*(j+n*k);
+    halfRow(row,y,z,r,0,decks.x);
+    halfRow(row,y,z,r,nx/2,decks.z);
   }
   const map=new T.Data3DTexture(new Uint8Array(field.buffer),nx,n,n);
   map.format=T.RGBAFormat;map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
@@ -99,15 +111,17 @@ function chamber(data,decks){
 // of each bank without paying for a noise function at every ray step.
 function vapourNoise(){
   const n=64,seed=randomStream(1892),size=n*n*n;
-  const cells=Float32Array.from({length:size},()=>seed()-.5);
+  const cells=new Float32Array(size);
+  for(let i=0;i<size;i++)cells[i]=seed()-.5;
   const bytes=new Uint8ClampedArray(size);
+  function line(a,b,u){return cells[a]*(1-u)+cells[b]*u;}
   function octave(i,j,k,s){
     const r=n/s, m=r-1,x=i/s|0,y=j/s|0,z=k/s|0;
     const u=i/s-x,v=j/s-y,w=k/s-z;
     const x1=(x+1)&m,y1=(y+1)&m,z1=(z+1)&m;
     const a=x+y*n+z*n*n,b=x1+y*n+z*n*n,d=(y1-y)*n,e=(z1-z)*n*n;
-    const line=t=>cells[a+t]*(1-u)+cells[b+t]*u;
-    return (line(0)*(1-v)+line(d)*v)*(1-w)+(line(e)*(1-v)+line(e+d)*v)*w;
+    return (line(a,b,u)*(1-v)+line(a+d,b+d,u)*v)*(1-w)+
+      (line(a+e,b+e,u)*(1-v)+line(a+e+d,b+e+d,u)*v)*w;
   }
   for(let k=0;k<n;k++)for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const a=i+n*(j+n*k);
